@@ -131,3 +131,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M3.B3: `assets/module.test.ts` draws `.build/sheets/maps.png`: the three maps under their skies (amber,
   dusk, red) with their landmarks on their anchors, the whole strip and the landmark close; they read apart at a glance
   by the sky alone. The landmarks stand on open cells (walk-through, debt [M3.A6]); not on screen yet (M3.C4).
+- 2026-12-24 M3.C4: `pnpm e2e play -g "maps' starts" --all` (six projects): each start under its sky (amber, dusk, the
+  gate's red through `&sky=gate` on the Ravine) with its landmark beside the start, the aqueduct and the kneeling statue
+  plain at 7 m; 13 to 17 ms a frame after 180 steps (the first frames run 30 to 200 ms in headless Chromium while shaders
+  compile and models arrive), 128 to 133 draws. The Ravine without `&crowd` logs the missing Screamer model (debt [M3.B1]).

@@ -10,6 +10,8 @@ ship with it).
 - [M3.A6] A landmark (`fallen_statue` 3.4 × 3.4 m, `broken_aqueduct` 7 × 2 m) stands on its `L` anchor, an open cell: the
   Wayfarer and the Hollow walk through it. Block its footprint in worldgen (cells round the anchor as ruin), or mark it
   in the modules; the aqueduct's arch (2 m wide between its piers) may stay open.
+- [M3.B1] The Ravine's script sends Screamers, which have no model yet: `?play=hollow_ravine` logs "no asset 'screamer' in the
+  manifest" and draws none (the e2e of its start uses `&crowd=1` until then).
 - [M3.D2] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
   when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.

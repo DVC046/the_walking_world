@@ -64,7 +64,8 @@ roughness and metalness, and for a glow slot its light and how dark it goes when
 flare) lights a glow slot; `dress(root)` gives a loaded glb's meshes the library's material named by their slot. The title's
 diorama draws in it too.
 
-`sky.ts` (no three) and `Atmosphere.tsx`: the light and air of a map: `dusk` (the Ashen Marches) and `gate` (darker, redder).
+`sky.ts` (no three) and `Atmosphere.tsx`: the light and air of a map, the one its data names (`MapDef.sky`, the play screen passes it;
+`&sky=<sky>` shows another in development): `amber` (the Causeway), `dusk` (the Ravine) and `gate` (darker, redder).
 One warm low sun (about 30° up, from the screen's left) whose shadow follows the point the camera looks at, the sky's cool
 hemisphere light in the shade, the haze as background and fog that starts 12 m beyond that point and is whole at 70 m, and
 ash motes (140) with embers (14) drifting in a box round it, two instanced draws. `field.ts` and `Showcase.tsx`: the
@@ -142,7 +143,9 @@ held by a test) low. The roles name the Ashen Marches' pieces (`MARCHES_KIT`) un
 piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch per piece, variant and slot
 (23 for the Marches), over a wide plain of ash; a module is some 58k triangles, so when the camera has moved 0.75 m each
 batch is refilled with only the pieces whose cell meets the view (the view's corners on the ground and at cliff height, then
-the frustum), tall ones 5 m beyond it for their shadows.
+the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx` draws the map's landmark (`MapDef.landmark`, through
+`Sample.look`) on every landmark anchor (`layLandmarks`: `WalkMap.landmarks`, turned a quarter so its length runs along the
+route), one batch per slot, never culled: only the fog takes it.
 
 ## The dev handle
 
