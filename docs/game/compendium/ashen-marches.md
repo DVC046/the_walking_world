@@ -1,0 +1,160 @@
+# Compendium · The Ashen Marches
+
+Style lines: [README](README.md#the-style-lines). The world is grey and rust; what matters glows: teal is ancient
+power, gold is something to find.
+
+## Resonance Fragment
+
+`resonance_fragment` · pickup · 0.25 u · slots: `glow_energy` · nodes: `root` · sockets: none · clips: `spin`
+
+- **Now:** a small teal octahedron, spinning and bobbing, a soft light.
+- **Redesign:** a shard of teal crystal with a spark inside, trailing motes as it drifts to the Wayfarer.
+- **Image prompt:** A small floating shard of glowing teal crystal with a spark of light inside on grey ash.
+- **3D prompt:** A stylized small elongated crystal shard 0.25 units long, faceted, origin at its centre. Under 600
+  triangles.
+
+## Ashstone
+
+`ashstone` · pickup · 0.35 u · slots: `stone_dark`, `glow_ancient` · nodes: `root` · sockets: none · clips: `spin`
+
+- **Now:** a dark faceted lump with an amber seam.
+- **Redesign:** a dense dark stone shot through with warm amber veins, warm to the touch, the colossus's own material.
+- **Image prompt:** A fist-sized dark stone with glowing amber veins lying in grey ash.
+- **3D prompt:** A stylized rough dark rock 0.35 units across with a separate inset mesh of thin veins, origin at its
+  base. Under 600 triangles.
+
+## Relic Parts
+
+`relic_parts` · pickup · 0.4 u · slots: `ancient_metal`, `gold` · nodes: `root` · sockets: none · clips: `spin`
+
+- **Now:** a cog and a short rod crossed, bronze and gold.
+- **Redesign:** pieces of ancient mechanism: a toothed gold wheel, a bronze rod with runes, a small lens frame.
+- **Image prompt:** A small bundle of ancient bronze and gold machine parts, a toothed wheel and a runed rod, on ash.
+- **3D prompt:** A stylized small cluster of a toothed wheel, a short runed rod and a ring, 0.4 units across, origin at
+  the base. Under 600 triangles.
+
+## Crystal Lens
+
+`crystal_lens` · pickup · 0.5 u · slots: `gold`, `glow_energy` · nodes: `root`, `lens` · sockets: none · clips: `spin`
+
+Carried in both hands to the colossus (a relic, 05-exploration.md).
+
+- **Now:** a gold ring holding a flat teal disc, a strong glow.
+- **Redesign:** a palm-sized lens of perfect teal crystal in a gold frame engraved with the colossus's outline.
+- **Image prompt:** A glowing teal crystal lens in an engraved gold frame resting on a stone workbench in a ruined workshop.
+- **3D prompt:** A stylized round gold frame 0.5 units across holding a separate thick faceted crystal disc, origin at
+  the centre. Under 600 triangles.
+
+## Forgotten Shrine
+
+`forgotten_shrine` · structure · 4 × 4 u, 4 u high · slots: `ruin`, `ruin_dark`, `gold`, `glow_discovery` · nodes: `root`, `altar`, `glow` · sockets: none · clips: `wake`, `spent`
+
+- **Now:** a square stone platform, two broken pillars, an altar block with a `glow_discovery` stone on top. `wake`: the
+  stone brightens as the Wayfarer comes near. `spent`: the glow fades to a dim ember.
+- **Redesign:** a small open shrine of the last people: worn steps, two broken columns carved with walking giants, an
+  altar holding a gold-rimmed bowl of light.
+- **Image prompt:** A small ruined open-air shrine on an ash plain, worn steps, two broken columns carved with giants,
+  a stone altar with a glowing gold bowl, isometric view.
+- **3D prompt:** A stylized small ruined shrine 4 units square: a stepped stone platform, two broken carved columns, a
+  central altar with a separate glowing bowl mesh. Origin at the platform's centre. Under 12,000 triangles.
+
+## Ancient Workshop
+
+`ancient_workshop` · structure · 6 × 5 u, 4 u high · slots: `ruin`, `ancient_metal`, `gold`, `glow_ancient` · nodes: `root`, `door`, `glow` · sockets: none · clips: `open`, `spent`
+
+Also the hidden workshop's model (the hidden one is found off the map's route).
+
+- **Now:** a half-buried stone room with a broken roof, a bronze wheel on its wall, a `glow_ancient` lamp in the doorway.
+  `open`: the door slides.
+- **Redesign:** a workshop of the Keepers sunk into the ash: a stone arch with a bronze door, gears and lenses on a
+  long bench under a collapsed roof, cold teal lamps still burning.
+- **Image prompt:** A half-buried ancient stone workshop with a collapsed roof, a bronze door in a stone arch, gears and
+  lenses on a bench, cold teal lamps glowing, isometric view, ash wasteland.
+- **3D prompt:** A stylized half-buried stone building 6 by 5 units, a collapsed roof, an arched doorway with a separate
+  sliding bronze door, a large bronze wheel on the outer wall, a lamp mesh by the door. Origin at the floor's centre.
+  Under 12,000 triangles.
+
+## Hidden Settlement
+
+`hidden_settlement` · structure · 8 × 8 u, 3 u high · slots: `ruin`, `cloth`, `dead_wood`, `glow_discovery` · nodes: `root`, `fire` · sockets: none · clips: `wake`
+
+- **Now:** three small huts of boxes and cloth roofs round a ring of stones with a `glow_discovery` fire. `wake`: the fire
+  rises.
+- **Redesign:** the last camp of survivors in a ruin: patched cloth awnings, a cold firepit, wind chimes, drawings of
+  the colossus on the walls. Empty, but someone was here.
+- **Image prompt:** An abandoned survivors' camp in a stone ruin, patched cloth awnings, a firepit, wind chimes, chalk
+  drawings of a walking giant on the walls, isometric view, ash wasteland.
+- **3D prompt:** A stylized small camp 8 units square: three low huts of stone and wood with cloth roofs, a ring of
+  stones with a separate fire mesh in the middle, a few crates. Origin at the centre. Under 12,000 triangles.
+
+## Ash ground
+
+`ash_ground` · terrain · 1 × 1 u tile · slots: `ash`, `dry_grass` · nodes: `root` · sockets: none · clips: none
+
+- **Now:** a flat tile with slight vertex noise and a few `dry_grass` tufts on one in five tiles.
+- **Redesign:** soft grey ash with footprints, cinders and a few blades of pale grass.
+- **Image prompt:** A top-down tileable texture of soft grey ash with cinders and sparse pale grass.
+- **3D prompt:** A flat stylized ground tile 1 by 1 unit with gentle bumps and a few grass tufts. Under 1,500 triangles.
+
+## Ancient road
+
+`stone_path` · terrain · 1 × 1 u tile · slots: `road`, `ash` · nodes: `root` · sockets: none · clips: none
+
+- **Now:** a tile of four cracked slabs with ash between them.
+- **Redesign:** wide worn paving of the old pilgrim road, slabs tilted and cracked, ash drifted in the joints.
+- **Image prompt:** A top-down tileable texture of an ancient cracked stone road half buried in grey ash.
+- **3D prompt:** A stylized ground tile 1 by 1 unit of four worn cracked paving slabs, slightly uneven. Under 1,500
+  triangles.
+
+## Cliff
+
+`cliff` · terrain · 1 × 1 u, 3 u high · slots: `cliff`, `ash` · nodes: `root` · sockets: none · clips: none
+
+- **Now:** a faceted block with a jagged top edge and an ash cap.
+- **Redesign:** layered dark rock with ash on its ledges, cracks glowing nothing: the world here is dead.
+- **Image prompt:** A layered dark rock cliff face with grey ash on the ledges, isometric view.
+- **3D prompt:** A stylized cliff block 1 by 1 by 3 units with layered rock strata, a jagged top, tileable sides. Under
+  1,500 triangles.
+
+## Ruined wall
+
+`ruin_wall` · prop · 2 × 0.6 u, 2 u high · slots: `ruin`, `ruin_dark` · nodes: `root` · sockets: none · clips: none
+
+- **Now:** a broken stone wall of two blocks, one leaning.
+- **Redesign:** a fragment of a city wall with a carved band of walking figures.
+- **Image prompt:** A broken fragment of an ancient stone wall with a carved frieze of walking giants, on ash.
+- **3D prompt:** A stylized broken stone wall 2 units long and 2 high, jagged top, a carved band. Under 1,500 triangles.
+
+## Dead tree
+
+`dead_tree` · prop · 1 × 1 u, 4 u high · slots: `dead_wood` · nodes: `root` · sockets: none · clips: none
+
+- **Now:** a bent trunk with three bare branches.
+- **Redesign:** a grey, twisted dead tree, its bark split, one small green bud hidden on a branch.
+- **Image prompt:** A twisted dead grey tree on an ash plain with one tiny green bud, isometric view.
+- **3D prompt:** A stylized twisted bare tree 4 units high with three branches. Under 1,500 triangles.
+
+## Fallen rocks
+
+`fallen_rocks` · prop · 6 × 3 u, 2.5 u high · slots: `cliff`, `ash` · nodes: `root`, `piece_1`, `piece_2`, `piece_3` · sockets: none · clips: `break`
+
+The siege's obstacle (10-journey.md#the-siege).
+
+- **Now:** three big faceted boulders; `break`: they crack and fall apart in three stages.
+- **Redesign:** a rockfall across the road, cracked slabs and boulders, ash sliding off.
+- **Image prompt:** A rockfall of huge cracked boulders blocking an ancient road in a ravine, isometric view.
+- **3D prompt:** A stylized pile of three large separate boulders 6 units wide and 2.5 high. Under 1,500 triangles.
+
+## The Black Gate
+
+`black_gate` · structure · 16 × 4 u, 14 u high · slots: `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` · nodes: `root`, `door_l`, `door_r` · sockets: none · clips: `open`
+
+The end of the Ashen Marches (02-story.md).
+
+- **Now:** two tall dark towers and a gate of two slabs with violet cracks; `open`: the slabs part and teal light shows.
+- **Redesign:** a vast gate of black stone and corroded bronze, older than the Hollow, sealed with violet corruption,
+  carvings of the colossus walking through it.
+- **Image prompt:** A vast gate of black stone and corroded bronze between two towers in a ravine, violet corruption in
+  the cracks, carvings of a walking giant, a stone colossus approaching, isometric view, red sky.
+- **3D prompt:** A stylized huge gate 16 units wide and 14 high: two towers and two separate door slabs, carved reliefs,
+  cracks. Origin at the centre of the threshold. Under 12,000 triangles.

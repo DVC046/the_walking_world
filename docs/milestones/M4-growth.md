@@ -1,0 +1,143 @@
+# M4 · Growth (mvp)
+
+**Goal:** a reason to come back. Fragments fill the Resonator and offer boons; materials develop the colossus, and
+the upgrades show on its body; the Crystal Turret from the hidden workshop's lens; the Resonance Pulse lifts the
+fallen; the Living Archive, the awakening, one memory and the Black Gate's ending.
+
+### M4.G0 · Re-read the plan after the first expedition
+- lane: G · size: S · needs: M3.A6, M3.B2, M3.B3, M3.C1, M3.C2, M3.C3, M3.D1, M3.D2
+- touches: docs/milestones/**, docs/game/**
+- read: docs/roadmap.md · docs/project/playtest.md
+- do: Run the machine half of M3.G1 (`pnpm check`, `pnpm e2e --all`), then go through these cards with what it and any
+  verdict of the director so far taught. Correct numbers and scope, split what grew, add read sets for the systems
+  docs that now exist. A verdict still awaited holds nothing back (collaboration.md#gates).
+- done when: The docs tests pass and every lane has a free card.
+
+## Lane A
+
+### M4.A1 · Fragments, the Resonator and the boon offer
+- lane: A · size: M · needs: M4.G0
+- touches: packages/game-core/src/boons/offer.ts, packages/game-core/src/boons/offer.test.ts,
+  packages/shared/src/rules/offer.ts
+- read: docs/game/09-progression.md#boons · docs/adr/0022-controlled-randomness-the-boon-offer.md
+- do: Fragments fill the Resonator (10, then +6 each time); a full bar pauses the steps and offers three boons by the
+  controlled rules (rarity weights, no two of a tag, one per target when both have any, ranks before new boons when the
+  build is small, structure boons only when one stands); the choice is a frame; a shrine offers one.
+- done when: Property tests over 10,000 offers hold every rule; a log with choices replays to the same hash.
+
+### M4.A2 · Boons change the Wayfarer and the colossus
+- lane: A · size: M · needs: M4.A1
+- touches: packages/game-core/src/boons/effects.ts, packages/game-core/src/stats.ts
+- read: docs/game/09-progression.md#boons · docs/adr/0013-effects-behaviours-and-attacks-by-primitive.md
+- do: Every effect primitive folded into derived stats when a boon is taken (a later rank replaces the earlier):
+  `wayfarer_stat`, `colossus_stat`, `skill_mod`, `support_mod`, `dash_trail` (a burning line), `structure`. No boon
+  id in code.
+- done when: A test per primitive; every boon in the data changes what its text says (a table test); equal hashes.
+
+### M4.A3 · Colossus development and the Crystal Turret
+- lane: A · size: M · needs: M4.G0
+- touches: packages/shared/src/rules/upgrades.ts, packages/game-core/src/colossus/structures/**
+- read: docs/game/09-progression.md#colossus-development · docs/game/04-colossus.md#structures
+- do: A shared rule: can an upgrade be bought (rank order, materials, a relic). Upgrades applied at the world's start
+  from the profile. The turret structure on its socket: range, a target rule (the nearest Hollow attacking the
+  colossus), its shot; a broken back silences it.
+- done when: Tests for the rule's every refusal, a turret's targeting and fire rate, the back's effect; equal hashes.
+
+### M4.A4 · The Resonance Pulse and being lifted
+- lane: A · size: S · needs: M4.G0
+- touches: packages/game-core/src/colossus/supports/pulse.ts, packages/game-core/src/colossus/supports/pulse.test.ts
+- read: docs/game/04-colossus.md#supports · docs/game/03-wayfarer.md#falling
+- do: The pulse when the Wayfarer's health falls below its share: wind-up, damage and knockback round the colossus,
+  healing the Wayfarer within its radius; lifting a fallen Wayfarer costs core energy (40) and happens beside it.
+- done when: Tests: the pulse's trigger, energy and cooldown; lifting fails without energy and the journey ends.
+
+### M4.A5 · The Living Archive and the memory
+- lane: A · size: S · needs: M4.G0
+- touches: packages/shared/src/rules/archive.ts, packages/shared/src/rules/archive.test.ts
+- read: docs/game/09-progression.md#the-living-archive · docs/game/02-story.md#memories
+- do: A shared rule from a map's summary to new Archive entries (creatures on first defeat, sites on first discovery,
+  resources, bosses, the colossus's changes) and the memory's trigger (the hidden workshop's lens delivered); the map
+  summary gains what it needs.
+- done when: Tests: entries only once, the memory once, nothing from a replayed summary twice.
+
+## Lane B
+
+### M4.B1 · The attachments, simple
+- lane: B · size: M · needs: M4.G0
+- touches: assets/attachment/**
+- read: docs/game/compendium/colossus.md#stone-knuckles · docs/game/compendium/colossus.md#quake-fists ·
+  docs/game/compendium/colossus.md#crystal-turret
+- do: `stone_knuckles`, `quake_fists`, `crystal_turret` as the "Now" of their entries, fitting their sockets on
+  `last_pilgrim`.
+- done when: The asset tests pass; a sheet of the colossus with each attachment shows the change from the game's angle.
+
+### M4.B2 · Icons for boons, upgrades and the Archive
+- lane: B · size: S · needs: M4.G0
+- touches: apps/client/src/ui/kit/icons.tsx, apps/client/src/ui/kit/icons.test.ts
+- read: docs/game/compendium/ui-and-audio.md#icons · docs/systems/client.md#the-kit
+- do: Missing icons for every boon, upgrade, zone, Archive section and the memory, in the kit's line style; the test
+  covers upgrades and Archive sections too.
+- done when: The gallery shows all icons at 24 and 48 px; the test passes.
+
+## Lane C
+
+### M4.C1 · The boon choice
+- lane: C · size: M · needs: M4.A1
+- touches: apps/client/src/ui/screens/BoonChoice.tsx, apps/client/src/game/session.ts
+- read: docs/game/13-ui-ux.md#the-boon-choice · docs/systems/client.md#the-kit
+- do: The pause with three `BoonCard`s rising; select then confirm (tap twice, Choose, keys 1–3 and Enter); the chosen
+  card flies to its target; the Resonator bar on the HUD glows when full.
+- done when: e2e chooses a boon on every screen by touch, mouse and keys; screenshots; `?lang=qps` fits.
+
+### M4.C2 · The sanctuary
+- lane: C · size: M · needs: M4.A3, M4.B1, M3.C1
+- touches: apps/client/src/ui/screens/Sanctuary.tsx, apps/client/src/rendering/sanctuary/**
+- read: docs/game/13-ui-ux.md#the-sanctuary · docs/game/09-progression.md#colossus-development
+- do: Between maps and from the title: the colossus at rest from the side; zone hotspots (arms, back; others locked);
+  an upgrade's cost, effect and Buy; the attachment appears on the model at once.
+- done when: e2e buys Stone Knuckles and sees it on the model; all four layouts; screenshots.
+
+### M4.C3 · The Living Archive
+- lane: C · size: M · needs: M4.A5, M4.B2
+- touches: apps/client/src/ui/screens/Archive.tsx
+- read: docs/game/09-progression.md#the-living-archive · docs/game/13-ui-ux.md#screens
+- do: Sections (colossus, creatures, sites, resources, memories); entries with a model view or icon and their text;
+  unknown ones as silhouettes with a hint; a memory replays from here.
+- done when: e2e opens every section on every screen; screenshots.
+
+### M4.C4 · The awakening, the memory and the ending
+- lane: C · size: M · needs: M4.A5, M3.C2
+- touches: apps/client/src/ui/screens/Memory.tsx, apps/client/src/ui/screens/Awakening.tsx
+- read: docs/game/02-story.md#the-awakening-mvp · docs/game/02-story.md#memories ·
+  docs/game/compendium/ui-and-audio.md#memory-stills
+- do: The awakening on the first launch (short, skippable); the memory scene (three stills, words, the theme hook);
+  the Black Gate's ending after the Maw.
+- done when: e2e sees the awakening once, the memory after the lens, the ending after the boss; all skippable.
+
+## Lane D
+
+### M4.D1 · The profile grows
+- lane: D · size: M · needs: M4.A3, M4.A5
+- touches: packages/host/src/**, packages/shared/src/schemas/profile.ts
+- read: docs/systems/host.md · docs/adr/0023-a-versioned-profile-behind-the-host-seam.md
+- do: Profile v2: materials, upgrades bought, the Archive, memories seen, the lens found; `finishMap` applies the
+  shared rules; `buyUpgrade`; `exportProfile` and `importProfile` with problems reported; the migration from v1.
+- done when: Tests for each op, the migration, an import of a bad file; materials survive a failed journey.
+
+### M4.D2 · The journey hub and resume
+- lane: D · size: S · needs: M4.D1, M3.D1
+- touches: apps/client/src/ui/screens/Journeys.tsx, apps/client/src/app/flow.ts
+- read: docs/game/10-journey.md#sessions · docs/game/13-ui-ux.md#screens
+- do: The hub: the expedition, quick journeys for the maps reached, Continue a saved journey; the title's buttons lead
+  here.
+- done when: e2e starts each kind and resumes a saved one on every screen.
+
+## Gate
+
+### M4.G1 · Gate: a reason to come back
+- lane: G · size: S · needs: M4.A2, M4.A4, M4.C1, M4.C2, M4.C3, M4.C4, M4.D2
+- touches: docs/project/**, docs/milestones/**
+- read: docs/game/16-design-guidance.md#what-we-measure · docs/project/playtest.md
+- do: Play two expeditions in a row on a phone: is the second different, does an upgrade feel earned, does the
+  colossus feel like a character? Correct M5's cards.
+- done when: Players want a third, or the cards that get there are written.

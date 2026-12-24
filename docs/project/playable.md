@@ -1,0 +1,13 @@
+# What plays
+
+What a person can do in the running game today, and how to get there. Update it whenever that changes (a new Hollow,
+boon, site, upgrade, screen or dev parameter).
+
+`pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
+diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
+pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** and the **Living
+Archive** are closed (M1.C4, M4.C3). **Settings** sets the language. `/?gallery` shows the kit (buttons, chips,
+meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
+renderer.
+
+The reference phone for budgets is not chosen yet (M0.G1 names it).
