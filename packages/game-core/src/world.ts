@@ -46,8 +46,9 @@ export interface Content {
 }
 
 /**
- * What the simulation needs of a map, in world units (a cell is 1 m; x east, z north). Worldgen's map
- * (card M0.A2) fits it; until then tests write one by hand. Cards add the fields their systems read.
+ * What the simulation needs of a map, in world units (a cell is 1 m; x east, z north). Worldgen's `WalkMap`
+ * fits it as it is (walkmap.test.ts); tests may still write one by hand. Cards add the fields their systems read
+ * (the cells, the spawn spots, the sites: all on the `WalkMap` already).
  */
 export interface SimMap {
   readonly id: string;
