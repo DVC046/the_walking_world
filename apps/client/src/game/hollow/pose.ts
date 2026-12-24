@@ -3,7 +3,7 @@
 // `<attack>` at the strike, `hurt`, `die`. The simulation publishes the state; a clip of normalized length is
 // stretched over it: the wind over exactly the warning, so the pose and the ground marking end together. No three
 // here and no content id: the attack's kind is the data's, carried on the attack under way.
-import type { AttackState } from '@ww/game-core';
+import { type AttackState, planAttack } from '@ww/game-core';
 import type { Attack, Enemy } from '@ww/shared/schemas';
 
 /** The ways of moving a Hollow's model may have, in the order one is chosen. */
@@ -37,6 +37,17 @@ export function kindClips(def: Enemy, names: readonly string[]): KindClips {
   for (const attack of def.attacks) {
     const wind = at(`${attack.kind}_wind`);
     if (wind >= 0) attacks[attack.kind] = { wind, strike: at(attack.kind) };
+  }
+  // A kind without its own wind borrows one that shows the same shape (a Ravager's bite winds up like its charge),
+  // and strikes with its own clip where the model has one.
+  const shape = (attack: Attack) => planAttack(attack, 0, 0, 0, 1).shape.kind;
+  for (const attack of def.attacks) {
+    if (attacks[attack.kind]) continue;
+    const like = def.attacks.find((other) => attacks[other.kind] && shape(other) === shape(attack));
+    const borrowed = like && attacks[like.kind];
+    if (!borrowed) continue;
+    const strike = at(attack.kind);
+    attacks[attack.kind] = { wind: borrowed.wind, strike: strike >= 0 ? strike : borrowed.strike };
   }
   return { move, hurt: at('hurt'), die: at('die'), attacks };
 }

@@ -30,6 +30,16 @@ describe('the clip a Hollow plays', () => {
     expect(kindClips(hollowling, ['crawl']).attacks).toEqual({});
   });
 
+  it("winds a Ravager's charge with its own clips, and its bite like the charge (the same line) with its own strike", () => {
+    const ravager = ENEMIES_BY_ID.ravager;
+    if (!ravager) throw new Error('no ravager in the content');
+    // The model's clips (docs/game/compendium/hollow.md#ravager).
+    const clips = kindClips(ravager, ['run', 'charge_wind', 'charge', 'bite', 'climb', 'hurt', 'die']);
+    expect(clips.move).toBe(0);
+    expect(clips.attacks.charge).toEqual({ wind: 1, strike: 2 });
+    expect(clips.attacks.bite).toEqual({ wind: 1, strike: 3 });
+  });
+
   it('winds up over exactly the warning, as the ground marking fills, then strikes and moves again', () => {
     if (!hollowling) throw new Error('no hollowling in the content');
     const clips = kindClips(hollowling, NAMES);
