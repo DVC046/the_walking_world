@@ -13,6 +13,8 @@
     "dev": "pnpm gen && pnpm -F @ww/client dev",
     "build": "pnpm gen && turbo run build --output-logs=errors-only",
     "gen": "pnpm -F @ww/validation gen",
+    "assets": "pnpm -F @ww/pipeline assets",
+    "asset": "pnpm -F @ww/pipeline asset",
     "typecheck": "tsc -b",
     "lint": "biome check .",
     "fix": "biome check --write .",

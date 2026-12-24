@@ -1,0 +1,98 @@
+// The pipeline's commands (docs/systems/assets.md#the-pipeline):
+//   pnpm assets [--force]                                   every asset to .build/assets and manifest.json
+//   pnpm asset <id> [--view <name>] [--baseline] [--diff]   one review sheet in .build/sheets
+// Ported from underkeep's pipeline.
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { type Asset, buildAsset, toGlb } from '@ww/assetkit';
+import { buildAssets } from './build';
+import { discoverAssets, loadAsset } from './discover';
+import { decodePng, diffImages, encodePng, type Image } from './image';
+import { loadSheetLooks } from './looks';
+import { pipelinePaths, REPO } from './paths';
+import { VIEWS, type ViewName } from './raster';
+import { drawSheet } from './sheet';
+import { renderView } from './view';
+
+const paths = pipelinePaths();
+const show = (file: string) => relative(REPO, file).replaceAll('\\', '/');
+const VIEW_NAMES = [...Object.keys(VIEWS), 'wire'];
+
+function fail(message: string): never {
+  console.error(`✖ ${message}`);
+  process.exit(1);
+}
+
+async function assets(args: string[]) {
+  const started = performance.now();
+  const report = await buildAssets(paths, { force: args.includes('--force') });
+  const ms = Math.round(performance.now() - started);
+  for (const { id, error } of report.failed) console.error(`✖ ${id}: ${error}`);
+  const counts = `${report.built.length} built, ${report.skipped.length} unchanged, ${report.removed.length} removed`;
+  const line = `assets: ${counts} → ${show(paths.out)} (${ms} ms)`;
+  if (report.failed.length) fail(`${line}; ${report.failed.length} failed`);
+  console.log(`✔ ${line}`);
+}
+
+/** A spec by id; the kit's own sample answers to `kit_sample`, so the pipeline can be tried before any asset exists. */
+async function findAsset(id: string): Promise<Asset> {
+  const source = discoverAssets(paths.assets).sources.find((s) => s.id === id);
+  if (source) return loadAsset(source);
+  if (id === 'kit_sample') {
+    const file = pathToFileURL(join(REPO, 'tools', 'assetkit', 'src', 'sample.ts')).href;
+    return ((await import(file)) as { sample: Asset }).sample;
+  }
+  return fail(`no asset '${id}' under ${show(paths.assets)}/<category>/${id}/asset.ts`);
+}
+
+async function sheet(args: string[]) {
+  const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--view');
+  if (!id) fail('which asset? pnpm asset <id> [--view game|front|side|top|wire] [--baseline] [--diff]');
+  const viewAt = args.indexOf('--view');
+  const view = viewAt >= 0 ? args[viewAt + 1] : undefined;
+  if (viewAt >= 0 && !VIEW_NAMES.includes(view ?? '')) fail(`--view takes one of ${VIEW_NAMES.join(', ')}`);
+
+  const built = buildAsset(await findAsset(id), { strict: false });
+  const looks = await loadSheetLooks();
+  let img: Image;
+  if (view) {
+    const spec = view === 'wire' ? VIEWS.game : VIEWS[view as ViewName];
+    img = renderView(built, spec, 960, looks, view === 'wire' ? 'wire' : 'solid');
+  } else {
+    const bytes = await toGlb(built);
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+    img = drawSheet({ built, glb: { bytes: bytes.length, hash } }, looks);
+  }
+
+  const name = view ? `${id}.${view}` : id;
+  mkdirSync(paths.sheets, { recursive: true });
+  const file = join(paths.sheets, `${name}.png`);
+  writeFileSync(file, encodePng(img));
+  console.log(`✔ sheet → ${show(file)}`);
+  for (const problem of built.problems) console.log(`  ! ${problem}`);
+
+  const baseline = join(paths.baselines, `${name}.png`);
+  if (args.includes('--diff')) {
+    if (!existsSync(baseline))
+      fail(`no baseline yet: pnpm asset ${id}${view ? ` --view ${view}` : ''} --baseline`);
+    const { changed, image } = diffImages(img, decodePng(readFileSync(baseline)), looks.ui.problem);
+    const out = join(paths.sheets, `${name}.diff.png`);
+    writeFileSync(out, encodePng(image));
+    const share = ((100 * changed) / (img.width * img.height)).toFixed(2);
+    console.log(
+      `${changed ? '≠' : '='} ${changed} pixels differ from the baseline (${share}%) → ${show(out)}`,
+    );
+  }
+  if (args.includes('--baseline')) {
+    mkdirSync(paths.baselines, { recursive: true });
+    copyFileSync(file, baseline);
+    console.log(`✔ baseline → ${show(baseline)}`);
+  }
+}
+
+const [command, ...args] = process.argv.slice(2);
+if (command === 'assets') await assets(args);
+else if (command === 'asset') await sheet(args);
+else fail('pnpm assets [--force] · pnpm asset <id> [--view <name>] [--baseline] [--diff]');

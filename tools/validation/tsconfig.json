@@ -17,6 +17,12 @@
     },
     {
       "path": "../work"
+    },
+    {
+      "path": "../assetkit"
+    },
+    {
+      "path": "../pipeline"
     }
   ]
 }

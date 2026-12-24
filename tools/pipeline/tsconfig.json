@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "../../.tsbuild/pipeline",
+    "tsBuildInfoFile": "../../.tsbuild/pipeline.tsbuildinfo",
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../assetkit"
+    }
+  ]
+}

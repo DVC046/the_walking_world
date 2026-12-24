@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+import { assetsPlugin } from '../../tools/pipeline/src/vite.ts';
 
 // Ports follow DEV_SLOT so parallel clones on one machine never collide (docs/project/collaboration.md).
 export default defineConfig(({ command, mode }) => {
@@ -19,7 +20,8 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     envDir: root,
-    plugins: [react()],
+    // The models: built by tools/pipeline, served at /models/ and copied into the build (docs/systems/assets.md).
+    plugins: [react(), assetsPlugin({ root })],
     define: { __APP_VERSION__: JSON.stringify(version) },
     server: {
       port: clientPort,

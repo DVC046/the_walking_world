@@ -33,6 +33,12 @@
     },
     {
       "path": "tools/assetkit"
+    },
+    {
+      "path": "tools/pipeline"
+    },
+    {
+      "path": "assets"
     }
   ]
 }
