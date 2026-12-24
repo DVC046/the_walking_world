@@ -74,3 +74,6 @@ snapshot (`__snapshots__/worldgen.test.ts.snap`).
 every end module, one and two deep; the sample (no problems, the route on open ground, sites, spots, the snapshot, the
 same map whatever the modules' order); every map in the data (available ones without problems); a mismatched door, a
 broken route, a route over a cliff, feet on a ruin, a walled-in site, a missing role, a site beside a closed slot.
+`seeds.test.ts` (M2.B3): every map whose roles all have modules, from 100 seeded choices of its modules (any module of
+a role, mirrored by a coin, sites on either side with any canyons and end), assembles with no problem; every role it
+uses has two modules or more. The choice there stands in for the seeded `assembleMap` until M2.A6 replaces it.

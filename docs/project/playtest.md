@@ -125,3 +125,6 @@ For people to check: marked `CHECK`.
   the colossus's feet, the Mark falls on them and `support_fired` follows; the run with its `spawn` cheat replays in Node
   to the browser's hash on every project. `fight-shapes`: the Wayfarer's circle drawn teal (the group already crushed by
   then). A production build holds no panel code (`dev-spawn`, `playWithCheats` absent from `dist`).
+- 2026-12-24 M2.B3: `assets/module.test.ts` draws `.build/sheets/ravine.png`: the ravine's sample (start_b, road_c,
+  narrows_a, obstacle_a, arena_b) reads as a narrow road walled by cliffs (open on 57 % of its ground against the
+  causeway's 67 %); the eight new modules close. 100 seeded choices of the Causeway and the Ravine assemble clean.

@@ -68,6 +68,7 @@ and a relic carried home.
 - do: `assembleMap` picks a module per slot by `rng.fork('module:<slot>')` among the region's modules of the role; side
   modules east or west with sites placed by role; mirroring where the module allows; the checks (reachability, the
   route clear, sites reachable, the start safe) on every map; a failed seed is retried with the next fork, reported.
+  `seeds.test.ts` (M2.B3) emulates the seeded choice: switch it to `assembleMap` with a seed and expect no retry.
 - done when: 1,000 seeds of each map pass the checks in a slow test; the same seed gives the same map; a printed map
   of three seeds is in a snapshot.
 

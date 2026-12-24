@@ -77,5 +77,6 @@ put spawn spots near its outer edges (two or more), and check it with `pnpm cont
 camera's angle: cliffs on the far sides, nothing tall on the camera's side of the road (11-art-direction.md#camera): the
 camera looks from the south-west, so trees (4 m) stand east of the road and the west keeps low walls and pillars. Lanes
 read at a glance: dressing stays at least a cell off the road, so the colossus's feet and the route stay clear, and
-each module keeps an open patch of ash some 6 m across for a group and a few walls, pillars or trees to fight round. A
-road role has two modules or more, so a map does not repeat itself (`assets/module.test.ts` draws them all).
+each module keeps an open patch of ash some 6 m across for a group and a few walls, pillars or trees to fight round. Every
+role a map uses has two modules or more, so a map does not repeat itself (`packages/worldgen/src/seeds.test.ts`;
+`assets/module.test.ts` draws them).
