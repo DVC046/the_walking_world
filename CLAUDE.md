@@ -78,7 +78,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm -F <pkg> exec vitest run <file>` | iterate on one test file (from PowerShell on Windows) |
 | `pnpm gen` · `pnpm content:validate` · `pnpm i18n:report` · `pnpm fix` | regenerate · content · texts · Biome --write |
 | `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2); `screenshots/` |
-| `pnpm assets` · `pnpm asset <id>` | build assets · one review sheet (from M0.B2) |
+| `pnpm assets` · `pnpm asset <id>` | every asset to `.build/assets` + manifest · one review sheet (`--diff`) |
 
 ## Where things live
 
@@ -86,7 +86,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
   `packages/game-data` data, locales · `packages/worldgen` modules → a map · `packages/game-core` the
   simulation · `packages/host` the host seam and the profile.
 - `apps/client` (docs/systems/client.md): shell, kit, rendering, input, session, screens.
-- `tools/assetkit`, `assets/` models from code · `tools/validation` gen, validation, repo tests
+- `tools/assetkit`, `tools/pipeline`, `assets/` models from code · `tools/validation` gen, validation, repo tests
   (docs/systems/tooling.md) · `tools/work` the board · `tools/scripts` sync, quick, quiet, hooks.
 - `e2e/` (docs/systems/testing.md) · `.github/workflows/` CI (run by hand until the MVP gate).
 - Docs: `docs/README.md` maps them. Cards: `docs/milestones/`. Lanes: `docs/lanes/`. Design:

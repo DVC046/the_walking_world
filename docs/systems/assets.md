@@ -2,8 +2,8 @@
 
 `tools/assetkit`: simple low-poly models from code on a lasting contract (ADR 0005). The plan is in
 docs/architecture/technical-design.md#assets; this page is what the code does now. The kit is isomorphic and headless
-(no `fs`, no DOM, no three): I/O, sheets and the manifest belong to `tools/pipeline` (M0.B2). Ported from underkeep's
-kit (M0.B1).
+(no `fs`, no DOM, no three): I/O, sheets and the manifest belong to `tools/pipeline`. Both are ported from underkeep's
+(M0.B1, M0.B2).
 
 ## The kernel
 
@@ -22,7 +22,7 @@ kit (M0.B1).
 
 ## The spec
 
-`defineAsset({ id, category, size, slots, nodes?, sockets?, detailed?, build })` (`spec.ts`):
+`defineAsset({ id, category, size, slots, nodes?, sockets?, clips?, motion?, variants?, detailed?, build })` (`spec.ts`):
 
 - `id` snake_case, never renamed once published; `category` one of `ASSET_CATEGORIES`.
 - `size` [width x, height y, depth z] in metres: the box the model fills, centred on the origin, its bottom on the
@@ -30,8 +30,12 @@ kit (M0.B1).
 - `slots` from `MATERIAL_SLOTS`, every one used and no other: a model names a slot, never a colour.
 - `nodes`: moving parts, name → pivot. `sockets`: named points the game attaches to, name → point; a **colossus
   declares every one of `COLOSSUS_SOCKETS`** (ADR 0015). Directions and attachment fits: M0.B3.
+- `clips`, `motion`: below.
+- `variants` (1 to `MAX_VARIANTS` = 8): looks of one contract (a ground tile's). `build` runs once per variant with
+  `variant` set, each on its own stream (`asset/<id>`, then `asset/<id>#<n>`); every variant is checked as the first
+  and a problem says which. An asset with clips or motion has one look.
 - `detailed`: a rework, held to `REWORK_BUDGET` instead of `ASSET_BUDGET`.
-- `build({ m, rng })` adds parts: `m.part(poly, { slot, node? })`; `rng` is the asset's own stream `asset/<id>`.
+- `build({ m, rng, variant })` adds parts: `m.part(poly, { slot, node? })`; `rng` is the asset's own stream.
 
 A wrong spec throws `AssetSpecError` at once, every problem in one sentence each.
 
@@ -50,22 +54,87 @@ node (body first, then the nodes in the spec's order, each relative to its pivot
 `strict: false` returns the build with its `problems` instead (for a sheet of what is wrong). `assemble` is the same
 measuring and checking for meshes that come from elsewhere (a rework's import, later).
 
+## Clips and motion
+
+`clips.ts`, `motion.ts`. A **clip** is keyframes on the named nodes, of normalized length (t from 0 to 1; the client
+stretches it to the state the simulation publishes): each key sets a node's `rotate` ([yaw, pitch, roll], as the
+kernel's), `translate` (from its pivot) or `scale` and says how it gets there (`ease`: `step`, `linear`, `out-back`,
+`bounce`). glTF interpolates linearly, so the easings are **baked** into LINEAR keys; every clip keys every channel any
+clip moves, so each makes a whole pose. Clip names are the contract the Compendium's facts line writes; no category
+requires any. Refused: a key outside 0–1 or closer than `MIN_GAP` (0.01) to the one before, a key that sets nothing,
+an undeclared node, clips with no nodes.
+
+A **motion** is a node moving on its own for ever (`MOTION_KINDS`): `spin` (turns per period), `pulse` (grows by
+amount), `bob` (metres up and down), `slide` (out and back), `sway` (radians to each side, about x by default). The
+spec names the kind and its period (≤ 60 s); the glb carries it as a looping animation `motion/<node>`. A motion and a
+clip on the same node's channel are refused (they would fight).
+
 ## The glb
 
 `toGlb(built)` (`glb.ts`, gltf-transform) writes one scene whose root node is named by the id and carries the body's
 mesh; each node is a child at its pivot with its own mesh; each socket an **empty child** at its point. One primitive
 per slot, the material named by the slot and nothing else (the client owns the look); POSITION and NORMAL, no
 textures, no extensions. The root's extras carry `ww`: the `AssetInfo` (id, category, size, slots, nodes, sockets,
-stats). The bytes depend only on the spec: two builds are byte-identical, and `glb.test.ts` pins the sample's size
+stats, clips, motion, variants). Each clip is an animation by its name, each motion `motion/<node>`, LINEAR keys only.
+Each further variant is a **scene of its own**, `<id>#<n>`, laid out the same way. The bytes depend only on the spec: two builds are byte-identical, and `glb.test.ts` pins the sample's size
 and hash, so a change in the kit or in gltf-transform shows there. `readGlb(bytes)` reads a file back: what it says
-of itself and what it holds, measured.
+of itself and what it holds (the first scene, measured), its animations and its count of scenes.
 
 ## The sample
 
 `src/sample.ts`, `kit_sample`: a small reliquary using each feature once (three slots, a lid on its hinge, a gem
-node, a socket, a mirrored band, jitter from a named fork). Only the kit's tests build it; no content names it.
+node, a socket, a mirrored band, jitter from a named fork, three clips with the four easings, a pulse). The tests
+build it and `pnpm asset kit_sample` draws it; no content names it.
+
+## The pipeline
+
+`tools/pipeline` (Node, under tsx). Specs live in `assets/<category>/<id>/asset.ts` (the `@ww/assets` workspace
+package), one `defineAsset(...)` each, its id the folder's name, its category the parent's; `assets/lib/` holds
+helpers several specs share. A folder that breaks the layout is reported, not skipped silently.
+
+- **`pnpm assets [--force]`** builds every spec to `.build/assets/<id>.<hash>.glb` (the first 10 hex digits of the
+  bytes' SHA-256) and writes `manifest.json`. An asset whose sources are unchanged (its folder, `assets/lib/`, the
+  kit, the pipeline, `packages/shared/src`, gltf-transform's version; cache in `.build/assets-cache.json`) is
+  skipped; a changed one gets a new file and the old is removed; one that fails keeps its last good build in the
+  manifest and says why. Nothing generated is committed.
+- **`pnpm asset <id> [--view game|front|side|top|wire] [--baseline] [--diff]`** draws a review sheet to
+  `.build/sheets/<id>.png`, even for a build that breaks its contract (`strict: false`): see below. `--baseline` keeps
+  it in `.baselines/assets/`, `--diff` writes the changed pixels (`<id>.diff.png`) and their count.
+
+## The manifest
+
+`manifest.ts`, browser-safe (`@ww/pipeline/manifest`): `{ version: 1, assets: { <id>: entry } }`, sorted by id. An
+entry: `file`, `hash`, `bytes`, `category`, `size`, `slots`, `nodes`, `sockets`, `clips`, `motion` (node →
+kind and period), `variants` (the glb's scenes), `triangles`. `parseManifest` checks a fetched one; `modelUrl(m,
+id)` throws on an unknown id (never a silent miss); `manifestUrl()` is `/models/manifest.json`.
+
+## In the client
+
+`assetsPlugin` (`vite.ts`, in `apps/client/vite.config.ts`): `pnpm dev` builds the assets at start and again when
+`assets/` or the kit changes (a child process under tsx), serves `.build/assets` at `/models/` (the manifest
+`no-cache`, the hashed glbs `immutable`; only plain names) and tells the page with the HMR event `ww:assets`.
+`vite build` builds them first and copies them into `dist/models/`. Loading models in the scene: M0.C3.
+
+## The sheet
+
+A software renderer (`raster.ts`: flat shading, a depth buffer, `dsin`/`dcos`), so a sheet is the same pixels every
+time and can be diffed. One sheet: the **game view** (yaw 45°, pitch 50°, fov 30°, ADR 0024) and the **front**, a
+**wireframe**, the **numbers** against the budget (triangles, slots, draws, size and fill, nodes, sockets, motion, clips,
+the glb's size and hash, every problem in the problem colour) with a 64 px thumbnail; then every **variant** at the
+game's angle; then every **clip** as six moments of 64 px in black and white (`states.ts`: a state is told by its
+outline and light, never by colour; glows rise over a `*_wind` clip and fade as it dies). The floor's tile grid, the
+declared size as a dashed box, sockets as crosses and pivots as squares are drawn over each view. The slot colours
+(`looks.ts`) are mixed from the scene palette (`rendering/palette.ts`) until the client's material library (M0.C1)
+exports its looks.
+
+## The table and the tests
+
+`pnpm gen` writes `docs/game/compendium/assets.md`: every spec as it builds now (triangles against the budget,
+slots, nodes, sockets, clips, motion, variants; a broken one gets its row with its problem count). `assets/assets.test.ts`
+holds every spec to its folder, budget and contract, to the same bytes twice, read back as built.
 
 ## Not yet
 
-Clips and declared motion (`MOTION_KINDS`), variants, the pipeline (`pnpm assets`, `pnpm asset <id>`, the manifest,
-sheets): M0.B2. Sockets with directions and attachments: M0.B3. Reworks from a 3D tool (`source/*.glb`): after the MVP.
+Sockets with directions and attachments: M0.B3. Card pictures (a model drawn for a boon or an Archive card) and
+scenes of several pieces placed together: when a card asks. Reworks from a 3D tool (`source/*.glb`, meshopt, KTX2):
+after the MVP.

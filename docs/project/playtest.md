@@ -25,3 +25,8 @@ For people to check: marked `CHECK`.
   gltf-transform to its own contract; wrong ids, categories, sizes, slots, nodes, sockets (a colossus lacking one of
   `COLOSSUS_SOCKETS`), budgets, floating and quarter-turned models refused with a sentence each. No model seen on screen
   yet (the sheet is M0.B2).
+- 2026-12-24 M0.B2: kit and pipeline tests (clips, motion with `sway`, variants; build, skip, rebuild, removal, sheets,
+  serving): two fixes on the way (a spec changed twice in one process was read from the module cache, now imported by
+  its source hash; the sheet's variant check sampled an empty pixel). `pnpm dev` with `kit_sample` as a spec: the
+  manifest and the glb served at `/models/` (200, `model/gltf-binary`), a touched spec rebuilt in 0.1 s; `vite build`
+  copied them to `dist/models/`. The `kit_sample` sheet looked at: views, numbers, the three clips in grey read apart.

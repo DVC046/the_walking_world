@@ -29,7 +29,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | `pnpm quiet <script> [args]` | Any script with its output in `.logs/<script>.log`: one line when green, the first failure (≤ 60 lines) when red |
 | `pnpm quick [files…]` | After a step: the changed files' Biome (written), `tsc -b`, the related Vitest tests per package, content and i18n when touched, the docs tests when a doc changed; one line, the log in `.logs/quick.log` |
 | `pnpm e2e <area>` | Playwright specs whose file name matches, on the upright phone; `--all` runs all five screens and WebGL 2 (`tools/scripts/e2e.mjs`, docs/systems/testing.md) |
-| `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md, from M0.B2) |
+| `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) |
 | `pnpm work …` · `pnpm sync` | The board (docs/project/collaboration.md) |
 
 `pnpm e2e` is not part of `check:fast`: it needs a browser and its own dev server.
@@ -39,8 +39,8 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 `tools/validation/src/generate.ts` lists them. Gitignored, written on install and by `pnpm gen`:
 `packages/game-data/src/generated/registry.ts` (typed, one array and one by-id map per kind),
 `generated/locales.ts` (the source catalog bundled, other locales as lazy loaders),
-`packages/game-data/schemas/*.json` (JSON Schemas for editors). Committed and checked fresh: `docs/adr/README.md`; the Compendium's generated asset part joins with
-`tools/pipeline` (M0.B2).
+`packages/game-data/schemas/*.json` (JSON Schemas for editors). Committed and checked fresh: `docs/adr/README.md` and the Compendium's `docs/game/compendium/assets.md` (every asset
+as it builds, through `tools/pipeline`).
 
 ## Content kinds
 
