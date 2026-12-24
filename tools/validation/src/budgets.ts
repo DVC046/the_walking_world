@@ -28,6 +28,7 @@ export const DOC_BUDGETS: DocBudget[] = [
   { path: 'docs/lanes', max: 4_000, why: 'a lane brief is in almost every read set' },
   { path: 'docs/architecture/technical-design.md', max: 26_000, why: 'read by section' },
   { path: 'docs/project', max: 14_000, why: 'process docs, read by section' },
+  { path: 'docs/project/archive', max: 40_000, why: 'a rotated log, read by grep, never whole' },
   { path: '.claude/skills', max: 7_000, why: 'a skill loads whole when invoked' },
 ];
 
