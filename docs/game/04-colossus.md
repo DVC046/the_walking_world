@@ -24,8 +24,8 @@ hind **legs**. Feet in the body's frame (x right, z front): hind left (−2.2, �
 
 ## Walking
 
-It follows the map's **route** (ADR 0016) at **1.2 m/s**, turning at 12°/s, with a lateral gait of four steps per stride
-(2.4 m a step). Each foot plants for most of the cycle; a **footfall** lands when it touches down: 25 damage and 2 m of
+It follows the map's **route** (ADR 0016) at **1.2 m/s**, turning at 12°/s (its bends rounded), with a lateral gait of four footfalls per stride
+(a stride is two steps of 2.4 m: a footfall every 1.2 m, a second). Each foot plants for most of the cycle; a **footfall** lands when it touches down: 25 damage and 2 m of
 knockback to the Hollow within 2.2 m, dust, a soft shake, a deep sound. The Wayfarer is never hurt by it, only pushed.
 
 - Beyond **45 m** from the Wayfarer it slows to half speed; it never stops in the open.

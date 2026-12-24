@@ -13,3 +13,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M0.A3: game-core tests: 16 × 5,000 steps of a restless player on random ruin fields and the test strip, radius
   0.2–1, speed 1–15: never inside a wall; diagonal slides at the right speed; a one-cell gap passes radius < 0.5 only;
   corner-to-corner pairs hold. All green first run; the golden hash re-pinned (`RULES_VERSION` 2). Drift is not slowing yet.
+- 2026-12-24 M0.A4: game-core tests: the Last Pilgrim walks the sample causeway (192.8 m, four rounded bends) in
+  ⌈length ÷ speed⌉ steps, within 1 m of the route, no foot on a blocked cell, footfalls in order a second apart; a restless
+  Wayfarer about its feet never enters a standing foot or a wall. All green first run; golden re-pinned (`RULES_VERSION` 3).
+  Not yet seen on screen (M0.C4).

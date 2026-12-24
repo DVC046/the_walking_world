@@ -20,7 +20,8 @@ It throws on content that is not there and on a map that cannot be walked (no si
 route outside the map): those are programming errors, not player states.
 
 State now: `step` (steps done), `input`, `wayfarer` (position, velocity, facing, health), `colossus` (position,
-heading, distance along the route, vitality, core energy), the boons and upgrades held, `events`, the named streams.
+heading, distance along its path, speed, arrived, feet, vitality, core energy; colossus.md), `colossusPath`, the boons and
+upgrades held, `ended` (the map has ended), `events`, the named streams.
 Angles are radians from north (+z) towards east (+x), from `datan2(dx, dz)`.
 
 **Randomness:** `stream(world, name)` gives a named `Stream`, seeded from `<seed>/<name>`: adding a stream never shifts
@@ -30,7 +31,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
-objective. `input`, `wayfarer` and `movement` run (below); each empty slot names the card that fills it. A card adds
+objective. `input`, `wayfarer`, `colossus` (colossus.md) and `movement` run (below); each empty slot names the card that fills it. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests, scripted players).
 
@@ -50,6 +51,8 @@ Circles on the cell grid (ADR 0014). The map's `cells` (a worldgen `FLOOR` per c
   wall it moves along it at its velocity's part along the wall. A piece still overlapping after four push-outs is
   refused and the body stops: it never ends a step inside a wall, never passes a gap narrower than its diameter,
   never crosses two cells touching corner to corner. `overlapsBlocked(grid, x, z, r)` is the test the property checks.
+  The colossus's standing feet are circles a body slides round as it does along walls (`moveBody`'s `circles`); a
+  foot that landed on the Wayfarer pushes it out first (`pushOut`; colossus.md#the-feet-as-obstacles).
 
 **Tests** (`move/collide.test.ts`, `wayfarer/steer.test.ts`): 16 runs of 5,000 steps of a restless player on random maps
 (a quarter ruin) and `TEST_MAP`, any radius 0.2–1, speed 1–15 and accel 1–60, never inside a wall and never faster than
@@ -92,12 +95,12 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 2
-(raised when the Wayfarer began to move, M0.A3). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 3
+(2 when the Wayfarer began to move, M0.A3; 3 when the colossus began to walk, M0.A4). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## Not yet
 
 The input log, `run` to the end state, golden runs as files, a browser-equals-Node check and the cost of a step:
-M0.A5. The colossus walking, and its body as a circle the Wayfarer slides round: M0.A4. Drift cells slowing bodies to
+M0.A5. Drift cells slowing bodies to
 70 %: M1.A4.
