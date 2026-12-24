@@ -1,0 +1,3 @@
+[lfs]
+	# Lock verification needs a separate LFS auth round and we never lock files: off for every clone.
+	locksverify = false
