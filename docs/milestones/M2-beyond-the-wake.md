@@ -22,7 +22,9 @@ and a relic carried home.
 - read: docs/game/05-exploration.md#the-wake · docs/game/05-exploration.md#distance-bands
 - do: The Wake from data: damage taken and regeneration inside it, the Mark's response steps in or out; the bands
   (wake, exploring, far, lost) from the distance to the colossus; the colossus waits beyond `far`; `wake_left` and
-  `wake_entered` events. Write `docs/systems/exploration.md`.
+  `wake_entered` events. Write `docs/systems/exploration.md`. From M1.D1 (`pnpm balance`): the random player, 85 % of
+  its time beyond the Wake, never meets the Hollow while the colossus, waiting for it, falls to them in every run;
+  decide what the Hollow do to a waiting colossus (systems/scripted.md#pnpm-balance).
 - done when: Tests at each band's edge; the colossus never waits while the Wayfarer is inside; equal hashes.
 
 ### M2.A2 · Sites and interaction

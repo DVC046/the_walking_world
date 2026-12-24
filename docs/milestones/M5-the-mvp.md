@@ -33,6 +33,9 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   lowest vitality, marks per minute, quiet share; costs so a first expedition buys Stone Knuckles. Record each change
   and why in docs/project/playtest.md. The combat constants still in code (`HIT_KNOCKBACK`, `SPIT_RADIUS`, `MAUL_RADIUS`,
   docs/systems/combat.md) move into the attack schema and data where balance needs them per attack (M1.A1).
+  From M1.D1 (systems/scripted.md#pnpm-balance): the careless player who leaves the legs to the Ravagers still completes
+  the causeway 94 % (least vitality 26 %, about 30 s later): decide what ignoring the legs should cost; the guardian marks
+  2.6 a minute over a whole map, quiet included (the aim: 3 in a fight).
 - done when: The guidance's aims are met by the scripted players over 200 seeds, and the golden runs are re-pinned.
 
 ## Lane B
