@@ -73,7 +73,8 @@ seeds. Pressure, then recovery, from start to end.
 - lane: A · size: M · needs: M3.A4b, M3.A3
 - touches: packages/worldgen/src/fairness.slow.test.ts, packages/game-core/src/fairness.slow.test.ts
 - read: docs/game/07-fairness.md · docs/systems/worldgen.md
-- do: Slow tests: 5,000 seeds of each map pass every map check; scripted runs over 500 seeds record no hit without a
+- do: Slow tests: 5,000 seeds of each map pass every map check, and the feet on the walked path (`buildPath`, bends
+  rounded: worldgen checks the segments' poses only, docs/systems/colossus.md#the-path) never stand on a blocked cell; scripted runs over 500 seeds record no hit without a
   seen warning, no spawn within 14 m, no Wayfarer stuck, no colossus blocked.
 - done when: Both pass; the time they take is in docs/systems/testing.md.
 

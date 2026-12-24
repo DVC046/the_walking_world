@@ -56,7 +56,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - touches: packages/game-core/src/colossus/combat/**, packages/game-core/src/colossus/supports/**
 - read: docs/game/04-colossus.md#statistics · docs/game/04-colossus.md#zones · docs/game/04-colossus.md#supports
 - do: Footfall damage and knockback; vitality, armour, recovery, core energy; zones taking hits and breaking with their
-  effect; stability and stagger. Supports as triggered state machines: Groundbreaker on the mark (energy, wind-up ≥ 45,
+  effect (broken legs scale the walk in `colossus/walk.ts`); stability and stagger (a stagger stops the walk). Supports as triggered state machines: Groundbreaker on the mark (energy, wind-up ≥ 45,
   response steps in or out of the Wake), Defensive Sweep when legs are attacked. Events `footfall`, `zone_hit`,
   `zone_broken`, `support_charged`, `support_fired`, `staggered`.
 - done when: Tests per support (trigger, energy, wind-up, area); a broken arm forbids the slam; stagger at the
@@ -69,7 +69,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - read: docs/game/08-enemies.md#the-mvps-hollow · docs/game/10-journey.md#a-maps-play ·
   docs/game/10-journey.md#ending-a-journey
 - do: The `charge` attack and the legs-first target rule; the Wayfarer falling and being lifted by core energy; the map
-  ends at the route's end (success) or when the colossus falls (failure): `map_ended`, a map summary. Tune the causeway
+  ends at the route's end (success: the walk already emits `map_ended` there, M0.A4; the objective takes it over) or
+  when the colossus falls (failure): a map summary. Tune the causeway
   encounter's phases to the GDD's rhythm (quiet, waves, a final push).
 - done when: A scripted run of the causeway ends in success with the Wayfarer staying in the Wake; a run that ignores
   the ravagers breaks the legs; equal hashes.
