@@ -5,6 +5,7 @@
 // the summary and emits `map_ended` (`ref` the outcome) once.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { wakeBand } from '../colossus/wake';
+import { fragmentsTaken, keptTaken } from '../pickups/state';
 import { emit, type World } from '../world';
 import type { MapFall } from './state';
 
@@ -26,6 +27,8 @@ function endMap(world: World, fell?: MapFall): void {
     lifted: o.lifted,
     zonesBroken: o.zonesBroken,
     vitality: Math.max(0, Math.round(c.vitality)),
+    fragments: fragmentsTaken(world.pickups),
+    materials: keptTaken(world.pickups),
   };
   emit(world, 'map_ended', c.x, c.z, { ref: o.summary.outcome });
 }

@@ -253,6 +253,8 @@ export const Colossus = z
       .object({
         radius: metres,
         damageTaken: multiplier,
+        /** The pickup radius inside it is the Wayfarer's × this (docs/game/03-wayfarer.md#numbers). */
+        pickup: multiplier,
         regen: z.number().min(0).max(20),
         /** Beyond `far` the colossus slows to `waitSpeed`; at a transition it waits. */
         far: metres,

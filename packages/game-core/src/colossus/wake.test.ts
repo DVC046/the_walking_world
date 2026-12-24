@@ -11,7 +11,16 @@ import { step } from '../step';
 import { createWorld, type World, type WorldOptions } from '../world';
 import { bandAt, isFar, REGEN_QUIET, runWake, vitalityFloor, wakeBand, wakeDamageTaken } from './wake';
 
-const WAKE = { radius: 14, damageTaken: 0.8, regen: 1, far: 45, waitSpeed: 0.5, lost: 70, holds: 0.25 };
+const WAKE = {
+  radius: 14,
+  damageTaken: 0.8,
+  pickup: 1.5,
+  regen: 1,
+  far: 45,
+  waitSpeed: 0.5,
+  lost: 70,
+  holds: 0.25,
+};
 const colossus = { ...TEST_COLOSSUS, wake: WAKE };
 const options = (wake = WAKE): WorldOptions => ({
   ...testOptions(),

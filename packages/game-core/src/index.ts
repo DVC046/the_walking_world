@@ -13,6 +13,7 @@ export * from './input';
 export * from './log';
 export * from './move';
 export * from './objective';
+export * from './pickups';
 export * from './run';
 export * from './scripted';
 export * from './sites';

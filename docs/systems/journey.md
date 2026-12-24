@@ -17,7 +17,8 @@ Until then: docs/game/10-journey.md.
 - **The end**, once: **completed** when the colossus has arrived (the walk only stops it) and the Wayfarer stands
   within `wake.radius` of it; **fallen** when the colossus has no vitality (`fell: 'colossus'`) or the Wayfarer falls
   without the energy (`fell: 'wayfarer'`). It sets `world.ended`, writes `objective.summary` (`outcome`, `fell`, the
-  step, defeated, lifted, zones broken, the vitality left, whole) and emits `map_ended` at the colossus (`ref` the
+  step, defeated, lifted, zones broken, the vitality left, whole, the fragments taken and the `materials` kept by id:
+  exploration.md#pickups) and emits `map_ended` at the colossus (`ref` the
   outcome). After it the system does nothing. A boss's objective (M3.A4) ends a map the same way.
 - **State and hash:** `world.objective` (`fellAt`, `liftAt`, the counts, `summary`), all hashed.
 

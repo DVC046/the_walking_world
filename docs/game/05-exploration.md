@@ -73,7 +73,8 @@ Archive entries of sites. Some of the strongest upgrades need them (09-progressi
 
 ## Relics carried home
 
-A **relic** (the Crystal Lens) is carried: it shows on the Wayfarer's back and on the HUD, counts only once inside the
+A **relic** (the Crystal Lens) is carried: it shows on the Wayfarer's back and on the HUD, weighs it down (70 % of its
+speed, no Dash: carrying it home is the risk), is taken up by holding Interact beside it, counts only once inside the
 Wake, and drops where the Wayfarer falls (a beam marks it; it can be picked up again). Delivering it is a small colossus
 moment (its back glows where the turret will grow).
 

@@ -46,6 +46,7 @@
   "wake": {
     "radius": 14,
     "damageTaken": 0.8,
+    "pickup": 1.5,
     "regen": 1,
     "far": 45,
     "waitSpeed": 0.5,

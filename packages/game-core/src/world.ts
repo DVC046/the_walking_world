@@ -29,6 +29,7 @@ import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type Si
 import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
 import { createObjective, type ObjectiveState } from './objective/state';
+import { createPickups, type PickupsState } from './pickups/state';
 import { buildSites, createSitesState, type SimSite, type SitesState } from './sites/state';
 import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
 import { createWeaponState, type WeaponState } from './wayfarer/weapon';
@@ -37,7 +38,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 9;
+export const RULES_VERSION = 10;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -221,6 +222,8 @@ export interface World {
   readonly upgrades: string[];
   /** The map's sites: channels, finds, guards and what they gave (`sites/`). */
   readonly sites: SitesState;
+  /** What lies about to be picked up, what was taken, the relic carried (`pickups/`). */
+  readonly pickups: PickupsState;
   /** What the map counts, the Wayfarer's fall and lift, its summary once it ends (`objective/`). */
   readonly objective: ObjectiveState;
   /** The map has ended (`map_ended` was emitted; `objective.summary` says how). */
@@ -332,6 +335,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
     sites: createSitesState(sites.list),
+    pickups: createPickups(content.resources),
     objective: createObjective(),
     ended: false,
     events: eventBuffer.list,

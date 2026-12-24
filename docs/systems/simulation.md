@@ -95,14 +95,14 @@ The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
 
 `hashWorld(world)` (`hash.ts`) is a 64-bit fingerprint (16 hex characters) of everything a run can change: the rules'
 version, the seed, the map's id, the step, the input state, the Wayfarer, the colossus and its supports, the weapon, the
-skills, the Hollow's table, the encounter, the attacks, the sites, boons, upgrades and the streams
+skills, the Hollow's table, the encounter, the attacks, the sites, the pickups, boons, upgrades and the streams
 (sorted by name). Floats are hashed by their exact bits (little-endian; −0 as 0; every NaN alike), so any drift shows;
 content and map are fixed for a run and are not hashed here. A card that adds state adds it to `hashWorld` in a stable
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 9
-(9 since M2.A2). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 10
+(10 since M2.A3). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log

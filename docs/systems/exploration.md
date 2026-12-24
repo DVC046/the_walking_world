@@ -1,8 +1,9 @@
 # Exploration
 
 `packages/game-core/src/colossus/wake.ts` (M2.A1): the Guardian's Wake and the distance bands; `sites/` (M2.A2): the
-sites and interaction. The design is docs/game/05-exploration.md; the step and the hash in simulation.md. To come here:
-recall (M2.A4), pickups and relics carried home (M2.A3).
+sites and interaction; `pickups/` (M2.A3): drops, pickups and the relic carried home. The design is
+docs/game/05-exploration.md and 09-progression.md#resources; the step and the hash in simulation.md. To come here:
+recall (M2.A4).
 
 ## The bands
 
@@ -61,7 +62,7 @@ lacks throws.
   (`wayfarer.hurtAt` this step) on an `interruptible` site in reach **restarts** it from 0. The fallen interact with nothing.
 - **Found**: `site_found` at `at` (`subject` the map's site index, `ref` the discovery), its id joins
   `world.sites.found` (for the profile's `archive.discovered`), then its rewards in order: a resource's amount drawn
-  from `min`..`max` on the stream `site:<index>` into the site's `gained` (M2.A3 turns them into pickups and counts),
+  from `min`..`max` on the stream `site:<index>` into the site's `gained` (dropped as pickups at the site, below),
   a memory into `world.sites.memories` (once), a boon offer counted in `boonOffers` (the Resonator's offer: M4), a heal
   of `share` × the most health. A site is found once per map.
 - **Once per profile**: `start.discovered` (`WorldStart`, so a replay carries it) holds the discovery ids the profile
@@ -75,6 +76,30 @@ lacks throws.
 
 The hash covers each site's progress, found, guard and gains, the channel, the found ids, the memories and the offers.
 
+## Pickups
+
+`pickups/` (M2.A3), in the `pickups` slot after the sites. `world.pickups.resources` is the content's resources sorted by
+id; a pickup names its resource by index there, and the fragment Hollow drop is the first of kind `fragment` (no id in
+code, ADR 0013).
+
+- **Drops**: each `hollow_died` this step drops its enemy's `drops.fragments` as one fragment pickup and rolls its
+  `drops.table` (`chance`, `count`) on the stream `drops`; each `site_found` drops the site's `gained`. A drop's pickups
+  lie round the spot `SCATTER` (0.35 m) apart (a sunflower). They lie until taken; the map's end leaves them.
+- **Drift**: a `magnet` pickup within the pickup radius (the Wayfarer's `pickupRadius`, 2.5 m, × the Wake's `pickup`,
+  1.5, inside it: `pickupRadius(world)`) starts drifting and flies to the Wayfarer at `DRIFT_SPEED` (10 m/s); within
+  the Wayfarer's radius and its own it is taken: counted in `taken` by resource, `pickup` at the Wayfarer (`ref` the
+  resource, `amount`). A fallen Wayfarer takes nothing and the drifting stop where they are.
+- **A relic** (`carried`): taken by holding `interact` within `INTERACT_RADIUS` of it (not while the hold opens a site;
+  one at a time), `pickup` as above. Carried (`carrying`, `carried`), the Wayfarer runs at the resource's `carrySpeed`
+  (0.7 for the Crystal Lens; `carrySpeed(world)` in `steerWayfarer`) and Dash is locked (`isCarrying`: a press waits
+  out its buffer). A fall lets it fall where the Wayfarer lies, to be taken again. Inside the Wake it is **delivered**:
+  counted in `taken`, its id in `delivered`, `relic_delivered` at the Wayfarer (`ref`, `amount`).
+- **The summary**: the map's end writes `fragments` (taken) and `materials` (by id: materials taken and relics
+  delivered) into `objective.summary` however it ends (journey.md#the-end-of-a-map); a relic still carried is not
+  delivered. The Resonator reads the fragments (M4.A1); boons' `pickup_radius` (M4) is not applied yet.
+
+The hash covers what lies (place, resource, amount, drifting), the counts, the relic carried and the delivered ids.
+
 ## Tests
 
 `colossus/wake.test.ts`: each band's edges, the band from where both stand, the damage share in and out, regeneration
@@ -83,3 +108,6 @@ events, the colossus never slowing while the Wayfarer is within `far` and waitin
 `sites/sites.test.ts`: interaction only within the radius, progress kept when let go, an interrupted channel restarting
 (and a non-interruptible one not), the rewards once, a once-per-profile site's rare rewards only the first time, the
 guard spawned once on approach at its post and warning before every blow, a site the content lacks left out, equal hashes.
+`pickups/pickups.test.ts`: a fallen Hollow's drops by its data, the drift within the radius and its speed, the wider
+radius in the Wake, a relic taken by the hold (slower, no Dash), dropped on a fall and taken again, delivered once in
+the Wake, a site's rewards dropped at it, the summary keeping what was taken when the map fails, equal hashes.

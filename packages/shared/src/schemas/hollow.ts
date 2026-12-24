@@ -196,12 +196,18 @@ export const Resource = z
     magnet: z.boolean(),
     /** A relic counts only when carried into the Wake; dropped where the Wayfarer falls. */
     carried: z.boolean(),
+    /** The share of its speed the Wayfarer runs at while carrying it (a carried relic only; none: full speed). */
+    carrySpeed: share.optional(),
     asset: ContentId,
   })
   .strict()
   .refine((r) => r.carried === (r.kind === 'relic'), {
     message: 'relics, and only relics, are carried',
     path: ['carried'],
+  })
+  .refine((r) => r.carried || r.carrySpeed === undefined, {
+    message: 'only a carried relic slows its carrier',
+    path: ['carrySpeed'],
   });
 export type Resource = z.infer<typeof Resource>;
 

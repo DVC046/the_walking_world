@@ -22,6 +22,13 @@ export interface MapSummary {
   readonly zonesBroken: number;
   /** The colossus's vitality left, whole. */
   readonly vitality: number;
+  /** Resonance fragments taken (they fill the Resonator; gone at the journey's end). */
+  readonly fragments: number;
+  /**
+   * What the map keeps, by resource id in id order: materials taken and relics delivered, counted however the map
+   * ended (docs/game/09-progression.md#resources). A relic still carried when it ends is not delivered.
+   */
+  readonly materials: Readonly<Record<string, number>>;
 }
 
 export interface ObjectiveState {
@@ -56,5 +63,9 @@ export function hashObjective(h: Hasher, o: ObjectiveState): void {
     .int(s.defeated)
     .int(s.lifted)
     .int(s.zonesBroken)
-    .int(s.vitality);
+    .int(s.vitality)
+    .int(s.fragments);
+  const ids = Object.keys(s.materials);
+  h.u32(ids.length);
+  for (const id of ids) h.str(id).int(s.materials[id] ?? 0);
 }

@@ -12,6 +12,7 @@ import { runHollow } from './hollow/behave';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
 import { moveBodies } from './move/system';
 import { runObjective } from './objective/system';
+import { runPickups } from './pickups/system';
 import { runSites } from './sites/system';
 import { runSkills } from './wayfarer/skills/run';
 import type { SkillsState } from './wayfarer/skills/state';
@@ -63,7 +64,13 @@ export const SYSTEMS: readonly System[] = [
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'attacks', run: runAttacks }, // attacks: warn → strike → recover (M1.A1)
   { name: 'damage', run: runDamage }, // knockback (M1.A1)
-  { name: 'pickups', run: runSites }, // the sites (M2.A2); pickups, relics (M2.A3)
+  {
+    name: 'pickups', // the sites (M2.A2), then drops, pickups and relics (M2.A3)
+    run: (world) => {
+      runSites(world);
+      runPickups(world);
+    },
+  },
   { name: 'wake', run: runWake }, // the band, leaving and entering the Wake, its regeneration (M2.A1)
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)
   { name: 'objective', run: runObjective }, // the summary, the fall and the lift, the map's end (M1.A6)

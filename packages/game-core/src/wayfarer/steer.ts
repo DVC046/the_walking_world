@@ -4,6 +4,7 @@
 // moves. The movement system moves it afterwards.
 import { datan2 } from '@ww/shared';
 import { frameMove, type InputFrame } from '../input';
+import { carrySpeed } from '../pickups/system';
 import type { World } from '../world';
 
 /** Below this speed (m/s) the facing keeps what it was: a body at rest or nearly so faces where it last went. */
@@ -19,8 +20,10 @@ export function steerWayfarer(world: World, frame: InputFrame): void {
     return;
   }
   const move = frameMove(frame);
-  const tx = move.x * move.strength * def.speed;
-  const tz = move.z * move.strength * def.speed;
+  // A carried relic slows it (docs/game/05-exploration.md#relics-carried-home).
+  const speed = def.speed * carrySpeed(world);
+  const tx = move.x * move.strength * speed;
+  const tz = move.z * move.strength * speed;
   const ex = tx - w.vx;
   const ez = tz - w.vz;
   const e = Math.sqrt(ex * ex + ez * ez);

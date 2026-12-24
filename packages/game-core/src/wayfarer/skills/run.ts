@@ -6,6 +6,7 @@
 
 import type { InputFrame } from '../../input';
 import { Button } from '../../input';
+import { isCarrying } from '../../pickups/system';
 import type { World } from '../../world';
 import { runBurst, startBurst } from './burst';
 import { runDash, startDash } from './dash';
@@ -45,7 +46,8 @@ export function runSkills(
     if (pressed & Button[slot]) s.buffer = BUFFER_STEPS + 1;
     if (s.buffer === 0) continue;
     let fired = false;
-    if (ready(state, slot)) {
+    // Carrying a relic, Dash is locked: a press waits out its buffer.
+    if (ready(state, slot) && !(slot === 'dash' && isCarrying(world))) {
       if (slot === 'dash') startDash(world, state, frame);
       else if (slot === 'burst') startBurst(world, state);
       fired = slot !== 'mark' || placeMark(world, state, frame, targets);
