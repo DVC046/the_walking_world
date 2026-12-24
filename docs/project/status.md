@@ -24,7 +24,8 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 ## Next
 
 M1 is built: every card in all four lanes is done (M1.D1, `pnpm balance`, last); what is left is
-the gate, M1.G1: the director plays it.
+the gate, M1.G1: the director plays it. M2 is open in every lane after its re-read (M2.G0): the Wake and its bands
+(A1), sites (A2), maps by seed (A6), the sites' and pickups' models (B1, B2), the camera's frames (C2), replays (D1).
 
 ## Waits on the director
 

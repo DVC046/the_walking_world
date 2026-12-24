@@ -28,4 +28,6 @@ ship with it).
   (`play-colossus-*-sideways`). Give it a `hold` below 1 like the column's (`rendering/camera/framing.ts`) after M0.G1.
 - [M3.D2] The e2e frame checks (20 ms mean, `combat.spec.ts`, `play.spec.ts`) fail when the desk is loaded by other work (the
   M0.G1 run: 20–30 ms at 100% CPU, 13–17 ms at rest): they measure the desk, not the game. Read the load first (skip or
-  annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock.
+  annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
+  load a few functional checks miss their window too (`skills.spec` polls past the Mark's wind-up, `fight.spec`'s
+  `support_fired` beyond 240 steps on webgl2, `combat.spec` sees 10 of 12 attacks sideways): all pass alone.

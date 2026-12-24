@@ -43,3 +43,9 @@ Open from the M0 log (archive/playtest-m0.md):
   the `random` player is 85 % outside the Wake, takes no damage, and the colossus falls in every run while it waits.
   The guardian 6 m behind the giant and hunting the pursuer nearest itself cleared 74 % (the final push broke the front
   legs); hunting the pursuer nearest the giant 82 %; 3 m behind 98 %; at the giant's centre 100 %. Open on M2.A1, M5.A2.
+- 2026-12-24 M2.G0 (the machine half of M1.G1): `pnpm check` green (168 s); `pnpm e2e --all` 116 passed, 12 failed, 4
+  skipped (30.9 min) on a desk at 97 % CPU from other work. Seven are the 20 ms frame checks (20.5–31 ms; debt [M3.D2]);
+  five functional ones (the Mark's wind-up on phone and desktop, the panel's group answered on webgl2, a fight's
+  attacks on sideways) all passed rerun alone (`--workers 1`, 18 passed, 16.1 min): load, not the game. Shots looked
+  at (the wind-up and a warning on the phone): the colossus fills half the upright screen and hides the Hollow; the
+  Dev button sits over the scene at the left (dev builds only). M2's cards corrected with it (M2.C2 free first).
