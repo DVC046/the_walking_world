@@ -80,7 +80,7 @@ Wait on steps or states, never on time.
 
 ## The dev handle
 
-`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, and the session's
+`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), and the session's
 `play()` (the world's projection), `log()`, `hash()`, `sessions()`, and the host's `profile()`, `saves()` (docs/systems/client.md#the-dev-handle). Reading only: whatever changes the game goes through the interface.
 
 ## CI

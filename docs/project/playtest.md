@@ -106,3 +106,8 @@ For people to check: marked `CHECK`.
   each answered by Groundbreaker (17 Hollow hit), 7 Defensive Sweeps (19 hit), footfalls hitting 24; 113 of 133 spawned
   fall; the legs still break and the Wayfarer is down at about step 8,600, the map still ends. A step costs a median
   58 µs (fewer Hollow stand at once). `pnpm e2e play` green; nothing of the colossus's blows on screen yet (M1.C2).
+- 2026-12-24 M1.C1: `pnpm e2e combat --all` (12 green), `play` and `walk` green with the causeway's Hollow now in `?play`:
+  standing at the colossus's feet, every bite's ember line shows from its first step and fills to the bite (drawn in over 85 %
+  of looks a frame apart), the blade's arcs, ash and wisps show; 60 Hollowlings hold 13.3 ms at ratio 2 on the phone project.
+  The bite lines are small on the desktop (1.4 m): the director's look at M1.G1. A 250–400 ms frame when the first Hollow
+  reach the colossus is the game's own (debt.md, M3.D2).
