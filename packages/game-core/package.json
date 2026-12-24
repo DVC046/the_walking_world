@@ -16,6 +16,7 @@
     "@ww/worldgen": "workspace:*"
   },
   "devDependencies": {
+    "@ww/game-data": "workspace:*",
     "vitest": "^5.0.5"
   }
 }
