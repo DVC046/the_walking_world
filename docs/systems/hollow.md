@@ -37,11 +37,19 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
 
 - **A stun** (Groundbreaker's, colossus.md#combat) holds it where it stands through `stunUntil`: it starts nothing; a
   shove under way still carries it.
-- **Its attack** holds it while it warns; a bite lunges its `lunge` along its line in the last `LUNGE_STEPS` (6) steps.
+- **Its attack** holds it while it warns; a bite lunges its `lunge` along its line in the last `LUNGE_STEPS` (6) steps;
+  a charge stands, then runs its line at its `speed` over the last `chargeRunSteps` (its length at its speed, never past
+  the warning), so it reaches the end as it strikes.
 - **Its aim** (08-enemies.md#targets): the Wayfarer within `aggro` (only outside the Wake for `outsideWakeOnly`), or
-  always when it `prefer`s the Wayfarer; else the colossus. A Wayfarer that is down is never the aim. Its goal on the
+  always when it `prefer`s the Wayfarer; else the colossus. **A pursuer goes for the legs first**: within its `aggro`
+  it turns on the Wayfarer only when they stand in its way (nearer than its goal at the foot, within 45° of the way to
+  it). A Wayfarer that is down is never the aim. Its goal on the
   colossus: the nearest foot for the legs (no zone: the legs), under the body for the back or arms.
-- **The bite** (the first `bite` of its attacks; other kinds come with their cards): when nothing of its own runs and
+- **The charge** (the first `charge`), before the bite: when nothing of its own runs, `nextCharge` has come and the goal
+  is within `CHARGE_START` (90 %) of its `length` (the Wayfarer's centre, a foot's edge) and seen straight: a line of
+  its length and width toward the goal (on the legs by the foot in it). Its rest is the warning's only; the charge's
+  `cooldown` runs on `nextCharge`, so it bites meanwhile. `charging` marks the attack under way as a charge.
+- **The bite** (the first `bite` of its attacks; spit, leap and maul come with their cards): when nothing of its own runs and
   the goal is within 90 % of `lunge + reach` (the Wayfarer's centre, a foot's edge), `planAttack` from where it stands
   at the goal; on the colossus the zone it attacks (the legs by the foot in the shape). It keeps its `aim` (the sweep
   counts the legs' attackers by it).
@@ -83,6 +91,8 @@ from the Wayfarer); those beyond `OFF_SCREEN` (20 m) from the Wayfarer first. No
 `hollow/hollow.test.ts`: twelve from one side surround a standing Wayfarer (no gap round it over 120°, overlaps under
 3 cm, none in a wall); a chaser finds the gap round `TEST_MAP`'s wall; a bite hurts 30 steps after its warning; the
 blade fells one (`hollow_died`, the slot freed and taken again); the legs bitten at the nearest foot; drift slows the
-Wayfarer and a chaser to their share; equal seeds hash alike. `encounter/director.test.ts`: on the causeway with its
+Wayfarer and a chaser to their share; equal seeds hash alike. `hollow/ravager.test.ts`: the charge warns, stands, runs
+its line at the end of the warning and takes the legs; it rests apart (a bite between two charges); a Wayfarer beside
+its way does not turn it, one in its way is charged; it starts only within its share of the line; equal hashes. `encounter/director.test.ts`: on the causeway with its
 encounter (three seeds, a busy player, 12,000 steps) and on `TEST_MAP` (no spawn spots: the ring), every spawn at least
 14 m from the Wayfarer and out of the walls, the cap held, phases once and in order; the edges.

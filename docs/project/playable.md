@@ -20,9 +20,11 @@ and the Mark aims a reticle by a drag from its button, E at the cursor, or a cli
 kneeling statue; `&sky=gate` the Black Gate's red) drawn with the ground kit, by the stick, the mouse held or WASD; the colossus, its
 model now, knuckle-walks the road beside them (its feet on the simulation's, dust and a light shake at each footfall,
 its parts fading where they hide the Wayfarer); the route runs up the screen (the camera at 225°), and the map ends at its north edge
-(nothing happens there yet). The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
+with the Wayfarer in the Wake, or is lost when the colossus or an unlifted Wayfarer falls (M1.A6; nothing shows it
+yet: M1.C4). A fallen Wayfarer lies still 3 s, then stands on the colossus with half its health for 40 core energy. The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
 rearing over each bite while its ember line fills on the ground, flashing when the blade's teal arc or the burst hits them,
-crumbling to ash with a violet wisp; the screen's edge reddens when one bites the Wayfarer. `&crowd=60` sends sixty at once.
+crumbling to ash with a violet wisp; a Ravager makes for the legs, winds up over a 6 m ember line and charges along it
+(a Wayfarer in its way is charged); the screen's edge reddens when one bites the Wayfarer. `&crowd=60` sends sixty at once.
 The skills (M1.A5, on screen M1.C2): the buttons show their cooldown rings and the Mark its 25 energy (dashed when a
 mark would fail); a dash carries the Wayfarer 5 m, half seen, along a teal streak; the burst shows its ring; the Mark (tap,
 drag to aim with a preview, click then click, E) lays a teal sigil, the colossus's ring fills on the ground, its fists glow,

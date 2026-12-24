@@ -2,7 +2,7 @@
 
 `packages/game-core/src/colossus/`: the colossus walking its route (M0.A4, ADR 0016) and fighting (M1.A5: `combat/`,
 `supports/`). The design is in docs/game/04-colossus.md; the step and the hash in simulation.md. Structures: M4; the
-Resonance Pulse: M4.A4; the colossus falling at no vitality: M1.A6.
+Resonance Pulse: M4.A4; the colossus falling at no vitality and the map's end: journey.md#the-end-of-a-map.
 
 ## The path
 
@@ -47,8 +47,8 @@ on the rounded path are M3.A6's.
 3. **Feet.** `placeFeet`; each foot that landed this step emits a **`footfall`** (`x`, `z`: the foot; `subject`: its
    index in the data), and strikes (`footfallStrike`, below).
 4. **The end.** At the path's end it stops (`arrived`, speed 0); a foot still in the air lands where it was going (with
-   its footfall). The map ends once the Wayfarer stands within the Wake (`wake.radius`): **`map_ended`** at the
-   colossus, once, and `world.ended`. M1.A6's objective takes the map's end over.
+   its footfall), and walks no more. The objective ends the map once the Wayfarer stands within the Wake
+   (journey.md#the-end-of-a-map).
 
 Waiting at a gate and stopping for a siege's obstacle come with their encounters (M3.A3, the Black Gate).
 
@@ -109,7 +109,7 @@ there; one at a time each.
 `world.colossus`: `x`, `z`, `heading`, `distance` (along the path), `speed`, `arrived`, `feet` (in the data's order),
 `vitality`, `energy`, `zones` (integrity and `broken`, hit through the damage path: combat.md), `stability`,
 `staggerUntil` (−1: none), `hurtAt` (−1: never). `world.supports` (per support: `cooldown`, `windup`, `shape`, its shove,
-the `mark` it answers, `fired`). `world.ended`. All in the hash; `RULES_VERSION` 6.
+the `mark` it answers, `fired`). `world.ended`. All in the hash; `RULES_VERSION` 7.
 
 ## Tests
 

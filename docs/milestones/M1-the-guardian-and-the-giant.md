@@ -143,7 +143,9 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
   e2e/specs/journey.spec.ts
 - read: docs/game/13-ui-ux.md#screens · docs/game/10-journey.md#ending-a-journey
 - do: Begin the journey starts the causeway; pause (resume, settings, leave); the result screen (completed or fallen,
-  Hollow defeated, the colossus's state, again, title) with warm words. The flow round trip.
+  Hollow defeated, the colossus's state, again, title) with warm words, from `world.objective.summary`
+  (systems/journey.md#the-end-of-a-map). The fall on screen: the Wayfarer down, the core's flare, the lift onto its back
+  (`wayfarer_fell`, `wayfarer_lifted`). The flow round trip.
 - done when: e2e plays title → journey → pause → result → title on every screen; no leak after ten round trips.
 
 ## Lane D

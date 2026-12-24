@@ -135,3 +135,8 @@ For people to check: marked `CHECK`.
   gate's red through `&sky=gate` on the Ravine) with its landmark beside the start, the aqueduct and the kneeling statue
   plain at 7 m; 13 to 17 ms a frame after 180 steps (the first frames run 30 to 200 ms in headless Chromium while shaders
   compile and models arrive), 128 to 133 draws. The Ravine without `&crowd` logs the missing Screamer model (debt [M3.B1]).
+- 2026-12-24 M1.A6: the causeway played to its end by scripted players, ten seeds each: the `guardian` (hunts Ravagers
+  inside the Wake, marks) completes every one in 161 s, never outside the Wake, the legs never broken (least integrity
+  41 of 500); the `bystander` who keeps away from them broke the legs in all ten and arrived 13 to 34 s later. Before it
+  kept away, its blade killed the Ravagers that came at it and the legs held in 3 of 10. The first wave's Hollowlings
+  went 6 to 4, Ravagers every 20 s in the legs wave, the final push from both ends. Not looked at on screen.

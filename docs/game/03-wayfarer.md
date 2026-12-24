@@ -75,7 +75,8 @@ The player should feel they are not only fighting beside the giant: they are lea
 
 At 0 health the Wayfarer falls. If the colossus has **40 core energy**, its core flares and a Resonance Pulse lifts the
 Wayfarer onto its back after 3 seconds, with half health (a colossus moment; carried relics drop where they fell). If
-not, the journey ends. Built in M4.A4; until then a fall ends the map.
+not, the journey ends. The fall and the lift: M1.A6 (the core's flare, the lift onto its back); M4.A4 makes it the
+Pulse's and lands the Wayfarer beside it.
 
 ## Equipment (after the MVP)
 

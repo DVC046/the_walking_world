@@ -32,7 +32,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
 objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon, then the skills:
-skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md) and `director` (hollow.md#the-director) run; each empty slot names the card that fills it. A card adds
+skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run; each empty slot names the card that fills it. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests, scripted players).
 
@@ -101,8 +101,8 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 6
-(2 M0.A3, 3 M0.A4, 4 M1.A1, 5 M1.A4, 6 M1.A5: each when new rules or state joined the step). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 7
+(2 M0.A3, 3 M0.A4, 4 M1.A1, 5 M1.A4, 6 M1.A5, 7 M1.A6: each when new rules or state joined the step). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -132,10 +132,10 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 the pinned hash, steps and end, the `encounter` its map runs (both: `causeway_crossing`), with the player that recorded it (`golden/sample.ts`: `wanderer`, a busy random
 player; `follower`, who walks the colossus's way 8 m behind it, steering every quarter second).
 
-| File | Player | Steps | Ends the map | Hash (rules 6) |
+| File | Player | Steps | Ends the map | Hash (rules 7) |
 | ---- | ------ | ----- | ------------ | -------------- |
-| `causeway_follow.json` | follower | 9,643 | yes | `db303a15c1fc5226` |
-| `causeway_wander.json` | wanderer | 3,600 | no | `35888382dadcb6cb` |
+| `causeway_follow.json` | follower | 8,828 | yes | `ea91496758752ca4` |
+| `causeway_wander.json` | wanderer | 3,600 | no | `86b18f4f80e87214` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with

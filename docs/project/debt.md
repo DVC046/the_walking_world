@@ -17,9 +17,6 @@ ship with it).
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.
 - [M3.D2] Draw headroom: 60 Hollowlings bring the play screen to 125–137 of the 150 draws; a Ravager adds ten (nine parts and
   a shadow). If a full fight passes the budget, merge a kind's parts by slot with a node index (one draw a slot).
-- [M1.A6] The client picks a Hollow's wind and strike clips by the shape its attack shows (`apps/client/src/game/hollow/pose.ts`):
-  the bite and the charge are both lines, so a Ravager's charge would play `bite_wind`. Carry the attack's kind on
-  `AttackState` (or the warned event) when the charge comes, and pick by it.
 - [M2.C2] The Mark often falls behind the colossus (the Hollow come from behind, the camera follows from behind): its
   `slam` clip and glowing fists play at its front, off the top of the phone's screen, so the answer reads by the ring and
   the impact alone. A colossus moment (`CameraRig.startMoment`) on the slam, or the camera's framing, would show it.
