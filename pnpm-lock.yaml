@@ -211,6 +211,12 @@ importers:
       '@ww/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@ww/pipeline':
+        specifier: workspace:*
+        version: link:../../tools/pipeline
+      '@ww/worldgen':
+        specifier: workspace:*
+        version: link:../../packages/worldgen
       react:
         specifier: ^19.3.1
         version: 19.3.1
