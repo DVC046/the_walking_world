@@ -90,3 +90,7 @@ For people to check: marked `CHECK`.
   mid-dash misses through its last step; the burst strikes 6 steps after the press; auto-aim picks the largest group,
   an elite's on a tie, then the nearest centre (a test fix: the nearest was a group's second body, not its first); a press
   waits 6 steps, not 7. Not in the step yet (M1.A5 wires it): nothing on screen, goldens unchanged.
+- 2026-12-24 M1.B1: `pnpm asset hollowling|ravager` and the asset tests: both in contract (140 and 306 of 500 triangles);
+  drawn at the game's angle at 40 px on the `ash` colour they read darker than the ground (mean luminance 51 and 43
+  against 68) with their eyes lit; the wind-up changes about half the silhouette's pixels (the Hollowling rears, the
+  Ravager drops low). The Ravager's eyes are only 2 px there: enough, no more.
