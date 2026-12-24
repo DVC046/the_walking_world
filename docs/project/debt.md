@@ -10,3 +10,4 @@ ship with it).
 - [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
   06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
   runtime 14 m from the Wayfarer.
+- [M1.A4] Drift cells (`~`) do not slow the Wayfarer yet (GDD 03 and 06-maps.md say 70 %); no data holds the share.

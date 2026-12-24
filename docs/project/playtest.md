@@ -10,3 +10,6 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M0.A2: worldgen tests over every module and the sample causeway: the colossus's front right foot stepped on
   the bend's roadside ruin at (16, 6); the ruins moved a cell east. Broken Causeway assembles clean; Hollow Ravine and
   The Black Gate still lack their obstacle and gate modules.
+- 2026-12-24 M0.A3: game-core tests: 16 × 5,000 steps of a restless player on random ruin fields and the test strip, radius
+  0.2–1, speed 1–15: never inside a wall; diagonal slides at the right speed; a one-cell gap passes radius < 0.5 only;
+  corner-to-corner pairs hold. All green first run; the golden hash re-pinned (`RULES_VERSION` 2). Drift is not slowing yet.

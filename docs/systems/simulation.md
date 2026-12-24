@@ -30,9 +30,32 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
-objective. Only `input` does anything yet; each empty slot names the card that fills it. A card adds its system as one
-line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count, frames)` steps with
-frames from a function (tests, scripted players).
+objective. `input`, `wayfarer` and `movement` run (below); each empty slot names the card that fills it. A card adds
+its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
+frames)` steps with frames from a function (tests, scripted players).
+
+## Movement
+
+Circles on the cell grid (ADR 0014). The map's `cells` (a worldgen `FLOOR` per cell; `SimMap` carries them,
+`createWorld` refuses a map whose cells are not `width × height`): cliff and ruin block, and so does all off the map.
+
+- **The Wayfarer steers** (`wayfarer/steer.ts`, the `wayfarer` slot): its velocity (m/s) turns toward the stick's
+  direction × strength × `speed`, changing by at most `speed / accel` a step, so `accel` steps take it from rest to top
+  speed and as many back to rest. It faces the aim when the frame has one, else the way it moves; below 0.01 m/s its
+  facing stays.
+- **Bodies move** (`move/collide.ts`, `move/system.ts`, the `movement` slot): `moveBody(grid, body, radius)` moves a
+  body by velocity / 60, never more than `MAX_MOVE_PER_STEP` (0.5 m). The move is cut into pieces of at most 0.1 m and
+  half the radius; after each the circle is pushed out of the deepest blocked cell it overlaps, along the line from
+  that cell's nearest point, and the velocity loses its part into that wall. So a body slides: pushed diagonally into a
+  wall it moves along it at its velocity's part along the wall. A piece still overlapping after four push-outs is
+  refused and the body stops: it never ends a step inside a wall, never passes a gap narrower than its diameter,
+  never crosses two cells touching corner to corner. `overlapsBlocked(grid, x, z, r)` is the test the property checks.
+
+**Tests** (`move/collide.test.ts`, `wayfarer/steer.test.ts`): 16 runs of 5,000 steps of a restless player on random maps
+(a quarter ruin) and `TEST_MAP`, any radius 0.2–1, speed 1–15 and accel 1–60, never inside a wall and never faster than
+its speed; a diagonal slide along the strip's east cliff at the stick's speed along it; a one-cell gap passed below a
+radius of 0.5, never above; a corner-to-corner pair never crossed; accel steps to top speed and back. `TEST_MAP` has a
+cliff rim, a ruin wall with a one-cell gap and a corner-to-corner pair (`fixtures.ts`).
 
 ## The InputFrame
 
@@ -69,10 +92,12 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 1.
-When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in the commit. Not on purpose: a bug.
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 2
+(raised when the Wayfarer began to move, M0.A3). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+the commit. Not on purpose: a bug.
 
 ## Not yet
 
 The input log, `run` to the end state, golden runs as files, a browser-equals-Node check and the cost of a step:
-M0.A5. The Wayfarer moving: M0.A3. The colossus walking: M0.A4.
+M0.A5. The colossus walking, and its body as a circle the Wayfarer slides round: M0.A4. Drift cells slowing bodies to
+70 %: M1.A4.
