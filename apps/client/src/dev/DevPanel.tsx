@@ -20,7 +20,8 @@ export default function DevPanel({ session }: { session: Session }) {
   const kinds = session.world.hollow.table.defs;
   const phases = session.world.encounter.def?.phases ?? [];
   return (
-    <div className="ww-dev" data-testid="dev-panel" data-open={open ? '' : undefined}>
+    // `data-input-control`: a press here is the panel's, never the stick's or the aim's (input/dom.ts).
+    <div className="ww-dev" data-testid="dev-panel" data-input-control data-open={open ? '' : undefined}>
       <Button
         variant="secondary"
         icon="settings"

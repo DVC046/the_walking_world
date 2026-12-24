@@ -1,7 +1,8 @@
 // The GameDriver (docs/systems/testing.md#the-gamedriver): drives the game for a spec through the
 // page and reads it through the dev handle `window.__game`. It plays (M0.D3) through real input of its project, the
 // floating stick by touch or the keys, never by calling the engine, and waits on steps, never on time. A run it
-// played replays in Node (`replayInNode`) to compare the hashes. It grows with the game: skills, the boon choice.
+// played replays in Node (`replayInNode`) to compare the hashes, with the dev panel's cheats when it used them (`spawn`).
+// It grows with the game: the Mark (`mark`), events (`waitFor`), the boon choice.
 import type { CDPSession, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { tsImport } from 'tsx/esm/api';
@@ -52,6 +53,8 @@ export interface PlayedLog {
   text: string;
   hash: string;
   step: number;
+  /** The dev panel's cheats used so far (`c1 …`, apps/client/src/dev/cheats.ts): `c1` alone for none. */
+  cheats: string;
 }
 
 export interface MoveOptions {
@@ -78,7 +81,11 @@ type Handle = {
   play(): PlayState | null;
   log(): string | null;
   hash(): string | null;
+  dev: { cheats(): string | null; seen(): Record<string, number> | null };
 };
+
+/** The longest `waitFor` without a budget of its own: ten seconds of steps. */
+export const WAIT_LIMIT = 600;
 
 export interface OpenOptions {
   /** Development screens and switches: `gallery`, `lang=qps`, `gl=webgl2`. */
@@ -194,10 +201,84 @@ export class GameDriver {
   async log(): Promise<PlayedLog> {
     const read = await this.page.evaluate(() => {
       const game = (window as unknown as { __game: Handle }).__game;
-      return { text: game.log(), hash: game.hash(), step: game.play()?.step ?? 0 };
+      return { text: game.log(), hash: game.hash(), step: game.play()?.step ?? 0, cheats: game.dev.cheats() };
     });
     if (read.text === null || read.hash === null) throw new Error('no session on screen');
-    return { text: read.text, hash: read.hash, step: read.step };
+    return { text: read.text, hash: read.hash, step: read.step, cheats: read.cheats ?? 'c1' };
+  }
+
+  /**
+   * Presses the Mark on its button as the project does (a tap on touch; by mouse a click arms it and a second click
+   * on the button marks the best group) and returns once it is placed (`mark_placed`). The colossus answers after
+   * its wind-up: `waitFor('support_fired')`.
+   */
+  async mark(): Promise<PlayState> {
+    const base = await this.seen('mark_placed');
+    const button = this.page.getByTestId('skill-mark');
+    if (this.touch) await button.tap();
+    else {
+      await button.click();
+      await expect(button).toHaveAttribute('data-look', 'armed');
+      await button.click();
+    }
+    return this.after('mark_placed', base, 60);
+  }
+
+  /**
+   * The state once the simulation has emitted `event` (a `SimEvent` type: `support_fired`, `hollow_died` …) after
+   * this call, within `steps` steps; throws if it has not. Events are counted by the dev panel's layer
+   * (apps/client/src/dev/cheats.ts), one step late.
+   */
+  async waitFor(event: string, steps = WAIT_LIMIT): Promise<PlayState> {
+    return this.after(event, await this.seen(event), steps);
+  }
+
+  /** How many `event`s the session has emitted so far. */
+  private seen(event: string): Promise<number> {
+    return this.page.evaluate(
+      (type) => (window as unknown as { __game: Handle }).__game.dev.seen()?.[type] ?? 0,
+      event,
+    );
+  }
+
+  /** The state once more than `base` `event`s have been emitted, within `steps` steps from now. */
+  private async after(event: string, base: number, steps: number): Promise<PlayState> {
+    const until = (await this.state()).step + steps;
+    await this.page.waitForFunction(
+      ([type, n, last]) => {
+        const game = (window as unknown as { __game: Handle }).__game;
+        return (game.dev.seen()?.[type] ?? 0) > n || (game.play()?.step ?? 0) >= last;
+      },
+      [event, base, until] as const,
+      { timeout: 60_000 },
+    );
+    if ((await this.seen(event)) <= base) throw new Error(`waitFor(${event}): not within ${steps} steps`);
+    return this.state();
+  }
+
+  /**
+   * A group of the map's Hollow kind `kind` (an enemy id the map's encounter names) sent by the dev panel, once it
+   * has entered the world (the next step). The cheat is recorded: `log()` carries it to `replayInNode`.
+   */
+  async spawn(kind: string): Promise<PlayState> {
+    return this.devAction(`dev-spawn-${kind}`);
+  }
+
+  /** Opens the dev panel, presses one of its buttons, closes it again, and waits for its cheat to take effect. */
+  private async devAction(testId: string): Promise<PlayState> {
+    const cheats = () =>
+      this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.dev.cheats() ?? '');
+    const before = await cheats();
+    const open = this.page.getByTestId('dev-open');
+    await open.click();
+    await this.page.getByTestId(testId).click();
+    await open.click();
+    await this.page.waitForFunction(
+      (was) => ((window as unknown as { __game: Handle }).__game.dev.cheats() ?? '') !== was,
+      before,
+      { timeout: 20_000 },
+    );
+    return this.state();
   }
 
   /**
@@ -238,12 +319,15 @@ export class GameDriver {
     }
   }
 
-  /** The hash and steps of the played log replayed in Node on the same sample and seed (e2e/fixtures/replay.ts). */
-  async replayInNode(text: string): Promise<{ hash: string; steps: number }> {
+  /**
+   * The hash and steps of the played log replayed in Node on the same sample and seed (e2e/fixtures/replay.ts), with
+   * the dev panel's cheats when given (`PlayedLog.cheats`).
+   */
+  async replayInNode(text: string, cheats?: string): Promise<{ hash: string; steps: number }> {
     if (!this.sample) throw new Error('replayInNode before play');
     // tsx loads the game's content (JSON imported without attributes), which Playwright's loader refuses.
     const { replay } = (await tsImport('./replay.ts', import.meta.url)) as typeof import('./replay');
-    return replay(this.sample, this.seed, text);
+    return replay(this.sample, this.seed, text, cheats);
   }
 
   /** Holds the input that walks the map's direction (dx, dz), a unit vector, on screen. */
