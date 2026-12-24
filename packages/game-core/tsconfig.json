@@ -5,7 +5,7 @@
     "outDir": "../../.tsbuild/game-core",
     "tsBuildInfoFile": "../../.tsbuild/game-core.tsbuildinfo"
   },
-  "include": ["src"],
+  "include": ["src", "src/**/*.json"],
   "references": [
     {
       "path": "../shared"
