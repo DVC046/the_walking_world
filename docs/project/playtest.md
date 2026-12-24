@@ -98,3 +98,7 @@ For people to check: marked `CHECK`.
   in the test wall; the causeway with `causeway_crossing` (three seeds, 12,000 steps): every spawn ≥ 14 m and out of walls,
   the cap held. The follower golden run: 116 spawned, 56 felled by the blade alone, the Wayfarer down at about step 7,000
   and the legs broken, the map still ended (no skills or colossus blows yet: M1.A5). Cost 120–140 µs a step with 60 alive.
+- 2026-12-24 M1.B2: `assets/module.test.ts` draws `.build/sheets/causeway.png`: both causeways (the first and the
+  second module of each role) read as a pale broken road across dark ash between cliffs, trees on the far (east) side;
+  `pnpm e2e play` green, the start shows the module's dead trees against the east cliff and no tree on the walkable ash.
+  Each route module passes the colossus and Wayfarer checks in every causeway slot of its role, mirrored too.
