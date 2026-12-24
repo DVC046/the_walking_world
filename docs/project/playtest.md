@@ -49,3 +49,7 @@ Open from the M0 log (archive/playtest-m0.md):
   attacks on sideways) all passed rerun alone (`--workers 1`, 18 passed, 16.1 min): load, not the game. Shots looked
   at (the wind-up and a warning on the phone): the colossus fills half the upright screen and hides the Hollow; the
   Dev button sits over the scene at the left (dev builds only). M2's cards corrected with it (M2.C2 free first).
+- 2026-12-24 M2.A1: `pnpm balance` at rules 8 (34 s): the guardian clears 98 %, the careless player completes 98 %
+  (2 % fallen, was 6 %), the random player, 97 % beyond the Wake, no longer loses the colossus (0 % fallen, was 100 %;
+  least vitality 25 %, worst 5 %) but never completes (no recall yet, M2.A4). The follower's golden run now completes its
+  map. `test:slow` for the causeway, the balance and the cost green (a step 81 µs median on the dev desktop).
