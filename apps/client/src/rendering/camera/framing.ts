@@ -37,13 +37,18 @@ export const FRAMES: Record<Frame, { width: number; depth: number }> = {
 /**
  * The play area in each layout: the share of the window the world may fill before the HUD (`width`,
  * `height`), and how far the Wayfarer sits from the window's centre as a share of it (`x` to the right,
- * `y` down: slightly below centre, so more of what comes is in view).
+ * `y` down: slightly below centre, so more of what comes is in view), and the share of each frame's ground
+ * it holds (`hold`): an upright phone is held by its narrow width, so it holds less across and the Wayfarer
+ * reads clearly (about 45 px tall at 390×844).
  */
-export const LAYOUT_FRAMING: Record<Layout, { width: number; height: number; x: number; y: number }> = {
-  column: { width: 1, height: 0.78, x: 0, y: 0.08 },
-  wide: { width: 0.9, height: 0.82, x: 0, y: 0.07 },
-  docked: { width: 0.72, height: 0.88, x: 0.06, y: 0.06 },
-  sideways: { width: 0.7, height: 0.86, x: 0, y: 0.06 },
+export const LAYOUT_FRAMING: Record<
+  Layout,
+  { width: number; height: number; x: number; y: number; hold: number }
+> = {
+  column: { width: 1, height: 0.78, x: 0, y: 0.08, hold: 0.65 },
+  wide: { width: 0.9, height: 0.82, x: 0, y: 0.07, hold: 1 },
+  docked: { width: 0.72, height: 0.88, x: 0.06, y: 0.06, hold: 1 },
+  sideways: { width: 0.7, height: 0.86, x: 0, y: 0.06, hold: 1 },
 };
 
 /** The camera's distance from what it looks at so that `frame` fits the play area of a window of `aspect`. */
@@ -51,7 +56,8 @@ export function distanceFor(frame: Frame, layout: Layout, aspect: number): numbe
   const f = FRAMES[frame];
   const area = LAYOUT_FRAMING[layout];
   // Ground depth is foreshortened by the pitch; the view's height must hold it, its width the frame's width.
-  const height = Math.max((f.depth * Math.sin(PITCH)) / area.height, f.width / (aspect * area.width));
+  const height =
+    area.hold * Math.max((f.depth * Math.sin(PITCH)) / area.height, f.width / (aspect * area.width));
   return height / 2 / Math.tan((FOV * Math.PI) / 360);
 }
 

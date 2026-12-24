@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aimPoint, distanceFor, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
+import { aimPoint, distanceFor, FOV, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
 import { CameraRig, type Focus, MOMENT_MAX } from './rig';
 
 const PHONE = 390 / 844;
@@ -31,6 +31,21 @@ describe('the framing', () => {
     }
     // An upright phone is held by its width: it stands further back than a desktop.
     expect(distanceFor('wake', 'column', PHONE)).toBeGreaterThan(distanceFor('wake', 'docked', DESKTOP));
+  });
+
+  it('holds the Wake close enough on an upright phone that the Wayfarer reads (≥ 40 px tall)', () => {
+    for (const [w, h] of [
+      [390, 844],
+      [360, 640],
+    ] as const) {
+      const d = distanceFor('wake', 'column', w / h);
+      const viewHeight = 2 * d * Math.tan((FOV * Math.PI) / 360);
+      // A 1.8 m figure standing upright, seen 50° from above.
+      const px = (1.8 * Math.cos(PITCH) * h) / viewHeight;
+      expect(px).toBeGreaterThanOrEqual(40);
+      // …and still holds more than the Wayfarer's surroundings across: 10 m of ground at least.
+      expect(viewHeight * (w / h)).toBeGreaterThanOrEqual(10);
+    }
   });
 
   it('leans toward a colossus near enough, never far from the Wayfarer', () => {
