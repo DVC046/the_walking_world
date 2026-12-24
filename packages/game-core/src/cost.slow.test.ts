@@ -1,10 +1,11 @@
 // The cost of a step (card M0.A5; the aim, docs/architecture/technical-design.md#the-simulation: under 0.5 ms on a
-// mid phone for a full boss fight). Measured on the sample causeway with the game's content and a busy player, in
+// mid phone for a full boss fight). Measured on the sample causeway with the game's content and the random player, in
 // batches after a warm-up; the median batch is the cost. The number goes to docs/systems/simulation.md#the-cost;
 // M3.D2 keeps the budget once the Hollow fight.
 import { describe, expect, it } from 'vitest';
 import wander from './golden/causeway_wander.json';
-import { sampleOptions, wanderer } from './golden/sample';
+import { sampleOptions } from './golden/sample';
+import { random } from './scripted';
 import { step } from './step';
 import { createWorld } from './world';
 
@@ -20,7 +21,7 @@ const BATCHES = 30;
 describe('the cost of a step', () => {
   it(`stays under ${AIM_MS} ms on the sample causeway`, () => {
     const world = createWorld(sampleOptions('cost', wander.start, wander.encounter));
-    const play = wanderer('cost');
+    const play = random('cost');
     for (let i = 0; i < WARM_UP; i++) step(world, play(world));
     const perStep: number[] = [];
     for (let b = 0; b < BATCHES; b++) {

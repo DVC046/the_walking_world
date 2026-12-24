@@ -1,6 +1,6 @@
 {
   "about": "A busy player wanders, aims and presses buttons for a minute on the sample causeway.",
-  "player": "wanderer",
+  "player": "random",
   "limit": 3600,
   "rulesVersion": 7,
   "map": "sample_causeway",

@@ -1,5 +1,5 @@
 // The causeway played to its end (card M1.A6, docs/systems/journey.md#the-end-of-a-map): a guardian who keeps inside the
-// Wake and hunts the Ravagers crosses it to success with the legs whole; a bystander who ignores them loses the legs;
+// Wake and hunts the Ravagers crosses it to success with the legs whole; a careless player who ignores them loses the legs;
 // each run replays to the hash it was played to. Scripted players from golden/sample.ts, the game's own content.
 import { describe, expect, it } from 'vitest';
 import { PLAYERS, sampleOptions } from '../golden/sample';
@@ -14,7 +14,7 @@ const SEEDS = ['cross-1', 'cross-2'];
 /** Ten minutes: the causeway ends in under three. */
 const LIMIT = 36_000;
 
-function play(who: 'guardian' | 'bystander', seed: string) {
+function play(who: 'guardian' | 'careless', seed: string) {
   const options = sampleOptions(seed, START, 'causeway_crossing');
   const world = createWorld(options);
   const player = PLAYERS[who](seed);
@@ -44,8 +44,8 @@ describe('the causeway to its end', () => {
     expect(replayed).toBe(hashWorld(world));
   });
 
-  it.each(SEEDS)('a bystander who ignores the Ravagers loses the legs (%s)', (seed) => {
-    const { world, legsBroken, replayed } = play('bystander', seed);
+  it.each(SEEDS)('a careless player who ignores the Ravagers loses the legs (%s)', (seed) => {
+    const { world, legsBroken, replayed } = play('careless', seed);
     expect(legsBroken).toBe(true);
     expect(world.objective.summary?.zonesBroken).toBeGreaterThanOrEqual(1);
     expect(replayed).toBe(hashWorld(world));

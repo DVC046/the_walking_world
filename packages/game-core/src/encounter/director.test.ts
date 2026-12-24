@@ -4,10 +4,11 @@
 import { Rng } from '@ww/shared';
 import { MIN_SPAWN_DISTANCE } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
-import { sampleOptions, wanderer } from '../golden/sample';
+import { sampleOptions } from '../golden/sample';
 import { hollowWorld, TEST_HUNTER, TEST_WAVES } from '../hollow/fixtures';
 import { type InputFrame, NEUTRAL_FRAME } from '../input';
 import { overlapsBlocked } from '../move/collide';
+import { random } from '../scripted';
 import { step } from '../step';
 import { createWorld, type World } from '../world';
 import { onEdge } from './director';
@@ -42,7 +43,7 @@ function watch(world: World, steps: number, play: (world: World) => InputFrame):
   return seen;
 }
 
-/** A restless player: a new stick now and then (a wanderer without buttons, so no skill moves it). */
+/** A restless player: a new stick now and then (the random player without buttons, so no skill moves it). */
 function restless(seed: string): (world: World) => InputFrame {
   const rng = new Rng(seed);
   let frame: InputFrame = NEUTRAL_FRAME;
@@ -60,7 +61,7 @@ describe('the director', () => {
       );
       const def = world.encounter.def;
       expect(def).not.toBeNull();
-      const seen = watch(world, 12_000, wanderer(seed));
+      const seen = watch(world, 12_000, random(seed));
       expect(seen.spawns).toBeGreaterThan(20);
       // Every phase the colossus walked into, once and in order.
       expect(seen.phases).toEqual(seen.phases.map((_, k) => k));

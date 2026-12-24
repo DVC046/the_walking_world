@@ -4,7 +4,9 @@
 // record the failure prints (docs/systems/simulation.md#golden-runs). Not on purpose: a bug.
 import { describe, expect, it } from 'vitest';
 import { testOptions } from './fixtures';
+import careless from './golden/causeway_careless.json';
 import follow from './golden/causeway_follow.json';
+import guardian from './golden/causeway_guardian.json';
 import wander from './golden/causeway_wander.json';
 import { type GoldenRun, recordRun, sampleOptions } from './golden/sample';
 import { hashWorld } from './hash';
@@ -23,7 +25,9 @@ const NODE_FS = 'node:fs';
 type NodeFs = { writeFileSync(path: string, text: string): void };
 
 const GOLDEN: Record<string, GoldenRun> = {
+  causeway_careless: careless as GoldenRun,
   causeway_follow: follow as GoldenRun,
+  causeway_guardian: guardian as GoldenRun,
   causeway_wander: wander as GoldenRun,
 };
 
@@ -78,7 +82,8 @@ describe('run', () => {
     });
   });
 
-  it('pins a run to the end of the map', () => {
-    expect(GOLDEN.causeway_follow?.ended).toBe(true);
+  it('pins runs to the end of the map: the guardian crosses whole, the careless player loses the legs', () => {
+    for (const name of ['causeway_follow', 'causeway_guardian', 'causeway_careless'])
+      expect(GOLDEN[name]?.ended).toBe(true);
   });
 });

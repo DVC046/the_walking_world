@@ -26,6 +26,7 @@
     "check": "pnpm check:fast && pnpm test:slow",
     "verify:push": "node tools/scripts/verify-push.mjs",
     "quiet": "node tools/scripts/quiet.mjs",
+    "balance": "node tools/scripts/balance.mjs",
     "quick": "node tools/scripts/quick.mjs",
     "e2e": "node tools/scripts/e2e.mjs",
     "work": "node --experimental-strip-types --no-warnings tools/work/src/cli.ts",
