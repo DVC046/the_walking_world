@@ -131,6 +131,16 @@ seeds. Pressure, then recovery, from start to end.
 - do: Projectiles by instances with their trail and landing ring; the scream's slowing ring; the siege's progress bar.
 - done when: Screenshots show each landing ring before its projectile lands; frame time within budget with 30 in flight.
 
+### M3.C4 · The map's sky and landmark on screen
+- lane: C · size: S · needs: M3.B3
+- touches: apps/client/src/rendering/map/**, apps/client/src/game/Play.tsx, apps/client/src/rendering/materials/sky.ts
+- read: docs/game/11-art-direction.md#camera-and-light · docs/game/01-world.md#landmarks ·
+  docs/game/compendium/ashen-marches.md#fallen-statue
+- do: The play screen takes its sky from the map's data (`MapDef.sky`: `amber`, `dusk`, `gate`; their looks are in
+  `SKIES`) and draws the map's `landmark` model on every landmark anchor (`WalkMap.landmarks`), its length along the
+  route (turned a quarter, as `assets/module.test.ts` lays it in `maps.png`), never culled before the fog takes it.
+- done when: e2e screenshots of the three maps' starts show their three skies and the landmark; frame time within budget.
+
 ## Lane D
 
 ### M3.D1 · Save and resume at safe transitions
