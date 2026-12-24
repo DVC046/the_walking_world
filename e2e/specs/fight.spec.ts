@@ -29,14 +29,16 @@ test('the panel sends a group, the Mark falls on it, the colossus answers; the r
   ).toBeGreaterThan(alive);
 
   // Stand at the colossus's feet until the group closes in (the Hollow warn when they are near).
+  // A warning lasts its wind-up only: it is noted when seen, not read again after the release (a slow page strikes it).
   const by = now.step + 60 * 40;
-  while (now.step < by) {
+  let upon = false;
+  while (now.step < by && !upon) {
     now = await game.moveTo(now.colossus.x, now.colossus.z - 2, { within: 2.5, steps: 20 });
     now = await game.steps(8);
-    if ((await warnings(page)) > 0) break;
+    upon = (await warnings(page)) > 0;
   }
   await game.release();
-  expect(await warnings(page), 'the group is upon us').toBeGreaterThan(0);
+  expect(upon, 'the group is upon us').toBe(true);
 
   await game.mark();
   await game.waitFor('support_fired', 240);

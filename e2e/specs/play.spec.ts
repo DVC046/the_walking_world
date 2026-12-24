@@ -199,7 +199,8 @@ test("the maps' starts: each under its sky, the landmark in view, within the fra
   test.setTimeout(120_000);
   for (const s of STARTS) {
     await game.open({ query: `${s.query}&seed=e2e-sky` });
-    await expect(page.locator('.ww-play')).toHaveAttribute('data-sky', s.sky);
+    // The play chunk (three, the models) can take more than the default 5 s to arrive on a loaded machine.
+    await expect(page.locator('.ww-play')).toHaveAttribute('data-sky', s.sky, { timeout: 30_000 });
     // Past the first frames (shaders, the models arriving, the governor settling).
     await steps(page, 180);
     const perf = await game.perf(120);

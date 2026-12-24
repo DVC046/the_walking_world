@@ -77,12 +77,13 @@ test('marking a group: the sigil, the wind-up, the colossus crushes it', async (
 
   const marked = await until(page, (s) => s.marks > 0 && s.telegraphs > 0, 30);
   expect(marked.marks, 'the sigil shows').toBeGreaterThan(0);
-  await shot('skills-mark');
-  await expect(button).toHaveAttribute('data-cooling', '');
-  // Halfway through the wind-up: the fists high and glowing, the ring filling.
-  const rising = await until(page, (s) => s.step >= marked.step + 25, 40);
+  // Through the wind-up (45 steps): the fists high and glowing, the ring filling. Read before the screenshots, which
+  // take more than a wind-up on a loaded machine while the game runs on.
+  const rising = await until(page, (s) => s.fists > 0 || s.blows > 0, 45);
   expect(rising.fists, 'the fists glow').toBeGreaterThan(0);
   expect(rising.blows, 'nothing struck yet').toBe(0);
+  await shot('skills-mark');
+  await expect(button).toHaveAttribute('data-cooling', '');
   await shot('skills-windup');
 
   const struck = await until(page, (s) => s.blows > 0, 120);
