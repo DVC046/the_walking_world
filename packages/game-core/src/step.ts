@@ -39,6 +39,6 @@ export function step(world: World, frame: InputFrame): void {
 }
 
 /** Runs `count` steps with frames from `frames(stepIndex)` (tests, scripted players, replays). */
-export function run(world: World, count: number, frames: (step: number) => InputFrame): void {
+export function runSteps(world: World, count: number, frames: (step: number) => InputFrame): void {
   for (let i = 0; i < count; i++) step(world, frames(world.step));
 }

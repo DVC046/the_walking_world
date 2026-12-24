@@ -7,7 +7,7 @@ import { MAX_EVENTS_PER_STEP } from './events';
 import { testOptions } from './fixtures';
 import { Hasher, hashWorld } from './hash';
 import { type InputFrame, NEUTRAL_FRAME } from './input';
-import { run, SYSTEMS, step } from './step';
+import { runSteps, SYSTEMS, step } from './step';
 import { createWorld, emit, RULES_VERSION, stream } from './world';
 
 /** A busy, reproducible player: a new frame every few steps from its own Rng. */
@@ -31,7 +31,7 @@ function scriptedFrames(seed: string): (n: number) => InputFrame {
 
 function play(seed: string, steps: number, frames = scriptedFrames('frames')): string {
   const world = createWorld(testOptions(seed));
-  run(world, steps, frames);
+  runSteps(world, steps, frames);
   return hashWorld(world);
 }
 
