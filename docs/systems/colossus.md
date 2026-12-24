@@ -1,8 +1,8 @@
 # The colossus
 
-`packages/game-core/src/colossus/`: the colossus walking its route (M0.A4, ADR 0016). The design is in
-docs/game/04-colossus.md; the step and the hash in simulation.md. Zones, supports, structures, footfall damage and the
-stagger come with M1.A5.
+`packages/game-core/src/colossus/`: the colossus walking its route (M0.A4, ADR 0016) and fighting (M1.A5: `combat/`,
+`supports/`). The design is in docs/game/04-colossus.md; the step and the hash in simulation.md. Structures: M4; the
+Resonance Pulse: M4.A4; the colossus falling at no vitality: M1.A6.
 
 ## The path
 
@@ -40,17 +40,17 @@ on the rounded path are M3.A6's.
 `walk.ts`, the `colossus` slot of the step (`walkColossus`):
 
 1. **Speed.** Walking speed; `wake.waitSpeed` × it (half) while the Wayfarer is beyond `wake.far` (45 m) from its
-   centre. It never stops in the open. The speed eases by walking speed ÷ `SPEED_EASE_STEPS` (60) a step. A world
-   starts at walking speed (it walks in from the last map).
+   centre; × `walkScale` (its body: each broken zone's `slow`, the legs' 0.6; 0 in a stagger, which stops it at once).
+   It never stops in the open but for a stagger. The speed eases by walking speed ÷ `SPEED_EASE_STEPS` (60) a step. A
+   world starts at walking speed (it walks in from the last map).
 2. **Distance.** `distance += speed / 60`, at most the path's length; the pose follows.
 3. **Feet.** `placeFeet`; each foot that landed this step emits a **`footfall`** (`x`, `z`: the foot; `subject`: its
-   index in the data). Damage and knockback: M1.A5.
+   index in the data), and strikes (`footfallStrike`, below).
 4. **The end.** At the path's end it stops (`arrived`, speed 0); a foot still in the air lands where it was going (with
    its footfall). The map ends once the Wayfarer stands within the Wake (`wake.radius`): **`map_ended`** at the
    colossus, once, and `world.ended`. M1.A6's objective takes the map's end over.
 
-Waiting at a gate and stopping for a siege's obstacle come with their encounters (M3.A3, the Black Gate); broken legs
-slowing it and a stagger stopping it with M1.A5.
+Waiting at a gate and stopping for a siege's obstacle come with their encounters (M3.A3, the Black Gate).
 
 ## The feet as obstacles
 
@@ -60,11 +60,56 @@ foot that landed on it (`pushOut`: along the line from the foot's centre, at mos
 never into a wall; pinned against a wall it stays partly under), then moves it with the other standing feet as walls it
 slides round. A foot in the air blocks nothing. The Wayfarer is never hurt by a foot, only pushed.
 
+## Combat
+
+`combat/`, the `colossus` slot after the walk (`runColossus`: `walkColossus`, then `runColossusCombat`).
+
+- **Its blows** (`strikeBlow`): every Hollow any part of which lies in the shape takes the damage through the damage path
+  (`hitTarget`, its armour; `hit` with the data's id as `ref`), a shove of `knockDistance(knockback, mass)` away from the
+  shape's centre (a sweep: one way, outward), a **stun** (`hollow.stunUntil`: it stands and starts nothing) and, when
+  the blow `interrupts`, its warning cancelled (a breaker's maul among them; one already struck rests on). The Wayfarer
+  in the shape (its radius counts) is only pushed (`pushWayfarer`), never hurt, and not at all while an invulnerable
+  dash runs (`dashShields`).
+- **Footfalls** (`footfallStrike`): the data's `footfall` (25 damage, 2 m knockback, 2.2 m) round the landing foot.
+- **Hits** (`hitColossus`, combat.md): armour, then vitality and the zone; `hurtAt` is the step. A blow's `stability`
+  (a breaker's maul) wears `stability`; at 0 it **staggers** (`staggered`, `amount` its `staggerSteps`) through
+  `staggerUntil`: it stands, every support is forbidden and a wind-up under way stops; blows wear nothing more. The step
+  after, stability refills.
+- **A broken zone** costs what its data's `broken` says (`combat/state.ts`, by kind): `slow` scales the walk, `no_support`
+  forbids the supports of that action (the arms: no slam, `forbids`), `no_structures` stops the structures
+  (`structuresStopped`, for M4's turrets).
+- **Quiet** (`QUIET_STEPS`, 300, after the last hurt): vitality recovers at `recovery` (4) a second and every zone mends
+  `MEND_PER_SECOND` (2); a broken zone works again once whole. Core energy comes back at `coreEnergy.regen` (1.5) a
+  second always, up to its max. Mending at a safe transition: the journey (M3).
+
+## Supports
+
+`supports/`: each support of the colossus's data (`world.supports`, in order; `createWorld` throws on one missing from
+the content) is a machine: idle → **wind-up** (`support_charged` at its shape's place: `subject` its index, `amount` the
+steps to the strike, `ref`, `shape`, fixed now and shown on the ground) → **strike** (`support_fired`: `amount` the
+bodies hit) → **rest** (`cooldown` from the strike). The energy is paid when the wind-up starts; a stagger, or its zone
+breaking, stops a wind-up (no refund). A support starts when it is idle, rested, its action allowed and the energy is
+there; one at a time each.
+
+- **The mark** (`trigger.kind` `mark`): in the step the Guardian's Mark is placed (`skills.markAt`), the first
+  mark-triggered support starts on the mark's place and strikes at the mark's `answerAt` (45 steps inside the Wake, 90
+  outside), never sooner than its own `windup`. When it cannot (no energy, a broken arm, a stagger, busy), or nothing
+  answers marks, the mark fails: half its rest comes back (`refundCooldown`, `MARK_REFUND`) and `support_failed` at the
+  mark (`subject` the support or −1, `ref`); a wind-up stopped later fails the same way. **Groundbreaker** (`slam`): a
+  circle of its `radius` (4 m), 120 damage, 3 m knockback, a 60-step stun, interrupts.
+- **At a zone** (`zone_attacked`): at least `count` Hollow going for that zone and at it (`attackersAt`: within
+  `ZONE_REACH`, 1.5 m, of a foot's edge for the legs; of the body's reach for the rest). **The Defensive Sweep** (`sweep`):
+  a strip of its `length` × `width` (9 × 3 m) along the body on the side with more of them (a tie: the left), its inner
+  edge on the feet's mean line, 60 damage, 4 m outward.
+- **A crowd** (`crowd`): at least `count` Hollow within `radius` of its centre (no MVP support uses it).
+- `wayfarer_low` (the Resonance Pulse) never starts here: M4.A4. A slam not from the mark falls on its centre.
+
 ## State and hash
 
 `world.colossus`: `x`, `z`, `heading`, `distance` (along the path), `speed`, `arrived`, `feet` (in the data's order),
-vitality and core energy (used from M1.A5), `zones` (integrity and `broken`, hit through the damage path: combat.md). `world.ended`.
-All in the hash; `RULES_VERSION` 4.
+`vitality`, `energy`, `zones` (integrity and `broken`, hit through the damage path: combat.md), `stability`,
+`staggerUntil` (−1: none), `hurtAt` (−1: never). `world.supports` (per support: `cooldown`, `windup`, `shape`, its shove,
+the `mark` it answers, `fired`). `world.ended`. All in the hash; `RULES_VERSION` 6.
 
 ## Tests
 
@@ -74,5 +119,13 @@ no turn sharper than the circle, shorter, ≈ R(1 − cos θ/2) off the route); 
 speed⌉ steps (± 1), its centre within 1 m of the route, no foot (standing or its target) on a blocked cell, footfalls in
 the data's order a half step apart, one `map_ended`, and it walks no further. On the test strip with a 12 m leash: half
 speed when far, never zero, full speed when the Wayfarer comes; at the end it waits for the Wayfarer before
-`map_ended`. A restless Wayfarer about the feet never enters a standing foot or a wall and is pushed out from under
-landing feet. One foot in the air at most; a standing foot never moves.
+`map_ended`. A restless Wayfarer about the feet never enters a standing foot or a wall; feet land on it and it never
+stays under one more than 4 steps. One foot in the air at most; a standing foot never moves.
+`combat/combat.test.ts`: a footfall strikes the Hollow round the landing foot (not beyond) and pushes the Wayfarer
+without hurting it, never through an invulnerable dash; a stagger at exactly the threshold stops the walk and a mark's
+answer, then refills; broken legs walk at 0.6; quiet brings vitality, integrity (a mended zone works again) and energy
+back. `supports/supports.test.ts`: Groundbreaker's energy at the mark, its strike at `answerAt` on the marked circle
+(damage, stun, shove, the Wayfarer pushed not hurt), a stunned body held, a maul under way interrupted, the failure
+without energy (half the rest back), a broken arm forbidding it before and during the wind-up; the sweep on the side with
+three at the legs (shape, energy, wind-up, the three hit, its rest), none for two, waiting for its energy; equal hashes
+for a run of marks against waves.

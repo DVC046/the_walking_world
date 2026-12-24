@@ -102,3 +102,7 @@ For people to check: marked `CHECK`.
   second module of each role) read as a pale broken road across dark ash between cliffs, trees on the far (east) side;
   `pnpm e2e play` green, the start shows the module's dead trees against the east cliff and no tree on the walkable ash.
   Each route module passes the colossus and Wayfarer checks in every causeway slot of its role, mirrored too.
+- 2026-12-24 M1.A5: game-core tests (134) and the slow cost: the follower golden run on the causeway now has 10 marks
+  each answered by Groundbreaker (17 Hollow hit), 7 Defensive Sweeps (19 hit), footfalls hitting 24; 113 of 133 spawned
+  fall; the legs still break and the Wayfarer is down at about step 8,600, the map still ends. A step costs a median
+  58 µs (fewer Hollow stand at once). `pnpm e2e play` green; nothing of the colossus's blows on screen yet (M1.C2).

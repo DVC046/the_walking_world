@@ -10,7 +10,8 @@ docs/game/14-controls.md#rules; the damage path, shapes and knockback they use: 
 are a `SkillTargets` view: the weapon's columns plus `mass?`, `priority?` (above 0: an elite or a breaker) and
 `shove?(i, dx, dz)` (the table's owner spreads a shove over its steps).
 
-- **`runSkills(world, frame, state, targets)`**, after steering in the `wayfarer` system: every slot's rest counts down;
+- **`runSkills(world, frame, state, targets)`**, in the `wayfarer` system after steering and the weapon (`runWayfarer`:
+  `world.skills` on the Hollow's table; tests may pass another state and targets): every slot's rest counts down;
   a press (`world.input.pressed`, so a held button presses once) waits `BUFFER_STEPS` (6) steps beyond its own; each
   waiting slot fires the first step it is ready (rest 0 and nothing of its own under way), dash, burst, mark in that
   order. Then the dash moves and the wind-up counts down. Down (health 0): nothing fires, presses, a dash and a
@@ -18,8 +19,8 @@ are a `SkillTargets` view: the weapon's columns plus `mass?`, `priority?` (above
 - **Dash:** `distance` m along the stick (the facing without input) over `steps` steps: it sets the velocity after
   steering, so the movement system slides it along walls, and faces it; at the end its speed is brought back to its top
   speed. With `invulnerable` its mercy (`wayfarer.mercyUntil`) is held to the dash's last step, so the damage path
-  refuses every hit, and a knockback under way is dropped on each dash step (a push the colossus gives inside a dash
-  step still moves it that step: M1.A5). `skill_used` (`ref` the skill, `amount` its steps).
+  refuses every hit, and a knockback under way is dropped on each dash step; the colossus's pushes skip it through the
+  dash's last step (`dashLast`, `dashShields`). `skill_used` (`ref` the skill, `amount` its steps).
 - **Arc Burst:** `skill_used` at the press (`amount` the wind-up, `shape` the ring); `windup` steps later the ring round
   the Wayfarer, where it stands then, strikes every body any part of which is within `radius`: `swung` (`subject` the
   bodies hit, `amount` the damage, `ref`, `shape`), `hitTarget` each (armour), and a shove of `knockDistance(knockback,
@@ -34,10 +35,10 @@ are a `SkillTargets` view: the weapon's columns plus `mass?`, `priority?` (above
   Wake, the colossus's `wake.radius` round its centre: `inWake`; `response.outside` beyond); the rest is `cooldown ×
   nearCooldown` inside the Wake. `mark_placed` at the mark (`subject` the Hollow it centres on or −1, `amount` the
   response steps, `ref`). The answer, its energy and the refund of half the rest when it fails (`refundCooldown`) are the
-  colossus's (M1.A5).
+  colossus's: colossus.md#supports.
 - **State:** `SkillsState` (the three defs; per slot `cooldown`, `full`, `buffer`, `uses`; the dash, the wind-up, the
-  last mark); `hashSkills(h, state)`; `cooldownShare(state, slot)` for the HUD's rings. It joins the world, the hash
-  and the step with the colossus's answer (M1.A5).
+  last mark); `hashSkills(h, state)`; `cooldownShare(state, slot)` for the HUD's rings. It is `world.skills`, in the
+  hash and the step (M1.A5).
 
 ## Tests
 

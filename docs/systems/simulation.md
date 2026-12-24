@@ -31,7 +31,8 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
-objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon), `colossus` (colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md) and `director` (hollow.md#the-director) run; each empty slot names the card that fills it. A card adds
+objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon, then the skills:
+skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md) and `director` (hollow.md#the-director) run; each empty slot names the card that fills it. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests, scripted players).
 
@@ -88,20 +89,20 @@ the area a `warned` attack will strike (combat.md). `emit(world, …)`
 stamps the current step. `world.events` after `step` holds that step's events only; past `MAX_EVENTS_PER_STEP` (512)
 events are dropped and counted in `world.eventBuffer.dropped` (a bug to fix, never a rule). Rendering, sound and the HUD
 read them; nothing outside `game-core` writes the world. The Hollow's (`hollow_spawned`, `hollow_died`, `phase`): hollow.md.
+The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
 
 ## The hash
 
 `hashWorld(world)` (`hash.ts`) is a 64-bit fingerprint (16 hex characters) of everything a run can change: the rules'
-version, the seed, the map's id, the step, the input state, the Wayfarer, the colossus, the weapon, the Hollow's table, the
-encounter, the attacks, boons, upgrades and the streams
+version, the seed, the map's id, the step, the input state, the Wayfarer, the colossus and its supports, the weapon, the
+skills, the Hollow's table, the encounter, the attacks, boons, upgrades and the streams
 (sorted by name). Floats are hashed by their exact bits (little-endian; −0 as 0; every NaN alike), so any drift shows;
 content and map are fixed for a run and are not hashed here. A card that adds state adds it to `hashWorld` in a stable
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 5
-(2 when the Wayfarer began to move, M0.A3; 3 when the colossus began to walk, M0.A4; 4 when the hash took in mercy,
-knockback, zones and attacks, M1.A1; 5 when the blade, the Hollow and the director joined the step, M1.A4). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 6
+(2 M0.A3, 3 M0.A4, 4 M1.A1, 5 M1.A4, 6 M1.A5: each when new rules or state joined the step). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -131,10 +132,10 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 the pinned hash, steps and end, the `encounter` its map runs (both: `causeway_crossing`), with the player that recorded it (`golden/sample.ts`: `wanderer`, a busy random
 player; `follower`, who walks the colossus's way 8 m behind it, steering every quarter second).
 
-| File | Player | Steps | Ends the map | Hash (rules 5) |
+| File | Player | Steps | Ends the map | Hash (rules 6) |
 | ---- | ------ | ----- | ------------ | -------------- |
-| `causeway_follow.json` | follower | 9,639 | yes | `d12669ec2cf147d2` |
-| `causeway_wander.json` | wanderer | 3,600 | no | `147a3071c29804f6` |
+| `causeway_follow.json` | follower | 9,643 | yes | `db303a15c1fc5226` |
+| `causeway_wander.json` | wanderer | 3,600 | no | `35888382dadcb6cb` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with
@@ -148,8 +149,5 @@ then 30 batches of 1,000 steps; the median batch is the cost of a step, held und
 (docs/architecture/technical-design.md#the-simulation). Measured 2026-12-24 on the dev desktop (Node, Windows), with the
 causeway's Hollow (60 alive, the cap, from about step 6,000): **120–140 µs a step** on a quiet machine (the Hollow about
 40 µs, their moving about 65 µs), up to 3× that while the desk is busy; a mid phone is some 4–6× slower, so 60 Hollow
-already fill the aim. Before the Hollow: 4–7 µs. M3.D2 measures a full boss fight and keeps the budget.
-
-## Not yet
-
-The colossus's blows and the skills in the step: M1.A5.
+already fill the aim. Before the Hollow: 4–7 µs. With the colossus's blows (M1.A5), fewer stand: 58 µs. M3.D2 measures a
+full boss fight and keeps the budget.

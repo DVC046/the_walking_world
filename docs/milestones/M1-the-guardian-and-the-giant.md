@@ -122,7 +122,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - read: docs/game/14-controls.md · docs/game/13-ui-ux.md#the-hud · docs/game/compendium/effects.md
 - do: The skill buttons with cooldown rings and the mark's energy cost; drag-to-aim for the mark with its preview;
   dash, burst and mark effects; Groundbreaker's wind-up ring, the fists rising, the impact flash, shock ring, crater
-  and camera shake; the sweep and footfall dust. The colossus plays `slam`, `sweep`, `stagger` from events.
+  and camera shake; the sweep and footfall dust; a mark that fails (`support_failed`) shows a sign. The colossus plays
+  `slam`, `sweep`, `stagger` from events (docs/systems/colossus.md#supports).
 - done when: Marking a group and seeing the colossus crush it reads clearly on a phone at 360×640; a short capture is in
   docs/project/playtest.md; the button works by tap, mouse and key.
 

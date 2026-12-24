@@ -15,8 +15,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   25 ADRs, all cards up to the MVP, an outline of what follows.
 - **The first walk** (`/?play`): the Wayfarer walks the sample causeway beside the colossus (a block for now).
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
-  moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (bends at its turn rate, the
-  lateral gait and footfalls, waiting when far, `map_ended` at the end), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), and a run is a file: the input log, `run` replaying it, golden runs pinned; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
+  moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), the skills and the colossus's blows and supports run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
   deterministic glb files with clips, motion, variants and sockets, and `tools/pipeline` builds them to hashed files with a manifest
   the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit, the Hollowling and the Ravager; `host` keeps a versioned profile (the settings so far) on the device, never silently reset; Play and the Archive are closed.

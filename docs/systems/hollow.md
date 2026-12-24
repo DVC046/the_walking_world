@@ -16,7 +16,8 @@ way; `world.weapon` the blade (combat.md#the-weapon). The golden runs play the c
 ## The table
 
 `hollow/table.ts`: one slot per body in typed arrays (`x`, `z`, `vx`, `vz`, `facing`, `radius`, `health`, `armour`,
-`mass`, `priority`, `aim`, `sees`, `attack`, a shove's `kx`, `kz`, `knockSteps`, the `kind` index into `defs` and a
+`mass`, `priority`, `aim`, `sees`, `attack`, `stunUntil` (the last step of a stun, −1: none), a shove's `kx`, `kz`,
+`knockSteps`, the `kind` index into `defs` and a
 `serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
 by it, the weapon its target); a body that falls frees it, and `addHollow` takes the lowest free slot, so nothing moves.
 `count` is one past the highest slot in use: the weapon and the skills read the columns up to it and skip health 0. The
@@ -34,13 +35,16 @@ widest kind (`widestOf`).
 `runHollow` (the `hollow` slot, after the colossus): the fallen leave the table (`hollow_died` at their place, `subject`
 the slot, `ref` the enemy; their attacks cancelled). Then each body:
 
+- **A stun** (Groundbreaker's, colossus.md#combat) holds it where it stands through `stunUntil`: it starts nothing; a
+  shove under way still carries it.
 - **Its attack** holds it while it warns; a bite lunges its `lunge` along its line in the last `LUNGE_STEPS` (6) steps.
 - **Its aim** (08-enemies.md#targets): the Wayfarer within `aggro` (only outside the Wake for `outsideWakeOnly`), or
   always when it `prefer`s the Wayfarer; else the colossus. A Wayfarer that is down is never the aim. Its goal on the
   colossus: the nearest foot for the legs (no zone: the legs), under the body for the back or arms.
 - **The bite** (the first `bite` of its attacks; other kinds come with their cards): when nothing of its own runs and
   the goal is within 90 % of `lunge + reach` (the Wayfarer's centre, a foot's edge), `planAttack` from where it stands
-  at the goal; on the colossus the zone it attacks (the legs by the foot in the shape).
+  at the goal; on the colossus the zone it attacks (the legs by the foot in the shape). It keeps its `aim` (the sweep
+  counts the legs' attackers by it).
 - **Chase**: straight at the goal when it sees it (`seesStraight`: no blocked cell under the line or its edges within
   `SIGHT`, 16 m; looked again every `LOOK_EVERY` (8) steps, each body on its own step, and when its aim changes;
   closer than `NEAR`, 0.9 m, always straight), else down a flow field (`hollow/flow.ts`: costs 2 straight, 3 diagonal from

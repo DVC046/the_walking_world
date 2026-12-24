@@ -2,8 +2,8 @@
 
 `packages/game-core`: `damage.ts` and `attack/`. The rules are in docs/game/07-fairness.md (the floors) and
 docs/game/08-enemies.md#attacks; the design in docs/architecture/technical-design.md#the-simulation. This page is what
-the code does now (M1.A1, A2; the skills, M1.A3: skills.md). The Hollow (M1.A4) and the colossus's blows (M1.A5) build
-on it.
+the code does now (M1.A1, A2; the skills, M1.A3: skills.md). The Hollow (M1.A4: hollow.md) and the colossus's blows
+(M1.A5: colossus.md#combat) build on it.
 
 ## The damage path
 
@@ -17,9 +17,10 @@ Every hit goes through `damage.ts`:
   the damage, `ref`); at no health left `wayfarer_fell` once. What falling does is the journey's (M1.C4, M3).
 - **The colossus: `hitColossus(world, blow, zone?)`.** Its `armour`, then vitality; the zone's integrity when the zone is
   given and the colossus has it (`zone_hit`: `subject` the zone's index, −1 for none, `amount`, `ref` the zone's name).
-  A zone at no integrity is `broken` once (`zone_broken`); what breaking costs, stability and stagger are M1.A5.
+  A zone at no integrity is `broken` once (`zone_broken`). The blow sets `hurtAt`, and its `stability` (an attack's,
+  from a maul's data) wears the colossus's to a stagger: colossus.md#combat, with what breaking costs.
 - **The colossus never hurts the Wayfarer:** its blows call `pushWayfarer(world, fromX, fromZ, distance)`, a knockback
-  with no damage and no mercy.
+  with no damage and no mercy, skipped while an invulnerable dash runs.
 - **The Hollow: `hitTarget(world, target, subject, x, z, amount, { armour, taken, ref })`** on anything with `health`:
   no cap, no mercy; `hit` with the target's index. The caller removes what fell.
 
