@@ -2,6 +2,7 @@
 // hashed by their exact bits (little-endian, −0 as 0, every NaN as one NaN), so any drift shows. The content
 // and the map are not hashed here: they are fixed for a run and fingerprinted where the log names them.
 // A card that adds state adds it to `hashWorld`, in a stable order (never over an object's keys).
+import { hashAttacks } from './attack/system';
 import { packFrame } from './input';
 import type { World } from './world';
 
@@ -81,12 +82,17 @@ export function hashWorld(world: World): string {
 
   const w = world.wayfarer;
   h.f64(w.x).f64(w.z).f64(w.vx).f64(w.vz).f64(w.facing).f64(w.health).f64(w.maxHealth);
+  h.int(w.mercyUntil).f64(w.kx).f64(w.kz).int(w.knockSteps);
 
   const c = world.colossus;
   h.f64(c.x).f64(c.z).f64(c.heading).f64(c.distance).f64(c.speed).bool(c.arrived);
   h.u32(c.feet.length);
   for (const f of c.feet) h.f64(f.x).f64(f.z).f64(f.tx).f64(f.tz).bool(f.air);
   h.f64(c.vitality).f64(c.maxVitality).f64(c.energy).f64(c.maxEnergy);
+  h.u32(c.zones.length);
+  for (const z of c.zones) h.str(z.zone).f64(z.integrity).f64(z.maxIntegrity).bool(z.broken);
+
+  hashAttacks(h, world);
 
   h.u32(world.boons.length);
   for (const id of world.boons) h.str(id);

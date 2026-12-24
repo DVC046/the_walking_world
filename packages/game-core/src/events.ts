@@ -1,6 +1,7 @@
 // Events out (docs/architecture/technical-design.md#the-simulation): what happened in a step, for rendering,
 // sound, the HUD and the results. They read events and state; they never write the world. The buffer is
 // emptied at the start of every step, so `world.events` after `step` holds that step's events only.
+import type { Shape } from './attack/shape';
 
 /** Every event the simulation emits; a card that needs a new one adds it here. */
 export const EVENT_TYPES = [
@@ -48,6 +49,8 @@ export interface SimEvent {
   readonly amount?: number;
   /** A content id or a name from the data (never a literal in code: ADR 0013). */
   readonly ref?: string;
+  /** The area a `warned` attack will strike, fixed from its first step (docs/systems/combat.md#attacks). */
+  readonly shape?: Shape;
 }
 
 /** Past this many events in one step the rest are dropped and counted: a runaway rule must not eat memory. */

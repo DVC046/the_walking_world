@@ -16,7 +16,10 @@ import type {
   Upgrade,
   Wayfarer,
   Weapon,
+  Zone,
 } from '@ww/shared/schemas';
+import type { Shape } from './attack/shape';
+import type { AttackState } from './attack/system';
 import { placeFeet } from './colossus/gait';
 import { buildPath, type Path, poseAt } from './colossus/path';
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
@@ -26,7 +29,7 @@ import { createInputState, type InputState } from './input';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -110,6 +113,20 @@ export interface WayfarerState {
   facing: number;
   health: number;
   maxHealth: number;
+  /** The last step of its mercy after a hit (−1 before the first): no damage until the step after. */
+  mercyUntil: number;
+  /** A knockback under way: its velocity in m/s and the steps it still runs (docs/systems/combat.md#knockback). */
+  kx: number;
+  kz: number;
+  knockSteps: number;
+}
+
+/** A zone of the colossus's body (docs/game/04-colossus.md#zones), in the data's order. */
+export interface ZoneState {
+  readonly zone: Zone;
+  integrity: number;
+  readonly maxIntegrity: number;
+  broken: boolean;
 }
 
 /** A foot of the colossus (docs/systems/colossus.md#the-gait), in world m. */
@@ -140,6 +157,7 @@ export interface ColossusState {
   maxVitality: number;
   energy: number;
   maxEnergy: number;
+  readonly zones: ZoneState[];
 }
 
 export interface World {
@@ -157,6 +175,10 @@ export interface World {
   readonly input: InputState;
   readonly wayfarer: WayfarerState;
   readonly colossus: ColossusState;
+  /** The attacks warning, striking or resting, in the order they started (`attack/system.ts`). */
+  readonly attacks: AttackState[];
+  /** The id the next attack gets. */
+  nextAttackId: number;
   /** The boons and upgrades held, in the order they were taken. */
   readonly boons: string[];
   readonly upgrades: string[];
@@ -220,6 +242,10 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
       facing: 0,
       health: wayfarerDef.health,
       maxHealth: wayfarerDef.health,
+      mercyUntil: -1,
+      kx: 0,
+      kz: 0,
+      knockSteps: 0,
     },
     colossus: {
       x: pose.x,
@@ -233,7 +259,15 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
       maxVitality: colossusDef.vitality,
       energy: colossusDef.coreEnergy.max,
       maxEnergy: colossusDef.coreEnergy.max,
+      zones: colossusDef.zones.map((z) => ({
+        zone: z.zone,
+        integrity: z.integrity,
+        maxIntegrity: z.integrity,
+        broken: false,
+      })),
     },
+    attacks: [],
+    nextAttackId: 0,
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
     ended: false,
@@ -262,7 +296,7 @@ export function emit(
   type: EventType,
   x: number,
   z: number,
-  extra?: { subject?: number; amount?: number; ref?: string },
+  extra?: { subject?: number; amount?: number; ref?: string; shape?: Shape },
 ): void {
   pushEvent(world.eventBuffer, { type, step: world.step, x, z, ...extra });
 }
