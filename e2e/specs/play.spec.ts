@@ -1,0 +1,159 @@
+// The session (card M0.C3): the sample causeway at `/?play`, walked from the start to the map's north edge by
+// the keys (real key events, steered by what the dev handle reads), a stretch by the floating stick (real touch
+// events; the mouse held where there is no touch), and left and entered again three times without anything left behind: one session at a time, the
+// same draws at the start each time. Screenshots per project (`pnpm e2e play --all`: phone, sideways, desktop…).
+import type { Page } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
+
+interface Point {
+  x: number;
+  z: number;
+}
+
+interface Projection {
+  map: { id: string; width: number; height: number; start: Point; route: Point[]; length: number };
+  step: number;
+  wayfarer: Point & { facing: number };
+  colossus: Point & { heading: number; distance: number; arrived: boolean };
+  ended: boolean;
+  paused: boolean;
+  logged: number;
+  dropped: number;
+}
+
+type Handle = {
+  play(): Projection | null;
+  sessions(): { live: number; opened: number };
+  flow: { getState(): { go(screen: string): void } };
+};
+
+const play = (page: Page) => page.evaluate(() => (window as unknown as { __game: Handle }).__game.play());
+
+/** Waits for the session to have run `n` more steps (counted in steps, so a slow machine walks as far). */
+async function steps(page: Page, n: number): Promise<Projection> {
+  const from = (await play(page))?.step ?? 0;
+  await page.waitForFunction(
+    (target) => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= target,
+    from + n,
+    { timeout: 20_000 },
+  );
+  return (await play(page)) as Projection;
+}
+
+/**
+ * The keys that walk the map's direction (dx, dz) on screen: the camera's yaw is 45° (framing.ts), so screen
+ * right is (cos, −sin) on the map and screen down (sin, cos).
+ */
+function keysFor(dx: number, dz: number): string[] {
+  const c = Math.SQRT1_2;
+  const right = dx * c - dz * c;
+  const down = dx * c + dz * c;
+  const len = Math.hypot(right, down) || 1;
+  const keys: string[] = [];
+  if (right / len > 0.38) keys.push('KeyD');
+  if (right / len < -0.38) keys.push('KeyA');
+  if (down / len > 0.38) keys.push('KeyS');
+  if (down / len < -0.38) keys.push('KeyW');
+  return keys;
+}
+
+/** The route's point `ahead` m further north than `z` (the route runs south to north). */
+function routeAhead(route: Point[], z: number, ahead: number): Point {
+  const want = z + ahead;
+  for (let i = 1; i < route.length; i++) {
+    const a = route[i - 1] as Point;
+    const b = route[i] as Point;
+    if (b.z >= want) {
+      const t = (want - a.z) / (b.z - a.z || 1);
+      return { x: a.x + (b.x - a.x) * Math.max(0, Math.min(1, t)), z: want };
+    }
+  }
+  return route.at(-1) as Point;
+}
+
+test('the sample is walked end to end by keys and by touch; leaving and entering again leaks nothing', async ({
+  page,
+  game,
+  shot,
+}, testInfo) => {
+  test.setTimeout(240_000);
+  await game.open({ query: 'play' });
+  expect(await game.screen()).toBe('play');
+  const renderer = await game.renderer();
+  expect(['webgpu', 'webgl2']).toContain(renderer.backend);
+  const start = await steps(page, 30);
+  expect(start.map.id).toBe('sample_causeway');
+  expect(start.wayfarer.z).toBeCloseTo(start.map.start.z, 0);
+  const first = await game.perf(60);
+  expect(first.drawCalls).toBeLessThanOrEqual(first.budget);
+  await shot('play-start');
+
+  // Touch: the floating stick held toward the screen's bottom-left walks the Wayfarer north; the mouse held
+  // there does the same where there is no touch.
+  const box = await page.getByTestId('play-surface').boundingBox();
+  if (!box) throw new Error('no surface');
+  let touched: Projection;
+  if (testInfo.project.use.hasTouch) {
+    const from = { x: box.x + box.width * 0.22, y: box.y + box.height * 0.6 };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    for (let i = 1; i <= 8; i++)
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: from.x - 5 * i, y: from.y + 5 * i }],
+      });
+    touched = await steps(page, 60);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  } else {
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.8);
+    await page.mouse.down();
+    touched = await steps(page, 60);
+    await page.mouse.up();
+  }
+  expect(touched.wayfarer.z - start.wayfarer.z).toBeGreaterThan(2);
+
+  // Keys: north along the route to the map's edge, steered four times a second.
+  let held: string[] = [];
+  let now = touched;
+  const deadline = Date.now() + 150_000;
+  while (now.wayfarer.z < now.map.height - 3 && Date.now() < deadline) {
+    const to = routeAhead(now.map.route, now.wayfarer.z, 4);
+    const keys = keysFor(to.x - now.wayfarer.x, to.z - now.wayfarer.z);
+    for (const k of held) if (!keys.includes(k)) await page.keyboard.up(k);
+    for (const k of keys) if (!held.includes(k)) await page.keyboard.down(k);
+    held = keys;
+    now = await steps(page, 15);
+  }
+  for (const k of held) await page.keyboard.up(k);
+  expect(now.wayfarer.z).toBeGreaterThan(now.map.height - 3.5);
+  expect(now.logged).toBe(now.step);
+  await shot('play-end');
+
+  // Leave and enter again, three times: one session at a time, the same draws at the start.
+  for (let round = 0; round < 3; round++) {
+    await page.getByTestId('back').click();
+    await expect(page.locator('[data-screen]')).toHaveAttribute('data-screen', 'title');
+    expect(
+      (await page.evaluate(() => (window as unknown as { __game: Handle }).__game.sessions())).live,
+    ).toBe(0);
+    expect(await play(page)).toBeNull();
+    await page.evaluate(() => (window as unknown as { __game: Handle }).__game.flow.getState().go('play'));
+    await expect(page.locator('[data-screen]')).toHaveAttribute('data-screen', 'play');
+    const again = await steps(page, 30);
+    expect(again.step).toBeLessThan(600);
+    expect(again.wayfarer.z).toBeCloseTo(start.map.start.z, 0);
+  }
+  expect((await page.evaluate(() => (window as unknown as { __game: Handle }).__game.sessions())).live).toBe(
+    1,
+  );
+  expect(await page.locator('canvas').count()).toBe(1);
+  const last = await game.perf(60);
+  expect(last.drawCalls).toBe(first.drawCalls);
+
+  testInfo.annotations.push({
+    type: 'frame',
+    description: `${testInfo.project.name} ${renderer.backend}: ${last.frameMs.toFixed(1)} ms mean, ${last.worstMs.toFixed(1)} ms worst, ${last.drawCalls} draws, ${Math.round(last.triangles / 1000)}k triangles, ratio ${last.pixelRatio}`,
+  });
+  console.log(`[frame] ${testInfo.annotations.at(-1)?.description}`);
+});
