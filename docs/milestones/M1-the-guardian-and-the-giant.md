@@ -47,7 +47,9 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - do: Enemies from data in typed arrays with a spatial hash; the `swarm` and `chase` behaviours with separation; the
   `bite` attack; targets (Wayfarer, nearest zone). The encounter runner: phases by the route's share walked, groups
   from edges at ≥ 14 m from the Wayfarer, the cap; `phase` events. Drift cells (`~`) slow the Wayfarer and the Hollow
-  to 70 % (06-maps.md), the share in data, applied where `move/` moves bodies.
+  to 70 % (06-maps.md), the share in data, applied where `move/` moves bodies. Wire the blade (M1.A2,
+  combat.md#the-weapon): `WeaponState` on the world and in the hash, `runWeapon` on the Hollow's table in the step
+  (raise RULES_VERSION).
 - done when: Tests: no spawn closer than 14 m or inside a wall, the cap holds, a swarm surrounds without overlapping;
   equal hashes.
 
