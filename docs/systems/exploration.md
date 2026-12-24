@@ -1,9 +1,9 @@
 # Exploration
 
 `packages/game-core/src/colossus/wake.ts` (M2.A1): the Guardian's Wake and the distance bands; `sites/` (M2.A2): the
-sites and interaction; `pickups/` (M2.A3): drops, pickups and the relic carried home. The design is
-docs/game/05-exploration.md and 09-progression.md#resources; the step and the hash in simulation.md. To come here:
-recall (M2.A4).
+sites and interaction; `pickups/` (M2.A3): drops, pickups and the relic carried home; `wayfarer/recall.ts` (M2.A4):
+the recall. The design is docs/game/05-exploration.md and 09-progression.md#resources; the step and the hash in
+simulation.md.
 
 ## The bands
 
@@ -15,7 +15,7 @@ The colossus's `wake` (`colossi/*.json`): `radius` 14, `far` 45, `lost` 70 m (th
 | `wake` | ≤ `radius` | the damage taken, regeneration, the Mark's quicker answer (skills.md), the map's end (journey.md) |
 | `exploring` | ≤ `far` | the Hollow Stalker may hunt (`outsideWakeOnly`, hollow.md) beyond the Wake |
 | `far` | ≤ `lost` | the colossus waits at `waitSpeed` (colossus.md#walking); it holds (below) |
-| `lost` | beyond | as far; the recall at once (M2.A4) |
+| `lost` | beyond | as far; the recall without its cooldown (below) |
 
 `wakeBand(world)` reads the band from where the Wayfarer and the colossus stand now: the walk, the Mark, the damage path,
 the Hollow's aim and the objective ask it mid-step, so no system keeps its own distance check. `isFar(band)`: far or
@@ -48,6 +48,28 @@ far from the Wake met no Hollow while the waiting colossus, slowed for it, fell 
 `pnpm balance` after (rules 8): the random player, 97 % of its steps beyond the Wake, no longer loses the colossus (0 %
 fallen; its least vitality 25 %, the worst 5 % once it wandered back within 45 m); it never completes, having no recall
 yet. Meeting the Hollow out there is the Hollow Stalker's (M2.A5).
+
+## The recall
+
+`wayfarer/recall.ts` (M2.A4), its own `recall` slot after the damage (so this step's hit is seen) and before the pickups.
+`world.recall`: `progress`, `readyAt` (the cooldown's end), `count` (recalls this map).
+
+- **The hold**: while `recallOffered` (standing, outside the Wake, the map not ended) and the cooldown is over, each step
+  `recall` is held adds one to `progress`; at `RECALL_HOLD` (60 steps, 1 s) the Wayfarer is pulled. Letting go, entering
+  the Wake or falling loses the progress; a hit (`wayfarer.hurtAt` this step) **restarts** it: still held, it counts
+  again from the next step.
+- **The cooldown**: `RECALL_COOLDOWN` (3600 steps, 60 s) from the pull; `recallCooldown(world)` the steps left, always 0
+  in the lost band (beyond `wake.lost` it never waits).
+- **The landing** (`landingSpot`): on rings of `LANDING_RINGS` (5, 7, 9 m; those inside the Wake's radius) round the
+  colossus's centre, twelve bearings each from straight behind it round both sides; a place must be on the map, on open
+  ground, clear by 0.5 m of every foot (where it stands and where it comes down), every Hollow body and every warned area
+  that hurts (`canLand`). Of the free places, the one farthest from the nearest Hollow (up to 12 m; beyond, the first
+  tried). No place free: the recall stays charged, held, and lands on the first step one is.
+- **The pull**: the Wayfarer stands there still (velocity and knockback cleared), facing the colossus's way;
+  `recalled` where it lands (`ref` the band it left, `amount` the metres flown). A carried relic comes too: in the
+  Wake, the pickups deliver it the same step.
+
+The hash covers the progress, the cooldown's end and the count. The screen's button, hold ring and tether: M2.C1.
 
 ## Sites
 
@@ -105,6 +127,10 @@ The hash covers what lies (place, resource, amount, drifting), the counts, the r
 `colossus/wake.test.ts`: each band's edges, the band from where both stand, the damage share in and out, regeneration
 after 3 s and only inside (never above the most, never for the fallen), a hit starting the wait again, the crossing
 events, the colossus never slowing while the Wayfarer is within `far` and waiting beyond it, the hold and the clock.
+`wayfarer/recall.test.ts`: the pull after a second's hold outside the Wake (into it), nothing inside it nor for
+the fallen, the hold lost when let go, restarted by a hit, the cooldown and none in the lost band, a carried relic
+delivered on landing, the side away from the Hollow, never on blocked ground, a foot or a Hollow over 40 crowds, waiting
+charged with no place free, equal hashes.
 `sites/sites.test.ts`: interaction only within the radius, progress kept when let go, an interrupted channel restarting
 (and a non-interruptible one not), the rewards once, a once-per-profile site's rare rewards only the first time, the
 guard spawned once on approach at its post and warning before every blow, a site the content lacks left out, equal hashes.

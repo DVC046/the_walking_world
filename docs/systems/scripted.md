@@ -47,7 +47,7 @@ Measured 2026-12-24, 50 seeds, rules 8 (34 s):
 What it says (open on M5.A2): ignoring the legs costs the colossus most of its vitality and half a minute, but
 rarely the map; the random player, away from the Wake, never meets the Hollow (the Hollow Stalker's, M2.A5) and, since
 M2.A1, no longer loses the colossus: it holds while the Wayfarer is far (exploration.md#a-waiting-colossus); it never
-completes without a recall (M2.A4). The guardian's marks over a whole map, quiet stretches included, stay under the aim
+completes: no scripted player recalls yet (debt.md, M5.A2). The guardian's marks over a whole map, quiet stretches included, stay under the aim
 of 3 a minute in a fight.
 
 ## Tests

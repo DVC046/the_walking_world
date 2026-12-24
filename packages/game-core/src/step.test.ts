@@ -45,6 +45,7 @@ describe('the step', () => {
       'movement',
       'attacks',
       'damage',
+      'recall',
       'pickups',
       'wake',
       'director',
@@ -87,8 +88,8 @@ describe('the step', () => {
   });
 
   it('is pinned: the golden hash of 10,000 scripted steps', () => {
-    expect(RULES_VERSION).toBe(10);
-    expect(play('golden', 10_000)).toBe('2237fbcad6307a7c');
+    expect(RULES_VERSION).toBe(11);
+    expect(play('golden', 10_000)).toBe('ddf18861e4061d0f');
   });
 });
 

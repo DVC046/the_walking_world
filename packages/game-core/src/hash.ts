@@ -11,6 +11,7 @@ import { packFrame } from './input';
 import { hashObjective } from './objective/state';
 import { hashPickups } from './pickups/state';
 import { hashSites } from './sites/state';
+import { hashRecall } from './wayfarer/recall';
 import { hashSkills } from './wayfarer/skills/state';
 import { hashWeapon } from './wayfarer/weapon';
 import type { World } from './world';
@@ -93,6 +94,7 @@ export function hashWorld(world: World): string {
   h.f64(w.x).f64(w.z).f64(w.vx).f64(w.vz).f64(w.facing).f64(w.health).f64(w.maxHealth);
   h.int(w.mercyUntil).int(w.hurtAt).f64(w.kx).f64(w.kz).int(w.knockSteps);
   hashWake(h, world.wake);
+  hashRecall(h, world.recall);
 
   const c = world.colossus;
   h.f64(c.x).f64(c.z).f64(c.heading).f64(c.distance).f64(c.speed).bool(c.arrived);

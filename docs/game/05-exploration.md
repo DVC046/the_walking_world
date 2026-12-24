@@ -46,7 +46,8 @@ The player never becomes permanently separated from the colossus.
   quiet phases.
 - A **transition warning** appears when the colossus is 20 s from the map's end; it then waits for the Wayfarer.
 - **The recall:** hold the recall button (or R; 14-controls.md) for 1 s when outside the Wake: the Resonator pulls
-  the Wayfarer back to the safe side of the colossus (a teal tether line, a short flight). A hit interrupts it.
+  the Wayfarer back to the safe side of the colossus, a free place beside it inside the Wake away from the Hollow (a
+  teal tether line, a short flight). A hit restarts the hold; a carried relic comes too.
   Cooldown 60 s, or none beyond 70 m. Built in M2.A4.
 
 ## Sites

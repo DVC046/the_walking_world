@@ -30,9 +30,9 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 ## The step
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
-step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
+step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → recall → pickups → wake → director →
 objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon, then the skills:
-skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
+skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `recall`, `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests).
 
@@ -95,7 +95,7 @@ The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
 
 `hashWorld(world)` (`hash.ts`) is a 64-bit fingerprint (16 hex characters) of everything a run can change: the rules'
 version, the seed, the map's id, the step, the input state, the Wayfarer, the colossus and its supports, the weapon, the
-skills, the Hollow's table, the encounter, the attacks, the sites, the pickups, boons, upgrades and the streams
+skills, the recall, the Hollow's table, the encounter, the attacks, the sites, the pickups, boons, upgrades and the streams
 (sorted by name). Floats are hashed by their exact bits (little-endian; −0 as 0; every NaN alike), so any drift shows;
 content and map are fixed for a run and are not hashed here. A card that adds state adds it to `hashWorld` in a stable
 order. `Hasher` is the streaming hash under it.

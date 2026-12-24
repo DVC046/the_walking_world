@@ -14,6 +14,7 @@ import { moveBodies } from './move/system';
 import { runObjective } from './objective/system';
 import { runPickups } from './pickups/system';
 import { runSites } from './sites/system';
+import { runRecall } from './wayfarer/recall';
 import { runSkills } from './wayfarer/skills/run';
 import type { SkillsState } from './wayfarer/skills/state';
 import type { SkillTargets } from './wayfarer/skills/targets';
@@ -64,6 +65,7 @@ export const SYSTEMS: readonly System[] = [
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'attacks', run: runAttacks }, // attacks: warn → strike → recover (M1.A1)
   { name: 'damage', run: runDamage }, // knockback (M1.A1)
+  { name: 'recall', run: runRecall }, // the hold, a hit restarting it, the pull beside the colossus (M2.A4)
   {
     name: 'pickups', // the sites (M2.A2), then drops, pickups and relics (M2.A3)
     run: (world) => {

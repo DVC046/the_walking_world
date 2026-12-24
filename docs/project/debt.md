@@ -7,6 +7,9 @@ ship with it).
 - [M4.A5] The sites (M2.A2) take the profile's found discoveries as `start.discovered` and leave `world.sites.found` and
   `memories`, but nothing passes them yet: the client's session starts every run with none known (a once-per-profile
   site gives its lens every time) and the map's summary does not carry what was found. Wire both with the Archive rule.
+- [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
+  table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
+  count `world.recall.count` in its measure.
 - [M2.A5] A site's guard takes a slot of the Hollow table beside the encounter's cap, but the director sends at most
   `cap − alive`, so a living guard keeps one of the encounter's Hollow out (`encounter/director.ts`). Count only the
   script's own bodies there if it matters.

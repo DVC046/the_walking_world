@@ -31,6 +31,7 @@ import { createInputState, type InputState } from './input';
 import { createObjective, type ObjectiveState } from './objective/state';
 import { createPickups, type PickupsState } from './pickups/state';
 import { buildSites, createSitesState, type SimSite, type SitesState } from './sites/state';
+import { createRecallState, type RecallState } from './wayfarer/recall';
 import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
 import { createWeaponState, type WeaponState } from './wayfarer/weapon';
 
@@ -38,7 +39,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 10;
+export const RULES_VERSION = 11;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -207,6 +208,8 @@ export interface World {
   readonly skills: SkillsState;
   /** The Wayfarer's distance band and the Wake's regeneration (`colossus/wake.ts`). */
   readonly wake: WakeState;
+  /** The recall's hold and cooldown (`wayfarer/recall.ts`). */
+  readonly recall: RecallState;
   /** The colossus's supports, in its data's order (`colossus/supports/`). */
   readonly supports: SupportState[];
   /** The Hollow's table and its caches (`hollow/`). */
@@ -327,6 +330,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     wake: createWakeState(
       bandAt(colossusDef.wake, (map.start.x - pose.x) ** 2 + (map.start.z - pose.z) ** 2),
     ),
+    recall: createRecallState(),
     supports: createSupports({ colossusDef, content }),
     hollow: createHollowState(map, enemies, (encounter?.cap ?? 0) + sites.guards),
     encounter: createEncounterState(encounter),
