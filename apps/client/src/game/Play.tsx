@@ -12,8 +12,9 @@ import { cameraView } from '../input/view';
 import { YAW } from '../rendering/camera/framing';
 import { Ground } from '../rendering/map/Ground';
 import { IconButton } from '../ui/kit/kit';
-import { ColossusBlock, SessionClock, WayfarerActor } from './actors';
+import { SessionClock, WayfarerActor } from './actors';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
+import { ColossusActor } from './colossus/ColossusActor';
 import GameCanvas from './GameCanvas';
 import { enterSession, leaveSession } from './live';
 import { playSample } from './sample';
@@ -85,7 +86,7 @@ export default function Play() {
             <SessionClock session={session} />
             <Ground map={session.world.map} />
             <WayfarerActor session={session} />
-            <ColossusBlock session={session} />
+            <ColossusActor session={session} />
           </GameCanvas>
         ) : (
           <p className="ww-play-problem" data-testid="play-problem">

@@ -1,0 +1,315 @@
+// The colossus on screen (card M0.C4, docs/systems/client.md#the-colossus): its model follows the simulation,
+// read from the session each frame by reference. The body walks the interpolated pose; the `walk` clip is keyed
+// to the distance walked (its sway and bob land with the simulation's footfalls) and blends into `idle` as it
+// stops; each limb is aimed at its foot as the simulation places it (pose.ts), so the feet never slide. A foot
+// that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade.
+// It only reads the world. The numbers live in tuning.ts.
+
+import { useFrame, useThree } from '@react-three/fiber';
+import { gaitOf, swingAt } from '@ww/game-core';
+import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three/webgpu';
+import { actorModel } from '../../rendering/map/models';
+import { reducedMotion } from '../GameCanvas';
+import type { Session } from '../session';
+import { aimLimb, footAt, segmentHitsBox, toBody, type V3 } from './pose';
+import { COLOSSUS_MOTION as M } from './tuning';
+
+/** The limbs of the contract (docs/game/compendium/colossus.md): each stands on the data's foot nearest it. */
+const LIMBS = ['fore_l', 'fore_r', 'leg_l', 'leg_r'] as const;
+
+interface Limb {
+  node: THREE.Object3D;
+  pivot: V3;
+  foot: V3;
+  lift: number;
+}
+
+interface Part {
+  node: THREE.Object3D;
+  /** Its meshes' box in its own frame, shrunk by `fade.shrink` about its centre. */
+  box: THREE.Box3;
+  materials: THREE.Material[];
+  opacity: number;
+}
+
+interface Rig {
+  root: THREE.Object3D;
+  mixer: THREE.AnimationMixer;
+  walk?: THREE.AnimationAction;
+  idle?: THREE.AnimationAction;
+  /** In the data's foot order. */
+  limbs: (Limb | undefined)[];
+  parts: Part[];
+}
+
+interface Dust {
+  group: THREE.Group;
+  rings: { mesh: THREE.Mesh; material: THREE.MeshBasicNodeMaterial; age: number }[];
+  next: number;
+}
+
+function makeDust(): Dust {
+  const group = new THREE.Group();
+  group.name = 'colossus-dust';
+  const geometry = new THREE.RingGeometry(0.7, 1, 28).rotateX(-Math.PI / 2);
+  const rings = Array.from({ length: M.dust.rings }, () => {
+    const material = new THREE.MeshBasicNodeMaterial({
+      color: M.dust.colour,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.visible = false;
+    group.add(mesh);
+    return { mesh, material, age: Number.POSITIVE_INFINITY };
+  });
+  return { group, rings, next: 0 };
+}
+
+/** Each limb node on the data's foot nearest its joint, its rest pivot and its foot from the joint. */
+function limbsOf(root: THREE.Object3D, feet: readonly { x: number; z: number }[]): (Limb | undefined)[] {
+  const nodes = LIMBS.map((name) => root.getObjectByName(name)).filter((n): n is THREE.Object3D => !!n);
+  return feet.map((f) => {
+    let best: THREE.Object3D | undefined;
+    let bestD = Number.POSITIVE_INFINITY;
+    for (const n of nodes) {
+      const d = (n.position.x - f.x) ** 2 + (n.position.z - f.z) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    if (!best) return undefined;
+    const p = best.position;
+    return {
+      node: best,
+      pivot: { x: p.x, y: p.y, z: p.z },
+      foot: { x: f.x - p.x, y: -p.y, z: f.z - p.z },
+      lift: M.liftShare * p.y,
+    };
+  });
+}
+
+/**
+ * Every moving node (glTF extras `ww.node`) and the body the asset's root carries: the meshes of each, its
+ * box in its own frame and its own copies of its materials (to fade one part alone).
+ */
+function partsOf(root: THREE.Object3D): Part[] {
+  const moving: THREE.Object3D[] = [];
+  root.traverse((o) => {
+    if ((o.userData as { ww?: { node?: string } }).ww?.node) moving.push(o);
+  });
+  const base = moving[0]?.parent;
+  const groups: [THREE.Object3D, THREE.Object3D[]][] = moving.map((n) => [n, [n]]);
+  if (base) groups.push([base, [base, ...base.children.filter((o) => !moving.includes(o))]]);
+  const parts: Part[] = [];
+  for (const [node, within] of groups) {
+    const box = new THREE.Box3();
+    const materials: THREE.Material[] = [];
+    const seen = new Set<THREE.Object3D>();
+    const visit = (o: THREE.Object3D) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || seen.has(mesh)) return;
+      seen.add(mesh);
+      mesh.geometry.computeBoundingBox();
+      if (mesh.geometry.boundingBox) box.union(mesh.geometry.boundingBox);
+      const own = (mesh.material as THREE.Material).clone();
+      mesh.material = own;
+      materials.push(own);
+    };
+    for (const o of within) {
+      if (o === node && node === base) visit(o);
+      else o.traverse(visit);
+    }
+    if (!materials.length || box.isEmpty()) continue;
+    const centre = box.getCenter(new THREE.Vector3());
+    box.min.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
+    box.max.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
+    parts.push({ node, box, materials, opacity: 1 });
+  }
+  return parts;
+}
+
+export function ColossusActor({ session }: { session: Session }) {
+  const holder = useRef<THREE.Group>(null);
+  const rig = useRef<Rig | null>(null);
+  const camera = useThree((s) => s.camera);
+  const still = useMemo(reducedMotion, []);
+  const def = session.world.colossusDef;
+  const gait = useMemo(() => gaitOf(def), [def]);
+  const dust = useMemo(makeDust, []);
+  const scratch = useMemo(
+    () => ({
+      local: { x: 0, z: 0 },
+      foot: { x: 0, y: 0, z: 0 },
+      target: { x: 0, y: 0, z: 0 },
+      aim: { position: { x: 0, y: 0, z: 0 }, quaternion: { x: 0, y: 0, z: 0, w: 1 } },
+      air: session.world.colossus.feet.map((f) => f.air),
+      shake: { age: Number.POSITIVE_INFINITY, amp: 0 },
+      eye: new THREE.Vector3(),
+      sight: new THREE.Vector3(),
+      to: new THREE.Vector3(),
+    }),
+    [session],
+  );
+
+  useEffect(() => {
+    let live = true;
+    actorModel(def.asset)
+      .then((model) => {
+        if (!live || !holder.current) return;
+        const root = model.root;
+        holder.current.add(root);
+        const mixer = new THREE.AnimationMixer(root);
+        const action = (name: string) => {
+          const c = model.clips.find((clip) => clip.name === name);
+          if (!c) return undefined;
+          const a = mixer.clipAction(c);
+          a.play();
+          a.setEffectiveWeight(0);
+          return a;
+        };
+        const walk = action('walk');
+        walk?.setEffectiveTimeScale(0);
+        rig.current = {
+          root,
+          mixer,
+          walk,
+          idle: action('idle'),
+          limbs: limbsOf(root, def.feet),
+          parts: partsOf(root),
+        };
+      })
+      .catch((e) => console.error('the colossus could not be loaded', e));
+    return () => {
+      live = false;
+      const r = rig.current;
+      rig.current = null;
+      if (!r) return;
+      r.mixer.stopAllAction();
+      r.mixer.uncacheRoot(r.root);
+      for (const p of r.parts) for (const m of p.materials) m.dispose();
+      holder.current?.remove(r.root);
+    };
+  }, [def]);
+
+  useEffect(
+    () => () => {
+      dust.rings[0]?.mesh.geometry.dispose();
+      for (const r of dust.rings) r.material.dispose();
+    },
+    [dust],
+  );
+
+  useFrame((_, frameDt) => {
+    const g = holder.current;
+    if (!g) return;
+    const dt = session.paused ? 0 : Math.min(frameDt, 0.1);
+    const view = session.view();
+    const c = view.colossus;
+    g.position.set(c.x, 0, c.z);
+    g.rotation.y = c.heading;
+    const feet = session.world.colossus.feet;
+
+    // Footfalls: a foot of the simulation that was in the air and stands now.
+    feet.forEach((f, i) => {
+      if (scratch.air[i] && !f.air) {
+        const ring = dust.rings[dust.next];
+        dust.next = (dust.next + 1) % dust.rings.length;
+        if (ring) {
+          ring.age = 0;
+          ring.mesh.position.set(f.x, 0.06, f.z);
+          ring.mesh.visible = true;
+        }
+        const near = Math.hypot(f.x - view.wayfarer.x, f.z - view.wayfarer.z);
+        const amp = M.shake.amp * Math.max(0, 1 - near / M.shake.range);
+        if (!still && amp > 0) scratch.shake = { age: 0, amp: Math.max(amp, scratch.shake.amp) };
+      }
+      scratch.air[i] = f.air;
+    });
+    for (const ring of dust.rings) {
+      if (!ring.mesh.visible) continue;
+      ring.age += dt;
+      const k = ring.age / M.dust.seconds;
+      if (k >= 1) {
+        ring.mesh.visible = false;
+        continue;
+      }
+      const out = 1 - (1 - k) ** 3;
+      ring.mesh.scale.setScalar(M.dust.from + (M.dust.to - M.dust.from) * out);
+      ring.material.opacity = M.dust.opacity * (1 - k) ** 2;
+    }
+
+    // The light shake, after the camera has taken its place this frame.
+    const shake = scratch.shake;
+    if (shake.age < M.shake.seconds) {
+      shake.age += dt;
+      const fade = Math.max(0, 1 - shake.age / M.shake.seconds);
+      const wave = Math.sin(2 * Math.PI * M.shake.hz * shake.age);
+      camera.position.y += shake.amp * fade * fade * wave;
+      camera.position.x +=
+        shake.amp * 0.4 * fade * fade * Math.cos(2 * Math.PI * M.shake.hz * 0.7 * shake.age);
+      if (shake.age >= M.shake.seconds) shake.amp = 0;
+    }
+
+    const r = rig.current;
+    if (!r) return;
+    const pace = Math.min(1, Math.max(0, c.speed / def.walkSpeed));
+    if (r.walk) {
+      const phase = c.distance / gait.stride + 0.5 / gait.count;
+      r.walk.time = (((phase % 1) + 1) % 1) * r.walk.getClip().duration;
+      r.walk.setEffectiveWeight(pace);
+    }
+    r.idle?.setEffectiveWeight(r.walk ? 1 - pace : 1);
+    r.idle?.setEffectiveTimeScale(1 / M.idlePeriod);
+    r.mixer.update(dt);
+
+    // Each limb aimed at its foot, in the body's frame (after the clips, which only sway the body).
+    feet.forEach((f, i) => {
+      const limb = r.limbs[i];
+      if (!limb) return;
+      const swing = f.air ? (swingAt(gait, i, c.distance) ?? 0) : null;
+      const at = footAt(f, swing, limb.lift, scratch.foot);
+      toBody(at.x, at.z, c, scratch.local);
+      scratch.target.x = scratch.local.x;
+      scratch.target.y = at.y;
+      scratch.target.z = scratch.local.z;
+      const aim = aimLimb(limb.pivot, limb.foot, scratch.target, scratch.aim);
+      limb.node.position.set(aim.position.x, aim.position.y, aim.position.z);
+      limb.node.quaternion.set(aim.quaternion.x, aim.quaternion.y, aim.quaternion.z, aim.quaternion.w);
+    });
+
+    // Parts on the line from the camera to the Wayfarer fade.
+    g.updateMatrixWorld();
+    scratch.sight.set(view.wayfarer.x, M.sightHeight, view.wayfarer.z);
+    const k = 1 - Math.exp(-M.fade.rate * frameDt);
+    for (const part of r.parts) {
+      const eye = part.node.worldToLocal(scratch.eye.copy(camera.position));
+      const to = part.node.worldToLocal(scratch.to.copy(scratch.sight));
+      const hides = segmentHitsBox(eye, to, part.box.min, part.box.max);
+      const want = hides ? M.fade.opacity : 1;
+      const was = part.opacity;
+      part.opacity += (want - part.opacity) * k;
+      if (Math.abs(part.opacity - want) < 0.01) part.opacity = want;
+      if (part.opacity === was) continue;
+      const clear = part.opacity < 1;
+      for (const m of part.materials) {
+        if (m.transparent !== clear) {
+          m.transparent = clear;
+          m.depthWrite = !clear;
+          m.needsUpdate = true;
+        }
+        m.opacity = part.opacity;
+      }
+    }
+  });
+
+  return (
+    <>
+      <group ref={holder} name="colossus" />
+      <primitive object={dust.group} />
+    </>
+  );
+}

@@ -41,13 +41,13 @@ async function steps(page: Page, n: number): Promise<Projection> {
 }
 
 /**
- * The keys that walk the map's direction (dx, dz) on screen: the camera's yaw is 45° (framing.ts), so screen
- * right is (cos, −sin) on the map and screen down (sin, cos).
+ * The keys that walk the map's direction (dx, dz) on screen: the camera's yaw is 225° (framing.ts), so screen
+ * right is (cos, −sin) = (−½√2, ½√2) on the map and screen down (sin, cos) = (−½√2, −½√2): north is up-right.
  */
+const YAW = (5 * Math.PI) / 4;
 function keysFor(dx: number, dz: number): string[] {
-  const c = Math.SQRT1_2;
-  const right = dx * c - dz * c;
-  const down = dx * c + dz * c;
+  const right = dx * Math.cos(YAW) - dz * Math.sin(YAW);
+  const down = dx * Math.sin(YAW) + dz * Math.cos(YAW);
   const len = Math.hypot(right, down) || 1;
   const keys: string[] = [];
   if (right / len > 0.38) keys.push('KeyD');
@@ -56,6 +56,9 @@ function keysFor(dx: number, dz: number): string[] {
   if (down / len < -0.38) keys.push('KeyW');
   return keys;
 }
+
+/** Shots of the colossus walking beside a still Wayfarer, a third of a second apart (card M0.C4). */
+const STRIDE_SHOTS = 4;
 
 /** The route's point `ahead` m further north than `z` (the route runs south to north). */
 function routeAhead(route: Point[], z: number, ahead: number): Point {
@@ -88,7 +91,7 @@ test('the sample is walked end to end by keys and by touch; leaving and entering
   expect(first.drawCalls).toBeLessThanOrEqual(first.budget);
   await shot('play-start');
 
-  // Touch: the floating stick held toward the screen's bottom-left walks the Wayfarer north; the mouse held
+  // Touch: the floating stick held toward the screen's top-right walks the Wayfarer north; the mouse held
   // there does the same where there is no touch.
   const box = await page.getByTestId('play-surface').boundingBox();
   if (!box) throw new Error('no surface');
@@ -100,13 +103,13 @@ test('the sample is walked end to end by keys and by touch; leaving and entering
     for (let i = 1; i <= 8; i++)
       await cdp.send('Input.dispatchTouchEvent', {
         type: 'touchMove',
-        touchPoints: [{ x: from.x - 5 * i, y: from.y + 5 * i }],
+        touchPoints: [{ x: from.x + 5 * i, y: from.y - 5 * i }],
       });
     touched = await steps(page, 60);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach();
   } else {
-    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.8);
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3);
     await page.mouse.down();
     touched = await steps(page, 60);
     await page.mouse.up();
@@ -149,11 +152,26 @@ test('the sample is walked end to end by keys and by touch; leaving and entering
   );
   expect(await page.locator('canvas').count()).toBe(1);
   const last = await game.perf(60);
-  expect(last.drawCalls).toBe(first.drawCalls);
+  // The same draws, but for the footfalls' dust rings that come and go (a pool of 8, game/colossus/tuning.ts).
+  expect(Math.abs(last.drawCalls - first.drawCalls)).toBeLessThanOrEqual(8);
 
   testInfo.annotations.push({
     type: 'frame',
     description: `${testInfo.project.name} ${renderer.backend}: ${last.frameMs.toFixed(1)} ms mean, ${last.worstMs.toFixed(1)} ms worst, ${last.drawCalls} draws, ${Math.round(last.triangles / 1000)}k triangles, ratio ${last.pixelRatio}`,
   });
   console.log(`[frame] ${testInfo.annotations.at(-1)?.description}`);
+});
+
+test('the colossus walks: a sequence of its stride beside the Wayfarer', async ({ page, game, shot }) => {
+  test.setTimeout(120_000);
+  await game.open({ query: 'play' });
+  const start = await steps(page, 30);
+  // It walks while the Wayfarer is near: a few strides, then a shot every 20 steps.
+  let now = await steps(page, 240);
+  expect(now.colossus.distance).toBeGreaterThan(start.colossus.distance + 2);
+  for (let i = 1; i <= STRIDE_SHOTS; i++) {
+    await shot(`play-colossus-${i}`);
+    now = await steps(page, 20);
+  }
+  expect(now.colossus.distance).toBeGreaterThan(start.colossus.distance + 3);
 });

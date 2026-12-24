@@ -26,7 +26,8 @@ export const MAX_CATCH_UP = 5;
 /** What rendering reads of one step's world: where the actors stand. */
 export interface Snapshot {
   wayfarer: { x: number; z: number; facing: number; speed: number };
-  colossus: { x: number; z: number; heading: number };
+  /** `distance` walked (m) and `speed` (m/s): the colossus's gait is keyed to them (game/colossus/). */
+  colossus: { x: number; z: number; heading: number; distance: number; speed: number };
 }
 
 /** The world in brief, for the dev handle and later the HUD (written on demand, never the world itself). */
@@ -56,7 +57,7 @@ function snap(world: World, into?: Snapshot): Snapshot {
   const c = world.colossus;
   const s = into ?? {
     wayfarer: { x: 0, z: 0, facing: 0, speed: 0 },
-    colossus: { x: 0, z: 0, heading: 0 },
+    colossus: { x: 0, z: 0, heading: 0, distance: 0, speed: 0 },
   };
   s.wayfarer.x = w.x;
   s.wayfarer.z = w.z;
@@ -65,6 +66,8 @@ function snap(world: World, into?: Snapshot): Snapshot {
   s.colossus.x = c.x;
   s.colossus.z = c.z;
   s.colossus.heading = c.heading;
+  s.colossus.distance = c.distance;
+  s.colossus.speed = c.speed;
   return s;
 }
 
@@ -157,6 +160,8 @@ export class Session {
     d.colossus.x = lerp(p.colossus.x, c.colossus.x, a);
     d.colossus.z = lerp(p.colossus.z, c.colossus.z, a);
     d.colossus.heading = lerpAngle(p.colossus.heading, c.colossus.heading, a);
+    d.colossus.distance = lerp(p.colossus.distance, c.colossus.distance, a);
+    d.colossus.speed = lerp(p.colossus.speed, c.colossus.speed, a);
     return d;
   }
 
