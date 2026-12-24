@@ -14,7 +14,9 @@
     "i18n:freeze": "tsx src/i18n-cli.ts freeze"
   },
   "dependencies": {
+    "@ww/assetkit": "workspace:*",
     "@ww/i18n": "workspace:*",
+    "@ww/pipeline": "workspace:*",
     "@ww/shared": "workspace:*",
     "@ww/work": "workspace:*",
     "zod": "^4.6.7"

@@ -1,0 +1,19 @@
+{
+  "name": "@ww/assets",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The asset specs: assets/<category>/<id>/asset.ts, built by tools/pipeline (docs/systems/assets.md).",
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@ww/assetkit": "workspace:*",
+    "@ww/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@ww/pipeline": "workspace:*",
+    "vitest": "^5.0.5"
+  }
+}

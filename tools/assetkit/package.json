@@ -5,7 +5,8 @@
   "type": "module",
   "description": "The in-house asset kit: modelling kernel, materials, glb export (isomorphic).",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./sample": "./src/sample.ts"
   },
   "scripts": {
     "test": "vitest run",
