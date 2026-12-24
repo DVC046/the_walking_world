@@ -1,0 +1,87 @@
+/* The result screen (Result.tsx): one panel in the middle, the counts in two columns, Again over the title. */
+.ww-result .ww-scroll {
+  justify-content: center;
+}
+
+.ww-result-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-4);
+  inline-size: min(100%, 440px);
+  margin-inline: auto;
+  background: var(--ww-panel-strong);
+  box-shadow: var(--ww-shadow);
+}
+
+.ww-result-heading {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+[data-outcome="completed"] .ww-result-heading {
+  color: var(--ww-accent);
+}
+
+.ww-result-line {
+  margin: 0;
+  color: var(--ww-text-dim);
+  overflow-wrap: anywhere;
+}
+
+.ww-result-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--ww-gap-2) var(--ww-gap-4);
+  margin: 0;
+}
+
+.ww-result-counts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ww-gap-2);
+  padding-block-end: var(--ww-gap-1);
+  border-block-end: 1px solid var(--ww-line);
+}
+
+.ww-result-counts dt {
+  font-size: var(--ww-text-sm);
+  color: var(--ww-text-dim);
+  overflow-wrap: anywhere;
+}
+
+.ww-result-counts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-result-zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ww-gap-2) var(--ww-gap-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ww-text-sm);
+}
+
+.ww-result-zones li {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-1);
+  color: var(--ww-text);
+}
+
+.ww-result-zones li[data-broken] {
+  color: var(--ww-danger);
+}
+
+.ww-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+}

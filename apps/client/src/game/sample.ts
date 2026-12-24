@@ -1,7 +1,7 @@
 // What a play session starts on (development: `/?play=<sample>`): a map built by worldgen from the game's modules,
 // the game's content, a seed and the start. `causeway` is worldgen's sample (the Broken Causeway's shape); a map's
-// id (`broken_causeway`, …) builds that map's fixed layout, with its encounter. The journey's choice of map replaces
-// this (M1.C4).
+// id (`broken_causeway`, …) builds that map's fixed layout, with its encounter. A journey from the title plays the
+// default on its own seed (app/flow.ts `journeySeed`); the journey hub's choice of map replaces this (M4.D2).
 import type { Content, WorldOptions } from '@ww/game-core';
 import {
   BOONS_BY_ID,
@@ -53,13 +53,16 @@ export interface Sample {
   readonly options: WorldOptions & { readonly map: WalkMap };
   /** The map's look from its data (card M3.C4): its sky and the landmark on its `L` anchors; null without one. */
   readonly look: Pick<MapDef, 'sky' | 'landmark'> | null;
+  /** The map's name (a text key; the sample causeway its region's first map's), or null. */
+  readonly title: string | null;
 }
 
 /**
- * The sample `?play=<name>` names (empty: the default) on the seed `&seed=` gives (none: `play/<name>`), or the
- * problems that stopped it. The GameDriver replays a run in Node through this same function (e2e/fixtures/replay.ts).
+ * The sample `?play=<name>` names (empty: the default) on the seed `&seed=` gives (none: `seed`, else `play/<name>`),
+ * or the problems that stopped it. The GameDriver replays a run in Node through this same function
+ * (e2e/fixtures/replay.ts).
  */
-export function playSample(search: string): Sample | { problems: string[] } {
+export function playSample(search: string, seed?: string): Sample | { problems: string[] } {
   const params = new URLSearchParams(search);
   const name = params.get('play') || DEFAULT_SAMPLE;
   const wayfarer = WAYFARERS[0];
@@ -86,12 +89,13 @@ export function playSample(search: string): Sample | { problems: string[] } {
   return {
     name,
     look: shown ? { sky: shown.sky, landmark: shown.landmark } : null,
+    title: shown?.name ?? null,
     options: {
       map: encounter ? { ...built.map, encounter } : built.map,
       content: crowd
         ? { ...GAME_CONTENT, encounters: { ...GAME_CONTENT.encounters, [crowd.id]: crowd } }
         : GAME_CONTENT,
-      seed: params.get('seed') || `play/${name}`,
+      seed: params.get('seed') || seed || `play/${name}`,
       start: { wayfarer: wayfarer.id, colossus: colossus.id },
     },
   };

@@ -264,6 +264,14 @@ export class GameDriver {
     return this.devAction(`dev-spawn-${kind}`);
   }
 
+  /**
+   * One of the dev panel's cheats without arguments (apps/client/src/dev/cheats.ts), once it has taken effect: the core
+   * energy full or empty, the Wayfarer's fall. Recorded like `spawn`.
+   */
+  async cheat(kind: 'energy' | 'drain' | 'fall'): Promise<PlayState> {
+    return this.devAction(`dev-${kind}`);
+  }
+
   /** Opens the dev panel, presses one of its buttons, closes it again, and waits for its cheat to take effect. */
   private async devAction(testId: string): Promise<PlayState> {
     const cheats = () =>

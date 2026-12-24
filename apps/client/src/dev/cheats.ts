@@ -21,7 +21,11 @@ export type Cheat =
   /** The encounter's phase `phase` starts now: its groups are due at once. */
   | { readonly kind: 'phase'; readonly phase: number }
   /** The colossus's core energy full. */
-  | { readonly kind: 'energy' };
+  | { readonly kind: 'energy' }
+  /** The Wayfarer falls (no health): the core lifts it if it can spare the energy, else the map is lost (card M1.C4). */
+  | { readonly kind: 'fall' }
+  /** The colossus's core energy empty. */
+  | { readonly kind: 'drain' };
 
 /** A cheat and the step it took effect before. */
 export interface CheatEntry {
@@ -43,7 +47,9 @@ function encodeCheat(c: Cheat): string {
     case 'phase':
       return `phase:${c.phase}`;
     case 'energy':
-      return 'energy';
+    case 'fall':
+    case 'drain':
+      return c.kind;
   }
 }
 
@@ -76,7 +82,7 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (kind === 'god') return done({ kind, on: whole(a) === 1 }, 1);
     if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
     if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
-    if (kind === 'energy') return done({ kind }, 0);
+    if (kind === 'energy' || kind === 'fall' || kind === 'drain') return done({ kind }, 0);
     throw new RangeError(`cheat script: no cheat "${kind}"`);
   });
 }
@@ -112,6 +118,12 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
     }
     case 'energy':
       world.colossus.energy = world.colossus.maxEnergy;
+      break;
+    case 'fall':
+      if (world.wayfarer.health > 0) world.wayfarer.health = 0;
+      break;
+    case 'drain':
+      world.colossus.energy = 0;
       break;
   }
 }

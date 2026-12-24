@@ -96,6 +96,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
   const t = useT();
   const [p, setP] = useState<Projection>(() => session.projection());
   const [paused, setPaused] = useState(false);
+  const [settings, setSettings] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const compass = useRef<HTMLDivElement>(null);
@@ -105,11 +106,14 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
 
   const pause = (next: boolean) => {
     setPaused(next);
+    if (!next) setSettings(false);
     session.setPaused(next);
     onPause(next);
   };
   const pauseRef = useRef(pause);
   pauseRef.current = pause;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -120,7 +124,9 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
       if (!pausedRef.current && !canPause()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      pauseRef.current(!pausedRef.current);
+      // Esc in the settings goes back to the pause.
+      if (pausedRef.current && settingsRef.current && e.code === 'Escape') setSettings(false);
+      else if (!settingsRef.current) pauseRef.current(!pausedRef.current);
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
@@ -348,7 +354,14 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
           data-testid="hud-chevron"
         />
       ))}
-      {paused ? <PausePanel onResume={() => pause(false)} onLeave={onLeave} /> : null}
+      {paused ? (
+        <PausePanel
+          settings={settings}
+          onSettings={setSettings}
+          onResume={() => pause(false)}
+          onLeave={onLeave}
+        />
+      ) : null}
     </div>
   );
 }

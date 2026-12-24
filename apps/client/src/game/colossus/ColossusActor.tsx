@@ -4,11 +4,12 @@
 // stops; each limb is aimed at its foot as the simulation places it (pose.ts), so the feet never slide. A foot
 // that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade.
 // A support winding up plays its clip once over the walk (`slam`, `sweep`), its blow landing on the strike's step,
-// and a stagger plays `stagger` (card M1.C2, game/skills/look.ts); the arms leave their feet for the arm clips.
+// and a stagger plays `stagger` (card M1.C2, game/skills/look.ts); the arms leave their feet for the arm clips. While
+// the core lifts a fallen Wayfarer it flares: `pulse` over the lift's steps (card M1.C4).
 // It only reads the world. The numbers live in tuning.ts.
 
 import { useFrame, useThree } from '@react-three/fiber';
-import { gaitOf, swingAt } from '@ww/game-core';
+import { gaitOf, LIFT_STEPS, swingAt } from '@ww/game-core';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
@@ -158,6 +159,8 @@ export function ColossusActor({ session }: { session: Session }) {
       to: new THREE.Vector3(),
       moment: null as Moment | null,
       playing: null as THREE.AnimationAction | null,
+      /** The fall whose lift the core has flared for (−1: none yet). */
+      lifting: -1,
       clipQ: new THREE.Quaternion(),
       clipP: new THREE.Vector3(),
     }),
@@ -181,7 +184,7 @@ export function ColossusActor({ session }: { session: Session }) {
           return a;
         };
         const moves = new Map<string, THREE.AnimationAction>();
-        for (const name of ['stagger', ...Object.values(MOMENT_CLIPS).map((m) => m.clip)]) {
+        for (const name of ['stagger', 'pulse', ...Object.values(MOMENT_CLIPS).map((m) => m.clip)]) {
           const c = model.clips.find((clip) => clip.name === name);
           if (c) moves.set(name, mixer.clipAction(c));
         }
@@ -273,6 +276,12 @@ export function ColossusActor({ session }: { session: Session }) {
     for (const e of session.events) {
       const next = momentFrom(e, session.world);
       if (next) scratch.moment = next;
+    }
+    // The lift: from the fall it pays for to the step the Wayfarer is on its back, the core flares.
+    const o = session.world.objective;
+    if (o.liftAt >= 0 && scratch.lifting !== o.fellAt) {
+      scratch.lifting = o.fellAt;
+      scratch.moment = { clip: 'pulse', start: o.fellAt, rate: 1 / LIFT_STEPS, arms: false, subject: -1 };
     }
 
     const r = rig.current;

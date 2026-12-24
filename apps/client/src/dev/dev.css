@@ -31,3 +31,8 @@
   flex-wrap: wrap;
   gap: var(--ww-gap-2);
 }
+
+/* Paused: the pause (and the settings over it) has the screen; the panel waits behind it. */
+.ww-play:has(.ww-hud-pause-layer) .ww-dev {
+  visibility: hidden;
+}

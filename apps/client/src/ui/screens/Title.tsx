@@ -12,6 +12,7 @@ const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
 export function Title() {
   const t = useT();
   const go = useFlow((s) => s.go);
+  const begin = useFlow((s) => s.begin);
   const backend = useProbe((s) => s.backend);
 
   return (
@@ -29,9 +30,9 @@ export function Title() {
       </header>
 
       <footer className="ww-title-actions">
-        {/* No journey yet: it opens with the first one (card M1.C4), the Archive with card M4.C3. */}
+        {/* Begin the journey: the causeway on the next seed (app/flow.ts). The Archive opens with card M4.C3. */}
         <div className="ww-doors">
-          <Button variant="primary" icon="expedition" disabled>
+          <Button variant="primary" icon="expedition" data-testid="begin" onClick={begin}>
             {t('ui.title.play')}
           </Button>
           <Button icon="archive" disabled>

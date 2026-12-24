@@ -1,10 +1,11 @@
 // The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
 // map, the game canvas following the Wayfarer, the ground, the actors, the Hollow and the combat's effects, the input wired to the session through
 // the camera (one InputFrame per step), the touch controls over it with the skills' rings, the Mark's aim and the
-// giant's answer (card M1.C2), and the HUD over it all with its pause (card M1.C3, ui/hud/). Leaving stops the session and frees what it
+// giant's answer (card M1.C2), and the HUD over it all with its pause (card M1.C3, ui/hud/). The map's end and the pause's
+// Leave hand the journey's result to the flow (card M1.C4, result.ts). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
-import { useFlow } from '../app/flow';
+import { journeySeed, useFlow } from '../app/flow';
 import { Cheats } from '../dev/cheats';
 import { attachCheats } from '../dev/live';
 import { useT } from '../i18n/i18n';
@@ -20,12 +21,13 @@ import { Landmarks } from '../rendering/map/Landmarks';
 import { SKIES, type Sky } from '../rendering/materials/sky';
 import { Hud } from '../ui/hud/Hud';
 import { Button } from '../ui/kit/kit';
-import { SessionClock, WayfarerActor } from './actors';
+import { LiftLight, SessionClock, WayfarerActor } from './actors';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
 import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
 import { enterSession, leaveSession } from './live';
+import { END_BEAT_MS, resultOf } from './result';
 import { playSample } from './sample';
 import { Session } from './session';
 import { makeSkillsPaint, markCost, paintSkills } from './skills/look';
@@ -48,10 +50,11 @@ function skyOf(search: string, own: Sky | undefined): Sky | undefined {
 export default function Play() {
   const t = useT();
   const go = useFlow((s) => s.go);
+  const finish = useFlow((s) => s.finish);
   const surface = useRef<HTMLDivElement>(null);
   const hold = useRef<CameraHold>({ camera: null, element: null });
   const edge = useRef<EdgeHold>({ el: null });
-  const sample = useMemo(() => playSample(location.search), []);
+  const sample = useMemo(() => playSample(location.search, journeySeed(useFlow.getState().journeys)), []);
   const look = 'problems' in sample ? null : sample.look;
   const sky = useMemo(() => skyOf(location.search, look?.sky), [look]);
   const input = useMemo(
@@ -91,6 +94,21 @@ export default function Play() {
     };
   }, [session, input]);
 
+  // The map's end (game-core's objective): a beat to see the arrival or the fall, then the result screen.
+  useEffect(() => {
+    if (!session || 'problems' in sample) return;
+    let beat = 0;
+    const watch = window.setInterval(() => {
+      if (!session.world.ended || beat) return;
+      window.clearInterval(watch);
+      beat = window.setTimeout(() => finish(resultOf(session.world, sample.title)), END_BEAT_MS);
+    }, 100);
+    return () => {
+      window.clearInterval(watch);
+      window.clearTimeout(beat);
+    };
+  }, [session, sample, finish]);
+
   const skills = useMemo(() => {
     if (!session) return undefined;
     const paint = makeSkillsPaint();
@@ -106,9 +124,10 @@ export default function Play() {
       onPause: (paused: boolean) => {
         if (paused) input.releaseAll();
       },
-      onLeave: () => go('title'),
+      onLeave: () =>
+        session ? finish(resultOf(session.world, 'problems' in sample ? null : sample.title)) : go('title'),
     }),
-    [input, go],
+    [input, go, finish, session, sample],
   );
 
   const follow = useMemo(() => {
@@ -140,6 +159,7 @@ export default function Play() {
               <Landmarks id={look.landmark} anchors={sample.options.map.landmarks} />
             ) : null}
             <WayfarerActor session={session} />
+            <LiftLight session={session} />
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
             <CombatEffects feed={session} edge={edge.current} />

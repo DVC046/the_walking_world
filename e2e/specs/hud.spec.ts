@@ -95,9 +95,11 @@ test('the HUD: meters, zones, progress, the line, the compass and pause, clear o
     await page.getByTestId('resume').click();
   }
 
-  // Leave from the pause panel: back at the title, nothing left running.
+  // Leave from the pause panel: the result (left), then the title, nothing left running.
   await page.getByTestId('pause').click();
   await page.getByTestId('leave').click();
+  await expect(page.locator('[data-screen]')).toHaveAttribute('data-screen', 'result');
+  await page.getByTestId('to-title').click();
   expect(await game.screen()).toBe('title');
 });
 

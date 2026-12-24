@@ -378,6 +378,15 @@
   gap: var(--ww-gap-2);
 }
 
+/* The settings over the pause: the settings screen in the panel, scrolling inside it. */
+.ww-hud-pause-settings {
+  inline-size: min(440px, 100%);
+  max-block-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 /* ── Wide and docked: the meters in side columns, the centre clear ──────────────────────────────────────── */
 
 [data-layout="wide"] .ww-hud-top {

@@ -1,0 +1,149 @@
+// The journey's round trip (card M1.C4): the title's Begin the journey → the causeway → the pause (its settings, back)
+// → Leave → the result → the title, on every screen (`pnpm e2e journey --all`); the fall on screen (the dev panel's
+// cheats: a fall the core lifts, then an empty core and a fall that loses the map) → the fallen result → Again; and
+// ten round trips that leave nothing behind. Screenshots: `screenshots/e2e-journey-*.png`.
+import type { Page } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
+
+type Handle = {
+  play(): { step: number; wayfarer: { health: number } } | null;
+  sessions(): { live: number; opened: number };
+  dev: { seen(): Record<string, number> | null };
+};
+
+const sessions = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __game: Handle }).__game.sessions());
+
+/** Waits for the session on screen to have run `n` steps from its start. */
+async function stepped(page: Page, n: number): Promise<void> {
+  await page.waitForFunction(
+    (target) => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= target,
+    n,
+    { timeout: 30_000 },
+  );
+}
+
+const screen = (page: Page) => page.locator('[data-screen]');
+
+/** Begin the journey from the title, once the session has stepped. */
+async function begin(page: Page): Promise<void> {
+  await expect(screen(page)).toHaveAttribute('data-screen', 'title');
+  await page.getByTestId('begin').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'play');
+  await stepped(page, 10);
+}
+
+/** Pause and Leave: the result of a journey left. */
+async function leave(page: Page): Promise<void> {
+  await page.getByTestId('pause').click();
+  await page.getByTestId('leave').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'result');
+}
+
+test('title → journey → pause → result → title', async ({ page, game, shot }) => {
+  await game.open();
+  await begin(page);
+  await stepped(page, 60);
+
+  // The pause: its settings over the field, back to the pause (Esc too), then Leave.
+  await page.getByTestId('pause').click();
+  await expect(page.getByTestId('pause-panel')).toBeVisible();
+  await page.getByTestId('pause-settings').click();
+  await expect(page.getByTestId('settings')).toBeVisible();
+  await expect(page.getByTestId('back')).toBeInViewport();
+  await shot('journey-pause-settings');
+  await page.getByTestId('back').click();
+  await expect(page.getByTestId('resume')).toBeFocused();
+  await page.getByTestId('pause-settings').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('resume')).toBeVisible();
+  expect(
+    (await page.evaluate(() => (window as unknown as { __game: Handle }).__game.play()))?.step,
+  ).toBeGreaterThan(0);
+  await page.getByTestId('leave').click();
+
+  // The result: left, its counts, Again focused, all of it on screen.
+  await expect(screen(page)).toHaveAttribute('data-screen', 'result');
+  await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'left');
+  await expect(page.getByTestId('result-heading')).toHaveText('You left the journey');
+  await expect(page.getByTestId('again')).toBeFocused();
+  await page.getByTestId('to-title').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('to-title')).toBeInViewport();
+  expect((await sessions(page)).live).toBe(0);
+  await shot('journey-result-left');
+
+  await page.getByTestId('to-title').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'title');
+});
+
+test('the fall: the core lifts the Wayfarer, then an empty core loses the map; Again plays on', async ({
+  page,
+  game,
+  shot,
+}) => {
+  // Slow on a software renderer with every project at once.
+  test.setTimeout(150_000);
+  await game.play('causeway', 'e2e-fall');
+  await game.steps(30);
+
+  // A fall the core pays for: the Wayfarer kneels under the core's light, and is lifted 3 s later.
+  await game.cheat('energy');
+  const fell = await game.cheat('fall');
+  expect(fell.wayfarer).toBeDefined();
+  await game.steps(90);
+  await shot('journey-fall');
+  // The first lift of the run (the screenshot may outlast the rest of the 3 s).
+  await page.waitForFunction(
+    () => ((window as unknown as { __game: Handle }).__game.dev.seen()?.wayfarer_lifted ?? 0) >= 1,
+    undefined,
+    { timeout: 30_000 },
+  );
+  expect((await game.state()).wayfarer).toBeDefined();
+  await game.steps(20);
+  await shot('journey-lifted');
+
+  // No energy left: the next fall ends the map, and after a beat the result says so.
+  // Both from the open panel (the result may replace the play screen before it could be closed).
+  await page.getByTestId('dev-open').click();
+  await page.getByTestId('dev-drain').click();
+  await page.getByTestId('dev-fall').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'result', { timeout: 15_000 });
+  await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'fallen');
+  await expect(page.getByTestId('result-heading')).toHaveText('Your light went out');
+  await shot('journey-result-fallen');
+
+  // Again: a fresh session.
+  await page.getByTestId('again').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'play');
+  await stepped(page, 10);
+  expect((await sessions(page)).live).toBe(1);
+});
+
+test('ten round trips leave nothing behind', async ({ page, game }, testInfo) => {
+  // Once per renderer is enough: the upright phone (WebGPU where there is one) and WebGL 2.
+  test.skip(!['phone', 'webgl2'].includes(testInfo.project.name), 'the leak is checked on phone and webgl2');
+  // Each journey starts the game canvas afresh: a few seconds each on a software renderer.
+  test.setTimeout(300_000);
+  await game.open();
+  const canvases = () => page.locator('canvas').count();
+  await game.renderer();
+  const titleCanvases = await canvases();
+  let firstDraws = 0;
+  // Entered per journey (development's strict mode enters twice): the same each round.
+  let perRound = 0;
+  for (let round = 1; round <= 10; round++) {
+    await begin(page);
+    if (round === 1 || round === 10) {
+      const perf = await game.perf(30);
+      if (round === 1) firstDraws = perf.drawCalls;
+      else expect(Math.abs(perf.drawCalls - firstDraws)).toBeLessThanOrEqual(8);
+    }
+    await leave(page);
+    await page.getByTestId('to-title').click();
+    await expect(screen(page)).toHaveAttribute('data-screen', 'title');
+    const now = await sessions(page);
+    if (round === 1) perRound = now.opened;
+    expect(now).toEqual({ live: 0, opened: round * perRound });
+  }
+  expect(await canvases()).toBe(titleCanvases);
+});

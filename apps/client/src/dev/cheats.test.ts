@@ -17,9 +17,11 @@ describe('the dev panel’s cheats', () => {
       { step: 10, cheat: { kind: 'spawn', enemy: 0, count: 6 } },
       { step: 10, cheat: { kind: 'phase', phase: 2 } },
       { step: 40, cheat: { kind: 'energy' } },
+      { step: 41, cheat: { kind: 'drain' } },
+      { step: 41, cheat: { kind: 'fall' } },
     ] as const;
     const text = encodeCheats(entries);
-    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy');
+    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall');
     expect(decodeCheats(text)).toEqual(entries);
     expect(decodeCheats('c1')).toEqual([]);
     for (const bad of ['w1 3:god:1', 'c1 3:fly', 'c1 -1:energy', 'c1 3:spawn:0', 'c1 3:energy:1'])
@@ -60,5 +62,27 @@ describe('the dev panel’s cheats', () => {
     const world = createWorld(options());
     playWithCheats(world, decodeLog(live.logText()), decodeCheats(again.text()));
     expect(hashWorld(world)).toBe(live.hash());
+  });
+
+  it('a fall is lifted while the core can pay for it; emptied, the next fall loses the map', () => {
+    const cheats = new Cheats();
+    const s = new Session(
+      options(),
+      cheats.wrap(() => NEUTRAL_FRAME),
+    );
+    s.tick();
+    cheats.ask({ kind: 'energy' });
+    cheats.ask({ kind: 'fall' });
+    s.tick();
+    expect(s.world.objective.liftAt).toBeGreaterThan(0);
+    for (let i = 0; i < 200; i++) s.tick();
+    expect(s.world.objective.lifted).toBe(1);
+    expect(s.world.wayfarer.health).toBeGreaterThan(0);
+    cheats.ask({ kind: 'drain' });
+    cheats.ask({ kind: 'fall' });
+    s.tick();
+    expect(s.world.ended).toBe(true);
+    expect(s.world.objective.summary).toMatchObject({ outcome: 'fallen', fell: 'wayfarer', lifted: 1 });
+    expect(decodeCheats(cheats.text()).map((e) => e.cheat.kind)).toEqual(['energy', 'fall', 'drain', 'fall']);
   });
 });
