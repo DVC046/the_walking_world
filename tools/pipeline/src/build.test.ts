@@ -4,7 +4,7 @@ import { WebIO } from '@gltf-transform/core';
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildAssets } from './build';
 import { discoverAssets } from './discover';
-import { MANIFEST_FILE, manifestUrl, modelUrl, parseManifest } from './manifest';
+import { MANIFEST_FILE, MANIFEST_VERSION, manifestUrl, modelUrl, parseManifest } from './manifest';
 import { pipelinePaths, REPO } from './paths';
 
 // A repository of assets inside .build (gitignored), so that the specs import the kit relatively.
@@ -63,13 +63,13 @@ describe('pnpm assets', () => {
     expect(m.assets.kit_sample).toMatchObject({
       clips: ['idle', 'open', 'close'],
       motion: { gem: { kind: 'pulse', period: 1.5 } },
-      sockets: { relic: [0, 0.4, 0] },
+      sockets: { relic: { at: [0, 0.4, 0], dir: [0, 1, 0] } },
     });
     expect(readFileSync(join(paths.out, entry?.file ?? '')).length).toBe(entry?.bytes);
     expect(modelUrl(m, 'test_block')).toBe(`/models/${entry?.file}`);
     expect(manifestUrl()).toBe('/models/manifest.json');
     expect(() => modelUrl(m, 'nothing')).toThrow("no asset 'nothing'");
-    expect(() => parseManifest({ version: 1, assets: { a: { file: 'b.glb' } } })).toThrow(
+    expect(() => parseManifest({ version: MANIFEST_VERSION, assets: { a: { file: 'b.glb' } } })).toThrow(
       "the manifest's entry 'a' names no file of its own",
     );
   });

@@ -8,7 +8,20 @@ type Vec3 = [number, number, number];
 /** Where the client finds the models: Vite serves `.build/assets` here and copies it into the build. */
 export const MODELS_URL = '/models/';
 export const MANIFEST_FILE = 'manifest.json';
-export const MANIFEST_VERSION = 1;
+/** 2: sockets carry their direction, node and room; attachments say what they go `on` (M0.B3). */
+export const MANIFEST_VERSION = 2;
+
+/** A socket: an empty node of the glb by its name, turned from +Y to `dir` (docs/systems/assets.md#sockets-and-attachments). */
+export interface ManifestSocket {
+  /** Its point at rest, in the asset's space. */
+  at: Vec3;
+  /** Where an attachment's +Y points, of unit length. */
+  dir: Vec3;
+  /** The node it moves with (absent: the body). */
+  node?: string;
+  /** The largest attachment it takes, [width, height along `dir`, depth] (absent: none). */
+  room?: Vec3;
+}
 
 export interface ManifestEntry {
   /** `<id>.<hash>.glb`: a new file whenever the bytes change, so it can be cached for ever. */
@@ -21,7 +34,9 @@ export interface ManifestEntry {
   size: Vec3;
   slots: MaterialSlot[];
   nodes: Record<string, Vec3>;
-  sockets: Record<string, Vec3>;
+  sockets: Record<string, ManifestSocket>;
+  /** The sockets of another model it goes on (an attachment, a weapon). */
+  on?: string[];
   /** The clips' names: the glb's animations of the same names (0 to 1 s, stretched by the client). */
   clips: string[];
   /** Node → its motion: the glb's looping animation `motion/<node>`. */

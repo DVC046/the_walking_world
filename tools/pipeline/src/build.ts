@@ -103,6 +103,7 @@ export async function buildOne(
       slots: info.slots,
       nodes: info.nodes,
       sockets: info.sockets,
+      ...(info.on && { on: info.on }),
       clips: info.clips,
       motion: Object.fromEntries(
         Object.entries(info.motion).map(([node, { kind, period }]) => [node, { kind, period }]),

@@ -9,6 +9,8 @@ export {
   ASSET_CONTRACT,
   type AssetBudget,
   type AssetCategory,
+  CHARACTER_SOCKETS,
+  type CharacterSocket,
   COLOSSUS_SOCKETS,
   type ColossusSocket,
   MATERIAL_SLOTS,
@@ -48,6 +50,21 @@ export {
 export { type ReadAsset, type ReadNode, readGlb, toGlb } from './glb';
 export * from './kernel';
 export { bakeMotion, checkMotion, MAX_PERIOD, type Motion, type MotionSpec } from './motion';
+export {
+  ATTACHING,
+  AttachmentError,
+  checkFit,
+  checkOn,
+  checkSockets,
+  directionOf,
+  type FitBody,
+  type FitPart,
+  fitOn,
+  MAX_ON,
+  type Socket,
+  type SocketSpec,
+  socketRotation,
+} from './sockets';
 export {
   type Asset,
   type AssetSpec,

@@ -17,6 +17,7 @@ import { type Mesh, toMesh } from './kernel/mesh';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
 import { bakeMotion, type Motion } from './motion';
+import type { Socket } from './sockets';
 import type { Asset, PartOptions, Parts } from './spec';
 
 export interface Part {
@@ -56,7 +57,10 @@ export interface AssetInfo {
   size: Vec3;
   slots: MaterialSlot[];
   nodes: Record<string, Vec3>;
-  sockets: Record<string, Vec3>;
+  /** Each with its point at rest, its direction, the node it moves with and its room (sockets.ts). */
+  sockets: Record<string, Socket>;
+  /** The sockets of another model it goes on (an attachment, a weapon). */
+  on?: string[];
   /** The clips' names, in the spec's order. */
   clips: string[];
   /** Node → its motion. */
@@ -194,7 +198,7 @@ export function checkAsset(asset: Asset, info: AssetInfo, used: readonly UsedPar
   if (min[1] > TOLERANCE)
     problems.push(`its lowest point is at y = ${m(min[1])}: it floats; the origin is on the floor`);
 
-  for (const [name, at] of Object.entries(asset.sockets)) {
+  for (const [name, { at }] of Object.entries(asset.sockets)) {
     const outside = at.some((v, k) => v < (lo[k] as number) - TOLERANCE || v > (hi[k] as number) + TOLERANCE);
     if (outside) problems.push(`the socket '${name}' at [${at.join(', ')}] is outside the declared size`);
   }
@@ -287,6 +291,7 @@ export function assemble(
     slots: MATERIAL_SLOTS.filter((slot) => used.has(slot)),
     nodes: asset.nodes,
     sockets: asset.sockets,
+    ...(asset.on && { on: asset.on }),
     clips: Object.keys(asset.clips),
     motion: asset.motion,
     variants: 1 + more.length,

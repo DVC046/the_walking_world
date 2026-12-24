@@ -15,7 +15,7 @@ describe('the glb', () => {
     // asset's bytes.
     let hash = 0x811c9dc5;
     for (const byte of a) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
-    expect([a.byteLength, hash]).toEqual([13_360, 3798616342]);
+    expect([a.byteLength, hash]).toEqual([13_384, 2658839935]);
   });
 
   it('loads with gltf-transform: what it says of itself is what it holds', async () => {
@@ -30,7 +30,7 @@ describe('the glb', () => {
       ['gem', ['glow_discovery']],
     ]);
     expect(read.nodes[1]?.pivot).toEqual([0, 0.34, -0.21]);
-    expect(read.sockets).toEqual({ relic: [0, 0.4, 0] });
+    expect(read.sockets).toEqual({ relic: { at: [0, 0.4, 0], dir: [0, 1, 0] } });
     for (const k of [0, 1, 2]) {
       expect(read.bounds.min[k]).toBeCloseTo(built.info.stats.bounds.min[k] as number, 4);
       expect(read.bounds.max[k]).toBeCloseTo(built.info.stats.bounds.max[k] as number, 4);

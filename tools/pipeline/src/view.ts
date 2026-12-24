@@ -110,7 +110,7 @@ export function renderView(
       drawLine(frame, top(a), top(b), ui.size, style);
       drawLine(frame, bottom(a), top(a), ui.size, style);
     }
-    for (const at of Object.values(built.info.sockets)) drawMarker(frame, at, ui.socket, 'cross', 6 * s);
+    for (const { at } of Object.values(built.info.sockets)) drawMarker(frame, at, ui.socket, 'cross', 6 * s);
     for (const at of Object.values(built.info.nodes)) drawMarker(frame, at, ui.pivot, 'square', 5 * s);
   }
   return frame.img.downsample(SUPERSAMPLE);

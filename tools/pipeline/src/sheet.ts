@@ -50,8 +50,14 @@ function numbers(data: SheetData, looks: SheetLooks): { text: string; color: Rgb
   ];
   for (const [name, at] of Object.entries(info.nodes))
     lines.push({ text: `node ${name} ${point(at)}`, color: ui.pivot });
-  for (const [name, at] of Object.entries(info.sockets))
-    lines.push({ text: `socket ${name} ${point(at)}`, color: ui.socket });
+  for (const [name, { at, dir, node, room }] of Object.entries(info.sockets)) {
+    lines.push({ text: `socket ${name} ${point(at)}${node ? ` on ${node}` : ''}`, color: ui.socket });
+    lines.push({
+      text: `  dir ${point(dir)}${room ? ` room ${room.map(fmt).join('x')}` : ''}`,
+      color: ui.socket,
+    });
+  }
+  if (info.on) lines.push({ text: `goes on ${info.on.join(' ')}`, color: ui.socket });
   for (const [node, { kind, period }] of Object.entries(info.motion))
     lines.push({ text: `motion ${node} ${kind} ${fmt(period)} s`, color: ui.pivot });
   if (info.clips.length)

@@ -1,6 +1,7 @@
 // Export to glTF binary on the asset contract (docs/systems/assets.md#the-glb): metres, +Y up, +Z front.
 // One scene; its root node is named by the id and carries the body's mesh; each moving node is a child
-// at its pivot with its own mesh; each socket an empty child at its point. One primitive per material
+// at its pivot with its own mesh; each socket an empty child of the node it moves with (the root when
+// none), at its point and turned from +Y to its direction (sockets.ts). One primitive per material
 // slot, the material named by the slot and nothing else (the client owns the look). Positions, flat
 // normals and indices; no textures, no compression. What the asset is rides in the root's extras under
 // `ww`. Each clip and each motion is an animation of LINEAR keys on the moving nodes (clips.ts, motion.ts).
@@ -11,6 +12,7 @@ import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
 import type { AssetInfo, BuiltAsset, BuiltNode } from './build';
 import type { BakedAnimation, Channel, ChannelPath } from './clips';
 import type { Vec3 } from './kernel/vec';
+import { directionOf, keep, type Socket, socketRotation } from './sockets';
 
 const GENERATOR = 'the walking world assetkit';
 
@@ -59,8 +61,18 @@ function addScene(
     root.addChild(child);
     moving.set(node.name, child);
   }
-  for (const [socket, at] of Object.entries(info.sockets))
-    root.addChild(doc.createNode(socket).setTranslation(at).setExtras({ ww: { socket } }));
+  for (const [socket, { at, dir, node }] of Object.entries(info.sockets)) {
+    const parent = node === undefined ? undefined : moving.get(node);
+    const pivot = parent?.getTranslation() ?? [0, 0, 0];
+    const local = at.map((v, k) => v - (pivot[k] as number)) as Vec3;
+    (parent ?? root).addChild(
+      doc
+        .createNode(socket)
+        .setTranslation(local)
+        .setRotation(socketRotation(dir))
+        .setExtras({ ww: { socket } }),
+    );
+  }
   return moving;
 }
 
@@ -127,7 +139,8 @@ export interface ReadAsset {
   info: AssetInfo;
   /** What its nodes and meshes hold, measured. */
   nodes: ReadNode[];
-  sockets: Record<string, Vec3>;
+  /** Read from the empty nodes: the point at rest in the asset's space, the direction, the node. */
+  sockets: Record<string, Socket>;
   slots: MaterialSlot[];
   triangles: number;
   bounds: { min: Vec3; max: Vec3 };
@@ -173,12 +186,23 @@ export async function readGlb(bytes: Uint8Array): Promise<ReadAsset> {
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
   const nodes: ReadNode[] = [];
-  const sockets: Record<string, Vec3> = {};
+  const sockets: Record<string, Socket> = {};
+  const readSocket = (child: Node, parent?: Node) => {
+    const room = (info.sockets?.[child.getName()] as Socket | undefined)?.room;
+    const pivot = parent?.getTranslation() ?? [0, 0, 0];
+    sockets[child.getName()] = {
+      at: keep(child.getTranslation().map((v, k) => v + (pivot[k] as number)) as Vec3),
+      dir: directionOf(child.getRotation()),
+      ...(parent && { node: parent.getName() }),
+      ...(room && { room }),
+    };
+  };
   if (root.getMesh()) nodes.push({ name: null, pivot: [0, 0, 0], ...measure(root, min, max) });
   for (const child of root.listChildren()) {
-    if (child.getMesh())
-      nodes.push({ name: child.getName(), pivot: child.getTranslation(), ...measure(child, min, max) });
-    else sockets[child.getName()] = child.getTranslation();
+    if (wwOf(child).socket !== undefined) readSocket(child);
+    else nodes.push({ name: child.getName(), pivot: child.getTranslation(), ...measure(child, min, max) });
+    for (const grandchild of child.listChildren())
+      if (wwOf(grandchild).socket !== undefined) readSocket(grandchild, child);
   }
   const used = new Set(nodes.flatMap((node) => node.slots));
   const animations = doc

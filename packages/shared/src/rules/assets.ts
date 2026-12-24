@@ -99,7 +99,8 @@ export type MaterialSlot = (typeof MATERIAL_SLOTS)[number];
 
 /**
  * Where attachments stand on the colossus (docs/adr/0015-one-modular-colossus.md). The model exports each
- * as an empty named node; an upgrade's `shows.socket` names one.
+ * as an empty named node turned to its direction; an upgrade's `shows.sockets` name them, and its
+ * attachment goes `on` them (tools/assetkit/src/sockets.ts).
  */
 export const COLOSSUS_SOCKETS = [
   'back_1',
@@ -113,6 +114,10 @@ export const COLOSSUS_SOCKETS = [
   'chest',
 ] as const;
 export type ColossusSocket = (typeof COLOSSUS_SOCKETS)[number];
+
+/** Where a character holds what it carries: the Wayfarer's blade goes `on` `hand_r` (M0.B3). */
+export const CHARACTER_SOCKETS = ['hand_r'] as const;
+export type CharacterSocket = (typeof CHARACTER_SOCKETS)[number];
 
 /** How a named node moves on its own; declared in the spec, played by the client. */
 export const MOTION_KINDS = ['spin', 'pulse', 'bob', 'slide', 'sway'] as const;

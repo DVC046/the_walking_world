@@ -7,6 +7,7 @@ import type { Rng } from '@ww/shared';
 import {
   ASSET_CATEGORIES,
   type AssetCategory,
+  CHARACTER_SOCKETS,
   COLOSSUS_SOCKETS,
   MATERIAL_SLOTS,
   type MaterialSlot,
@@ -15,6 +16,7 @@ import { type ClipSpec, checkClips, clipChannels } from './clips';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
 import { checkMotion, type Motion, type MotionSpec, motionPath } from './motion';
+import { checkOn, checkSockets, type Socket, type SocketSpec } from './sockets';
 
 export interface PartOptions {
   /** The material slot from the library: never a colour, never a shader. */
@@ -53,10 +55,16 @@ export interface AssetSpec {
   /** Moving parts: node name → its pivot (the joint it turns or slides from), in the asset's space. */
   nodes?: Record<string, Vec3>;
   /**
-   * Named points the game attaches to (a hand, an upgrade on the colossus), in the asset's space. The
-   * colossus declares every one of `COLOSSUS_SOCKETS` (ADR 0015).
+   * Named points the game attaches to (a hand, an upgrade on the colossus), in the asset's space: a bare
+   * point, or its point, direction, node and room (sockets.ts). The colossus declares every one of
+   * `COLOSSUS_SOCKETS` (ADR 0015), a character every one of `CHARACTER_SOCKETS`, each with its direction.
    */
-  sockets?: Record<string, Vec3>;
+  sockets?: Record<string, SocketSpec>;
+  /**
+   * The sockets of another model it goes on (an attachment on the colossus's, a weapon on `hand_r`):
+   * its origin sits on each, its +Y along the socket's direction. An attachment must name them.
+   */
+  on?: string[];
   /**
    * Named clips, keyframes on the nodes, of normalized length (clips.ts): the names the simulation's
    * states use, as the Compendium's facts line writes them.
@@ -80,9 +88,13 @@ export interface AssetSpec {
 }
 
 /** A spec that passed its checks, its defaults filled in. */
-export interface Asset extends Required<Omit<AssetSpec, 'motion'>> {
+export interface Asset extends Required<Omit<AssetSpec, 'motion' | 'sockets' | 'on'>> {
   /** With its defaults filled in. */
   motion: Record<string, Motion>;
+  /** Each with its direction of unit length. */
+  sockets: Record<string, Socket>;
+  /** The sockets it goes on; absent when it goes on none. */
+  on?: string[];
 }
 
 /** A spec the contract refuses. */
@@ -118,16 +130,16 @@ export function defineAsset(spec: AssetSpec): Asset {
   if (repeated.length) problems.push(`it declares the slot '${repeated[0]}' twice`);
 
   const nodes = spec.nodes ?? {};
-  const sockets = spec.sockets ?? {};
-  for (const [kind, named] of [
-    ['node', nodes],
-    ['socket', sockets],
-  ] as const) {
-    for (const [name, at] of Object.entries(named)) {
-      if (!SNAKE_CASE.test(name)) problems.push(`the ${kind} '${name}' is not a snake_case name`);
-      if (!finite3(at)) problems.push(`the ${kind} '${name}' is not at a point [x, y, z]`);
-    }
+  for (const [name, at] of Object.entries(nodes)) {
+    if (!SNAKE_CASE.test(name)) problems.push(`the node '${name}' is not a snake_case name`);
+    if (!finite3(at)) problems.push(`the node '${name}' is not at a point [x, y, z]`);
   }
+  for (const name of Object.keys(spec.sockets ?? {}))
+    if (!SNAKE_CASE.test(name)) problems.push(`the socket '${name}' is not a snake_case name`);
+  const checked = checkSockets(spec.sockets ?? {}, nodes, spec.category);
+  const sockets = checked.sockets;
+  problems.push(...checked.problems);
+  problems.push(...checkOn(spec.on, spec.category));
   const clips = spec.clips ?? {};
   for (const name of Object.keys(clips))
     if (!SNAKE_CASE.test(name)) problems.push(`the clip '${name}' is not a snake_case name`);
@@ -150,15 +162,22 @@ export function defineAsset(spec: AssetSpec): Asset {
     problems.push(`it has ${String(variants)} variants, not a whole number from 1 to ${MAX_VARIANTS}`);
   else if (variants > 1 && (Object.keys(clips).length || Object.keys(motion).length))
     problems.push(`it has ${variants} variants and clips or motion: an asset that moves has one look`);
-  for (const name of Object.keys(sockets))
+  for (const name of Object.keys(spec.sockets ?? {}))
     if (name in nodes) problems.push(`'${name}' is both a node and a socket: one name, one thing`);
-  if (Object.keys(nodes).includes(spec.id) || Object.keys(sockets).includes(spec.id))
+  if (Object.keys(nodes).includes(spec.id) || Object.keys(spec.sockets ?? {}).includes(spec.id))
     problems.push(`a node or socket is named like the asset ('${spec.id}')`);
   if (spec.category === 'colossus') {
-    const missing = COLOSSUS_SOCKETS.filter((name) => !(name in sockets));
+    const missing = COLOSSUS_SOCKETS.filter((name) => !(name in (spec.sockets ?? {})));
     if (missing.length)
       problems.push(
         `a colossus declares every socket an upgrade may name; it lacks ${missing.map((s) => `'${s}'`).join(', ')}`,
+      );
+  }
+  if (spec.category === 'character') {
+    const missing = CHARACTER_SOCKETS.filter((name) => !(name in (spec.sockets ?? {})));
+    if (missing.length)
+      problems.push(
+        `a character declares every socket it holds things on; it lacks ${missing.map((s) => `'${s}'`).join(', ')}`,
       );
   }
   if (typeof spec.build !== 'function') problems.push('the spec has no build()');
@@ -174,6 +193,7 @@ export function defineAsset(spec: AssetSpec): Asset {
     clips,
     motion,
     variants,
+    ...(spec.on !== undefined && { on: [...spec.on] }),
     detailed: spec.detailed === true,
     build: spec.build,
   };

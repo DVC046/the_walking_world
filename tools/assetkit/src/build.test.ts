@@ -62,13 +62,15 @@ describe('defineAsset', () => {
   });
 
   it('a colossus declares every socket an upgrade may name (ADR 0015)', () => {
-    const giant = (sockets: Record<string, Vec3>) =>
+    const giant = (sockets: AssetSpec['sockets']) =>
       slab({ id: 'test_giant', category: 'colossus', size: [1, 1, 1], sockets });
     expect(() => defineAsset(giant({ back_1: [0, 0.5, 0] }))).toThrow(
       "a colossus declares every socket an upgrade may name; it lacks 'back_2', 'back_shrine', 'shoulder_l'",
     );
-    const all = Object.fromEntries(COLOSSUS_SOCKETS.map((name) => [name, [0, 0.1, 0] as Vec3]));
-    expect(defineAsset(giant(all)).sockets).toEqual(all);
+    const all = Object.fromEntries(
+      COLOSSUS_SOCKETS.map((name) => [name, { at: [0, 0.1, 0] as Vec3, dir: [0, 2, 0] as Vec3 }]),
+    );
+    expect(defineAsset(giant(all)).sockets.crown).toEqual({ at: [0, 0.1, 0], dir: [0, 1, 0] });
   });
 });
 
@@ -175,7 +177,7 @@ describe('the sample', () => {
     ]);
     expect(built.info.stats).toMatchObject({ triangles: 134, materials: 3, draws: 4 });
     expect(built.info.stats.bounds.min[1]).toBe(0);
-    expect(built.info.sockets).toEqual({ relic: [0, 0.4, 0] });
+    expect(built.info.sockets).toEqual({ relic: { at: [0, 0.4, 0], dir: [0, 1, 0] } });
   });
 });
 
