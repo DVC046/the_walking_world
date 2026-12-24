@@ -1,0 +1,131 @@
+/* The on-screen controls (input/controls.tsx) and the input pad (`/?input`). Colours from tokens.css only. */
+
+.ww-stick {
+  position: fixed;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ww-stick-base,
+.ww-stick-knob {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-radius: var(--ww-radius-pill);
+}
+
+.ww-stick-base {
+  inline-size: calc(var(--ww-stick-r) * 2);
+  block-size: calc(var(--ww-stick-r) * 2);
+  margin: calc(var(--ww-stick-r) * -1) 0 0 calc(var(--ww-stick-r) * -1);
+  border: 2px solid var(--ww-line-strong);
+  background: var(--ww-track);
+}
+
+.ww-stick-knob {
+  inline-size: 52px;
+  block-size: 52px;
+  margin: -26px 0 0 -26px;
+  background: var(--ww-accent);
+  box-shadow: var(--ww-glow);
+  opacity: 0.85;
+}
+
+.ww-stick-base[hidden],
+.ww-stick-knob[hidden] {
+  display: none;
+}
+
+/* The right thumb's arc: the Mark lowest and largest, dash and burst above and beside it. */
+.ww-controls {
+  position: absolute;
+  inset-block-end: calc(var(--ww-gap-5) + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "burst dash"
+    ". mark";
+  gap: var(--ww-gap-3);
+  align-items: end;
+  z-index: 2;
+}
+
+.ww-controls[data-side="right"] {
+  inset-inline-end: calc(var(--ww-gap-4) + env(safe-area-inset-right));
+}
+
+.ww-controls[data-side="left"] {
+  inset-inline-start: calc(var(--ww-gap-4) + env(safe-area-inset-left));
+  grid-template-areas:
+    "dash burst"
+    "mark .";
+}
+
+.ww-controls [data-input-control="dash"] {
+  grid-area: dash;
+}
+
+.ww-controls [data-input-control="burst"] {
+  grid-area: burst;
+}
+
+.ww-controls [data-input-control="mark"] {
+  grid-area: mark;
+}
+
+/* The input pad: a ground to walk a marker on. */
+.ww-input-pad {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  background: var(--ww-backdrop);
+}
+
+.ww-input-surface {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-input-marker {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 28px;
+  block-size: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid var(--ww-text);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-target-wayfarer);
+  pointer-events: none;
+}
+
+.ww-input-aim {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 36px;
+  block-size: 36px;
+  margin: -18px 0 0 -18px;
+  border: 2px dashed var(--ww-focus);
+  border-radius: var(--ww-radius-pill);
+  pointer-events: none;
+}
+
+.ww-input-aim[hidden] {
+  display: none;
+}
+
+.ww-input-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-3);
+  padding: calc(var(--ww-gap-2) + env(safe-area-inset-top)) var(--ww-gap-3) var(--ww-gap-2);
+  background: var(--ww-panel);
+  z-index: 3;
+}
+
+.ww-input-readout {
+  font-variant-numeric: tabular-nums;
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+}

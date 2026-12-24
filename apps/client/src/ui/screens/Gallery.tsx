@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon, isIconName } from '../kit/icons';
-import { BoonCard, Button, Chip, IconButton, Meter, Panel, Toggle } from '../kit/kit';
+import { BoonCard, Button, Chip, IconButton, Meter, Panel, SkillButton, Toggle } from '../kit/kit';
 
 export default function Gallery() {
   const t = useT();
@@ -77,6 +77,16 @@ export default function Gallery() {
                 onSelect={() => setSelected(b.id)}
               />
             ))}
+          </div>
+        </div>
+
+        <div className="ww-stack" data-piece="skills">
+          <p className="ww-label">{t('ui.gallery.skills')}</p>
+          <div className="ww-row">
+            <SkillButton icon="dash" label={t('skill.dash.name')} />
+            <SkillButton icon="burst" label={t('skill.arc_burst.name')} cooldown={0.6} />
+            <SkillButton icon="mark" size="lg" label={t('skill.guardians_mark.name')} look="armed" />
+            <SkillButton icon="mark" size="lg" label={t('skill.guardians_mark.name')} look="blocked" />
           </div>
         </div>
 

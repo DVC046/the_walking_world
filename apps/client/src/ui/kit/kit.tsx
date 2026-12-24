@@ -1,7 +1,7 @@
 // The kit's pieces (docs/adr/0011-ui-carved-stone-and-resonance.md). Presentational only: no text
 // of their own (callers pass translated strings), no state beyond what a control needs. Every piece
 // is shown in the gallery (`/?gallery`).
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { amount, cx, percent } from './format';
 import { Icon, type IconName } from './icons';
 
@@ -32,6 +32,46 @@ export function IconButton({ icon, label, className, ...rest }: IconButtonProps)
   return (
     <button type="button" className={cx('ww-icon-button', className)} aria-label={label} {...rest}>
       <Icon name={icon} />
+    </button>
+  );
+}
+
+type SkillButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon: IconName;
+  label: string;
+  /** The cooldown left, 1 → 0: a ring empties round the icon. */
+  cooldown?: number;
+  /** `armed`: waits for a click on the place · `aiming`: a drag aims it · `blocked`: it cannot fire now. */
+  look?: 'ready' | 'armed' | 'aiming' | 'blocked';
+  /** The signature skill is larger. */
+  size?: 'md' | 'lg';
+};
+
+/**
+ * A round skill button for the thumb (docs/game/13-ui-ux.md): an icon, a cooldown ring, a state. Out of the tab
+ * order by default: every skill has its key. The input wires its pointers (input/controls.tsx).
+ */
+export function SkillButton({
+  icon,
+  label,
+  cooldown = 0,
+  look = 'ready',
+  size = 'md',
+  className,
+  ...rest
+}: SkillButtonProps) {
+  const left = Math.min(1, Math.max(0, cooldown));
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      className={cx('ww-skill', `ww-skill--${size}`, className)}
+      aria-label={label}
+      data-look={left > 0 ? 'cooling' : look}
+      style={{ '--ww-skill-left': left } as CSSProperties}
+      {...rest}
+    >
+      <Icon name={icon} size={size === 'lg' ? 30 : 26} />
     </button>
   );
 }

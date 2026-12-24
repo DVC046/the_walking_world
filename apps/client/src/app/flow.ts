@@ -2,18 +2,22 @@
 // chunk behind its own screen (card M0.C3).
 import { create } from 'zustand';
 
-export type Screen = 'title' | 'settings' | 'gallery' | 'stage';
+export type Screen = 'title' | 'settings' | 'gallery' | 'stage' | 'input';
 
 interface FlowState {
   screen: Screen;
   go(screen: Screen): void;
 }
 
-/** Development: `/?gallery` opens the interface kit, `/?stage` the game canvas's material showcase. */
+/**
+ * Development: `/?gallery` opens the interface kit, `/?stage` the game canvas's material showcase, `/?input`
+ * the input pad.
+ */
 export function initialScreen(search: string, dev: boolean): Screen {
   const params = new URLSearchParams(search);
   if (dev && params.has('gallery')) return 'gallery';
   if (dev && params.has('stage')) return 'stage';
+  if (dev && params.has('input')) return 'input';
   return 'title';
 }
 

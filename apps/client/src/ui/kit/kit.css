@@ -656,3 +656,58 @@ p {
   padding: var(--ww-gap-2) var(--ww-gap-3) calc(var(--ww-gap-2) + env(safe-area-inset-bottom));
   background: var(--ww-panel);
 }
+
+/* ── Skill button: round, for the thumb; a cooldown ring empties round the icon ─────────────── */
+
+.ww-skill {
+  --ww-skill-size: 60px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--ww-skill-size);
+  block-size: var(--ww-skill-size);
+  border: 2px solid var(--ww-line-strong);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-panel-strong);
+  color: var(--ww-accent);
+  box-shadow: var(--ww-shadow);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--ww-fast) var(--ww-ease);
+}
+
+.ww-skill--lg {
+  --ww-skill-size: 72px;
+}
+
+.ww-skill::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(var(--ww-track) calc(var(--ww-skill-left) * 360deg), transparent 0);
+  pointer-events: none;
+}
+
+.ww-skill:active {
+  transform: scale(0.94);
+}
+
+.ww-skill[data-look="cooling"],
+.ww-skill[data-look="blocked"] {
+  color: var(--ww-text-dim);
+}
+
+.ww-skill[data-look="armed"],
+.ww-skill[data-look="aiming"] {
+  border-color: var(--ww-focus);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-skill:focus-visible {
+  outline: 3px solid var(--ww-focus);
+  outline-offset: 2px;
+}
