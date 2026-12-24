@@ -25,8 +25,9 @@ for what it `prefer`s; at the colossus it attacks its `zone`, standing at the ne
 
 First that applies, in order: `swarm` (keep `spacing` from kin, encircle), `chase` (straight toward the target, around
 blocked cells by a flow field per target), `keep_distance` (stay between `min` and `max` from the target), `guard`
-(stay within `radius` of its post until the Wayfarer comes near), `flank` (approach at an angle to the colossus's way),
-`burrow` (after the MVP).
+(keep its post until the Wayfarer comes within `radius` of it or hurts it; then growl half a second and hunt; back to
+the post when it may no longer go for the Wayfarer: down, or in the Wake for `outsideWakeOnly`), `flank` (after the
+MVP: approach at an angle to the colossus's way), `burrow` (after the MVP).
 
 ## Attacks
 
@@ -49,7 +50,7 @@ Every attack is a phase machine: **warn** (the pose and the ground marking), **a
 | **Hollowling** | 18 · 4.2 m/s · 0.35 m | bite 6 (legs 2), warn 30 | 1 fragment, 5 % ashstone |
 | **Ravager** | 90 · 3.4 · 0.7 | bite 12 (legs 12); charge 18 (legs 30), 6 m line, warn 45 | 3 fragments, 25 % ashstone |
 | **Screamer** | 40 · 2.5 · 0.5; keeps 10–14 m | spit 8 (back 10), warn 40; scream +20 % speed, 7 m, warn 60 | 2 fragments, 15 % ashstone |
-| **Hollow Stalker** (elite) | 420 · 5 · 0.6; outside the Wake only; guards a site | bite 16, warn 30; leap 24 in 2 m, 9 m range, warn 50 | 15 fragments, 5 ashstone |
+| **Hollow Stalker** (elite) | 420 · 5 · 0.6; outside the Wake only, never enters it, withdraws when the Wayfarer returns; guards a site | bite 16, warn 30; leap 24 in 2 m, 9 m range, warn 50 | 15 fragments, 5 ashstone |
 | **The Ashen Maw** (boss) | 2,400 · 2.4 · 2.6 | phases below | 40 fragments, 20 ashstone, 4 relic parts |
 
 ## The Ashen Maw

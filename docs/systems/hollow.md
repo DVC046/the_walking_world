@@ -16,9 +16,9 @@ way; `world.weapon` the blade (combat.md#the-weapon). The golden runs play the c
 ## The table
 
 `hollow/table.ts`: one slot per body in typed arrays (`x`, `z`, `vx`, `vz`, `facing`, `radius`, `health`, `armour`,
-`mass`, `priority`, `aim`, `sees`, `attack`, `stunUntil` (the last step of a stun, −1: none), a shove's `kx`, `kz`,
-`knockSteps`, the `kind` index into `defs` and a
-`serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
+`mass`, `priority`, `aim`, `sees`, `attack` with its `motion` (bite, charge, leap) and `nextSpecial`, `stunUntil` (the last
+step of a stun, −1: none), a shove's `kx`, `kz`, `knockSteps`, the post `postX`, `postZ` (where it spawned), `rousedAt`,
+the `kind` index into `defs` and a `serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
 by it, the weapon its target); a body that falls frees it, and `addHollow` takes the lowest free slot, so nothing moves.
 `count` is one past the highest slot in use: the weapon and the skills read the columns up to it and skip health 0. The
 table is a `SkillTargets` (and so a `WeaponTargets`): `priority` is 1 for an elite or a boss, `shove(i, dx, dz)` spreads a
@@ -39,17 +39,21 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   shove under way still carries it.
 - **Its attack** holds it while it warns; a bite lunges its `lunge` along its line in the last `LUNGE_STEPS` (6) steps;
   a charge stands, then runs its line at its `speed` over the last `chargeRunSteps` (its length at its speed, never past
-  the warning), so it reaches the end as it strikes.
-- **Its aim** (08-enemies.md#targets): the Wayfarer within `aggro` (only outside the Wake for `outsideWakeOnly`), or
+  the warning), so it reaches the end as it strikes; a leap stands, then flies to its circle's middle over the last
+  `LEAP_STEPS` (12), landing as it strikes (against the Wayfarer if they still stand there).
+- **Its aim**: a guard's or an `outsideWakeOnly` body's post first (below); else (08-enemies.md#targets) the Wayfarer within `aggro` (only outside the Wake for `outsideWakeOnly`), or
   always when it `prefer`s the Wayfarer; else the colossus. **A pursuer goes for the legs first**: within its `aggro`
   it turns on the Wayfarer only when they stand in its way (nearer than its goal at the foot, within 45° of the way to
   it). A Wayfarer that is down is never the aim. Its goal on the
   colossus: the nearest foot for the legs (no zone: the legs), under the body for the back or arms.
-- **The charge** (the first `charge`), before the bite: when nothing of its own runs, `nextCharge` has come and the goal
+- **The charge** (the first `charge`), before the bite: when nothing of its own runs, `nextSpecial` has come and the goal
   is within `CHARGE_START` (90 %) of its `length` (the Wayfarer's centre, a foot's edge) and seen straight: a line of
   its length and width toward the goal (on the legs by the foot in it). Its rest is the warning's only; the charge's
-  `cooldown` runs on `nextCharge`, so it bites meanwhile. `charging` marks the attack under way as a charge.
-- **The bite** (the first `bite` of its attacks; spit, leap and maul come with their cards): when nothing of its own runs and
+  `cooldown` runs on `nextSpecial`, so it bites meanwhile.
+- **The leap** (the first `leap`), at the Wayfarer only: when nothing of its own runs, `nextSpecial` has come, they
+  stand beyond its bite (and `LEAP_MIN`, 3 m) and within `LEAP_START` (90 %) of its `range`, seen straight: a circle of
+  its `radius` where they stand. It rests like the charge.
+- **The bite** (the first `bite` of its attacks; spit and maul come with their cards): when nothing of its own runs and
   the goal is within 90 % of `lunge + reach` (the Wayfarer's centre, a foot's edge), `planAttack` from where it stands
   at the goal; on the colossus the zone it attacks (the legs by the foot in the shape). It keeps its `aim` (the sweep
   counts the legs' attackers by it).
@@ -57,18 +61,32 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   `SIGHT`, 16 m; looked again every `LOOK_EVERY` (8) steps, each body on its own step, and when its aim changes;
   closer than `NEAR`, 0.9 m, always straight), else down a flow field (`hollow/flow.ts`: costs 2 straight, 3 diagonal from
   every open cell to the target's, never cutting a blocked corner, filled again only when the target stands in another
-  cell; one toward the Wayfarer, one toward the colossus), else straight.
+  cell; one toward the Wayfarer, one toward the colossus, one per withdrawing body toward its post), else straight.
 - **Swarm**: the chase, and kin keep `spacing` apart: the push from every kin closer than both radii and the spacing
   (`SEPARATION` 1.6 against a pull of 1) turns the crowd round its goal, so a swarm surrounds. Any behaviour keeps at
-  least `MIN_SPACING` (0.15 m). The others (`keep_distance`, `guard`, `flank`, `burrow`) are chased until their cards.
-- It slows within 0.5 m of its goal's edge and stops at `ARRIVE` (0.05 m); it faces the way it moves.
+  least `MIN_SPACING` (0.15 m). `keep_distance` and `burrow` are chased until their cards; `flank` is in the schema
+  only (dropped from the Ravager: nothing read it).
+- It slows within 0.5 m of its goal's edge (its post: the post itself) and stops at `ARRIVE` (0.05 m); it faces the way
+  it moves.
+
+## Guards
+
+`hollow/guard.ts` (M2.A5; the Hollow Stalker). `postAim` comes before the aim:
+
+- **`outsideWakeOnly`**: while the Wayfarer is in the Wake or down, the body gives up and **withdraws** to its post at
+  once (no new attack; one under way ends). It never enters the Wake: `steerOutOfWake` takes from its velocity what
+  would carry it in (it slides round the edge; inside, it goes straight out), and the move puts it back on the edge.
+- **`guard`** (`radius`): it keeps its post until the Wayfarer comes within `radius` of the post or it is hurt;
+  then **`hollow_roused`** at it (`subject` the slot, `ref` the enemy: the growl, the cue), `rousedAt` set, and it
+  stands `ROUSE_STEPS` (30) facing them before it hunts by its targets. Withdrawn, it guards again.
 
 ## Moving
 
 `moveHollow` (`hollow/move.ts`), in the `movement` slot after the Wayfarer: each body by its velocity plus a shove under
 way, times its `drift` share on a drift cell, sliding along walls, round the standing feet and round the Wayfarer
 (pushed out first when a foot or the Wayfarer came onto it). Then kin that overlap are parted (`PARTINGS`, 1 a step):
-each pair half the overlap each, summed per body and taken in one move along the walls. The Wayfarer slows on drift the
+each pair half the overlap each, summed per body and taken in one move along the walls. Last, an `outsideWakeOnly`
+body inside the Wake's radius goes out to its edge, along the walls. The Wayfarer slows on drift the
 same way (`floorSpeed`, its own `drift`).
 
 ## The director
@@ -77,7 +95,7 @@ same way (`floorSpeed`, its own `drift`).
 (`phase` at the colossus, `subject` the phase's index, `ref` its kind: the HUD reads its `message` from the def). A
 phase's groups enter on its first step, then every `every` steps of the encounter's `clock` until the next phase: the
 clock runs with the colossus's walk (a waiting colossus's step counts half; exploration.md#a-waiting-colossus). A group sends at most its
-`count`, never above the cap alive; a group that cannot enter is skipped until its next turn.
+`count`, never above the cap alive (sites' guards live beside it, exploration.md#sites); a group that cannot enter is skipped until its next turn.
 
 **Where** (10-journey.md#the-director): each group draws from its own stream, `spawn:<phase>:<n>`. The places: the map's
 `spawns` within `SPAWN_REACH` (48 m) of the colossus on the group's **edge** (the bearing from the colossus against its
@@ -94,6 +112,10 @@ from the Wayfarer); those beyond `OFF_SCREEN` (20 m) from the Wayfarer first. No
 blade fells one (`hollow_died`, the slot freed and taken again); the legs bitten at the nearest foot; drift slows the
 Wayfarer and a chaser to their share; equal seeds hash alike. `hollow/ravager.test.ts`: the charge warns, stands, runs
 its line at the end of the warning and takes the legs; it rests apart (a bite between two charges); a Wayfarer beside
-its way does not turn it, one in its way is charged; it starts only within its share of the line; equal hashes. `encounter/director.test.ts`: on the causeway with its
+its way does not turn it, one in its way is charged; it starts only within its share of the line; equal hashes.
+`hollow/stalker.test.ts`: the post kept until the Wayfarer comes within its radius or it is hurt, one growl and its
+still 30 steps, never inside the Wake over 2,400 steps round a walking colossus, withdrawn within 3 s of the Wayfarer's
+return (no new attack, back on its post), every leap warned for its whole warning and landing at the Wayfarer, the
+reward dropped, equal hashes. `encounter/director.test.ts`: on the causeway with its
 encounter (three seeds, a busy player, 12,000 steps) and on `TEST_MAP` (no spawn spots: the ring), every spawn at least
 14 m from the Wayfarer and out of the walls, the cap held, phases once and in order; the edges.

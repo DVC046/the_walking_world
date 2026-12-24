@@ -93,8 +93,8 @@ lacks throws.
 - **Guards**: a site's `guard` enemy joins the Hollow table's kinds and one slot beside the encounter's cap. It spawns
   once, when the Wayfarer comes within `GUARD_APPROACH` (24 m, the screen's edge) of the site, at the `post` (or the
   site) or the nearest free place round it (`canEnter`, as the director's groups), with `hollow_spawned`. Its attacks
-  warn as every Hollow's (combat.md); its `guard` behaviour, the withdrawal and the cue are the stalker's card (M2.A5).
-  A guard alive counts against the encounter's cap (the director sends at most `cap − alive`).
+  warn as every Hollow's (combat.md); it keeps its post until roused, growls and withdraws (hollow.md#guards).
+  It lives beside the encounter's cap: the director counts the living guards (`guardSlot`, −1 once fallen) out of it.
 
 The hash covers each site's progress, found, guard and gains, the channel, the found ids, the memories and the offers.
 
