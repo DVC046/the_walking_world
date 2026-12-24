@@ -1,7 +1,9 @@
 // The actors on the game canvas, read from the session each frame by reference (docs/systems/client.md#the-session):
-// the Wayfarer's model with its blade on `hand_r`, running or idle by its speed (the colossus: colossus/). The
+// the Wayfarer's model with its blade on `hand_r`, running or idle by its speed, half seen while an invulnerable
+// dash carries it (card M1.C2; the colossus: colossus/). The
 // session's clock runs first in each frame (`SessionClock`), then the camera, then the actors.
 import { useFrame } from '@react-three/fiber';
+import { dashShields } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../rendering/map/models';
@@ -11,6 +13,8 @@ import type { Session } from './session';
 const RUN_PERIOD = 0.62;
 const IDLE_PERIOD = 2.4;
 const RUN_FROM = 0.6;
+/** The Wayfarer's opacity while a dash shields it. */
+const GHOST = 0.45;
 
 /** Steps the session: before the camera and the actors read it (priority −1 runs first, and draws nothing). */
 export function SessionClock({ session }: { session: Session }) {
@@ -26,6 +30,9 @@ export function WayfarerActor({ session }: { session: Session }) {
     mixer: THREE.AnimationMixer;
     run?: THREE.AnimationAction;
     idle?: THREE.AnimationAction;
+    /** Its own copies of its materials (to fade it alone), and whether it is faded now. */
+    materials: THREE.Material[];
+    ghost: boolean;
   }>(null);
   const { world } = session;
 
@@ -50,7 +57,15 @@ export function WayfarerActor({ session }: { session: Session }) {
           a.setEffectiveWeight(0);
           return a;
         };
-        mixer.current = { mixer: m, run: action('run'), idle: action('idle') };
+        const materials: THREE.Material[] = [];
+        root.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const own = (mesh.material as THREE.Material).clone();
+          mesh.material = own;
+          materials.push(own);
+        });
+        mixer.current = { mixer: m, run: action('run'), idle: action('idle'), materials, ghost: false };
       })
       .catch((e) => console.error('the Wayfarer could not be loaded', e));
     return () => {
@@ -58,6 +73,7 @@ export function WayfarerActor({ session }: { session: Session }) {
       if (mixer.current) {
         mixer.current.mixer.stopAllAction();
         if (root) mixer.current.mixer.uncacheRoot(root);
+        for (const material of mixer.current.materials) material.dispose();
       }
       mixer.current = null;
       if (root) holder.current?.remove(root);
@@ -80,6 +96,16 @@ export function WayfarerActor({ session }: { session: Session }) {
     m.idle?.setEffectiveWeight(1 - running);
     m.idle?.setEffectiveTimeScale(1 / IDLE_PERIOD);
     m.mixer.update(session.paused ? 0 : Math.min(dt, 0.1));
+    const ghost = dashShields(world.skills, world.step - 1);
+    if (ghost !== m.ghost) {
+      m.ghost = ghost;
+      for (const material of m.materials) {
+        material.transparent = ghost;
+        material.depthWrite = !ghost;
+        material.opacity = ghost ? GHOST : 1;
+        material.needsUpdate = true;
+      }
+    }
   });
 
   return <group ref={holder} name="wayfarer" />;

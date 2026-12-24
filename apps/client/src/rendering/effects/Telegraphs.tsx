@@ -11,7 +11,7 @@ import * as THREE from 'three/webgpu';
 import { SCENE } from '../palette';
 import { type CombatFeed, drawn } from './feed';
 import { shapeGeometry, shapeKey } from './shapes';
-import { isHarm, warningFill } from './telegraph';
+import { isHarm, warningFill, windupFill } from './telegraph';
 
 /** Warnings one shape's batch holds at once (past them the rest wait a frame: never seen in play). */
 const PER_SHAPE = 64;
@@ -90,6 +90,8 @@ export function Telegraphs({ feed }: { feed: CombatFeed }) {
   const layers = useRef(new Map<number, Layer>());
   /** The same layers in a list: a frame walks it without an iterator. */
   const list = useRef<Layer[]>([]);
+  /** Each support's wind-up: the step it began (−1: none) and its steps, from `support_charged`. */
+  const windups = useRef<{ at: number; steps: number }[]>([]);
 
   useEffect(() => {
     const made = layers.current;
@@ -146,6 +148,25 @@ export function Telegraphs({ feed }: { feed: CombatFeed }) {
       layer.base.setColorAt(layer.n, colour);
       layer.fill.setMatrixAt(layer.n, place(a.shape, Math.max(fill, 1e-3), FILL_Y));
       layer.fill.setColorAt(layer.n, colour);
+      layer.n++;
+      shown++;
+    }
+    // The colossus's supports winding up (Groundbreaker at the mark, the sweep along its strip): teal, the same fill.
+    for (const e of feed.events)
+      if (e.type === 'support_charged')
+        windups.current[e.subject ?? -1] = { at: e.step, steps: e.amount ?? 0 };
+    const supports = feed.world.supports;
+    for (let i = 0; i < supports.length; i++) {
+      const sup = supports[i];
+      const w = windups.current[i];
+      if (!sup?.shape || sup.windup <= 0 || !w) continue;
+      const fill = windupFill(w.at, w.steps, now);
+      const layer = fill < 0 ? null : layerFor(sup.shape);
+      if (!layer || layer.n >= PER_SHAPE) continue;
+      layer.base.setMatrixAt(layer.n, place(sup.shape, 1, BASE_Y));
+      layer.base.setColorAt(layer.n, help);
+      layer.fill.setMatrixAt(layer.n, place(sup.shape, Math.max(fill, 1e-3), FILL_Y));
+      layer.fill.setColorAt(layer.n, help);
       layer.n++;
       shown++;
     }

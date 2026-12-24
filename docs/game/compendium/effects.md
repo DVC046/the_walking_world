@@ -7,15 +7,15 @@ strike and ends exactly when the hit lands.
 | Effect | Now (simple) | Later (rework) |
 | ------ | ------------ | -------------- |
 | Footfall | A dust ring the size of the footfall's radius, a short camera shake, cracks decal fading in 3 s | Layered dust, stones bouncing, ash rolling outward |
-| Groundbreaker wind-up | A teal ring at the mark, filling inward over the wind-up; the fists glow | Runes circling in the ring, light gathering up the arms |
+| Groundbreaker wind-up | A teal circle at the mark filling in stripes over the wind-up (the warnings' look), the fists glow | Runes circling in the ring, light gathering up the arms |
 | Groundbreaker impact | A white-teal flash, a shock ring to its radius, debris cubes, a crater decal | Shattered ground plates lifting, a glowing crater |
 | Resonance Pulse | A teal sphere expanding from the core to 12 m; pale blue sparkles on the Wayfarer | Waves of light rolling over the ground, flowers blooming briefly |
-| Defensive Sweep | A 9 × 3 m ember rectangle filling along the arm's path, then a dust arc | A trail of stone dust and ember sparks |
+| Defensive Sweep | A 9 × 3 m teal strip filling along the arm's path (the colossus's help), then dust rolling outward | A trail of stone dust and ember sparks |
 | Crystal Turret shot | A thin teal beam and a spark | A focused beam with lens flare |
 | Blade arc | A teal crescent trail on each swing, brighter on a critical | A layered trail with sparks |
 | Dash | A short teal streak, the Wayfarer semi-transparent while invulnerable | Afterimages of light |
 | Arc Burst | A teal ring 3.5 m expanding, knocked-back Hollow flash | A burst of runes |
-| Guardian's Mark | A teal sigil on the ground, a line from the resonator to it | A rotating glyph and a beam to the colossus's eyes |
+| Guardian's Mark | Aimed: its reach, a preview ring snapped to a group (ember if it would fail); placed: a teal sigil, a line from the resonator to it; failed: an ember cross | A rotating glyph and a beam to the colossus's eyes |
 | Hollow warning | Ember-red shapes on the ground (circle, line, cone) filling toward the strike; a violet tell on the creature | The same, with a distortion at the edge |
 | Projectile | A violet glowing ball with a trail and an ember landing ring | A shard of corruption with smoke |
 | Hit on the Wayfarer | A red edge flash, a small knockback | — |

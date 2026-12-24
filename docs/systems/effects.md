@@ -1,7 +1,7 @@
 # Combat on screen
 
-The Hollow and the combat's effects on the game canvas (card M1.C1), in the client (client.md#the-session): they read the
-session and never write the world. The proof is `e2e/specs/combat.spec.ts`; the numbers below come from it.
+The Hollow and the combat's effects on the game canvas (card M1.C1) and the skills with the giant's answer (M1.C2), in the client (client.md#the-session): they read the
+session and never write the world. The proofs are `e2e/specs/combat.spec.ts` and `skills.spec.ts`; the numbers below come from them.
 
 ## The feed
 
@@ -32,7 +32,27 @@ colour on a critical), a ring running out for a blow round the Wayfarer. `Partic
 violet wisp from two pools (`pool.ts`). `HurtEdge.tsx`: a red edge (a DOM layer of its own; the canvas writes only its
 opacity) for 24 steps after `wayfarer_hurt`. Nothing is allocated per frame; every batch is made when the screen opens and
 stays visible with no instances (a draw of none is skipped and not counted), so no pipeline is built mid-fight.
-`effectStats()` counts what was drawn (the dev handle's `effects()`).
+`effectStats()` counts what was drawn (the dev handle's `effects()`: also `marks`, `blows`, `fists`, below). The supports'
+wind-ups are warnings too: Telegraphs draws each support winding up (`world.supports`, its `shape`) teal, filled from its
+`support_charged` (`windupFill`) to its strike, Groundbreaker's circle at the mark and the sweep's strip alike.
+
+## Skills
+
+`src/game/skills/` (card M1.C2). `look.ts` (no three): the buttons' paint (`paintSkills`: each slot's `cooldownShare`; the
+Mark blocked when a mark now would fail: beyond the colossus's `reach`, less core energy than its answer's, the answer
+winding up or resting, a stagger), the colossus's moments and the shake. `SkillButton` (ui/kit) shows the ring and on the Mark
+its energy cost; the touch controls paint every button each animation frame (`paintSkill`: `--ww-skill-left`,
+`data-cooling`, `data-blocked`, outside React). `MarkEffects.tsx`: while the Mark is aimed (a drag, E at the cursor, an armed
+click: `input.look().mark`), its reach round the Wayfarer, the place it will fall as `aimMark` snaps it, the blow's radius round
+it and a line to it, ember when it would fail; once placed (`world.skills.markAt`) a teal sigil, a ring and two turning glyphs
+popping in, and a line from the Wayfarer until `answerAt`; `support_failed` an ember crossed ring that pops up and fades over
+60 steps. `BlowEffects.tsx`: through a slam's wind-up the fists glow (spheres on the model's `arm_l`, `arm_r` sockets); its
+`support_fired` a white-teal flash (16 steps), a shock ring out past its radius (26), 22 debris cubes, a crater that stays 7 s,
+and a shake of 0.42 m faded over 36 m from the Wayfarer (none with reduced motion); a sweep's dust rolls outward along its
+strip; each dash leaves a teal streak along its way, and the Wayfarer is half seen while it shields (`actors.tsx`). All of it
+in a dozen instanced batches made once (`pieces.ts`), visible at none. The colossus (`ColossusActor.tsx`) plays `slam` or
+`sweep` once over the walk from `support_charged`, timed so the clip's blow (0.7 and 0.6 of it) lands on the strike's step,
+and `stagger` over a stagger's steps; eased in and out, the walk's weight giving way, the arms leaving their feet by its weight.
 
 ## Frame time
 

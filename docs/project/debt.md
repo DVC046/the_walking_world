@@ -15,6 +15,11 @@ ship with it).
 - [M1.A6] The client picks a Hollow's wind and strike clips by the shape its attack shows (`apps/client/src/game/hollow/pose.ts`):
   the bite and the charge are both lines, so a Ravager's charge would play `bite_wind`. Carry the attack's kind on
   `AttackState` (or the warned event) when the charge comes, and pick by it.
+- [M2.C2] The Mark often falls behind the colossus (the Hollow come from behind, the camera follows from behind): its
+  `slam` clip and glowing fists play at its front, off the top of the phone's screen, so the answer reads by the ring and
+  the impact alone. A colossus moment (`CameraRig.startMoment`) on the slam, or the camera's framing, would show it.
+- [M3.D2] The Wayfarer's dash ghost turns its materials transparent (`game/actors.tsx`): the first dash builds those
+  pipelines mid-fight (a hitch not measured). Warm them when the screen opens, or fade by a node opacity.
 - [M1.C3] The ember chevron at the screen's edge for a warning aimed at the Wayfarer that started off screen
   (07-fairness.md#how-danger-shows) is not drawn yet: the HUD's, beside the compass.
 - [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the

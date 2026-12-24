@@ -21,10 +21,24 @@ export interface EffectStats {
   particles: number;
   /** The hurt edge's opacity, 0 to 1. */
   hurt: number;
+  /** The Mark's look (card M1.C2): its aim, its sigil, a failed mark's sign. */
+  marks: number;
+  /** The colossus's blows and the skills' traces fading: impacts, craters, debris, sweep dust, dash streaks. */
+  blows: number;
+  /** The colossus's fists glowing through a slam's wind-up. */
+  fists: number;
 }
 
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
-export const drawn: EffectStats = { telegraphs: 0, trails: 0, particles: 0, hurt: 0 };
+export const drawn: EffectStats = {
+  telegraphs: 0,
+  trails: 0,
+  particles: 0,
+  hurt: 0,
+  marks: 0,
+  blows: 0,
+  fists: 0,
+};
 
 export function effectStats(): EffectStats {
   return { ...drawn };

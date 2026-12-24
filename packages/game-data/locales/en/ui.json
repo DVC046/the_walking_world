@@ -54,6 +54,7 @@
   "ui.input.device.mouse": "Mouse",
   "ui.input.device.keyboard": "Keys",
   "ui.play.no_map": "This map could not be built.",
+  "ui.play.mark_cost": "{cost} core energy",
   "ui.gallery.skills": "Skill buttons",
   "ui.perf.line": "{fps} fps · {ms} ms (worst {worst}) · {draws}/{budget} draws · {triangles}k triangles · ×{ratio}"
 }

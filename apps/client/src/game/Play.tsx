@@ -1,6 +1,7 @@
 // The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
 // map, the game canvas following the Wayfarer, the ground, the actors, the Hollow and the combat's effects, the input wired to the session through
-// the camera (one InputFrame per step), the touch controls over it. Leaving stops the session and frees what it
+// the camera (one InputFrame per step), the touch controls over it with the skills' rings, the Mark's aim and the
+// giant's answer (card M1.C2). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 import { useEffect, useMemo, useRef } from 'react';
 import { useFlow } from '../app/flow';
@@ -22,6 +23,8 @@ import { HollowCrowd } from './hollow/HollowCrowd';
 import { enterSession, leaveSession } from './live';
 import { playSample } from './sample';
 import { Session } from './session';
+import { makeSkillsPaint, markCost, paintSkills } from './skills/look';
+import { SkillEffects } from './skills/SkillEffects';
 import './play.css';
 
 export default function Play() {
@@ -64,6 +67,14 @@ export default function Play() {
     };
   }, [session, input]);
 
+  const skills = useMemo(() => {
+    if (!session) return undefined;
+    const paint = makeSkillsPaint();
+    return () => paintSkills(session.world, paint);
+  }, [session]);
+  /** The frame the Mark is aimed by while it is aimed (a drag, E at the cursor, an armed click); else none. */
+  const aim = useMemo(() => () => (input.look().mark === 'idle' ? null : input.last), [input]);
+
   const follow = useMemo(() => {
     const focus = {
       wayfarer: { x: 0, z: 0 },
@@ -93,6 +104,7 @@ export default function Play() {
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
             <CombatEffects feed={session} edge={edge.current} />
+            <SkillEffects session={session} aim={aim} />
           </GameCanvas>
         ) : (
           <p className="ww-play-problem" data-testid="play-problem">
@@ -100,7 +112,7 @@ export default function Play() {
           </p>
         )}
         {session ? <HurtEdge hold={edge.current} /> : null}
-        {session ? <TouchControls input={input} /> : null}
+        {session ? <TouchControls input={input} skills={skills} markCost={markCost(session.world)} /> : null}
       </div>
       <header className="ww-play-bar">
         <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={() => go('title')} />

@@ -111,3 +111,8 @@ For people to check: marked `CHECK`.
   of looks a frame apart), the blade's arcs, ash and wisps show; 60 Hollowlings hold 13.3 ms at ratio 2 on the phone project.
   The bite lines are small on the desktop (1.4 m): the director's look at M1.G1. A 250–400 ms frame when the first Hollow
   reach the colossus is the game's own (debt.md, M3.D2).
+- 2026-12-24 M1.C2: `pnpm e2e skills` on the phone: standing at the colossus's feet as the first Hollowlings bite, a tap on the
+  Mark lays its sigil on the group (`skills-mark`), the ring fills for 45 steps (`skills-windup`; the fists glow, off the top of
+  the screen as the colossus walks away from the camera), then the flash, shock ring and debris over the Hollow
+  (`skills-impact`); the button shows its rest. E marks ahead with no group near. The slam's raised fists are rarely in view
+  when the mark falls behind the colossus (debt.md, M2.C2).

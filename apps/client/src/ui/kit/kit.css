@@ -697,7 +697,36 @@ p {
 }
 
 .ww-skill[data-look="cooling"],
-.ww-skill[data-look="blocked"] {
+.ww-skill[data-look="blocked"],
+.ww-skill[data-cooling],
+.ww-skill[data-blocked] {
+  color: var(--ww-text-dim);
+}
+
+.ww-skill[data-look="blocked"],
+.ww-skill[data-blocked] {
+  border-style: dashed;
+}
+
+/* The core energy one use costs (the Mark): a small pill on the button's lower edge. */
+.ww-skill-cost {
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline-end: -4px;
+  min-inline-size: 22px;
+  padding: 1px 5px;
+  border: 1px solid var(--ww-line-strong);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-panel-strong);
+  color: var(--ww-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ww-skill[data-blocked] .ww-skill-cost {
   color: var(--ww-text-dim);
 }
 

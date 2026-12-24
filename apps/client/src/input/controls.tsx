@@ -1,12 +1,13 @@
 // The on-screen controls over the game: the floating stick under the left thumb (drawn only while held) and
 // the three skill buttons under the right, mirrored when the stick is set right (docs/game/14-controls.md).
 // Each control carries `data-input-control`, so the surface leaves its pointers to it. Mouse clicks work on
-// them too: the Mark's button arms a click on the place.
+// them too: the Mark's button arms a click on the place. In play the game paints each button's cooldown ring and
+// state every frame (`skills`, card M1.C2) and the Mark shows its core energy cost.
 import { SKILLS } from '@ww/game-data';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/i18n';
-import { SkillButton } from '../ui/kit/kit';
+import { paintSkill, SkillButton, type SkillPaint } from '../ui/kit/kit';
 import type { Device, InputLook, InputState } from './state';
 import type { StickSide } from './stick';
 import { TUNING } from './tuning';
@@ -17,15 +18,22 @@ const deviceOf = (e: ReactPointerEvent): Device => (e.pointerType === 'mouse' ? 
 /** The skills' names by slot, from the content (`skills/*.json`). */
 const NAME: Readonly<Record<string, string>> = Object.fromEntries(SKILLS.map((s) => [s.slot, s.name]));
 
+type Slot = 'dash' | 'burst' | 'mark';
+
 interface ControlsProps {
   input: InputState;
   side?: StickSide;
+  /** Each button's ring and state now, read every animation frame (the session's skills). */
+  skills?: () => Readonly<Record<Slot, SkillPaint>>;
+  /** The core energy a mark costs the colossus, shown on its button. */
+  markCost?: number;
 }
 
-export function TouchControls({ input, side = 'left' }: ControlsProps) {
+export function TouchControls({ input, side = 'left', skills, markCost }: ControlsProps) {
   const t = useT();
   const base = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLDivElement>(null);
+  const buttons = useRef<Partial<Record<Slot, HTMLButtonElement | null>>>({});
   const [mark, setMark] = useState<InputLook['mark']>('idle');
 
   // The stick follows the thumb per animation frame, outside React.
@@ -45,6 +53,13 @@ export function TouchControls({ input, side = 'left' }: ControlsProps) {
           k.style.transform = `translate(${s.x}px, ${s.y}px)`;
         }
       }
+      if (skills) {
+        const paint = skills();
+        for (const slot of ['dash', 'burst', 'mark'] as const) {
+          const el = buttons.current[slot];
+          if (el) paintSkill(el, paint[slot]);
+        }
+      }
       if (look.mark !== shown) {
         shown = look.mark;
         setMark(look.mark);
@@ -53,7 +68,7 @@ export function TouchControls({ input, side = 'left' }: ControlsProps) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [input]);
+  }, [input, skills]);
 
   const hold = (name: 'dash' | 'burst') => ({
     'data-input-control': name,
@@ -81,12 +96,18 @@ export function TouchControls({ input, side = 'left' }: ControlsProps) {
         <SkillButton
           icon="dash"
           label={t(NAME.dash ?? 'skill.dash.name')}
+          ref={(el) => {
+            buttons.current.dash = el;
+          }}
           data-testid="skill-dash"
           {...hold('dash')}
         />
         <SkillButton
           icon="burst"
           label={t(NAME.burst ?? 'skill.arc_burst.name')}
+          ref={(el) => {
+            buttons.current.burst = el;
+          }}
           data-testid="skill-burst"
           {...hold('burst')}
         />
@@ -95,6 +116,12 @@ export function TouchControls({ input, side = 'left' }: ControlsProps) {
           size="lg"
           label={t(NAME.mark ?? 'skill.guardians_mark.name')}
           look={mark === 'idle' ? 'ready' : mark}
+          ref={(el) => {
+            buttons.current.mark = el;
+          }}
+          {...(markCost === undefined
+            ? {}
+            : { cost: markCost, costLabel: t('ui.play.mark_cost', { cost: markCost }) })}
           data-testid="skill-mark"
           data-input-control="mark"
           onPointerDown={(e) => {

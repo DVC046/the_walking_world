@@ -22,7 +22,10 @@ its parts fading where they hide the Wayfarer); the route runs up the screen (th
 (nothing happens there yet). The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
 rearing over each bite while its ember line fills on the ground, flashing when the blade's teal arc or the burst hits them,
 crumbling to ash with a violet wisp; the screen's edge reddens when one bites the Wayfarer. `&crowd=60` sends sixty at once.
-The skills run in the simulation (M1.A5): a dash carries the Wayfarer 5 m; the burst shows its ring, the mark and the
-colossus's answer happen unseen (M1.C2). No HUD. Back returns to the title; `?perf` shows the numbers.
+The skills (M1.A5, on screen M1.C2): the buttons show their cooldown rings and the Mark its 25 energy (dashed when a
+mark would fail); a dash carries the Wayfarer 5 m, half seen, along a teal streak; the burst shows its ring; the Mark (tap,
+drag to aim with a preview, click then click, E) lays a teal sigil, the colossus's ring fills on the ground, its fists glow,
+and Groundbreaker lands with a flash, a shock ring, debris, a crater and a shake; a mark it cannot answer shows an ember
+cross. The sweep raises dust along its strip. No HUD. Back returns to the title; `?perf` shows the numbers.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

@@ -3,6 +3,8 @@
 // to the distance walked (its sway and bob land with the simulation's footfalls) and blends into `idle` as it
 // stops; each limb is aimed at its foot as the simulation places it (pose.ts), so the feet never slide. A foot
 // that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade.
+// A support winding up plays its clip once over the walk (`slam`, `sweep`), its blow landing on the strike's step,
+// and a stagger plays `stagger` (card M1.C2, game/skills/look.ts); the arms leave their feet for the arm clips.
 // It only reads the world. The numbers live in tuning.ts.
 
 import { useFrame, useThree } from '@react-three/fiber';
@@ -12,6 +14,7 @@ import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
 import { reducedMotion } from '../GameCanvas';
 import type { Session } from '../session';
+import { MOMENT_CLIPS, type Moment, momentFrom, momentPhase, momentWeight } from '../skills/look';
 import { aimLimb, footAt, segmentHitsBox, toBody, type V3 } from './pose';
 import { COLOSSUS_MOTION as M } from './tuning';
 
@@ -38,6 +41,8 @@ interface Rig {
   mixer: THREE.AnimationMixer;
   walk?: THREE.AnimationAction;
   idle?: THREE.AnimationAction;
+  /** The clips played once from events, by name (started and stopped with their moment). */
+  moves: Map<string, THREE.AnimationAction>;
   /** In the data's foot order. */
   limbs: (Limb | undefined)[];
   parts: Part[];
@@ -151,6 +156,10 @@ export function ColossusActor({ session }: { session: Session }) {
       eye: new THREE.Vector3(),
       sight: new THREE.Vector3(),
       to: new THREE.Vector3(),
+      moment: null as Moment | null,
+      playing: null as THREE.AnimationAction | null,
+      clipQ: new THREE.Quaternion(),
+      clipP: new THREE.Vector3(),
     }),
     [session],
   );
@@ -171,6 +180,11 @@ export function ColossusActor({ session }: { session: Session }) {
           a.setEffectiveWeight(0);
           return a;
         };
+        const moves = new Map<string, THREE.AnimationAction>();
+        for (const name of ['stagger', ...Object.values(MOMENT_CLIPS).map((m) => m.clip)]) {
+          const c = model.clips.find((clip) => clip.name === name);
+          if (c) moves.set(name, mixer.clipAction(c));
+        }
         const walk = action('walk');
         walk?.setEffectiveTimeScale(0);
         rig.current = {
@@ -178,6 +192,7 @@ export function ColossusActor({ session }: { session: Session }) {
           mixer,
           walk,
           idle: action('idle'),
+          moves,
           limbs: limbsOf(root, def.feet),
           parts: partsOf(root),
         };
@@ -254,15 +269,42 @@ export function ColossusActor({ session }: { session: Session }) {
       if (shake.age >= M.shake.seconds) shake.amp = 0;
     }
 
+    // A moment: the latest support wind-up or stagger replaces the one under way.
+    for (const e of session.events) {
+      const next = momentFrom(e, session.world);
+      if (next) scratch.moment = next;
+    }
+
     const r = rig.current;
     if (!r) return;
+    const mo = scratch.moment;
+    const phase = mo ? momentPhase(mo, session.now) : 1;
+    const held = mo ? momentWeight(phase) : 0;
+    const move = mo ? r.moves.get(mo.clip) : undefined;
+    if (scratch.playing && scratch.playing !== move) {
+      scratch.playing.stop();
+      scratch.playing = null;
+    }
+    if (move && phase < 1) {
+      if (scratch.playing !== move) {
+        move.reset().play();
+        move.setEffectiveTimeScale(0);
+        scratch.playing = move;
+      }
+      move.time = phase * move.getClip().duration;
+      move.setEffectiveWeight(held);
+    } else if (mo && phase >= 1) {
+      scratch.playing?.stop();
+      scratch.playing = null;
+      scratch.moment = null;
+    }
     const pace = Math.min(1, Math.max(0, c.speed / def.walkSpeed));
     if (r.walk) {
-      const phase = c.distance / gait.stride + 0.5 / gait.count;
-      r.walk.time = (((phase % 1) + 1) % 1) * r.walk.getClip().duration;
-      r.walk.setEffectiveWeight(pace);
+      const step = c.distance / gait.stride + 0.5 / gait.count;
+      r.walk.time = (((step % 1) + 1) % 1) * r.walk.getClip().duration;
+      r.walk.setEffectiveWeight(pace * (1 - held));
     }
-    r.idle?.setEffectiveWeight(r.walk ? 1 - pace : 1);
+    r.idle?.setEffectiveWeight((r.walk ? 1 - pace : 1) * (1 - held));
     r.idle?.setEffectiveTimeScale(1 / M.idlePeriod);
     r.mixer.update(dt);
 
@@ -277,8 +319,18 @@ export function ColossusActor({ session }: { session: Session }) {
       scratch.target.y = at.y;
       scratch.target.z = scratch.local.z;
       const aim = aimLimb(limb.pivot, limb.foot, scratch.target, scratch.aim);
+      // An arm clip under way (the slam's fists, the sweep's arm) takes the arm off its foot by its weight.
+      const lifted = mo?.arms && held > 0 && limb.node.name.startsWith('fore');
+      if (lifted) {
+        scratch.clipQ.copy(limb.node.quaternion);
+        scratch.clipP.copy(limb.node.position);
+      }
       limb.node.position.set(aim.position.x, aim.position.y, aim.position.z);
       limb.node.quaternion.set(aim.quaternion.x, aim.quaternion.y, aim.quaternion.z, aim.quaternion.w);
+      if (lifted) {
+        limb.node.quaternion.slerp(scratch.clipQ, held);
+        limb.node.position.lerp(scratch.clipP, held);
+      }
     });
 
     // Parts on the line from the camera to the Wayfarer fade.

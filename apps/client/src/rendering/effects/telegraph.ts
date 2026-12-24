@@ -18,3 +18,13 @@ export function warningFill(
 export function isHarm(attack: Pick<AttackState, 'owner' | 'damage'>): boolean {
   return attack.owner >= 0 || attack.damage > 0;
 }
+
+/**
+ * How filled a support's wind-up is at `now` (card M1.C2): begun on step `start` (its `support_charged`), striking
+ * `steps` later; −1 when it shows nothing. The colossus's help, drawn teal like its other warnings.
+ */
+export function windupFill(start: number, steps: number, now: number): number {
+  if (start < 0 || !(steps > 0)) return -1;
+  const k = (now - start) / steps;
+  return k >= 1 ? -1 : Math.min(1, Math.max(0, k));
+}
