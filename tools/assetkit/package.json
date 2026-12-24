@@ -12,6 +12,7 @@
     "test:slow": "vitest run --mode slow"
   },
   "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
     "@ww/shared": "workspace:*"
   },
   "devDependencies": {
