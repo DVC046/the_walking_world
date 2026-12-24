@@ -18,6 +18,9 @@
     },
     {
       "path": "../../packages/game-data"
+    },
+    {
+      "path": "../../packages/game-core"
     }
   ]
 }
