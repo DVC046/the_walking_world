@@ -27,5 +27,7 @@
     }
   ],
   "encounter": "ravine_siege",
+  "sky": "dusk",
+  "landmark": "fallen_statue",
   "available": true
 }

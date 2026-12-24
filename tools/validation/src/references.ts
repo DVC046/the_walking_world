@@ -17,7 +17,7 @@ import type {
   Wayfarer,
 } from '@ww/shared/schemas';
 import type { Problem } from './content.ts';
-import { GAME_DATA } from './paths.ts';
+import { GAME_DATA, ROOT } from './paths.ts';
 
 function load<T>(dir: string): { file: string; entry: T }[] {
   const abs = join(GAME_DATA, 'data', dir);
@@ -92,6 +92,8 @@ export function referenceProblems(): Problem[] {
   for (const { file, entry } of load<MapDef>('maps')) {
     need(file, 'region', entry.region);
     need(file, 'encounter', entry.encounter);
+    if (entry.landmark && !existsSync(join(ROOT, 'assets', 'prop', entry.landmark, 'asset.ts')))
+      problems.push({ file, problem: `landmark "${entry.landmark}" is no model of assets/prop` });
     for (const s of entry.sites ?? []) {
       need(file, 'discovery', s.discovery);
       need(file, 'enemy', s.guard);

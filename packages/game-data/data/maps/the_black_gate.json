@@ -14,5 +14,7 @@
     }
   ],
   "encounter": "the_black_gate",
+  "sky": "gate",
+  "landmark": "fallen_statue",
   "available": false
 }

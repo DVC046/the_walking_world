@@ -20,5 +20,7 @@
     }
   ],
   "encounter": "causeway_crossing",
+  "sky": "amber",
+  "landmark": "broken_aqueduct",
   "available": true
 }

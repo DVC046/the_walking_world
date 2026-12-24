@@ -4,7 +4,8 @@
 // from above and from the game's angle, and draws the picture to `.build/sheets/module_marches_road_a.png`
 // for review, with the Wayfarer alone at 48 px. Then the Broken Causeway's slots (card M1.B2) laid twice side by
 // side, from the first and the second module of each role, to `.build/sheets/causeway.png`; the Hollow Ravine's
-// sample and its modules close (card M2.B3) to `.build/sheets/ravine.png`.
+// sample and its modules close (card M2.B3) to `.build/sheets/ravine.png`. The three maps under their skies, each
+// with its landmark on its anchors (card M3.B3), to `.build/sheets/maps.png`.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type BuiltAsset, buildAsset, rotate, socketRotation, type Vec3 } from '@ww/assetkit';
@@ -52,6 +53,8 @@ beforeAll(async () => {
     'ruin_wall',
     'broken_pillar',
     'dead_tree',
+    'fallen_statue',
+    'broken_aqueduct',
     'wayfarer',
     'wayfarers_blade',
   ]) {
@@ -343,5 +346,96 @@ describe("the Hollow Ravine's modules", () => {
     });
     mkdirSync(paths.sheets, { recursive: true });
     writeFileSync(join(paths.sheets, 'ravine.png'), encodePng(sheet));
+  }, 240_000);
+});
+
+/** The maps (card M3.B3): their slots, sky and landmark from their data. */
+const MAPS_DIR = join(REPO, 'packages', 'game-data', 'data', 'maps');
+const MAPS: { id: string; slots: string[]; sky: string; landmark: string }[] = readdirSync(MAPS_DIR)
+  .filter((f) => f.endsWith('.json'))
+  .sort()
+  .map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf8')));
+/** Each sky's haze and sun, read from the client's palette (their one home: apps/client/src/rendering/palette.ts). */
+const PALETTE = readFileSync(join(REPO, 'apps', 'client', 'src', 'rendering', 'palette.ts'), 'utf8');
+const colour = (name: string) => {
+  const hex = PALETTE.match(new RegExp(`\\b${name}: 0x([0-9a-f]{6})`))?.[1];
+  if (!hex) throw new Error(`no ${name} in the palette`);
+  return Number.parseInt(hex, 16);
+};
+const SKY_COLOURS: Record<string, { haze: number; sun: number }> = {
+  amber: { haze: colour('amberHaze'), sun: colour('amberSun') },
+  dusk: { haze: colour('haze'), sun: colour('sun') },
+  gate: { haze: colour('gateHaze'), sun: colour('gateSun') },
+};
+const mixRgb = (a: number, b: number, t: number) => {
+  const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s;
+  return ch(16) | ch(8) | ch(0);
+};
+
+describe('the three maps under their skies', () => {
+  it('names a sky and a landmark of the kit for every map, and draws the maps to their sheet', async () => {
+    expect(MAPS.map((m) => m.id)).toEqual(['broken_causeway', 'hollow_ravine', 'the_black_gate']);
+    // Three different skies; each landmark is a model, and every map has a landmark anchor (its start's).
+    expect(new Set(MAPS.map((m) => m.sky)).size).toBe(3);
+    for (const m of MAPS) expect(built[m.landmark], `${m.id}: ${m.landmark}`).toBeDefined();
+    const looks = await loadSheetLooks();
+    const view = { ...VIEWS.game, yaw: 225, label: 'game angle' };
+    // The n-th map takes the n-th module of each role, round (the gate's, until it is made: a road's): the
+    // causeway the first ones, the ravine the second ones of its sample.
+    const moduleFor = (role: string, n: number) => {
+      const all = MODULES.filter((x) => x.role === role);
+      const list = all.length ? all : MODULES.filter((x) => x.role === 'road');
+      return list[n % list.length] as (typeof MODULES)[0];
+    };
+    const panels = MAPS.map((map, n) => {
+      const { haze, sun } = SKY_COLOURS[map.sky] ?? { haze: 0, sun: 0xffffff };
+      const strip = map.slots.map((role) => moduleFor(role, n));
+      const at =
+        (k: number) =>
+        (i: number, j: number, y = 0) =>
+          [i + 0.5, y, k * SIZE + SIZE - 1 - j + 0.5] as Vec3;
+      const tris: Tri[] = [];
+      const anchors: Vec3[] = [];
+      strip.forEach((m, k) => {
+        tris.push(...modulePieces(m.cells, at(k), new Rng(`sheet/maps/${map.id}/${k}`)));
+        m.cells.forEach((row, j) => {
+          [...row].forEach((c, i) => {
+            if (c === 'L') anchors.push(at(k)(i, j));
+          });
+        });
+      });
+      expect(anchors.length, `${map.id} has a landmark anchor`).toBeGreaterThan(0);
+      // The landmark on every anchor, its length along the route (north).
+      for (const a of anchors) tris.push(...place(map.landmark, a, 0, Math.PI / 2));
+      // The sky: the haze behind and in the distance (the fog), the sun's tint on what it lights.
+      const render = (target: Vec3, radius: number, w: number, h: number, fog: number) => {
+        const frame = new Frame(new Camera(view, target, radius, w, h), haze);
+        drawSolid(frame, tris, (tri) => {
+          const c = tri.p.reduce((s, p) => [s[0] + p[0] / 3, s[1] + p[2] / 3], [0, 0]);
+          const far = Math.hypot(c[0] - target[0], c[1] - target[2]);
+          const lit = mixRgb(shadeOf(tri, looks), sun, 0.3);
+          return mixRgb(lit, haze, Math.min(0.8, 0.15 + Math.max(0, (far - fog * 0.3) / fog)));
+        });
+        return frame.img.downsample(2);
+      };
+      const length = map.slots.length * SIZE;
+      const overview = render([SIZE / 2, 0, length / 2], length * 0.36, 1400, 2000, length * 0.6);
+      const first = anchors[0] as Vec3;
+      const close = render([first[0], 0, first[2] + 4], SIZE * 0.7, 1000, 1000, 40);
+      return { map, overview, close, tris: tris.length, anchors: anchors.length };
+    });
+    const width = panels.reduce((w, p) => w + p.overview.width + 10, 0);
+    const sheet = new Image(width, 90 + 1000 + 30 + 500, looks.ui.panel);
+    drawText(sheet, 12, 12, 'the three maps under their skies, from the game angle', looks.ui.text, 2);
+    let x = 0;
+    for (const p of panels) {
+      drawText(sheet, x + 8, 44, `${p.map.id}: ${p.map.sky} sky`, looks.ui.label, 2);
+      drawText(sheet, x + 8, 66, `${p.map.landmark} x${p.anchors}, ${p.tris} triangles`, looks.ui.label, 2);
+      sheet.blit(p.overview, x, 90);
+      sheet.blit(p.close, x + Math.max(0, (p.overview.width - p.close.width) / 2), 90 + 1000 + 30);
+      x += p.overview.width + 10;
+    }
+    mkdirSync(paths.sheets, { recursive: true });
+    writeFileSync(join(paths.sheets, 'maps.png'), encodePng(sheet));
   }, 240_000);
 });

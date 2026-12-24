@@ -152,6 +152,40 @@ A lone ruin cell (06-maps.md#the-legend); pillars in a row line the narrows like
 - **Image prompt:** A twisted dead grey tree on an ash plain with one tiny green bud, isometric view.
 - **3D prompt:** A stylized twisted bare tree 4 units high with three branches. Under 1,500 triangles.
 
+## Fallen statue
+
+`fallen_statue` · prop · 3.4 × 3.4 u, 5.5 u high · slots: `stone`, `stone_dark` · nodes: `root` · sockets: none · clips: none
+
+A landmark (01-world.md#landmarks): the statue of a kneeling Pilgrim, on a map's `L` anchor (the Hollow Ravine, the
+Black Gate). The first hint that the colossus is not the first of its kind.
+
+- **Now:** a blocky kneeling figure in the colossus's stone on a sunken plinth, its back bowed over one braced arm, the
+  other arm broken off and lying in the ash, its head fallen by its knee.
+- **Redesign:** a weathered statue of a colossus like the Last Pilgrim, kneeling with its head bowed, moss of ash in
+  its carvings, its fallen head face up with closed eyes, roots from the ground climbing its braced arm, a dark empty
+  socket where its core once glowed.
+- **Image prompt:** A huge weathered stone statue of a kneeling colossus with a bowed back on a sunken plinth in a grey
+  ash plain, its head fallen beside its knee, an empty socket in its chest, dusk light, isometric view.
+- **3D prompt:** A stylized stone statue of a kneeling giant 5.5 units high on a square plinth 3.4 units wide, back
+  bowed forward, one arm braced on the ground, the other broken off, the head lying beside the knee. Under 1,500
+  triangles.
+
+## Broken aqueduct
+
+`broken_aqueduct` · prop · 7 × 2 u, 7 u high · slots: `ruin`, `ruin_dark` · nodes: `root` · sockets: none · clips: none
+
+A landmark (01-world.md#landmarks) on a map's `L` anchor (the Broken Causeway), its length along the route: the
+builders once carried water across the marches.
+
+- **Now:** two piers carrying an arch, its channel and a small upper tier, a third pier broken at half its height,
+  the span to it snapped and leaning, a fallen block in the ash; the arch is 2 m wide and over 4 m high.
+- **Redesign:** a tall two-tier aqueduct of pale cut stone, its channel dry and choked with ash, one end collapsed
+  into a heap of blocks, a thin dead vine hanging from the arch, carvings of walking figures on the piers.
+- **Image prompt:** A ruined two-tier stone aqueduct across a grey ash plain, one end collapsed into fallen blocks,
+  warm amber light, isometric view.
+- **3D prompt:** A stylized ruined stone aqueduct 7 units long and 7 high: two piers with an arch and a channel on
+  top, a small upper tier, a third pier broken short, a leaning broken span. Under 1,500 triangles.
+
 ## Fallen rocks
 
 `fallen_rocks` · prop · 6 × 3 u, 2.5 u high · slots: `cliff`, `ash` · nodes: `root`, `piece_1`, `piece_2`, `piece_3` · sockets: none · clips: `break`

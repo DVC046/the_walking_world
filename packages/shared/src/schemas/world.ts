@@ -173,6 +173,13 @@ export function moduleProblems(m: MapModule): string[] {
   return problems;
 }
 
+/**
+ * A map's light and air (docs/game/11-art-direction.md#camera-and-light): the amber of the open marches, the dusk
+ * of the ravine, the darker red at the Black Gate. The client holds each one's colours (rendering/materials/sky.ts).
+ */
+export const Sky = z.enum(['amber', 'dusk', 'gate']);
+export type Sky = z.infer<typeof Sky>;
+
 /** One map of a journey (docs/game/06-maps.md#maps): route slots south to north, side sites, the script. */
 export const MapDef = z
   .object({
@@ -196,6 +203,13 @@ export const MapDef = z
       )
       .default([]),
     encounter: ContentId,
+    /** Its sky and the tint of its fog. */
+    sky: Sky,
+    /**
+     * The prop seen from afar (docs/game/01-world.md#landmarks), a model of `assets/prop`: it stands on every
+     * landmark anchor (`L`) of the map's modules.
+     */
+    landmark: ContentId,
     /** A map whose modules are not all made yet is not offered (the references test checks the rest). */
     available: z.boolean(),
   })

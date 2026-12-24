@@ -31,6 +31,9 @@ export const SCENE = {
   /** The cool light from the sky in the shade, and the dusk haze the fog fades into at the map's edge. */
   skyLight: 0x8a93b0,
   haze: 0x5b4643,
+  /** The open marches (the Broken Causeway): an amber haze, a warmer, higher sun. */
+  amberHaze: 0x7a5238,
+  amberSun: 0xffc488,
   /** The Black Gate: a darker, redder sky and a lower, redder sun. */
   gateHaze: 0x3d1f1c,
   gateSun: 0xff7448,

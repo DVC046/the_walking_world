@@ -4,7 +4,8 @@
 import { Rng, TAU } from '@ww/shared';
 import { SCENE } from '../palette';
 
-export type Sky = 'dusk' | 'gate';
+/** A map names its sky in its data (`MapDef.sky`, docs/game/11-art-direction.md#camera-and-light). */
+export type Sky = 'amber' | 'dusk' | 'gate';
 
 export interface SkyLook {
   /** The background and the fog's colour. */
@@ -22,6 +23,16 @@ export interface SkyLook {
 }
 
 export const SKIES: Record<Sky, SkyLook> = {
+  amber: {
+    haze: SCENE.amberHaze,
+    sun: SCENE.amberSun,
+    sunIntensity: 2.6,
+    sunDirection: [0.55, 0.8, -1.15],
+    skyLight: SCENE.skyLight,
+    groundLight: SCENE.ground,
+    ambient: 3.9,
+    fog: { near: 14, far: 80 },
+  },
   dusk: {
     haze: SCENE.haze,
     sun: SCENE.sun,

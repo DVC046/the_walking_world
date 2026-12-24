@@ -40,12 +40,12 @@ const all = readdirSync(DIR)
   .filter((f) => f.endsWith('.md') && f !== 'README.md')
   .flatMap(entries);
 
-/** The asset ids a kind's files name: `asset`, or an upgrade's `shows.asset`. */
+/** The asset ids a kind's files name: `asset`, an upgrade's `shows.asset`, or a map's `landmark`. */
 const assets = (kind: string): string[] =>
   existsSync(join(DATA, kind))
     ? readdirSync(join(DATA, kind)).map((f) => {
         const entry = JSON.parse(readFileSync(join(DATA, kind, f), 'utf8'));
-        return (entry.asset ?? entry.shows?.asset) as string;
+        return (entry.asset ?? entry.shows?.asset ?? entry.landmark) as string;
       })
     : [];
 
@@ -61,6 +61,7 @@ describe('the Compendium', () => {
       'enemies',
       'resources',
       'discoveries',
+      'maps',
     ]
       .flatMap(assets)
       .filter(Boolean);
