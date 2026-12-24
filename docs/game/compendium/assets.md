@@ -7,4 +7,4 @@ entry in this folder.
 
 | Asset | Category | Triangles | Slots | Nodes | Sockets | Clips | Motion | Variants |
 | ----- | -------- | --------- | ----- | ----- | ------- | ----- | ------ | -------- |
-
+| `last_pilgrim` | colossus | 1024 / 6000 | `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_energy`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
