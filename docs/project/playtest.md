@@ -140,3 +140,6 @@ For people to check: marked `CHECK`.
   41 of 500); the `bystander` who keeps away from them broke the legs in all ten and arrived 13 to 34 s later. Before it
   kept away, its blade killed the Ravagers that came at it and the legs held in 3 of 10. The first wave's Hollowlings
   went 6 to 4, Ravagers every 20 s in the legs wave, the final push from both ends. Not looked at on screen.
+- 2026-12-24 M1.A6: `pnpm -F @ww/game-core test:slow` green. The cost test on a busy desktop: 330–387 µs a step after
+  M1.A6, 309–387 µs at the commit before it, three runs each (not a regression; the machine, not quiet, runs over the
+  120–140 µs simulation.md measured). A per-system profile: the Hollow about 20 % dearer (the charge, the legs-first look).
