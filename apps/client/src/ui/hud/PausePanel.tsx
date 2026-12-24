@@ -4,10 +4,15 @@ import { useEffect, useRef } from 'react';
 import { useT } from '../../i18n/i18n';
 import { Button, Panel } from '../kit/kit';
 
+/** Resume takes the focus on opening (Enter or Space resumes). */
+function focusFirst(el: HTMLElement | null): void {
+  el?.querySelector<HTMLButtonElement>('button')?.focus();
+}
+
 export function PausePanel({ onResume, onLeave }: { onResume(): void; onLeave(): void }) {
   const t = useT();
   const layer = useRef<HTMLDivElement>(null);
-  useEffect(() => layer.current?.querySelector<HTMLButtonElement>('[data-testid="resume"]')?.focus(), []);
+  useEffect(() => focusFirst(layer.current), []);
   return (
     <div ref={layer} className="ww-hud-pause-layer" data-testid="pause-panel">
       <Panel className="ww-hud-pause-panel">
