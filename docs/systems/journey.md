@@ -21,6 +21,19 @@ Until then: docs/game/10-journey.md.
   outcome). After it the system does nothing. A boss's objective (M3.A4) ends a map the same way.
 - **State and hash:** `world.objective` (`fellAt`, `liftAt`, the counts, `summary`), all hashed.
 
+### On screen
+
+The client (M1.C4, `apps/client`). **The round trip:** the title's Begin the journey (`flow.begin()`) → `play` on the
+next seed (`journeySeed`: `journey/<n>`, the nth this visit; a link's `&seed=` wins) → the map ends (after
+`END_BEAT_MS`, 2.4 s, to see the arrival or the fall) or the pause's Leave → `flow.finish(result)` → `result`
+(`ui/screens/Result.tsx`: completed, fallen by the colossus or by the Wayfarer, or left, in one warm sentence; Hollow
+defeated, the time walked, the lifts, the zones broken, the colossus's vitality and zones; Walk again or the title).
+`game/result.ts` writes it from `objective.summary`, or from the counts so far for a journey left. **The fall:** the
+Wayfarer kneels (`fall`) under a column of the core's light (`LiftLight`, brightening over the lift's 3 s) while the
+colossus plays `pulse` (its core flaring); lifted, it is set down from the colossus's back and rises (`rise`).
+`pnpm e2e journey --all`: the round trip with the pause's settings on every screen, the fall by the dev panel's
+cheats (lifted, then an empty core and the map lost) and Again, ten round trips with nothing left (phone, webgl2).
+
 **Tests.** `objective/objective.test.ts`: completed once, only with the Wayfarer in the Wake; fallen at no vitality, and
 when the Wayfarer falls short of the lift's energy; a fall paid at once, the Wayfarer still through it whatever the
 stick, lifted at the colossus with half its health and mercy, moving again; zones broken and Hollow defeated counted;

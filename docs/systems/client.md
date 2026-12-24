@@ -10,9 +10,9 @@ input pad (`/?input`), and the session: the Wayfarer walking a sample map beside
 `src/app/App.tsx`: `I18nProvider` → `main.ww-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `gallery` (development: `/?gallery`), `stage`
-(development: `/?stage`), `input` (development: `/?input`), `play` (development: `/?play=<sample>`; the title opens it with M1.C4).
-One line per screen.
+`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, `result`). Screens: `title`, `settings`, `gallery` (development:
+`/?gallery`), `stage` (development: `/?stage`), `input` (development: `/?input`), `play` (development: `/?play=<sample>`), `result`.
+One line per screen; the round trip: journey.md#on-screen.
 
 ## Screen classes
 
@@ -108,7 +108,7 @@ its source (the input through the camera; a scripted player in tests), records e
 catches up at most five steps, then drops the rest (`dropped` counts those frames). It keeps the last two states:
 `view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab or a pause (`setPaused`) stops it; the
 time away is never caught up. `projection()`: hud.md; `logText()` and `hash()` replay the run with the map, the content, the seed and the
-start (`session.test.ts` replays one through `run`).
+start.
 
 `sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's
 sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `&seed=`, else `play/<sample>`, with its

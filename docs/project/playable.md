@@ -5,8 +5,10 @@ boon, site, upgrade, screen or dev parameter).
 
 `pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
 diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
-pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** and the **Living
-Archive** are closed (M1.C4, M4.C3). **Settings** sets the language, kept on the device across reloads
+pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** plays the
+Broken Causeway's sample (each journey on a new seed); the **Living Archive** is closed (M4.C3). A journey ends on the
+result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
+the colossus's vitality and zones), then Walk again or the title. **Settings** sets the language, kept on the device across reloads
 (`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,
 meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
 renderer. `/?stage` shows the game canvas: a field of boxes in every material slot round a 14 m block under
@@ -20,8 +22,9 @@ and the Mark aims a reticle by a drag from its button, E at the cursor, or a cli
 kneeling statue; `&sky=gate` the Black Gate's red) drawn with the ground kit, by the stick, the mouse held or WASD; the colossus, its
 model now, knuckle-walks the road beside them (its feet on the simulation's, dust and a light shake at each footfall,
 its parts fading where they hide the Wayfarer); the route runs up the screen (the camera at 225°), and the map ends at its north edge
-with the Wayfarer in the Wake, or is lost when the colossus or an unlifted Wayfarer falls (M1.A6; nothing shows it
-yet: M1.C4). A fallen Wayfarer lies still 3 s, then stands on the colossus with half its health for 40 core energy. The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
+with the Wayfarer in the Wake, or is lost when the colossus or an unlifted Wayfarer falls (M1.A6), and 2.4 s later the result shows. A fallen
+Wayfarer kneels 3 s under a column of the core's light while the colossus's core flares, then is set down from its back
+with half its health for 40 core energy. The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
 rearing over each bite while its ember line fills on the ground, flashing when the blade's teal arc or the burst hits them,
 crumbling to ash with a violet wisp; a Ravager makes for the legs, winds up over a 6 m ember line and charges along it
 (a Wayfarer in its way is charged); the screen's edge reddens when one bites the Wayfarer. `&crowd=60` sends sixty at once.
@@ -31,8 +34,8 @@ drag to aim with a preview, click then click, E) lays a teal sigil, the colossus
 and Groundbreaker lands with a flash, a shock ring, debris, a crater and a shake; a mark it cannot answer shows an ember
 cross. The sweep raises dust along its strip. The HUD (M1.C3): health, the colossus's vitality, energy and three zone
 icons that redden and crack, the route's progress, the encounter's line, the compass past the Wake, ember chevrons for
-warnings off screen; pause (the button, Esc, P) offers Resume and Leave, which returns to the title; `?perf` shows the numbers.
-In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill core energy,
+warnings off screen; pause (the button, Esc, P) offers Resume, Settings and Leave, which ends the journey as left; `?perf` shows the numbers.
+In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
 a group of any of the map's Hollow, a jump to any phase of its encounter.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

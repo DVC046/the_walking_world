@@ -93,10 +93,11 @@ only: whatever changes the game goes through the interface, the dev panel's butt
 ## The dev panel
 
 Development builds only (card M1.D2, `apps/client/src/dev/`): the play screen loads it lazily behind
-`import.meta.env.DEV`, so a production build holds none of its code (only its seven `ui.dev.*` strings, in the
+`import.meta.env.DEV`, so a production build holds none of its code (only its nine `ui.dev.*` strings, in the
 catalogue like the gallery's). A **Dev** button at the left edge opens it: god mode (the Wayfarer's mercy held and
 both refilled each step), show shapes (the bodies' circles and the attacks' shapes while they warn, drawn over the
-scene), fill core energy, spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
+scene), fill or empty core energy, a fall (the Wayfarer at no health: lifted if the core can pay, else the
+map is lost; the GameDriver's `cheat('fall')`), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
 skip to a phase (its groups due at once; the colossus keeps its place). Each cheat goes through `Cheats`
 (`dev/cheats.ts`), which sits between the input and the session: it takes effect before the next step and is
 recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)

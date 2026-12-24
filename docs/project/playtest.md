@@ -32,3 +32,8 @@ Open from the M0 log (archive/playtest-m0.md):
   draws. Screenshots looked at (a sample: title small, HUD sideways, the crowd on the phone, the wind-up desktop, the
   impact small, the Ravine desktop): the crowd shot shows the colossus's hind leg over the phone's foreground and no
   Hollow in frame (M2.C2); on a loaded desk the `skills-windup` shot can already show the impact. No real phone here.
+- 2026-12-24 M1.C4: `pnpm e2e journey --all` green on six projects (the round trip with the pause's settings, the fall
+  lifted then lost by the dev panel's cheats, Again; ten round trips on phone and webgl2: one session at a time, the
+  same draws, no canvas left); `e2e hud` and `e2e play` on the phone green through the result. Looked at the shots: the
+  core's column of light over the kneeling Wayfarer reads; the result fits the upright phone. The Dev button, over the
+  settings' header when they opened from the pause, now hides while paused.
