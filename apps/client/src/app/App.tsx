@@ -1,0 +1,30 @@
+// The shell: one window, laid out by its screen class (docs/adr/0008-layouts-by-screen-class.md).
+// Screens are presentational; which one shows is the flow store's.
+import { lazy, Suspense, useEffect } from 'react';
+import { I18nProvider } from '../i18n/i18n';
+import { Settings } from '../ui/screens/Settings';
+import { Title } from '../ui/screens/Title';
+import { useFlow } from './flow';
+import { useScreen, watchScreen } from './screen-class';
+
+// Development only: Vite drops the import from production builds.
+const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
+
+export function App() {
+  const screen = useFlow((s) => s.screen);
+  const { cls, layout } = useScreen();
+  useEffect(watchScreen, []);
+  return (
+    <I18nProvider>
+      <main className="ww-app" data-screen={screen} data-class={cls} data-layout={layout}>
+        {screen === 'title' ? <Title /> : null}
+        {screen === 'settings' ? <Settings /> : null}
+        {screen === 'gallery' && Gallery ? (
+          <Suspense fallback={null}>
+            <Gallery />
+          </Suspense>
+        ) : null}
+      </main>
+    </I18nProvider>
+  );
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "../../schemas/enemy.json",
+  "id": "ravager",
+  "name": "enemy.ravager.name",
+  "hint": "enemy.ravager.hint",
+  "role": "pursuer",
+  "rank": "common",
+  "health": 90,
+  "speed": 3.4,
+  "radius": 0.7,
+  "mass": 0.5,
+  "targets": {
+    "prefer": "colossus",
+    "aggro": 6,
+    "zone": "legs"
+  },
+  "behaviours": [
+    {
+      "kind": "flank",
+      "angle": 60
+    },
+    {
+      "kind": "chase"
+    }
+  ],
+  "attacks": [
+    {
+      "kind": "bite",
+      "damage": 12,
+      "colossusDamage": 12,
+      "warn": 36,
+      "reach": 1.1,
+      "lunge": 1,
+      "cooldown": 90
+    },
+    {
+      "kind": "charge",
+      "damage": 18,
+      "colossusDamage": 30,
+      "warn": 45,
+      "length": 6,
+      "width": 1.4,
+      "speed": 12,
+      "cooldown": 300
+    }
+  ],
+  "drops": {
+    "fragments": 3,
+    "table": [
+      {
+        "resource": "ashstone",
+        "chance": 0.25,
+        "count": 1
+      }
+    ]
+  },
+  "asset": "ravager"
+}

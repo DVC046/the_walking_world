@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/map.json",
+  "id": "hollow_ravine",
+  "name": "map.hollow_ravine.name",
+  "hint": "map.hollow_ravine.hint",
+  "region": "ashen_marches",
+  "slots": ["start", "road", "narrows", "obstacle", "road", "arena", "road", "narrows", "road"],
+  "sites": [
+    {
+      "slot": 1,
+      "side": "either",
+      "depth": 1,
+      "discovery": "forgotten_shrine"
+    },
+    {
+      "slot": 4,
+      "side": "either",
+      "depth": 3,
+      "discovery": "hidden_workshop",
+      "guard": "hollow_stalker"
+    },
+    {
+      "slot": 6,
+      "side": "either",
+      "depth": 2,
+      "discovery": "hidden_settlement"
+    }
+  ],
+  "encounter": "ravine_siege",
+  "available": false
+}

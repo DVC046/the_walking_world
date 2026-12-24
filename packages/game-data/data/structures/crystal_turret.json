@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/structure.json",
+  "id": "crystal_turret",
+  "name": "structure.crystal_turret.name",
+  "hint": "structure.crystal_turret.hint",
+  "action": {
+    "kind": "turret",
+    "range": 16,
+    "damage": 12,
+    "every": 75,
+    "speed": 24
+  },
+  "asset": "crystal_turret"
+}

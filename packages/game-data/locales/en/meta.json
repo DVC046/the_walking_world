@@ -1,0 +1,6 @@
+{
+  "$schema": "../../schemas/locale-meta.json",
+  "code": "en",
+  "nativeName": "English",
+  "released": true
+}

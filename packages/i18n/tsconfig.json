@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "../../.tsbuild/i18n",
+    "tsBuildInfoFile": "../../.tsbuild/i18n.tsbuildinfo",
+    "lib": ["ES2023"]
+  },
+  "include": ["src"]
+}

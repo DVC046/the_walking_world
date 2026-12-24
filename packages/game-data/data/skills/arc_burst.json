@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/skill.json",
+  "id": "arc_burst",
+  "name": "skill.arc_burst.name",
+  "hint": "skill.arc_burst.hint",
+  "slot": "burst",
+  "cooldown": 600,
+  "action": {
+    "kind": "burst",
+    "radius": 3.5,
+    "damage": 30,
+    "knockback": 1.5,
+    "windup": 6
+  }
+}

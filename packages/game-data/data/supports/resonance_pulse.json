@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/support.json",
+  "id": "resonance_pulse",
+  "name": "support.resonance_pulse.name",
+  "hint": "support.resonance_pulse.hint",
+  "trigger": {
+    "kind": "wayfarer_low",
+    "below": 0.4
+  },
+  "energy": 30,
+  "cooldown": 1200,
+  "windup": 40,
+  "action": {
+    "kind": "pulse",
+    "radius": 12,
+    "damage": 40,
+    "heal": 30
+  }
+}

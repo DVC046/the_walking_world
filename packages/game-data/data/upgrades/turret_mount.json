@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/upgrade.json",
+  "id": "turret_mount",
+  "name": "upgrade.turret_mount.name",
+  "hint": "upgrade.turret_mount.hint",
+  "zone": "back",
+  "rank": 1,
+  "cost": {
+    "relic_parts": 4,
+    "crystal_lens": 1
+  },
+  "effects": [
+    {
+      "kind": "structure",
+      "structure": "crystal_turret"
+    }
+  ],
+  "shows": {
+    "asset": "crystal_turret",
+    "sockets": ["back_1"]
+  }
+}

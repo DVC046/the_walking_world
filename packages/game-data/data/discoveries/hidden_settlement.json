@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/discovery.json",
+  "id": "hidden_settlement",
+  "name": "discovery.hidden_settlement.name",
+  "hint": "discovery.hidden_settlement.hint",
+  "kind": "settlement",
+  "channel": 90,
+  "interruptible": true,
+  "rewards": [
+    {
+      "kind": "resource",
+      "resource": "ashstone",
+      "min": 6,
+      "max": 10
+    },
+    {
+      "kind": "heal",
+      "share": 1
+    }
+  ],
+  "once": "journey",
+  "asset": "hidden_settlement"
+}

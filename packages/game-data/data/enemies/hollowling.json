@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schemas/enemy.json",
+  "id": "hollowling",
+  "name": "enemy.hollowling.name",
+  "hint": "enemy.hollowling.hint",
+  "role": "swarm",
+  "rank": "common",
+  "health": 18,
+  "speed": 4.2,
+  "radius": 0.35,
+  "mass": 0.1,
+  "targets": {
+    "prefer": "colossus",
+    "aggro": 8,
+    "zone": "legs"
+  },
+  "behaviours": [
+    {
+      "kind": "swarm",
+      "spacing": 0.9
+    },
+    {
+      "kind": "chase"
+    }
+  ],
+  "attacks": [
+    {
+      "kind": "bite",
+      "damage": 6,
+      "colossusDamage": 2,
+      "warn": 30,
+      "reach": 0.6,
+      "lunge": 0.8,
+      "cooldown": 60
+    }
+  ],
+  "drops": {
+    "fragments": 1,
+    "table": [
+      {
+        "resource": "ashstone",
+        "chance": 0.05,
+        "count": 1
+      }
+    ]
+  },
+  "asset": "hollowling"
+}

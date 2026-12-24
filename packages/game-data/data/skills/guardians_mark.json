@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/skill.json",
+  "id": "guardians_mark",
+  "name": "skill.guardians_mark.name",
+  "hint": "skill.guardians_mark.hint",
+  "slot": "mark",
+  "cooldown": 900,
+  "action": {
+    "kind": "mark",
+    "range": 9,
+    "response": {
+      "inWake": 45,
+      "outside": 90
+    },
+    "reach": 40,
+    "nearCooldown": 0.8
+  }
+}

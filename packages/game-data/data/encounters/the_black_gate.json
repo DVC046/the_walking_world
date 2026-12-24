@@ -1,0 +1,68 @@
+{
+  "$schema": "../../schemas/encounter.json",
+  "id": "the_black_gate",
+  "name": "encounter.the_black_gate.name",
+  "hint": "encounter.the_black_gate.hint",
+  "variation": "boss",
+  "cap": 70,
+  "phases": [
+    {
+      "at": 0,
+      "kind": "quiet",
+      "message": "encounter.the_black_gate.enter"
+    },
+    {
+      "at": 0.15,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 10,
+          "edge": "any",
+          "every": 480
+        },
+        {
+          "enemy": "screamer",
+          "count": 2,
+          "edge": "ahead"
+        }
+      ]
+    },
+    {
+      "at": 0.5,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "ravager",
+          "count": 3,
+          "edge": "sides",
+          "every": 900
+        },
+        {
+          "enemy": "hollowling",
+          "count": 12,
+          "edge": "any",
+          "every": 420
+        }
+      ]
+    },
+    {
+      "at": 0.8,
+      "kind": "boss",
+      "groups": [
+        {
+          "enemy": "ashen_maw",
+          "count": 1,
+          "edge": "ahead"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 6,
+          "edge": "any",
+          "every": 900
+        }
+      ],
+      "message": "encounter.the_black_gate.maw"
+    }
+  ]
+}

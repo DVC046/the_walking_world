@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "steady_pulse",
+  "name": "boon.steady_pulse.name",
+  "hint": "boon.steady_pulse.hint",
+  "blurb": "boon.steady_pulse.blurb",
+  "target": "colossus",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "support_mod",
+        "action": "pulse",
+        "field": "heal",
+        "add": 10
+      }
+    ],
+    [
+      {
+        "kind": "support_mod",
+        "action": "pulse",
+        "field": "heal",
+        "add": 20
+      }
+    ]
+  ],
+  "tags": ["colossus", "defence"],
+  "icon": "pulse"
+}

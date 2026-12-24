@@ -1,0 +1,16 @@
+{
+  "name": "@ww/i18n",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

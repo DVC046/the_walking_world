@@ -1,0 +1,22 @@
+{
+  "name": "@ww/game-data",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Content as data: data/<kind>/*.json, the locales and the generated registry.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./src/generated/locales.ts",
+    "./locales/*": "./locales/*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@ww/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

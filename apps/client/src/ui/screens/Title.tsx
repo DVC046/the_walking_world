@@ -1,0 +1,60 @@
+// The title: the name, the way into a journey and the colossus walking the ash at dusk, laid out by the
+// screen class (docs/game/13-ui-ux.md#screens). The 3D chunk loads behind the words. The colossus as it has
+// grown (its upgrades on the body) replaces the stand-in in card M4.C4.
+import { lazy, Suspense } from 'react';
+import { useFlow } from '../../app/flow';
+import { useT } from '../../i18n/i18n';
+import { useProbe } from '../../rendering/probe/probe-store';
+import { Button } from '../kit/kit';
+
+const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
+
+export function Title() {
+  const t = useT();
+  const go = useFlow((s) => s.go);
+  const backend = useProbe((s) => s.backend);
+
+  return (
+    <section className="ww-title">
+      <div className="ww-title-stage">
+        <Suspense fallback={null}>
+          <TitleCanvas />
+        </Suspense>
+      </div>
+
+      <header className="ww-title-brand">
+        <p className="ww-label">{t('ui.title.eyebrow')}</p>
+        <h1>{t('ui.title.name')}</h1>
+        <p className="ww-note">{t('ui.title.tagline')}</p>
+      </header>
+
+      <footer className="ww-title-actions">
+        {/* No journey yet: it opens with the first one (card M1.C4), the Archive with card M4.C3. */}
+        <div className="ww-doors">
+          <Button variant="primary" icon="expedition" disabled>
+            {t('ui.title.play')}
+          </Button>
+          <Button icon="archive" disabled>
+            {t('ui.title.archive')}
+          </Button>
+        </div>
+        <p className="ww-note">{t('ui.title.soon')}</p>
+        <div className="ww-row">
+          <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
+            {t('ui.title.settings')}
+          </Button>
+          {import.meta.env.DEV ? (
+            <Button variant="quiet" data-testid="open-gallery" onClick={() => go('gallery')}>
+              {t('ui.title.gallery')}
+            </Button>
+          ) : null}
+        </div>
+        <p className="ww-status">
+          <span>{t('ui.status.version', { version: __APP_VERSION__ })}</span>
+          <span data-renderer={backend}>{t(`ui.status.renderer.${backend}`)}</span>
+          <span data-saves="device">{t('ui.status.saves')}</span>
+        </p>
+      </footer>
+    </section>
+  );
+}

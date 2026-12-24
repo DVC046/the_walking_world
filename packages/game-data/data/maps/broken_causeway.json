@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/map.json",
+  "id": "broken_causeway",
+  "name": "map.broken_causeway.name",
+  "hint": "map.broken_causeway.hint",
+  "region": "ashen_marches",
+  "slots": ["start", "road", "road", "narrows", "road", "bend", "arena", "road"],
+  "sites": [
+    {
+      "slot": 2,
+      "side": "either",
+      "depth": 1,
+      "discovery": "forgotten_shrine"
+    },
+    {
+      "slot": 5,
+      "side": "either",
+      "depth": 2,
+      "discovery": "ancient_workshop"
+    }
+  ],
+  "encounter": "causeway_crossing",
+  "available": true
+}

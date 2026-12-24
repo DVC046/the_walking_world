@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/support.json",
+  "id": "defensive_sweep",
+  "name": "support.defensive_sweep.name",
+  "hint": "support.defensive_sweep.hint",
+  "trigger": {
+    "kind": "zone_attacked",
+    "zone": "legs",
+    "count": 3
+  },
+  "energy": 10,
+  "cooldown": 480,
+  "windup": 50,
+  "action": {
+    "kind": "sweep",
+    "length": 9,
+    "width": 3,
+    "damage": 60,
+    "knockback": 4
+  }
+}

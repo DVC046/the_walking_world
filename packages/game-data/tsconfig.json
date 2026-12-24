@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/game-data",
+    "tsBuildInfoFile": "../../.tsbuild/game-data.tsbuildinfo"
+  },
+  "include": ["src", "data/**/*.json", "locales/**/*.json"],
+  "references": [
+    {
+      "path": "../shared"
+    }
+  ]
+}

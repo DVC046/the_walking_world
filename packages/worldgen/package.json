@@ -1,0 +1,21 @@
+{
+  "name": "@ww/worldgen",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The seeded map: region modules joined along the colossus's route, side sites, spawn spots and fairness checks.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@ww/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@ww/game-data": "workspace:*",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "wider_quake",
+  "name": "boon.wider_quake.name",
+  "hint": "boon.wider_quake.hint",
+  "blurb": "boon.wider_quake.blurb",
+  "target": "colossus",
+  "rarity": "uncommon",
+  "ranks": [
+    [
+      {
+        "kind": "support_mod",
+        "action": "slam",
+        "field": "radius",
+        "add": 1
+      }
+    ],
+    [
+      {
+        "kind": "support_mod",
+        "action": "slam",
+        "field": "radius",
+        "add": 2
+      }
+    ]
+  ],
+  "tags": ["colossus", "area"],
+  "icon": "slam"
+}

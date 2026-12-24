@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/region.json",
+  "id": "ashen_marches",
+  "name": "region.ashen_marches.name",
+  "hint": "region.ashen_marches.hint",
+  "chapter": 1,
+  "challenge": "region.ashen_marches.challenge",
+  "available": true
+}

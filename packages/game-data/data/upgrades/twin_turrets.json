@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/upgrade.json",
+  "id": "twin_turrets",
+  "name": "upgrade.twin_turrets.name",
+  "hint": "upgrade.twin_turrets.hint",
+  "zone": "back",
+  "rank": 2,
+  "requires": "turret_mount",
+  "cost": {
+    "ashstone": 30,
+    "relic_parts": 8
+  },
+  "effects": [
+    {
+      "kind": "structure",
+      "structure": "crystal_turret"
+    }
+  ],
+  "shows": {
+    "asset": "crystal_turret",
+    "sockets": ["back_2"]
+  }
+}

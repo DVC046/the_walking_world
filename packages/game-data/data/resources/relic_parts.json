@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "relic_parts",
+  "name": "resource.relic_parts.name",
+  "hint": "resource.relic_parts.hint",
+  "kind": "material",
+  "radius": 0.3,
+  "magnet": true,
+  "carried": false,
+  "asset": "relic_parts"
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/skill.json",
+  "id": "dash",
+  "name": "skill.dash.name",
+  "hint": "skill.dash.hint",
+  "slot": "dash",
+  "cooldown": 300,
+  "action": {
+    "kind": "dash",
+    "distance": 5,
+    "steps": 11,
+    "invulnerable": true
+  }
+}

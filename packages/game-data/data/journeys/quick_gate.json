@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "quick_gate",
+  "name": "journey.quick_gate.name",
+  "hint": "journey.quick_gate.hint",
+  "region": "ashen_marches",
+  "kind": "quick",
+  "maps": ["the_black_gate"],
+  "unlock": {
+    "reached": "the_black_gate"
+  }
+}

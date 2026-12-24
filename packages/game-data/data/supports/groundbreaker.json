@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/support.json",
+  "id": "groundbreaker",
+  "name": "support.groundbreaker.name",
+  "hint": "support.groundbreaker.hint",
+  "trigger": {
+    "kind": "mark"
+  },
+  "energy": 25,
+  "cooldown": 0,
+  "windup": 45,
+  "action": {
+    "kind": "slam",
+    "radius": 4,
+    "damage": 120,
+    "knockback": 3,
+    "stun": 60,
+    "interrupts": true
+  }
+}

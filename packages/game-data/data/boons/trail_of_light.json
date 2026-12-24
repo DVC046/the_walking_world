@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "trail_of_light",
+  "name": "boon.trail_of_light.name",
+  "hint": "boon.trail_of_light.hint",
+  "blurb": "boon.trail_of_light.blurb",
+  "target": "wayfarer",
+  "rarity": "rare",
+  "ranks": [
+    [
+      {
+        "kind": "dash_trail",
+        "damage": 8,
+        "every": 15,
+        "lasts": 120
+      }
+    ],
+    [
+      {
+        "kind": "dash_trail",
+        "damage": 14,
+        "every": 15,
+        "lasts": 150
+      }
+    ]
+  ],
+  "tags": ["mobility", "area"],
+  "icon": "dash"
+}

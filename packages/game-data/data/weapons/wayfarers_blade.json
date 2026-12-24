@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/weapon.json",
+  "id": "wayfarers_blade",
+  "name": "weapon.wayfarers_blade.name",
+  "hint": "weapon.wayfarers_blade.hint",
+  "attack": {
+    "kind": "arc",
+    "range": 2.2,
+    "arc": 120,
+    "damage": 12,
+    "every": 36,
+    "maxTargets": 4
+  },
+  "critChance": 0.05,
+  "critMul": 1.75,
+  "asset": "wayfarers_blade"
+}

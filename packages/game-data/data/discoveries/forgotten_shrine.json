@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/discovery.json",
+  "id": "forgotten_shrine",
+  "name": "discovery.forgotten_shrine.name",
+  "hint": "discovery.forgotten_shrine.hint",
+  "kind": "shrine",
+  "channel": 120,
+  "interruptible": true,
+  "rewards": [
+    {
+      "kind": "memory",
+      "memory": "the_keepers_hands"
+    },
+    {
+      "kind": "boon_offer"
+    },
+    {
+      "kind": "heal",
+      "share": 0.5
+    }
+  ],
+  "once": "journey",
+  "asset": "forgotten_shrine"
+}

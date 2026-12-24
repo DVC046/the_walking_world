@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "crystal_lens",
+  "name": "resource.crystal_lens.name",
+  "hint": "resource.crystal_lens.hint",
+  "kind": "relic",
+  "radius": 0.3,
+  "magnet": false,
+  "carried": true,
+  "asset": "crystal_lens"
+}

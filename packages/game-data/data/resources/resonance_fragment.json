@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "resonance_fragment",
+  "name": "resource.resonance_fragment.name",
+  "hint": "resource.resonance_fragment.hint",
+  "kind": "fragment",
+  "radius": 0.2,
+  "magnet": true,
+  "carried": false,
+  "asset": "resonance_fragment"
+}

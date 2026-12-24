@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "quick_causeway",
+  "name": "journey.quick_causeway.name",
+  "hint": "journey.quick_causeway.hint",
+  "region": "ashen_marches",
+  "kind": "quick",
+  "maps": ["broken_causeway"],
+  "unlock": "start"
+}

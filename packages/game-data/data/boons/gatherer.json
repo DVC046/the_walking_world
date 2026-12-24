@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "gatherer",
+  "name": "boon.gatherer.name",
+  "hint": "boon.gatherer.hint",
+  "blurb": "boon.gatherer.blurb",
+  "target": "wayfarer",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "wayfarer_stat",
+        "stat": "pickup_radius",
+        "mul": 1.4
+      }
+    ],
+    [
+      {
+        "kind": "wayfarer_stat",
+        "stat": "pickup_radius",
+        "mul": 1.8
+      }
+    ]
+  ],
+  "tags": ["gather"],
+  "icon": "gather"
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/wayfarer.json",
+  "id": "wayfarer",
+  "name": "wayfarer.wayfarer.name",
+  "hint": "wayfarer.wayfarer.hint",
+  "health": 100,
+  "speed": 5.5,
+  "accel": 8,
+  "radius": 0.4,
+  "pickupRadius": 2.5,
+  "mercy": 40,
+  "weapon": "wayfarers_blade",
+  "skills": {
+    "dash": "dash",
+    "burst": "arc_burst",
+    "mark": "guardians_mark"
+  },
+  "asset": "wayfarer"
+}

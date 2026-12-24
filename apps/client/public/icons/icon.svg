@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>The Walking World</title>
+  <rect width="64" height="64" rx="12" fill="#171210"/>
+  <circle cx="32" cy="64" r="30" fill="#4a2a20"/>
+  <path d="M12 50l4-14 6-6h20l6 6 4 14h-6l-2-10-3 10h-4l-2-9h-6l-2 9h-4l-3-10-2 10z" fill="#9a8670"/>
+  <path d="M24 30v-5h16v5z" fill="#d8b56a"/>
+  <path d="M27 25l5-6 5 6z" fill="#d8b56a"/>
+  <rect x="40" y="31" width="9" height="7" fill="#9a8670"/>
+  <rect x="42" y="33" width="5" height="1.6" fill="#8ff7e8"/>
+  <circle cx="38" cy="38" r="2.4" fill="#3cc9b8"/>
+  <circle cx="14" cy="51" r="1.2" fill="#5aa8ff"/>
+</svg>

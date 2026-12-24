@@ -1,0 +1,21 @@
+{
+  "name": "@ww/game-core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The simulation: the 60 Hz step, the Wayfarer, the colossus, the Hollow, encounters, discoveries, boons, the journey, replay and the scripted players.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@ww/shared": "workspace:*",
+    "@ww/worldgen": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

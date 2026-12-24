@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/upgrade.json",
+  "id": "stone_knuckles",
+  "name": "upgrade.stone_knuckles.name",
+  "hint": "upgrade.stone_knuckles.hint",
+  "zone": "arms",
+  "rank": 1,
+  "cost": {
+    "ashstone": 15,
+    "relic_parts": 3
+  },
+  "effects": [
+    {
+      "kind": "support_mod",
+      "action": "slam",
+      "field": "radius",
+      "add": 1
+    },
+    {
+      "kind": "support_mod",
+      "action": "slam",
+      "field": "damage",
+      "mul": 1.25
+    }
+  ],
+  "shows": {
+    "asset": "stone_knuckles",
+    "sockets": ["arm_l", "arm_r"]
+  }
+}

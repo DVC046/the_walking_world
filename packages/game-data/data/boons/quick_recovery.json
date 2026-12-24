@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "quick_recovery",
+  "name": "boon.quick_recovery.name",
+  "hint": "boon.quick_recovery.hint",
+  "blurb": "boon.quick_recovery.blurb",
+  "target": "colossus",
+  "rarity": "uncommon",
+  "ranks": [
+    [
+      {
+        "kind": "colossus_stat",
+        "stat": "recovery",
+        "mul": 1.5
+      }
+    ],
+    [
+      {
+        "kind": "colossus_stat",
+        "stat": "recovery",
+        "mul": 2
+      }
+    ]
+  ],
+  "tags": ["colossus", "defence"],
+  "icon": "recover"
+}

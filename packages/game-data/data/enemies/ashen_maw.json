@@ -1,0 +1,108 @@
+{
+  "$schema": "../../schemas/enemy.json",
+  "id": "ashen_maw",
+  "name": "enemy.ashen_maw.name",
+  "hint": "enemy.ashen_maw.hint",
+  "role": "breaker",
+  "rank": "boss",
+  "health": 2400,
+  "speed": 2.4,
+  "radius": 2.6,
+  "mass": 1,
+  "targets": {
+    "prefer": "colossus",
+    "aggro": 0,
+    "zone": "legs"
+  },
+  "behaviours": [
+    {
+      "kind": "chase"
+    }
+  ],
+  "attacks": [
+    {
+      "kind": "maul",
+      "zone": "legs",
+      "colossusDamage": 60,
+      "stability": 25,
+      "warn": 75,
+      "cooldown": 300
+    },
+    {
+      "kind": "ring",
+      "damage": 22,
+      "warn": 60,
+      "radius": 5,
+      "cooldown": 420
+    }
+  ],
+  "phases": [
+    {
+      "below": 0.6,
+      "attacks": [
+        {
+          "kind": "maul",
+          "zone": "legs",
+          "colossusDamage": 70,
+          "stability": 35,
+          "warn": 75,
+          "cooldown": 270
+        },
+        {
+          "kind": "ring",
+          "damage": 22,
+          "warn": 60,
+          "radius": 5,
+          "cooldown": 360
+        }
+      ],
+      "weakPoints": {
+        "count": 2,
+        "health": 150,
+        "open": 180
+      }
+    },
+    {
+      "below": 0.3,
+      "attacks": [
+        {
+          "kind": "maul",
+          "zone": "legs",
+          "colossusDamage": 80,
+          "stability": 40,
+          "warn": 70,
+          "cooldown": 240
+        },
+        {
+          "kind": "leap",
+          "damage": 30,
+          "warn": 90,
+          "range": 20,
+          "radius": 4,
+          "cooldown": 480
+        }
+      ],
+      "weakPoints": {
+        "count": 2,
+        "health": 150,
+        "open": 150
+      }
+    }
+  ],
+  "drops": {
+    "fragments": 40,
+    "table": [
+      {
+        "resource": "ashstone",
+        "chance": 1,
+        "count": 20
+      },
+      {
+        "resource": "relic_parts",
+        "chance": 1,
+        "count": 4
+      }
+    ]
+  },
+  "asset": "ashen_maw"
+}

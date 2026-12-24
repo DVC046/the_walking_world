@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "../../.tsbuild/worldgen",
+    "tsBuildInfoFile": "../../.tsbuild/worldgen.tsbuildinfo"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../shared"
+    },
+    {
+      "path": "../game-data"
+    }
+  ]
+}

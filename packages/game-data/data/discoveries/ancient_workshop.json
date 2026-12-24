@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schemas/discovery.json",
+  "id": "ancient_workshop",
+  "name": "discovery.ancient_workshop.name",
+  "hint": "discovery.ancient_workshop.hint",
+  "kind": "workshop",
+  "channel": 90,
+  "interruptible": true,
+  "rewards": [
+    {
+      "kind": "resource",
+      "resource": "relic_parts",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "kind": "resource",
+      "resource": "ashstone",
+      "min": 2,
+      "max": 5
+    }
+  ],
+  "once": "journey",
+  "asset": "ancient_workshop"
+}

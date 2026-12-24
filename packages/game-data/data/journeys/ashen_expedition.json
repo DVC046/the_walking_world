@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "ashen_expedition",
+  "name": "journey.ashen_expedition.name",
+  "hint": "journey.ashen_expedition.hint",
+  "region": "ashen_marches",
+  "kind": "expedition",
+  "maps": ["broken_causeway", "hollow_ravine", "the_black_gate"],
+  "unlock": "start"
+}

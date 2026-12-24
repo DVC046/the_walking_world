@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "quick_ravine",
+  "name": "journey.quick_ravine.name",
+  "hint": "journey.quick_ravine.hint",
+  "region": "ashen_marches",
+  "kind": "quick",
+  "maps": ["hollow_ravine"],
+  "unlock": {
+    "reached": "hollow_ravine"
+  }
+}

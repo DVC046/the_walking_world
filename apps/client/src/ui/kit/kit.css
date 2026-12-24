@@ -1,0 +1,611 @@
+/* The kit's pieces and the shell's layout. Colours, sizes and durations only from tokens.css;
+   logical properties throughout, so right-to-left needs no rewrite. Layouts hang on the shell's
+   `data-class` and `data-layout` (app/screen-class.ts), never on media queries of their own. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  block-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ww-basalt-950);
+  color: var(--ww-text);
+  font-family: var(--ww-font-body);
+  font-size: var(--ww-text-md);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* ── The shell: the whole window ──────────────────────────────────────────────────────────── */
+
+.ww-app {
+  block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ww-backdrop);
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.ww-screen {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ww-scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--ww-gap-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-5);
+}
+
+/* Text screens beyond the phone keep a reading width. */
+[data-class="tablet"] .ww-scroll > *,
+[data-class="desktop"] .ww-scroll > * {
+  inline-size: min(100%, var(--ww-measure));
+  margin-inline: auto;
+}
+
+[data-class="desktop"][data-screen="gallery"] .ww-scroll > * {
+  inline-size: min(100%, 1120px);
+}
+
+.ww-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ww-gap-2);
+}
+
+.ww-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+}
+
+.ww-header {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-3);
+  padding: var(--ww-gap-2) var(--ww-gap-3);
+  border-block-end: 1px solid var(--ww-line);
+}
+
+.ww-header h2 {
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  font-weight: 700;
+}
+
+.ww-label {
+  font-size: var(--ww-text-sm);
+  font-weight: 600;
+  color: var(--ww-accent);
+}
+
+.ww-note {
+  font-size: var(--ww-text-sm);
+  color: var(--ww-text-dim);
+}
+
+.ww-icon {
+  flex: none;
+  display: block;
+}
+
+/* ── Button ───────────────────────────────────────────────────────────────────────────────── */
+
+.ww-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ww-gap-2);
+  min-block-size: var(--ww-button);
+  min-inline-size: var(--ww-target);
+  padding-inline: var(--ww-gap-5);
+  border: 1px solid transparent;
+  border-radius: var(--ww-radius-md);
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-md);
+  font-weight: 700;
+  color: var(--ww-text);
+  background: none;
+  cursor: pointer;
+  transition:
+    transform var(--ww-fast) var(--ww-ease),
+    background-color var(--ww-fast) var(--ww-ease),
+    border-color var(--ww-fast) var(--ww-ease);
+}
+
+.ww-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(.ww-button, .ww-icon-button, .ww-toggle, .ww-option, .ww-card):focus-visible {
+  outline: 3px solid var(--ww-focus);
+  outline-offset: 2px;
+}
+
+.ww-button:disabled {
+  opacity: 0.55;
+  filter: saturate(0.25);
+  cursor: default;
+}
+
+.ww-button--primary {
+  background: var(--ww-accent);
+  color: var(--ww-text-on-accent);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-button--secondary {
+  background: var(--ww-panel);
+  border-color: var(--ww-line-strong);
+}
+
+.ww-button--quiet {
+  color: var(--ww-text-dim);
+  padding-inline: var(--ww-gap-3);
+}
+
+.ww-button--wide {
+  inline-size: 100%;
+}
+
+.ww-icon-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--ww-target);
+  block-size: var(--ww-target);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  cursor: pointer;
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────────────────────────── */
+
+.ww-panel {
+  padding: var(--ww-gap-4);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-lg);
+  background: var(--ww-panel);
+}
+
+/* ── Chip ─────────────────────────────────────────────────────────────────────────────────── */
+
+.ww-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-gap-1);
+  min-block-size: 32px;
+  padding-inline: var(--ww-gap-2) var(--ww-gap-3);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-panel-strong);
+  font-family: var(--ww-font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.ww-chip .ww-icon {
+  color: var(--ww-life);
+}
+
+.ww-chip-target {
+  color: var(--ww-text-dim);
+  font-weight: 500;
+}
+
+.ww-chip-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--ww-accent);
+  transform-origin: left center;
+}
+
+.ww-chip--met {
+  border-color: var(--ww-valid);
+}
+
+.ww-chip--met .ww-chip-bar {
+  background: var(--ww-valid);
+}
+
+.ww-chip--warn {
+  border-color: var(--ww-warning);
+}
+
+/* ── Meter ────────────────────────────────────────────────────────────────────────────────── */
+
+.ww-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-1);
+}
+
+.ww-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--ww-text-sm);
+  color: var(--ww-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-meter-track {
+  block-size: 10px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  overflow: hidden;
+}
+
+.ww-meter-fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--ww-life);
+  transition: inline-size var(--ww-medium) var(--ww-ease);
+}
+
+.ww-meter--health .ww-meter-fill {
+  background: var(--ww-life);
+}
+
+.ww-meter--vitality .ww-meter-fill {
+  background: var(--ww-vitality);
+}
+
+.ww-meter--energy .ww-meter-fill {
+  background: var(--ww-energy);
+}
+
+.ww-meter--danger .ww-meter-fill {
+  background: var(--ww-danger);
+}
+
+/* ── Toggle ───────────────────────────────────────────────────────────────────────────────── */
+
+.ww-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-gap-3);
+  inline-size: 100%;
+  min-block-size: var(--ww-button);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ww-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ww-toggle-track {
+  flex: none;
+  inline-size: 52px;
+  block-size: 30px;
+  padding: 3px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  transition: background-color var(--ww-fast) var(--ww-ease);
+}
+
+.ww-toggle-thumb {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--ww-text);
+  transition: transform var(--ww-fast) var(--ww-ease);
+}
+
+.ww-toggle[aria-checked="true"] .ww-toggle-track {
+  background: var(--ww-accent-deep);
+}
+
+.ww-toggle[aria-checked="true"] .ww-toggle-thumb {
+  transform: translateX(22px);
+}
+
+[dir="rtl"] .ww-toggle[aria-checked="true"] .ww-toggle-thumb {
+  transform: translateX(-22px);
+}
+
+/* ── Option list (a single choice: the language) ──────────────────────────────────────────── */
+
+.ww-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+}
+
+.ww-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--ww-button);
+  padding-inline: var(--ww-gap-4);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ww-option[aria-checked="true"] {
+  border-color: var(--ww-line-strong);
+  background: var(--ww-basalt-600);
+}
+
+.ww-option-mark {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+}
+
+.ww-option[aria-checked="true"] .ww-option-mark {
+  background: var(--ww-accent);
+}
+
+/* ── Boon card: one of the offer (docs/game/13-ui-ux.md#the-boon-choice) ──────────────── */
+
+.ww-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--ww-gap-3);
+}
+
+.ww-card {
+  --ww-family: var(--ww-accent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-3);
+  border: 2px solid var(--ww-line);
+  border-block-start: 6px solid var(--ww-family);
+  border-radius: var(--ww-radius-lg);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font: inherit;
+  text-align: start;
+  box-shadow: var(--ww-shadow);
+  cursor: pointer;
+  transition: transform var(--ww-medium) var(--ww-ease-squish);
+}
+
+.ww-card[aria-pressed="true"] {
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--ww-family);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-card--wayfarer {
+  --ww-family: var(--ww-target-wayfarer);
+}
+.ww-card--colossus {
+  --ww-family: var(--ww-target-colossus);
+}
+.ww-card-target {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--ww-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ww-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-gap-2);
+  color: var(--ww-family);
+}
+
+.ww-card-rarity {
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ww-text-dim);
+}
+
+.ww-card--rare .ww-card-rarity {
+  color: var(--ww-rare);
+}
+
+.ww-card-rank {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 28px;
+  block-size: 28px;
+  padding-inline: var(--ww-gap-1);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-basalt-950);
+  color: var(--ww-energy);
+  font-family: var(--ww-font-display);
+  font-weight: 700;
+}
+
+.ww-card-name {
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ww-card-hint {
+  font-size: var(--ww-text-sm);
+  line-height: 1.3;
+  color: var(--ww-text-dim);
+}
+
+/* ── The title: the scene behind, the words and the two doors placed by the layout ─────────── */
+
+.ww-title {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ww-title-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-title-stage canvas {
+  display: block;
+}
+
+.ww-title-brand,
+.ww-title-actions {
+  position: relative;
+  padding-inline: var(--ww-gap-5);
+  text-align: center;
+}
+
+.ww-title-brand {
+  padding-block-start: var(--ww-gap-6);
+}
+
+.ww-title-brand h1 {
+  margin-block: var(--ww-gap-1) var(--ww-gap-2);
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-2xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ww-title-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  padding-block-end: var(--ww-gap-4);
+}
+
+.ww-doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ww-gap-3);
+}
+
+.ww-title-actions .ww-row {
+  justify-content: center;
+}
+
+.ww-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ww-gap-1) var(--ww-gap-3);
+  font-size: var(--ww-text-xs);
+  color: var(--ww-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-status [data-saves],
+.ww-status [data-renderer="webgpu"],
+.ww-status [data-renderer="webgl2"] {
+  color: var(--ww-life);
+}
+
+.ww-status [data-renderer="none"] {
+  color: var(--ww-warning);
+}
+
+[data-layout="wide"] .ww-title-brand {
+  padding-block-start: var(--ww-gap-7);
+}
+
+[data-layout="wide"] .ww-title-actions {
+  inline-size: min(100%, 560px);
+  align-self: center;
+  padding-block-end: var(--ww-gap-6);
+}
+
+/* Docked and sideways: the words and the doors at the start side, the colossus in the rest. */
+:is([data-layout="docked"], [data-layout="sideways"]) .ww-title {
+  justify-content: center;
+}
+
+:is([data-layout="docked"], [data-layout="sideways"]) :is(.ww-title-brand, .ww-title-actions) {
+  padding: 0;
+  text-align: start;
+}
+
+:is([data-layout="docked"], [data-layout="sideways"]) :is(.ww-title-actions .ww-row, .ww-status) {
+  justify-content: flex-start;
+}
+
+[data-layout="docked"] .ww-title {
+  gap: var(--ww-gap-6);
+}
+
+[data-layout="docked"] :is(.ww-title-brand, .ww-title-actions) {
+  inline-size: 440px;
+  margin-inline-start: clamp(var(--ww-gap-6), 7vw, 128px);
+}
+
+[data-layout="sideways"] .ww-title {
+  gap: var(--ww-gap-3);
+}
+
+[data-layout="sideways"] :is(.ww-title-brand, .ww-title-actions) {
+  inline-size: min(46%, 380px);
+  margin-inline-start: var(--ww-gap-5);
+}
+
+[data-layout="sideways"] .ww-title-actions {
+  gap: var(--ww-gap-2);
+}
+
+/* ── The gallery (development) ────────────────────────────────────────────────────────────── */
+
+.ww-gallery-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--ww-gap-2);
+}
+
+.ww-gallery-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-panel);
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/upgrade.json",
+  "id": "quake_fists",
+  "name": "upgrade.quake_fists.name",
+  "hint": "upgrade.quake_fists.hint",
+  "zone": "arms",
+  "rank": 2,
+  "requires": "stone_knuckles",
+  "cost": {
+    "ashstone": 30,
+    "relic_parts": 6
+  },
+  "effects": [
+    {
+      "kind": "support_mod",
+      "action": "slam",
+      "field": "radius",
+      "add": 1
+    },
+    {
+      "kind": "support_mod",
+      "action": "slam",
+      "field": "windup",
+      "mul": 0.8
+    }
+  ],
+  "shows": {
+    "asset": "quake_fists",
+    "sockets": ["arm_l", "arm_r"]
+  }
+}

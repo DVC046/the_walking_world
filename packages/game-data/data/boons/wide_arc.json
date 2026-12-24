@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "wide_arc",
+  "name": "boon.wide_arc.name",
+  "hint": "boon.wide_arc.hint",
+  "blurb": "boon.wide_arc.blurb",
+  "target": "wayfarer",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "skill_mod",
+        "slot": "burst",
+        "field": "radius",
+        "mul": 1.25
+      }
+    ],
+    [
+      {
+        "kind": "skill_mod",
+        "slot": "burst",
+        "field": "radius",
+        "mul": 1.5
+      }
+    ],
+    [
+      {
+        "kind": "skill_mod",
+        "slot": "burst",
+        "field": "radius",
+        "mul": 1.75
+      }
+    ]
+  ],
+  "tags": ["area"],
+  "icon": "burst"
+}

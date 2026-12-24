@@ -1,0 +1,20 @@
+{
+  "name": "@ww/host",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The host seam: where the game keeps the profile, a journey to resume and the settings (the browser now; Capacitor and Electron later).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@ww/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

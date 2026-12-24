@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/memory.json",
+  "id": "the_keepers_hands",
+  "name": "memory.the_keepers_hands.name",
+  "hint": "memory.the_keepers_hands.hint",
+  "chapter": 1,
+  "lines": [
+    "memory.the_keepers_hands.line_1",
+    "memory.the_keepers_hands.line_2",
+    "memory.the_keepers_hands.line_3",
+    "memory.the_keepers_hands.line_4"
+  ]
+}

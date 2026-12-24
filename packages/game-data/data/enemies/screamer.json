@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schemas/enemy.json",
+  "id": "screamer",
+  "name": "enemy.screamer.name",
+  "hint": "enemy.screamer.hint",
+  "role": "ranged",
+  "rank": "common",
+  "health": 40,
+  "speed": 2.5,
+  "radius": 0.5,
+  "mass": 0.3,
+  "targets": {
+    "prefer": "wayfarer",
+    "aggro": 16,
+    "zone": "back"
+  },
+  "behaviours": [
+    {
+      "kind": "keep_distance",
+      "min": 10,
+      "max": 14
+    }
+  ],
+  "attacks": [
+    {
+      "kind": "spit",
+      "damage": 8,
+      "colossusDamage": 10,
+      "warn": 40,
+      "range": 14,
+      "speed": 9,
+      "cooldown": 120
+    },
+    {
+      "kind": "scream",
+      "radius": 7,
+      "speed": 1.2,
+      "lasts": 240,
+      "warn": 60,
+      "cooldown": 720
+    }
+  ],
+  "drops": {
+    "fragments": 2,
+    "table": [
+      {
+        "resource": "ashstone",
+        "chance": 0.15,
+        "count": 1
+      }
+    ]
+  },
+  "asset": "screamer"
+}

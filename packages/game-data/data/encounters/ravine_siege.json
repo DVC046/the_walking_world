@@ -1,0 +1,82 @@
+{
+  "$schema": "../../schemas/encounter.json",
+  "id": "ravine_siege",
+  "name": "encounter.ravine_siege.name",
+  "hint": "encounter.ravine_siege.hint",
+  "variation": "siege",
+  "cap": 80,
+  "phases": [
+    {
+      "at": 0,
+      "kind": "quiet",
+      "message": "encounter.ravine_siege.enter"
+    },
+    {
+      "at": 0.1,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "behind",
+          "every": 540
+        }
+      ]
+    },
+    {
+      "at": 0.3,
+      "kind": "objective",
+      "groups": [
+        {
+          "enemy": "screamer",
+          "count": 2,
+          "edge": "sides"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 10,
+          "edge": "any",
+          "every": 480
+        },
+        {
+          "enemy": "ravager",
+          "count": 1,
+          "edge": "sides",
+          "every": 900
+        }
+      ],
+      "message": "encounter.ravine_siege.blocked"
+    },
+    {
+      "at": 0.5,
+      "kind": "quiet",
+      "message": "encounter.ravine_siege.canyon"
+    },
+    {
+      "at": 0.65,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "ravager",
+          "count": 3,
+          "edge": "sides"
+        },
+        {
+          "enemy": "screamer",
+          "count": 3,
+          "edge": "ahead"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 10,
+          "edge": "any",
+          "every": 420
+        }
+      ]
+    },
+    {
+      "at": 0.92,
+      "kind": "quiet"
+    }
+  ]
+}

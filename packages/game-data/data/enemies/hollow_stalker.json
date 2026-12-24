@@ -1,0 +1,56 @@
+{
+  "$schema": "../../schemas/enemy.json",
+  "id": "hollow_stalker",
+  "name": "enemy.hollow_stalker.name",
+  "hint": "enemy.hollow_stalker.hint",
+  "role": "elite",
+  "rank": "elite",
+  "health": 420,
+  "speed": 5,
+  "radius": 0.6,
+  "mass": 0.7,
+  "targets": {
+    "prefer": "wayfarer",
+    "aggro": 18,
+    "outsideWakeOnly": true
+  },
+  "behaviours": [
+    {
+      "kind": "guard",
+      "radius": 10
+    },
+    {
+      "kind": "chase"
+    }
+  ],
+  "attacks": [
+    {
+      "kind": "bite",
+      "damage": 16,
+      "colossusDamage": 0,
+      "warn": 30,
+      "reach": 1.3,
+      "lunge": 1.2,
+      "cooldown": 75
+    },
+    {
+      "kind": "leap",
+      "damage": 24,
+      "warn": 50,
+      "range": 9,
+      "radius": 2,
+      "cooldown": 360
+    }
+  ],
+  "drops": {
+    "fragments": 15,
+    "table": [
+      {
+        "resource": "ashstone",
+        "chance": 1,
+        "count": 5
+      }
+    ]
+  },
+  "asset": "hollow_stalker"
+}

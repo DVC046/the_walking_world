@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "heavy_hands",
+  "name": "boon.heavy_hands.name",
+  "hint": "boon.heavy_hands.hint",
+  "blurb": "boon.heavy_hands.blurb",
+  "target": "colossus",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "support_mod",
+        "action": "slam",
+        "field": "damage",
+        "mul": 1.25
+      }
+    ],
+    [
+      {
+        "kind": "support_mod",
+        "action": "slam",
+        "field": "damage",
+        "mul": 1.5
+      }
+    ],
+    [
+      {
+        "kind": "support_mod",
+        "action": "slam",
+        "field": "damage",
+        "mul": 1.75
+      }
+    ]
+  ],
+  "tags": ["colossus", "area"],
+  "icon": "slam"
+}

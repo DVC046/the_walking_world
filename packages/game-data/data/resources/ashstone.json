@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "ashstone",
+  "name": "resource.ashstone.name",
+  "hint": "resource.ashstone.hint",
+  "kind": "material",
+  "radius": 0.25,
+  "magnet": true,
+  "carried": false,
+  "asset": "ashstone"
+}

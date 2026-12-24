@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/map.json",
+  "id": "the_black_gate",
+  "name": "map.the_black_gate.name",
+  "hint": "map.the_black_gate.hint",
+  "region": "ashen_marches",
+  "slots": ["start", "road", "bend", "road", "arena", "gate"],
+  "sites": [
+    {
+      "slot": 2,
+      "side": "either",
+      "depth": 1,
+      "discovery": "ancient_workshop"
+    }
+  ],
+  "encounter": "the_black_gate",
+  "available": false
+}

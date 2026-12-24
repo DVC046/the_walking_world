@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "elite_hunter",
+  "name": "boon.elite_hunter.name",
+  "hint": "boon.elite_hunter.hint",
+  "blurb": "boon.elite_hunter.blurb",
+  "target": "wayfarer",
+  "rarity": "uncommon",
+  "ranks": [
+    [
+      {
+        "kind": "wayfarer_stat",
+        "stat": "elite_damage",
+        "mul": 1.3
+      }
+    ],
+    [
+      {
+        "kind": "wayfarer_stat",
+        "stat": "elite_damage",
+        "mul": 1.6
+      }
+    ],
+    [
+      {
+        "kind": "wayfarer_stat",
+        "stat": "elite_damage",
+        "mul": 1.9
+      }
+    ]
+  ],
+  "tags": ["attack"],
+  "icon": "elite"
+}

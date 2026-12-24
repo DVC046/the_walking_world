@@ -1,0 +1,89 @@
+{
+  "$schema": "../../schemas/encounter.json",
+  "id": "causeway_crossing",
+  "name": "encounter.causeway_crossing.name",
+  "hint": "encounter.causeway_crossing.hint",
+  "variation": "pursuit",
+  "cap": 60,
+  "phases": [
+    {
+      "at": 0,
+      "kind": "quiet",
+      "message": "encounter.causeway_crossing.wake"
+    },
+    {
+      "at": 0.08,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 6,
+          "edge": "behind",
+          "every": 600
+        }
+      ]
+    },
+    {
+      "at": 0.25,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "sides",
+          "every": 480
+        },
+        {
+          "enemy": "ravager",
+          "count": 1,
+          "edge": "ahead"
+        }
+      ],
+      "message": "encounter.causeway_crossing.legs"
+    },
+    {
+      "at": 0.45,
+      "kind": "quiet",
+      "message": "encounter.causeway_crossing.glow"
+    },
+    {
+      "at": 0.6,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 10,
+          "edge": "any",
+          "every": 420
+        },
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "sides",
+          "every": 1200
+        }
+      ]
+    },
+    {
+      "at": 0.85,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 12,
+          "edge": "any"
+        },
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "behind"
+        }
+      ]
+    },
+    {
+      "at": 0.97,
+      "kind": "quiet",
+      "message": "encounter.causeway_crossing.end"
+    }
+  ]
+}

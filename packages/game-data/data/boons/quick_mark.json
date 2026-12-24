@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schemas/boon.json",
+  "id": "quick_mark",
+  "name": "boon.quick_mark.name",
+  "hint": "boon.quick_mark.hint",
+  "blurb": "boon.quick_mark.blurb",
+  "target": "wayfarer",
+  "rarity": "uncommon",
+  "ranks": [
+    [
+      {
+        "kind": "skill_mod",
+        "slot": "mark",
+        "field": "cooldown",
+        "mul": 0.85
+      }
+    ],
+    [
+      {
+        "kind": "skill_mod",
+        "slot": "mark",
+        "field": "cooldown",
+        "mul": 0.7
+      }
+    ],
+    [
+      {
+        "kind": "skill_mod",
+        "slot": "mark",
+        "field": "cooldown",
+        "mul": 0.6
+      }
+    ]
+  ],
+  "tags": ["colossus"],
+  "icon": "mark"
+}
