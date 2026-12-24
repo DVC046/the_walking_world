@@ -63,11 +63,18 @@ spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<pr
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
 pseudo-locale), `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `stage` (the game canvas's
 showcase in each frame, within the draw-call budget; it logs the frame time) and `input` (a marker on `/?input` walked by
-keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events).
+keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
+walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash).
 
 ## The GameDriver
 
-`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames) today; from M0.D3 it swims, feeds and chooses.
+`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames);
+`play(sample, seed)` opens `/?play=<sample>&seed=<seed>` once it has stepped, `state()` and `steps(n)` read the session,
+`moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
+events on touch projects, WASD on the desktop; with `steps` it returns still holding, to steer on), `release()`, `log()` (the
+input log and the hash, read at one step) and `replayInNode(text)`: `fixtures/replay.ts`, loaded through tsx (the game's
+JSON content), replays the log with `run` on the client's own `playSample` and gives the hash. Skills and choices come
+with their cards.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 

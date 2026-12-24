@@ -83,3 +83,6 @@ For people to check: marked `CHECK`.
   cones, rings, warnings asked from 0 to 90 steps): no hit without its floor's warning, none outside the shown shape, none
   over 35 or in the mercy. Two test fixes, no rule fix: a foot in the air had walked out of the test's circle. Goldens
   re-pinned (`RULES_VERSION` 4: new state in the hash, logs unchanged). Nothing on screen yet.
+- 2026-12-24 M0.D3: `pnpm e2e walk --all`: the GameDriver walks the Wayfarer beside the colossus to the causeway's end
+  (stick by touch, WASD on the desktop; ≈ 2.9 min each, 6 passed) and the log replays in Node to the browser's hash. One driver fix: the
+  session starts a moment after the play screen, so `play()` waits for its first step.

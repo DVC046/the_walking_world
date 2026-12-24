@@ -113,7 +113,7 @@ colossus, ended, paused, logged); `logText()` and `hash()` replay the run with t
 (`session.test.ts` replays one through `run`).
 
 `sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's
-sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `play/<sample>`. A map
+sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `&seed=` gives, else `play/<sample>` (the GameDriver replays a run in Node through the same function). A map
 that cannot be built shows one line instead. `Play.tsx`: the screen: the input attached to its surface with the touch
 controls over it, the input's view from the game camera (`bridge.tsx` holds the camera for pointer rays), and on the game
 canvas `SessionClock` (steps first in each frame, priority −1), then the camera, the ground and the actors (`actors.tsx`):

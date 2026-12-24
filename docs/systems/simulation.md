@@ -148,4 +148,4 @@ the walking colossus only: M3.D2 measures a full boss fight and keeps the budget
 
 ## Not yet
 
-The browser-equals-Node check of a log: M0.D3. Drift cells slowing bodies to 70 %: M1.A4.
+Drift cells slowing bodies to 70 %: M1.A4.
