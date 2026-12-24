@@ -81,3 +81,12 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-24 M1.A6: `pnpm -F @ww/game-core test:slow` green. The cost test on a busy desktop: 330–387 µs a step after
   M1.A6, 309–387 µs at the commit before it, three runs each (not a regression; the machine, not quiet, runs over the
   120–140 µs simulation.md measured). A per-system profile: the Hollow about 20 % dearer (the charge, the legs-first look).
+
+- 2026-12-24 M0.G1 (the machine half): `pnpm check` green (182 s); `pnpm e2e --all` 101 passed, 13 failed (29.8 min) on a desk
+  at 100% CPU from other projects' e2e and slow tests. Rerun alone (`--workers 1`): every functional check passes after three
+  spec fixes (the Mark's fists read before the screenshots, the fight's warnings kept when seen, the maps' starts wait 30 s
+  for the play chunk); the 20 ms frame checks stay red under that load: the maps' starts 23–26 ms on phone, small and
+  webgl2, the crowd of 60 20.4–30 ms (passed once at rest of the other load); 13.3–17 ms on the projects that passed, 128–133
+  draws. Screenshots looked at (a sample: title small, HUD sideways, the crowd on the phone, the wind-up desktop, the
+  impact small, the Ravine desktop): the crowd shot shows the colossus's hind leg over the phone's foreground and no
+  Hollow in frame (M2.C2); on a loaded desk the `skills-windup` shot can already show the impact. No real phone here.

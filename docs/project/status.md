@@ -27,7 +27,7 @@ run replays in Node to the same hash), lane C through C4 (canvas, input, session
 
 ## Waits on the director
 
-Nothing blocks a card. Open on the gates: M0.G1 walk beside it on a phone, M1.G1 is fighting beside the giant fun. Later: a static host and a
+Nothing blocks a card. Open on the gates: M0.G1 a phone walk (the rest green), M1.G1 is fighting beside the giant fun. Later: a static host and a
 domain (M5.G1).
 
 ## Top risks
