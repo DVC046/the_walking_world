@@ -26,7 +26,7 @@ import {
   WAYFARERS_BY_ID,
   WEAPONS_BY_ID,
 } from '@ww/game-data';
-import type { Encounter } from '@ww/shared/schemas';
+import type { Encounter, MapDef } from '@ww/shared/schemas';
 import { assembleMap, causeway, type WalkMap } from '@ww/worldgen';
 
 /** The sample `?play` takes when it names none. */
@@ -51,6 +51,8 @@ export const GAME_CONTENT: Content = {
 export interface Sample {
   readonly name: string;
   readonly options: WorldOptions & { readonly map: WalkMap };
+  /** The map's look from its data (card M3.C4): its sky and the landmark on its `L` anchors; null without one. */
+  readonly look: Pick<MapDef, 'sky' | 'landmark'> | null;
 }
 
 /**
@@ -75,12 +77,15 @@ export function playSample(search: string): Sample | { problems: string[] } {
         ? assembleMap({ map: def, modules: MODULES, ...bodies })
         : { map: null, problems: [`no sample or map '${name}'`] };
   if (!built.map || built.problems.length) return { problems: built.problems };
-  // The map's script: the map's own, the sample causeway its region's first map's; `&crowd=<n>` a crowd instead.
-  const script = def?.encounter ?? MAPS.find((m) => m.region === region)?.encounter;
+  // The map's script and look: the map's own, the sample causeway its region's first map's; `&crowd=<n>` a
+  // crowd instead.
+  const shown = def ?? MAPS.find((m) => m.region === region);
+  const script = shown?.encounter;
   const crowd = crowdOf(params.get('crowd'));
   const encounter = crowd?.id ?? script;
   return {
     name,
+    look: shown ? { sky: shown.sky, landmark: shown.landmark } : null,
     options: {
       map: encounter ? { ...built.map, encounter } : built.map,
       content: crowd

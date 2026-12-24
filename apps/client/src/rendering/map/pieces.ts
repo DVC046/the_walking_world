@@ -130,3 +130,18 @@ export function cellRect(
   };
   return r.x0 > r.x1 || r.z0 > r.z1 ? null : r;
 }
+
+/** A landmark where it stands, turned `yaw` about the vertical. */
+export interface LandmarkPlacement {
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+}
+
+/**
+ * Where the map's landmark stands (card M3.C4): on every landmark anchor (`WalkMap.landmarks`, cell centres), its
+ * length along the route (the model turned a quarter, as `assets/module.test.ts` lays it in `maps.png`).
+ */
+export function layLandmarks(anchors: readonly { x: number; z: number }[]): LandmarkPlacement[] {
+  return anchors.map((a) => ({ x: a.x, z: a.z, yaw: QUARTER }));
+}

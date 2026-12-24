@@ -176,3 +176,40 @@ test('the colossus walks: a sequence of its stride beside the Wayfarer', async (
   }
   expect(now.colossus.distance).toBeGreaterThan(start.colossus.distance + 3);
 });
+
+/** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
+const SLOW_MS = 20;
+
+/**
+ * The three maps' starts under their skies, the landmark on its anchor beside the start (card M3.C4). The Black
+ * Gate cannot be played until its modules are made: the ravine stands in under its sky (`&sky=`, development).
+ * The ravine's script sends Screamers, whose model is not made yet (M3.B1): one Hollowling instead (`&crowd=1`).
+ */
+const STARTS = [
+  { name: 'broken_causeway', query: 'play=broken_causeway', sky: 'amber' },
+  { name: 'hollow_ravine', query: 'play=hollow_ravine&crowd=1', sky: 'dusk' },
+  { name: 'the_black_gate', query: 'play=hollow_ravine&crowd=1&sky=gate', sky: 'gate' },
+] as const;
+
+test("the maps' starts: each under its sky, the landmark in view, within the frame budget", async ({
+  page,
+  game,
+  shot,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  for (const s of STARTS) {
+    await game.open({ query: `${s.query}&seed=e2e-sky` });
+    await expect(page.locator('.ww-play')).toHaveAttribute('data-sky', s.sky);
+    // Past the first frames (shaders, the models arriving, the governor settling).
+    await steps(page, 180);
+    const perf = await game.perf(120);
+    expect(perf.drawCalls).toBeLessThanOrEqual(perf.budget);
+    expect(perf.frameMs).toBeLessThan(SLOW_MS);
+    await shot(`play-sky-${s.name}`);
+    testInfo.annotations.push({
+      type: 'frame',
+      description: `${testInfo.project.name} ${s.name}: ${perf.frameMs.toFixed(1)} ms mean, ${perf.drawCalls} draws, ${Math.round(perf.triangles / 1000)}k triangles, ratio ${perf.pixelRatio}`,
+    });
+    console.log(`[frame] ${testInfo.annotations.at(-1)?.description}`);
+  }
+});

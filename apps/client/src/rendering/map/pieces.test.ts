@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // The kit's own statement of it (Vite reads the file as text).
 import kit from '../../../../../assets/lib/ground.ts?raw';
 import { playSample } from '../../game/sample';
-import { cellRect, layGround, SURFACE } from './pieces';
+import { cellRect, layGround, layLandmarks, SURFACE } from './pieces';
 
 function causeway() {
   const s = playSample('?play');
@@ -58,5 +58,15 @@ describe('the ground by the legend', () => {
       ),
     ).toEqual({ x0: 0, z0: 2, x1: 5, z1: 19 });
     expect(cellRect([{ x: 40, z: 3 }], 1, size)).toBeNull();
+  });
+});
+
+describe('the landmark', () => {
+  it('stands on every landmark anchor of the map, its length along the route', () => {
+    const map = causeway();
+    expect(map.landmarks.length).toBeGreaterThan(0);
+    const placed = layLandmarks(map.landmarks);
+    expect(placed.map(({ x, z }) => ({ x, z }))).toEqual(map.landmarks.map(({ x, z }) => ({ x, z })));
+    for (const p of placed) expect(p.yaw).toBeCloseTo(Math.PI / 2);
   });
 });

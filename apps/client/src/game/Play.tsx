@@ -16,6 +16,8 @@ import { YAW } from '../rendering/camera/framing';
 import { CombatEffects } from '../rendering/effects/CombatEffects';
 import { type EdgeHold, HurtEdge } from '../rendering/effects/HurtEdge';
 import { Ground } from '../rendering/map/Ground';
+import { Landmarks } from '../rendering/map/Landmarks';
+import { SKIES, type Sky } from '../rendering/materials/sky';
 import { Hud } from '../ui/hud/Hud';
 import { Button } from '../ui/kit/kit';
 import { SessionClock, WayfarerActor } from './actors';
@@ -34,6 +36,15 @@ import './play.css';
 const DevPanel = import.meta.env.DEV ? lazy(() => import('../dev/DevPanel')) : null;
 const DevShapes = import.meta.env.DEV ? lazy(() => import('../dev/DevShapes')) : null;
 
+/**
+ * The sky the map's data names (card M3.C4); in development `&sky=<sky>` shows another (the Black Gate's, until its
+ * modules are made and it can be played).
+ */
+function skyOf(search: string, own: Sky | undefined): Sky | undefined {
+  const asked = import.meta.env.DEV ? new URLSearchParams(search).get('sky') : null;
+  return asked && Object.hasOwn(SKIES, asked) ? (asked as Sky) : own;
+}
+
 export default function Play() {
   const t = useT();
   const go = useFlow((s) => s.go);
@@ -41,6 +52,8 @@ export default function Play() {
   const hold = useRef<CameraHold>({ camera: null, element: null });
   const edge = useRef<EdgeHold>({ el: null });
   const sample = useMemo(() => playSample(location.search), []);
+  const look = 'problems' in sample ? null : sample.look;
+  const sky = useMemo(() => skyOf(location.search, look?.sky), [look]);
   const input = useMemo(
     () => new InputState(matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'),
     [],
@@ -116,13 +129,16 @@ export default function Play() {
   }, [session]);
 
   return (
-    <section className="ww-play" data-sample={'problems' in sample ? '' : sample.name}>
+    <section className="ww-play" data-sample={'problems' in sample ? '' : sample.name} data-sky={sky ?? ''}>
       <div ref={surface} className="ww-play-surface" data-testid="play-surface">
         {session ? (
-          <GameCanvas follow={follow}>
+          <GameCanvas follow={follow} sky={sky}>
             <CameraBridge hold={hold.current} />
             <SessionClock session={session} />
             <Ground map={session.world.map} />
+            {look && !('problems' in sample) ? (
+              <Landmarks id={look.landmark} anchors={sample.options.map.landmarks} />
+            ) : null}
             <WayfarerActor session={session} />
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
