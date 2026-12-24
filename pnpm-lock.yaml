@@ -208,6 +208,9 @@ importers:
       '@ww/game-data':
         specifier: workspace:*
         version: link:../../packages/game-data
+      '@ww/host':
+        specifier: workspace:*
+        version: link:../../packages/host
       '@ww/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

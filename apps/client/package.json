@@ -13,6 +13,7 @@
   "dependencies": {
     "@ww/game-core": "workspace:*",
     "@ww/game-data": "workspace:*",
+    "@ww/host": "workspace:*",
     "@ww/i18n": "workspace:*",
     "@fontsource/cinzel": "^5.2.0",
     "@fontsource/nunito-sans": "^5.2.0",

@@ -20,6 +20,9 @@
       "path": "../../packages/game-data"
     },
     {
+      "path": "../../packages/host"
+    },
+    {
       "path": "../../packages/game-core"
     },
     {
