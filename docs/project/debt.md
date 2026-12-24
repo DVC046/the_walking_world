@@ -10,9 +10,6 @@ ship with it).
 - [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
   table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
   count `world.recall.count` in its measure.
-- [M2.A5] A site's guard takes a slot of the Hollow table beside the encounter's cap, but the director sends at most
-  `cap − alive`, so a living guard keeps one of the encounter's Hollow out (`encounter/director.ts`). Count only the
-  script's own bodies there if it matters.
 - [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
   06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
   runtime 14 m from the Wayfarer.

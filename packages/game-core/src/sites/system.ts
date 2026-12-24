@@ -114,8 +114,12 @@ export function runSites(world: World): void {
   const state = world.sites;
   if (state.list.length === 0) return;
   const approach2 = GUARD_APPROACH * GUARD_APPROACH;
-  for (const s of state.list)
+  const t = world.hollow.table;
+  for (const s of state.list) {
+    // A fallen guard frees its slot in the Hollow's step, before the director can take it again this step.
+    if (s.guardSlot >= 0 && t.used[s.guardSlot] !== 1) s.guardSlot = -1;
     if (s.guardKind >= 0 && !s.guardSpawned && distance2(world, s) <= approach2) spawnGuard(world, s);
+  }
 
   const w = world.wayfarer;
   const k = w.health > 0 ? siteInReach(world) : -1;

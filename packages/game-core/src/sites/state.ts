@@ -33,7 +33,7 @@ export interface SiteState {
   progress: number;
   /** Found on this map: nothing more to take. */
   found: boolean;
-  /** Its guard's kind in the Hollow table (−1: none); its slot once spawned (−1: not yet, or never). */
+  /** Its guard's kind in the Hollow table (−1: none); its slot while it lives (−1: not yet, never, or fallen). */
   readonly guardKind: number;
   guardSlot: number;
   guardSpawned: boolean;

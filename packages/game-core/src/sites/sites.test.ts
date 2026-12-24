@@ -1,15 +1,17 @@
 // The sites (card M2.A2, docs/systems/exploration.md#sites): interaction only within the radius, the channel held,
 // kept when let go and restarted by a hit, the rewards, once per journey or once per profile, guards spawned on approach
-// that warn before they strike, and equal hashes.
+// that warn before they strike and live beside the encounter's cap, and equal hashes.
 import type { Discovery, Enemy, Memory, Resource } from '@ww/shared/schemas';
 import type { MapSite } from '@ww/worldgen';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { hurtWayfarer } from '../damage';
+import { sendGroup } from '../encounter/director';
 import { TEST_CONTENT, TEST_MAP, testOptions } from '../fixtures';
 import { hashWorld } from '../hash';
+import { HOLLOW_CONTENT, TEST_HOLLOWLING, TEST_QUIET } from '../hollow/fixtures';
 import { Button, type InputFrame, NEUTRAL_FRAME } from '../input';
 import { runSteps, step } from '../step';
-import { type Content, createWorld, type SimMap, type World, type WorldStart } from '../world';
+import { type Content, createWorld, type SimMap, stream, type World, type WorldStart } from '../world';
 import type { SimSite } from './state';
 import { GUARD_APPROACH, INTERACT_RADIUS } from './system';
 
@@ -236,6 +238,35 @@ describe('sites', () => {
       }
     }
     expect(hurts).toBeGreaterThan(0);
+  });
+
+  it("keep their living guard out of the encounter's cap, and free its count when it falls", () => {
+    const cap = 3;
+    const world = createWorld({
+      ...testOptions('cap'),
+      map: { ...GUARDED_MAP, encounter: TEST_QUIET.id },
+      content: {
+        ...CONTENT,
+        enemies: { ...HOLLOW_CONTENT.enemies, ...CONTENT.enemies },
+        encounters: { [TEST_QUIET.id]: { ...TEST_QUIET, cap } },
+      },
+    });
+    const t = world.hollow.table;
+    expect(t.capacity).toBe(cap + 1);
+    standAt(world, 8, 24);
+    step(world, NEUTRAL_FRAME);
+    const guard = world.sites.list[0]?.guardSlot ?? -1;
+    expect(guard).toBeGreaterThanOrEqual(0);
+    // Back by the colossus, so the group finds room on the ring round it, away from the Wayfarer.
+    standAt(world, world.colossus.x, world.colossus.z - 4);
+    const kind = t.defs.findIndex((d) => d.id === TEST_HOLLOWLING.id);
+    expect(sendGroup(world, kind, 10, 'any', stream(world, 'test:cap'))).toBe(cap);
+    expect(t.alive).toBe(cap + 1);
+    // The guard falls: its slot is the encounter's again, and the cap still holds.
+    t.health[guard] = 0;
+    step(world, NEUTRAL_FRAME);
+    expect(world.sites.list[0]?.guardSlot).toBe(-1);
+    expect(sendGroup(world, kind, 10, 'any', stream(world, 'test:cap'))).toBe(0);
   });
 
   it('leave out a site the content lacks, and refuse a guard it lacks', () => {

@@ -151,7 +151,10 @@ export function chooseSpot(world: World, edge: Edge, r: number, rng: Stream): Ve
 export function sendGroup(world: World, kind: number, count: number, edge: Edge, rng: Stream): number {
   const t = world.hollow.table;
   const cap = Math.min(world.encounter.def?.cap ?? 0, t.capacity);
-  const n = Math.min(count, cap - t.alive);
+  // Sites' guards live beside the cap, in slots of their own: only the encounter's bodies count against it.
+  let guards = 0;
+  for (const s of world.sites.list) if (s.guardSlot >= 0) guards++;
+  const n = Math.min(count, cap - (t.alive - guards));
   const def = t.defs[kind];
   if (n <= 0 || def === undefined) return 0;
   const spot = chooseSpot(world, edge, def.radius, rng);
