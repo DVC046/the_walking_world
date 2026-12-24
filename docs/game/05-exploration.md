@@ -52,8 +52,8 @@ The player never becomes permanently separated from the colossus.
 ## Sites
 
 Each map holds several optional **sites** (`discoveries/*.json`), placed in side modules at a depth of one to three
-modules from the route (06-maps.md). Interacting is holding still in the site's circle for its `channel` (1.5–2.5 s);
-a hit interrupts it when it is interruptible, and the progress waits.
+modules from the route (06-maps.md). Interacting is holding the button in the site's circle (2.5 m) for its `channel` (1.5–2.5 s);
+letting go keeps the progress, and a hit restarts it when it is interruptible.
 
 | Kind | MVP site | Reward |
 | ---- | -------- | ------ |

@@ -9,19 +9,19 @@ docs/architecture/technical-design.md#the-simulation; this page is what the code
 
 - **map** — a `SimMap`: `id`, `width` and `height` in cells (a cell is 1 m; x east, z north), the Wayfarer's
   `start`, the colossus's `route` (a polyline of ≥ 2 points). Worldgen's map (M0.A2) fits it; tests use the
-  hand-written `TEST_MAP` in `fixtures.ts`. Cards add the fields their systems read: `spawns` and `encounter` (hollow.md).
+  hand-written `TEST_MAP` in `fixtures.ts`. Cards add the fields their systems read: `spawns` and `encounter` (hollow.md), `sites` (exploration.md).
 - **content** — `Content`: the by-id records of every kind the rules read (wayfarers, weapons, skills, colossi,
   supports, structures, upgrades, boons, enemies, resources, discoveries, memories, encounters). The generated
   registry's `*_BY_ID` maps fit it as they are; `game-core` never imports `@ww/game-data`.
 - **start** — `WorldStart`: the ids of the Wayfarer and the colossus, the boons and upgrades carried, the colossus's
-  vitality carried from the last map (full when left out, never above its maximum).
+  vitality carried from the last map (full when left out, never above its maximum), the discoveries found before (`discovered`).
 
 It throws on content that is not there and on a map that cannot be walked (no size, a route of one point, a start or a
 route outside the map): those are programming errors, not player states.
 
 State now: `step` (steps done), `input`, `wayfarer` (position, velocity, facing, health, mercy, knockback), `colossus` (position,
 heading, distance along its path, speed, arrived, feet, vitality, core energy, zones; colossus.md), `colossusPath`, `weapon`,
-`attacks` (combat.md), `hollow` and `encounter` (hollow.md), the boons and upgrades held, `ended` (the map has ended), `events`, the named streams.
+`attacks` (combat.md), `hollow` and `encounter` (hollow.md), `sites` (exploration.md), the boons and upgrades held, `ended` (the map has ended), `events`, the named streams.
 Angles are radians from north (+z) towards east (+x), from `datan2(dx, dz)`.
 
 **Randomness:** `stream(world, name)` gives a named `Stream`, seeded from `<seed>/<name>`: adding a stream never shifts
@@ -32,7 +32,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
 objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon, then the skills:
-skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run; each empty slot names the card that fills it. A card adds
+skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests).
 
@@ -95,14 +95,14 @@ The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
 
 `hashWorld(world)` (`hash.ts`) is a 64-bit fingerprint (16 hex characters) of everything a run can change: the rules'
 version, the seed, the map's id, the step, the input state, the Wayfarer, the colossus and its supports, the weapon, the
-skills, the Hollow's table, the encounter, the attacks, boons, upgrades and the streams
+skills, the Hollow's table, the encounter, the attacks, the sites, boons, upgrades and the streams
 (sorted by name). Floats are hashed by their exact bits (little-endian; −0 as 0; every NaN alike), so any drift shows;
 content and map are fixed for a run and are not hashed here. A card that adds state adds it to `hashWorld` in a stable
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 8
-(2 M0.A3, 3 M0.A4, 4 M1.A1, 5 M1.A4, 6 M1.A5, 7 M1.A6, 8 M2.A1: each when new rules or state joined). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 9
+(9 since M2.A2). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log

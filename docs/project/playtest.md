@@ -53,3 +53,6 @@ Open from the M0 log (archive/playtest-m0.md):
   (2 % fallen, was 6 %), the random player, 97 % beyond the Wake, no longer loses the colossus (0 % fallen, was 100 %;
   least vitality 25 %, worst 5 %) but never completes (no recall yet, M2.A4). The follower's golden run now completes its
   map. `test:slow` for the causeway, the balance and the cost green (a step 81 µs median on the dev desktop).
+- 2026-12-24 M2.A2: game-core's tests green (172, the sites' 11 among them); the golden runs re-pinned at rules 9 with
+  the same steps and ends (the sample causeway's placeholder sites are left out, so only the hash moved). Not played:
+  the client draws no site yet (M2.C3).

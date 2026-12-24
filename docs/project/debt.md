@@ -4,6 +4,12 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
+- [M4.A5] The sites (M2.A2) take the profile's found discoveries as `start.discovered` and leave `world.sites.found` and
+  `memories`, but nothing passes them yet: the client's session starts every run with none known (a once-per-profile
+  site gives its lens every time) and the map's summary does not carry what was found. Wire both with the Archive rule.
+- [M2.A5] A site's guard takes a slot of the Hollow table beside the encounter's cap, but the director sends at most
+  `cap − alive`, so a living guard keeps one of the encounter's Hollow out (`encounter/director.ts`). Count only the
+  script's own bodies there if it matters.
 - [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
   06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
   runtime 14 m from the Wayfarer.
