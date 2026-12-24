@@ -62,3 +62,6 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-24 M2.A4: game-core's tests green (the recall's 11 among them); the golden runs re-pinned at rules 11 with the
   same steps and ends (the recall is hashed; no scripted player holds R). Not played: the client has no recall button
   yet (M2.C1).
+- 2026-12-24 M2.A5: game-core's tests and slow tests green (the stalker's 7 among them); the golden runs re-pinned at
+  rules 12 with the same steps and ends (each body's post and rousing are hashed). Not played: the client draws no growl
+  and no leap yet (M2.C3).
