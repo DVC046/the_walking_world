@@ -24,7 +24,7 @@ import { createInputState, type InputState } from './input';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -48,7 +48,7 @@ export interface Content {
 /**
  * What the simulation needs of a map, in world units (a cell is 1 m; x east, z north). Worldgen's `WalkMap`
  * fits it as it is (walkmap.test.ts); tests may still write one by hand. Cards add the fields their systems read
- * (the cells, the spawn spots, the sites: all on the `WalkMap` already).
+ * (the spawn spots, the sites: all on the `WalkMap` already).
  */
 export interface SimMap {
   readonly id: string;
@@ -59,6 +59,8 @@ export interface SimMap {
   readonly start: Vec2;
   /** The colossus's way, a polyline from the start of the map to its end (at least two points). */
   readonly route: readonly Vec2[];
+  /** A worldgen `FLOOR` per cell, row by row from the south (`floor(z) * width + floor(x)`); cliff and ruin block. */
+  readonly cells: Uint8Array;
 }
 
 /** The state a map starts from: who walks it and what the journey carried in (docs/game/10-journey.md). */
@@ -152,6 +154,8 @@ function need<T>(table: ById<T>, id: string, kind: string): T {
 
 function checkMap(map: SimMap): void {
   if (!(map.width > 0 && map.height > 0)) throw new RangeError(`createWorld: map ${map.id} has no size`);
+  if (map.cells.length !== map.width * map.height)
+    throw new RangeError(`createWorld: map ${map.id} has ${map.cells.length} cells, not width × height`);
   if (map.route.length < 2)
     throw new RangeError(`createWorld: map ${map.id} has a route of fewer than two points`);
   const inside = (p: Vec2) => p.x >= 0 && p.x <= map.width && p.z >= 0 && p.z <= map.height;

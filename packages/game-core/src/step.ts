@@ -3,6 +3,8 @@
 // (docs/architecture/technical-design.md#the-simulation); an empty slot keeps the order visible until then.
 import { clearEvents } from './events';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
+import { moveBodies } from './move/system';
+import { steerWayfarer } from './wayfarer/steer';
 import type { World } from './world';
 
 /** A system reads the world and this step's sanitized frame, and changes the world. */
@@ -18,10 +20,10 @@ const empty: SystemFn = () => {};
 /** The order of the step. Never reorder silently: it changes every run (raise RULES_VERSION). */
 export const SYSTEMS: readonly System[] = [
   { name: 'input', run: (world, frame) => applyFrame(world.input, frame) },
-  { name: 'wayfarer', run: empty }, // movement and skills (M0.A3, M1)
+  { name: 'wayfarer', run: steerWayfarer }, // its intent: velocity, facing (M0.A3); skills (M1)
   { name: 'colossus', run: empty }, // route, gait, footfalls, supports, structures (M0.A4, M1)
   { name: 'hollow', run: empty }, // behaviours (M1)
-  { name: 'movement', run: empty }, // movement and collision (M0.A3)
+  { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'attacks', run: empty }, // attacks and warnings (M1)
   { name: 'damage', run: empty }, // damage, knockback, zones (M1)
   { name: 'pickups', run: empty }, // pickups, interaction, relics (M1, M2)
