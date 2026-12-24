@@ -217,7 +217,10 @@ describe('sites', () => {
 
   it('have guards that warn before they strike', () => {
     const world = sitesWorld(GUARDED_MAP);
+    // It spawns on approach; then the Wayfarer stands within its radius of its post (12, 46): roused, it comes.
     standAt(world, 8, 24);
+    step(world, NEUTRAL_FRAME);
+    standAt(world, 9, 38);
     const warned = new Map<number, number>();
     let hurts = 0;
     for (let s = 0; s < 900; s++) {

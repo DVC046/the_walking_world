@@ -13,6 +13,8 @@ export interface HollowState {
   /** Toward the Wayfarer and toward the colossus; made on first use. */
   toWayfarer: FlowField | null;
   toColossus: FlowField | null;
+  /** Toward each slot's post, for a body withdrawing to it; made on first use. */
+  readonly toPost: Map<number, FlowField>;
 }
 
 /** The Hollow of a map: `capacity` slots (the encounter's cap) for these kinds. */
@@ -22,6 +24,7 @@ export function createHollowState(grid: Grid, defs: readonly Enemy[], capacity: 
     hash: createSpatialHash(grid.width, grid.height, capacity),
     toWayfarer: null,
     toColossus: null,
+    toPost: new Map(),
   };
 }
 

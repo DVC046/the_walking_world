@@ -7,8 +7,10 @@ import { KNOCKBACK_STEPS } from '../damage';
 import type { Hasher } from '../hash';
 import type { SkillTargets } from '../wayfarer/skills/targets';
 
-/** What a body goes for this step (`hollow/behave.ts`). */
-export const AIM = { none: 0, wayfarer: 1, colossus: 2 } as const;
+/** What a body goes for this step (`hollow/behave.ts`): nothing (a guard's growl), the Wayfarer, the colossus, its post. */
+export const AIM = { none: 0, wayfarer: 1, colossus: 2, post: 3 } as const;
+/** How its attack under way moves it: a bite lunges, a charge runs its line, a leap flies to where it lands. */
+export const MOTION = { bite: 0, charge: 1, leap: 2 } as const;
 /** `sees` before a body has looked. */
 export const LOOK_AGAIN = 2;
 
@@ -49,10 +51,15 @@ export interface HollowTable extends SkillTargets {
   readonly attack: Int32Array;
   /** The last step of a stun (−1: none): it stands and starts nothing (Groundbreaker). */
   readonly stunUntil: Int32Array;
-  /** 1 while its attack under way is a charge (it runs the line), 0 for a bite (it lunges). */
-  readonly charging: Uint8Array;
-  /** The first step it may charge again (a charge rests apart from the bites). */
-  readonly nextCharge: Int32Array;
+  /** How its attack under way moves it (`MOTION`). */
+  readonly motion: Uint8Array;
+  /** The first step it may charge or leap again (they rest apart from the bites). */
+  readonly nextSpecial: Int32Array;
+  /** Its post: where it spawned (a site's guard: at the site's post). A guard keeps it; `outsideWakeOnly` withdraws to it. */
+  readonly postX: Float64Array;
+  readonly postZ: Float64Array;
+  /** The step a guard was roused (it growls, then hunts); −1 while it keeps its post or withdraws to it. */
+  readonly rousedAt: Int32Array;
   /** A shove under way: its velocity in m/s and the steps it still runs. */
   readonly kx: Float64Array;
   readonly kz: Float64Array;
@@ -85,8 +92,11 @@ export function createHollowTable(defs: readonly Enemy[], capacity: number): Hol
     sees: new Uint8Array(capacity),
     attack: new Int32Array(capacity).fill(-1),
     stunUntil: new Int32Array(capacity).fill(-1),
-    charging: new Uint8Array(capacity),
-    nextCharge: new Int32Array(capacity),
+    motion: new Uint8Array(capacity),
+    nextSpecial: new Int32Array(capacity),
+    postX: f64(),
+    postZ: f64(),
+    rousedAt: new Int32Array(capacity).fill(-1),
     kx: f64(),
     kz: f64(),
     knockSteps: new Uint8Array(capacity),
@@ -136,8 +146,11 @@ export function addHollow(table: HollowTable, kind: number, x: number, z: number
   table.sees[i] = LOOK_AGAIN;
   table.attack[i] = -1;
   table.stunUntil[i] = -1;
-  table.charging[i] = 0;
-  table.nextCharge[i] = 0;
+  table.motion[i] = 0;
+  table.nextSpecial[i] = 0;
+  table.postX[i] = x;
+  table.postZ[i] = z;
+  table.rousedAt[i] = -1;
   table.kx[i] = 0;
   table.kz[i] = 0;
   table.knockSteps[i] = 0;
@@ -181,8 +194,11 @@ export function hashHollow(h: Hasher, table: HollowTable): void {
       .u32(table.sees[i] ?? 0)
       .int(table.attack[i] ?? 0)
       .int(table.stunUntil[i] ?? 0)
-      .u32(table.charging[i] ?? 0)
-      .int(table.nextCharge[i] ?? 0);
+      .u32(table.motion[i] ?? 0)
+      .int(table.nextSpecial[i] ?? 0);
+    h.f64(table.postX[i] ?? 0)
+      .f64(table.postZ[i] ?? 0)
+      .int(table.rousedAt[i] ?? 0);
     h.f64(table.kx[i] ?? 0)
       .f64(table.kz[i] ?? 0)
       .u32(table.knockSteps[i] ?? 0);

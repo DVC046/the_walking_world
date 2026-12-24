@@ -17,10 +17,6 @@
   },
   "behaviours": [
     {
-      "kind": "flank",
-      "angle": 60
-    },
-    {
       "kind": "chase"
     }
   ],

@@ -12,6 +12,7 @@ export const EVENT_TYPES = [
   'skill_used',
   'hollow_spawned',
   'hollow_died',
+  'hollow_roused',
   'wayfarer_hurt',
   'wayfarer_fell',
   'wayfarer_lifted',

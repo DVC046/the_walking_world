@@ -2,7 +2,7 @@
 // each body by its velocity and any shove under way, slowed on drift, sliding along walls, round the colossus's
 // standing feet and round the Wayfarer (a foot that landed on one, or the Wayfarer walking into one, pushes it out
 // first). Then kin that still overlap are parted, half each, against the walls: bodies never end a step inside
-// each other by more than the parting leaves.
+// each other by more than the parting leaves. Last, an `outsideWakeOnly` body the Wake reached is put back on its edge.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { FLOOR } from '@ww/worldgen';
 import type { Circle } from '../move/collide';
@@ -65,6 +65,30 @@ export function moveHollow(world: World, feet: readonly Circle[]): void {
     }
   }
   partKin(world);
+  keepOutOfWake(world);
+}
+
+/** Bodies that never enter the Wake and stand in it (the colossus walked on, a shove, kin) go out to its edge, along the walls. */
+function keepOutOfWake(world: World): void {
+  const t = world.hollow.table;
+  const c = world.colossus;
+  const radius = world.colossusDef.wake.radius;
+  for (let i = 0; i < t.count; i++) {
+    if (t.used[i] !== 1 || !t.defs[t.kind[i] ?? 0]?.targets.outsideWakeOnly) continue;
+    const dx = (t.x[i] ?? 0) - c.x;
+    const dz = (t.z[i] ?? 0) - c.z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= radius * radius) continue;
+    const d = Math.sqrt(d2);
+    const out = radius - d + 1e-9;
+    body.x = t.x[i] ?? 0;
+    body.z = t.z[i] ?? 0;
+    body.vx = (d > 1e-9 ? dx / d : 1) * out * STEPS_PER_SECOND;
+    body.vz = (d > 1e-9 ? dz / d : 0) * out * STEPS_PER_SECOND;
+    moveBody(world.map, body, t.radius[i] ?? 0);
+    t.x[i] = body.x;
+    t.z[i] = body.z;
+  }
 }
 
 let pushX = new Float64Array(0);

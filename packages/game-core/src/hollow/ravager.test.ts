@@ -21,7 +21,7 @@ const TEST_RAVAGER: Enemy = {
   radius: 0.7,
   mass: 0.5,
   targets: { prefer: 'colossus', aggro: 6, zone: 'legs', outsideWakeOnly: false },
-  behaviours: [{ kind: 'flank', angle: 60 }, { kind: 'chase' }],
+  behaviours: [{ kind: 'chase' }],
   attacks: [
     { kind: 'bite', damage: 12, colossusDamage: 12, warn: 36, reach: 1.1, lunge: 1, cooldown: 90 },
     {
@@ -89,7 +89,7 @@ describe('the Ravager', () => {
     const warned = world.events.find((e) => e.type === 'warned' && e.ref === TEST_RAVAGER.id);
     expect(warned?.shape).toMatchObject({ kind: 'line', length: CHARGE.length, width: CHARGE.width });
     expect(warned?.amount).toBeGreaterThanOrEqual(CHARGE.warn);
-    expect(t.charging[i]).toBe(1);
+    expect(t.motion[i]).toBe(1);
     // Toward the foot, west.
     expect(warned?.shape?.kind === 'line' && warned.shape.dx).toBeLessThan(-0.9);
 
@@ -155,7 +155,7 @@ describe('the Ravager', () => {
     step(world, still());
     const t = world.hollow.table;
     expect(t.aim[i]).toBe(AIM.wayfarer);
-    expect(t.charging[i]).toBe(1);
+    expect(t.motion[i]).toBe(1);
     let hurt = 0;
     for (let s = 0; s < 90; s++) {
       step(world, still());
