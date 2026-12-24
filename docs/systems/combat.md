@@ -2,7 +2,7 @@
 
 `packages/game-core`: `damage.ts` and `attack/`. The rules are in docs/game/07-fairness.md (the floors) and
 docs/game/08-enemies.md#attacks; the design in docs/architecture/technical-design.md#the-simulation. This page is what
-the code does now (M1.A1). The blade, the skills (M1.A2, A3), the Hollow (M1.A4) and the colossus's blows (M1.A5) build
+the code does now (M1.A1, A2). The skills (M1.A3), the Hollow (M1.A4) and the colossus's blows (M1.A5) build
 on it.
 
 ## The damage path
@@ -81,6 +81,26 @@ State: `world.attacks` (in the order they started) and `world.nextAttackId`; bot
 The attacker's own movement (a lunge, a charge's run, a leap's flight) is the Hollow's (M1.A4): the shape does not move.
 Rings with a hole and cones come from code for now (the Ashen Maw, M3).
 
+## The weapon
+
+`wayfarer/weapon.ts` (M1.A2): the Wayfarer's weapon swings by itself, its numbers from the data's `arc` attack (a
+`shot` does nothing until its primitive, after the MVP). It sees the Hollow as a `WeaponTargets` view (columns `x`, `z`,
+`radius`, `health`, `armour?`, index for index), so it knows nothing of how they are kept.
+
+- **Range** runs from the Wayfarer's edge to the body's edge (`inRange`). **`chooseTarget`**: the current target while it
+  stands in range, else the nearest (ties by index); −1 for none.
+- **`runWeapon(world, frame, state, targets)`**, each step: the rest (`cooldown`) counts down; the target is chosen;
+  while the stick is idle (no move, no aim) the Wayfarer turns to it; when ready, the arc swings toward it: a cone from
+  the Wayfarer's centre, its radius plus the range, `arc` degrees wide (`swingShape`). It hits up to `maxTargets`
+  bodies any part of which it reaches, the target first, then the nearest (`swingHits`), each through `hitTarget`
+  (armour, `hit` with the body's index and the weapon's id). A swing is critical with `critChance` (one draw from the
+  world's `crit` stream) and deals `damage × critMul`. `swung` at the Wayfarer: `shape` the arc, `subject` the bodies
+  hit, `amount` the blow before armour (above the data's damage: critical), `ref` the weapon. The rest restarts at
+  `every`; with no target it swings at once when one comes. Moving does not stop it; a Wayfarer that is down does
+  nothing. A target that fell is let go (the Hollow's system removes it).
+- **State:** `WeaponState` (`def`, `cooldown`, `target`, `swings`) from `createWeaponState(world)`; `hashWeapon(h, state)`.
+  It joins the world, the hash and the step with the Hollow's table (M1.A4).
+
 ## Tests
 
 `shape.test.ts`: each shape's edges, padding, wide cones, the big-area floor. `damage.test.ts`: armour and multipliers,
@@ -89,4 +109,7 @@ without hurting, zones breaking once, `hit` on a Hollow. `system.test.ts`: the p
 miss after stepping out, a cancelled warning, hits on the colossus's feet and zones, every kind's shape from the data;
 **the warning rule**: 3 × 4,000 steps of random input under random attacks (every kind, cones, rings, warnings from 0 to
 90 steps) find no hit without a warning of its floor before it, none outside the shape the `warned` event showed, none
-over 35 or inside the mercy, with dozens of hits and misses each; equal runs give equal hashes.
+over 35 or inside the mercy, with dozens of hits and misses each; equal runs give equal hashes. `weapon.test.ts`: range
+and arc edges (a body's edge in the arc is enough), the max count and its order, armour, the rest between swings, the
+sticky target, the facing, nothing while down, the critical rate over 10,000 swings within 1 %, equal hashes for a run
+against a circling ring of bodies.

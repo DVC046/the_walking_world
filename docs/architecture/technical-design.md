@@ -67,8 +67,8 @@ hashWorld(world);                                                    // equal ru
 - **The colossus** follows the map's route polyline at its speed, scaled by broken legs and waiting; its feet are
   placed by the gait (four feet, a lateral sequence, `stepLength`), each landing a footfall. Supports are triggered
   state machines with energy, cooldowns and wind-ups (docs/game/04-colossus.md).
-- **Events out:** `hit`, `warned`, `struck`, `hollow_died`, `wayfarer_hurt`, `wayfarer_fell`, `wayfarer_lifted`,
-  `zone_hit`, `zone_broken`, `footfall`, `support_charged`, `support_fired`, `mark_placed`, `staggered`, `pickup`,
+- **Events out:** `hit`, `warned`, `struck`, `swung`, `hollow_died`, `wayfarer_hurt`, `wayfarer_fell`,
+  `wayfarer_lifted`, `zone_hit`, `zone_broken`, `footfall`, `support_charged`, `support_fired`, `mark_placed`, `staggered`, `pickup`,
   `resonator_full`, `boon_chosen`, `site_found`, `relic_delivered`, `wake_left`, `wake_entered`, `recalled`, `phase`,
   `objective`, `map_ended`, `journey_ended`, each with its step and place. Rendering, sound, the HUD and the results read
   events and state; they never write.
