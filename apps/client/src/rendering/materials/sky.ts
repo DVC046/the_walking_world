@@ -1,0 +1,93 @@
+// The light and air of a map as data (docs/game/11-art-direction.md#camera-and-light): one warm low sun,
+// cool light from the sky in the shade, a haze the fog fades into at the map's edge, ash motes drifting
+// down with a few embers among them. No three here; `Atmosphere.tsx` draws it.
+import { Rng, TAU } from '@ww/shared';
+import { SCENE } from '../palette';
+
+export type Sky = 'dusk' | 'gate';
+
+export interface SkyLook {
+  /** The background and the fog's colour. */
+  haze: number;
+  sun: number;
+  sunIntensity: number;
+  /** Toward the sun, in world axes (the camera looks from +X +Z): from the screen's left, a little toward the viewer, low. */
+  sunDirection: readonly [number, number, number];
+  /** The hemisphere: the sky's cool light from above, the ground's dark below. */
+  skyLight: number;
+  groundLight: number;
+  ambient: number;
+  /** Where the fog starts and is whole, in m beyond the point the camera looks at. */
+  fog: { near: number; far: number };
+}
+
+export const SKIES: Record<Sky, SkyLook> = {
+  dusk: {
+    haze: SCENE.haze,
+    sun: SCENE.sun,
+    sunIntensity: 2.8,
+    sunDirection: [-0.55, 0.62, 1.15],
+    skyLight: SCENE.skyLight,
+    groundLight: SCENE.ground,
+    ambient: 0.9,
+    fog: { near: 12, far: 70 },
+  },
+  gate: {
+    haze: SCENE.gateHaze,
+    sun: SCENE.gateSun,
+    sunIntensity: 2.2,
+    sunDirection: [-0.6, 0.42, 1.1],
+    skyLight: SCENE.sky,
+    groundLight: SCENE.ground,
+    ambient: 0.6,
+    fog: { near: 6, far: 55 },
+  },
+};
+
+/** The motes fill a box this big round the point the camera looks at, in m; they wrap inside it. */
+export const MOTE_BOX = { width: 48, height: 14, depth: 48 } as const;
+export const MOTE_COUNT = { ash: 140, embers: 14 } as const;
+
+export interface Mote {
+  x: number;
+  y: number;
+  z: number;
+  /** Drift in m/s: ash sinks, embers rise. */
+  vx: number;
+  vy: number;
+  vz: number;
+  /** The sway's phase and the mote's radius in m. */
+  phase: number;
+  size: number;
+}
+
+export function motes(kind: keyof typeof MOTE_COUNT, seed = 'atmosphere'): Mote[] {
+  const rng = new Rng(seed).fork(kind);
+  const ember = kind === 'embers';
+  return Array.from({ length: MOTE_COUNT[kind] }, () => ({
+    x: rng.range(0, MOTE_BOX.width),
+    y: rng.range(0, MOTE_BOX.height),
+    z: rng.range(0, MOTE_BOX.depth),
+    vx: rng.range(0.15, 0.45),
+    vy: ember ? rng.range(0.3, 0.7) : -rng.range(0.15, 0.35),
+    vz: rng.range(-0.1, 0.2),
+    phase: rng.range(0, TAU),
+    size: ember ? rng.range(0.035, 0.06) : rng.range(0.03, 0.07),
+  }));
+}
+
+const wrap = (v: number, size: number) => (((v % size) + size) % size) - size / 2;
+
+/** Where a mote is at `t` seconds, in the box round (`cx`, `cz`): it drifts, sways and wraps. */
+export function motePosition(
+  m: Mote,
+  t: number,
+  cx: number,
+  cz: number,
+  out: { x: number; y: number; z: number },
+): void {
+  const sway = Math.sin(t * 0.8 + m.phase) * 0.35;
+  out.x = cx + wrap(m.x + m.vx * t + sway - cx, MOTE_BOX.width);
+  out.y = wrap(m.y + m.vy * t, MOTE_BOX.height) + MOTE_BOX.height / 2;
+  out.z = cz + wrap(m.z + m.vz * t - sway - cz, MOTE_BOX.depth);
+}

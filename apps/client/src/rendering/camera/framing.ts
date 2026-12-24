@@ -1,0 +1,75 @@
+// The isometric follow camera as numbers (ADR 0024, docs/game/11-art-direction.md#camera-and-light): a
+// narrow lens at a fixed yaw and pitch, how much ground each frame holds round the Wayfarer, and where the
+// Wayfarer sits in each layout. No three here: `rig.ts` moves it, `FollowCamera.tsx` applies it.
+import type { Layout } from '../../app/screen-class';
+
+/** About 50° down. */
+export const PITCH = (50 * Math.PI) / 180;
+/**
+ * 45° round: the camera stands at +X +Z of what it looks at, so screen-up is world −X −Z (north-west on a
+ * map whose rows run +Z). Input maps the stick through this angle (card M0.C2).
+ */
+export const YAW = Math.PI / 4;
+/** A narrow lens: orthographic-feeling, with a little depth. */
+export const FOV = 30;
+
+/** The unit vector from what the camera looks at toward the camera. */
+export const VIEW_DIRECTION = {
+  x: Math.cos(PITCH) * Math.sin(YAW),
+  y: Math.sin(PITCH),
+  z: Math.cos(PITCH) * Math.cos(YAW),
+} as const;
+
+/**
+ * The compositions: **wake** holds the Wayfarer with the colossus near (fighting beside it), **explore**
+ * comes closer when the Wayfarer is out on their own, **boss** pulls back for a mini-boss and a colossus
+ * moment. Each holds at least this much ground round its centre, in m (width across the screen, depth up
+ * it).
+ */
+export type Frame = 'wake' | 'explore' | 'boss';
+export const FRAMES: Record<Frame, { width: number; depth: number }> = {
+  wake: { width: 22, depth: 30 },
+  explore: { width: 17, depth: 23 },
+  boss: { width: 30, depth: 40 },
+};
+
+/**
+ * The play area in each layout: the share of the window the world may fill before the HUD (`width`,
+ * `height`), and how far the Wayfarer sits from the window's centre as a share of it (`x` to the right,
+ * `y` down: slightly below centre, so more of what comes is in view).
+ */
+export const LAYOUT_FRAMING: Record<Layout, { width: number; height: number; x: number; y: number }> = {
+  column: { width: 1, height: 0.78, x: 0, y: 0.08 },
+  wide: { width: 0.9, height: 0.82, x: 0, y: 0.07 },
+  docked: { width: 0.72, height: 0.88, x: 0.06, y: 0.06 },
+  sideways: { width: 0.7, height: 0.86, x: 0, y: 0.06 },
+};
+
+/** The camera's distance from what it looks at so that `frame` fits the play area of a window of `aspect`. */
+export function distanceFor(frame: Frame, layout: Layout, aspect: number): number {
+  const f = FRAMES[frame];
+  const area = LAYOUT_FRAMING[layout];
+  // Ground depth is foreshortened by the pitch; the view's height must hold it, its width the frame's width.
+  const height = Math.max((f.depth * Math.sin(PITCH)) / area.height, f.width / (aspect * area.width));
+  return height / 2 / Math.tan((FOV * Math.PI) / 360);
+}
+
+/** The colossus pulls the view toward it by this share of the way, when it is within `LEAN_RANGE` m. */
+export const LEAN = 0.3;
+export const LEAN_RANGE = 30;
+/** …but never more than this, in m: the Wayfarer stays prominent. */
+export const LEAN_MAX = 5;
+
+/** The point the camera looks at: the Wayfarer, leaning toward a colossus near enough. */
+export function aimPoint(
+  wayfarer: { x: number; z: number },
+  colossus: { x: number; z: number } | undefined,
+): { x: number; z: number } {
+  if (!colossus) return { x: wayfarer.x, z: wayfarer.z };
+  const dx = colossus.x - wayfarer.x;
+  const dz = colossus.z - wayfarer.z;
+  const d = Math.hypot(dx, dz);
+  if (d === 0 || d > LEAN_RANGE) return { x: wayfarer.x, z: wayfarer.z };
+  const lean = Math.min(d * LEAN, LEAN_MAX) / d;
+  return { x: wayfarer.x + dx * lean, z: wayfarer.z + dz * lean };
+}

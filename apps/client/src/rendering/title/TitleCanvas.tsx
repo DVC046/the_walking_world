@@ -1,14 +1,17 @@
 // The title's scene: the Last Pilgrim walking the old road across the ash at dusk, the Wayfarer small beside
 // it, drawn from primitives on three's WebGPURenderer (WebGL 2 fallback; `?gl=webgl2` forces it). It proves
 // the 3D stack on every screen class and names the backend. It is not an asset: the kit's colossus and the
-// Ashen Marches pieces replace it (card M4.C4, the colossus as it has grown on the title), and the game
-// canvas with its material library is card M0.C1.
+// Ashen Marches pieces replace it (card M4.C4, the colossus as it has grown on the title). Its materials are
+// the game's: the library's slots (rendering/materials/library.ts), lit by the title's own dusk.
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
-import { Component, type ReactNode, useLayoutEffect, useMemo, useRef } from 'react';
+import type { MaterialSlot } from '@ww/shared/rules/assets';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { type Layout, useScreen } from '../../app/screen-class';
+import { materials } from '../materials/library';
 import { SCENE } from '../palette';
-import { noteFrame, setBackend, wantsWebGL2 } from '../probe/probe-store';
+import { CanvasBoundary, makeRenderer } from '../probe/canvas';
+import { noteFrame } from '../probe/probe-store';
 import { type Ember, embers, type Pillar, PLAIN, pillars, WAYFARER } from './layout';
 
 extend(THREE as unknown as Parameters<typeof extend>[0]);
@@ -61,13 +64,12 @@ function Framing() {
   return null;
 }
 
-function Stone({ color = SCENE.stone }: { color?: number }) {
-  return <meshStandardMaterial color={color} roughness={0.95} flatShading />;
+/** The library's material for a slot: the same look the game draws. */
+function Stone({ slot = 'stone' }: { slot?: MaterialSlot }) {
+  return <primitive object={materials().get(slot)} attach="material" dispose={null} />;
 }
 
-function Glow({ color, strength = 1.6 }: { color: number; strength?: number }) {
-  return <meshStandardMaterial color={color} emissive={color} emissiveIntensity={strength} flatShading />;
-}
+const Glow = Stone;
 
 /** The old road's pillars; they pass under the walking colossus and come round again. */
 function Pillars({ list, still }: { list: Pillar[]; still: boolean }) {
@@ -90,7 +92,7 @@ function Pillars({ list, still }: { list: Pillar[]; still: boolean }) {
             receiveShadow
           >
             <boxGeometry args={[p.width, p.fallen ? p.height * 0.8 : p.height, p.width]} />
-            <Stone color={SCENE.ruin} />
+            <Stone slot="ruin" />
           </mesh>
         </group>
       ))}
@@ -115,7 +117,7 @@ function Embers({ list, still }: { list: Ember[]; still: boolean }) {
       {list.map((e) => (
         <mesh key={`${e.x},${e.z}`} position={[e.x, e.y, e.z]}>
           <icosahedronGeometry args={[0.06, 0]} />
-          <Glow color={SCENE.ember} strength={2.2} />
+          <Glow slot="glow_eye" />
         </mesh>
       ))}
     </group>
@@ -142,7 +144,7 @@ function Limb({
       </mesh>
       <mesh position={[0, -length + fist / 4, 0.15]} castShadow>
         <boxGeometry args={[fist, fist / 2, fist * 1.1]} />
-        <Stone color={SCENE.stoneDark} />
+        <Stone slot="stone_dark" />
       </mesh>
     </group>
   );
@@ -184,36 +186,36 @@ function Colossus({ still }: { still: boolean }) {
         </mesh>
         <mesh position={[0, 6.4, 0.2]} castShadow>
           <boxGeometry args={[4.2, 1.2, 7.4]} />
-          <Stone color={SCENE.tissue} />
+          <Stone slot="tissue" />
         </mesh>
         <mesh position={[0, 9.2, -0.3]} scale={[2.8, 1, 4.2]} castShadow>
           <icosahedronGeometry args={[1, 1]} />
-          <Stone color={SCENE.stoneDark} />
+          <Stone slot="stone_dark" />
         </mesh>
         {/* The shrine on its back: the travelling sanctuary. */}
         <group position={[0, 10, -0.8]}>
           <mesh position={[0, 0.25, 0]} castShadow>
             <boxGeometry args={[2.6, 0.5, 3]} />
-            <Stone color={SCENE.ruin} />
+            <Stone slot="ruin" />
           </mesh>
           {[-1, 1].flatMap((x) =>
             [-1, 1].map((z) => (
               <mesh key={`${x},${z}`} position={[x, 1.2, z * 1.2]} castShadow>
                 <boxGeometry args={[0.3, 1.5, 0.3]} />
-                <Stone color={SCENE.ruin} />
+                <Stone slot="ruin" />
               </mesh>
             )),
           )}
           <mesh position={[0, 2.45, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
             <coneGeometry args={[2.1, 1, 4]} />
-            <Stone color={SCENE.gold} />
+            <Stone slot="gold" />
           </mesh>
         </group>
         {/* Crystals on the shoulders, lit by the core's energy. */}
         {[-1, 1].map((side) => (
           <mesh key={side} position={[side * 2.3, 9.4, 2.4]} rotation={[0.2, 0, side * -0.4]}>
             <coneGeometry args={[0.5, 2, 5]} />
-            <Glow color={SCENE.energy} strength={1.2} />
+            <Glow slot="glow_energy" />
           </mesh>
         ))}
         <mesh position={[0, 8, 5]} castShadow>
@@ -222,11 +224,11 @@ function Colossus({ still }: { still: boolean }) {
         </mesh>
         <mesh position={[0, 8.3, 6.22]}>
           <boxGeometry args={[1.5, 0.22, 0.05]} />
-          <Glow color={SCENE.core} strength={2} />
+          <Glow slot="glow_core" />
         </mesh>
         <mesh ref={core} position={[0, 6.6, 4.4]}>
           <icosahedronGeometry args={[0.75, 0]} />
-          <Glow color={SCENE.core} strength={2.4} />
+          <Glow slot="glow_core" />
         </mesh>
         <pointLight position={[0, 6.6, 5.6]} color={SCENE.energy} intensity={30} distance={9} />
       </group>
@@ -248,34 +250,20 @@ function Wayfarer({ still }: { still: boolean }) {
       <group ref={self}>
         <mesh position={[0, 0.65, 0]} castShadow>
           <coneGeometry args={[0.42, 1.3, 6]} />
-          <Stone color={SCENE.cloth} />
+          <Stone slot="cloth" />
         </mesh>
         <mesh position={[0, 1.45, 0]} castShadow>
           <icosahedronGeometry args={[0.2, 0]} />
-          <Stone color={SCENE.leather} />
+          <Stone slot="leather" />
         </mesh>
         <mesh position={[0.32, 0.8, 0.1]}>
           <icosahedronGeometry args={[0.09, 0]} />
-          <Glow color={SCENE.resonator} strength={2.6} />
+          <Glow slot="glow_resonator" />
         </mesh>
         <pointLight position={[0.4, 1, 0.3]} color={SCENE.resonator} intensity={2} distance={3} />
       </group>
     </group>
   );
-}
-
-/** A device with no usable 3D context shows the title without its scene. */
-class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override componentDidCatch() {
-    setBackend('none');
-  }
-  override render() {
-    return this.state.failed ? null : this.props.children;
-  }
 }
 
 export default function TitleCanvas() {
@@ -291,18 +279,7 @@ export default function TitleCanvas() {
         // By name: R3F's default asks for PCFSoft, which three removed (it warns and falls back).
         shadows="percentage"
         camera={{ fov: FOV, near: 1, far: 240 }}
-        gl={async (props) => {
-          const renderer = new THREE.WebGPURenderer({
-            ...(props as object),
-            antialias: true,
-            alpha: true,
-            forceWebGL: wantsWebGL2(location.search),
-          });
-          await renderer.init();
-          const webgpu = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
-          setBackend(webgpu ? 'webgpu' : 'webgl2');
-          return renderer as unknown as THREE.WebGPURenderer;
-        }}
+        gl={(props) => makeRenderer(props, { alpha: true })}
       >
         <Framing />
         <hemisphereLight args={[SCENE.sky, SCENE.ground, 1.1]} />
@@ -319,11 +296,11 @@ export default function TitleCanvas() {
         />
         <mesh position={[0, -0.2, 0]} receiveShadow>
           <cylinderGeometry args={[PLAIN, PLAIN + 0.5, 0.4, 32]} />
-          <Stone color={SCENE.ash} />
+          <Stone slot="ash" />
         </mesh>
         <mesh position={[0, 0.02, 0]} receiveShadow>
           <boxGeometry args={[7, 0.04, PLAIN * 1.9]} />
-          <Stone color={SCENE.road} />
+          <Stone slot="road" />
         </mesh>
         <Pillars list={pillarList} still={still} />
         <Embers list={emberList} still={still} />

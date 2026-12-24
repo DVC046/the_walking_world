@@ -1,7 +1,6 @@
-// The colours a sheet draws in (docs/systems/assets.md#the-sheet), from the scene palette's home,
-// apps/client/src/rendering/palette.ts (one fact, one home): each material slot as a palette colour or a
-// mix of two, the glow slots lit by how far the state lights them. A stand-in until the client's material
-// library (M0.C1) exports its looks; then the sheets read those.
+// The colours a sheet draws in (docs/systems/assets.md#the-sheet): the client's material library's looks,
+// read from their home, apps/client/src/rendering/materials/looks.ts (one fact, one home), so a sheet shows
+// what the game draws; the sheet's own chrome in the scene palette (apps/client/src/rendering/palette.ts).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
@@ -31,60 +30,42 @@ export interface SheetLooks {
   };
 }
 
-const PALETTE = join(REPO, 'apps', 'client', 'src', 'rendering', 'palette.ts');
+const RENDERING = join(REPO, 'apps', 'client', 'src', 'rendering');
+const PALETTE = join(RENDERING, 'palette.ts');
+const MATERIALS = join(RENDERING, 'materials', 'looks.ts');
 /** The files the looks come from: what the sheets are drawn in changes with them. */
-export const LOOK_FILES = [PALETTE];
+export const LOOK_FILES = [PALETTE, MATERIALS];
 
-type Scene = Record<string, Rgb>;
-
-/** Each slot in the palette's colours: a solid slot, or a glow that lights by the state. */
-export function slotLooks(c: (name: string) => Rgb): Record<MaterialSlot, SlotLook> {
-  const solid = (color: Rgb): SlotLook => ({ color });
-  const glow = (color: Rgb): SlotLook => ({
-    color,
-    emissive: { color, strength: 1.5, glow: true },
-    shade: 0.4,
-  });
-  return {
-    stone: solid(c('stone')),
-    stone_dark: solid(c('stoneDark')),
-    tissue: solid(c('tissue')),
-    root: solid(c('root')),
-    gold: solid(c('gold')),
-    cloth: solid(c('cloth')),
-    leather: solid(c('leather')),
-    skin: solid(mix(c('cloth'), c('tissue'), 0.35)),
-    metal: solid(mix(c('road'), c('ground'), 0.25)),
-    hollow_flesh: solid(mix(c('hollow'), c('ground'), 0.6)),
-    hollow_shell: solid(mix(c('hollow'), c('ground'), 0.8)),
-    ash: solid(c('ash')),
-    road: solid(c('road')),
-    cliff: solid(mix(c('stoneDark'), c('ash'), 0.5)),
-    ruin: solid(c('ruin')),
-    ruin_dark: solid(mix(c('ruin'), c('ground'), 0.45)),
-    dead_wood: solid(mix(c('root'), c('ash'), 0.4)),
-    dry_grass: solid(mix(c('gold'), c('ash'), 0.55)),
-    ancient_metal: solid(mix(c('gold'), c('stoneDark'), 0.55)),
-    glow_energy: glow(c('energy')),
-    glow_core: glow(c('core')),
-    glow_resonator: glow(c('resonator')),
-    glow_hollow: glow(c('hollow')),
-    glow_eye: glow(c('ember')),
-    glow_discovery: glow(c('discovery')),
-    glow_ancient: glow(mix(c('gold'), c('energy'), 0.5)),
-  };
+/** The client's look of a slot (`SlotLook` in the material library). */
+interface GameLook {
+  color: Rgb;
+  emissive?: { color: Rgb; strength: number };
+  dim?: number;
 }
 
-/** The palette, read from its home, and the looks made of it. */
+/** The library's looks, read from their home, and the sheet's chrome in the palette. */
 export async function loadSheetLooks(): Promise<SheetLooks> {
-  const { SCENE } = (await import(pathToFileURL(PALETTE).href)) as { SCENE: Scene };
+  const { SCENE } = (await import(pathToFileURL(PALETTE).href)) as { SCENE: Record<string, Rgb> };
+  const { SLOT_LOOKS } = (await import(pathToFileURL(MATERIALS).href)) as {
+    SLOT_LOOKS: Record<MaterialSlot, GameLook>;
+  };
   const c = (name: string): Rgb => {
     const v = SCENE[name];
     if (v === undefined) throw new Error(`the palette has no '${name}'`);
     return v;
   };
+  const slots = Object.fromEntries(
+    Object.entries(SLOT_LOOKS).map(([slot, look]) => [
+      slot,
+      {
+        color: look.color,
+        ...(look.emissive ? { emissive: { ...look.emissive, glow: true } } : {}),
+        ...(look.dim === undefined ? {} : { shade: look.dim }),
+      },
+    ]),
+  ) as Record<MaterialSlot, SlotLook>;
   return {
-    slots: slotLooks(c),
+    slots,
     ui: {
       background: c('ground'),
       panel: mix(c('ground'), c('ashDark'), 0.5),

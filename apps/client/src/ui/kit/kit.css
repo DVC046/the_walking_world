@@ -609,3 +609,50 @@ p {
   border-radius: var(--ww-radius-sm);
   background: var(--ww-panel);
 }
+
+/* The game canvas fills its screen; `?perf` lays its numbers over the top. */
+.ww-game-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-game-canvas canvas {
+  display: block;
+  touch-action: none;
+}
+
+.ww-perf {
+  position: absolute;
+  inset-block-start: env(safe-area-inset-top);
+  inset-inline: 0;
+  margin: 0;
+  padding: var(--ww-gap-1) var(--ww-gap-2);
+  font-size: var(--ww-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ww-text);
+  background: var(--ww-panel);
+  pointer-events: none;
+}
+
+.ww-perf[data-over="true"] {
+  color: var(--ww-warning);
+}
+
+/* The material showcase (`/?stage`): the canvas behind, the frame buttons along the bottom. */
+.ww-stage {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.ww-stage-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-2) var(--ww-gap-3) calc(var(--ww-gap-2) + env(safe-area-inset-bottom));
+  background: var(--ww-panel);
+}

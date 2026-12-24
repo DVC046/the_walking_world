@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { aimPoint, distanceFor, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
+import { CameraRig, type Focus, MOMENT_MAX } from './rig';
+
+const PHONE = 390 / 844;
+const DESKTOP = 1440 / 900;
+
+describe('the framing', () => {
+  it('looks about 50° down from 45° round', () => {
+    expect((PITCH * 180) / Math.PI).toBeCloseTo(50);
+    expect((YAW * 180) / Math.PI).toBeCloseTo(45);
+    expect(Math.hypot(VIEW_DIRECTION.x, VIEW_DIRECTION.y, VIEW_DIRECTION.z)).toBeCloseTo(1);
+  });
+
+  it('comes closer exploring and pulls back for a boss, on every layout', () => {
+    for (const [layout, aspect] of [
+      ['column', PHONE],
+      ['sideways', 1 / PHONE],
+      ['wide', 820 / 1180],
+      ['docked', DESKTOP],
+    ] as const) {
+      const explore = distanceFor('explore', layout, aspect);
+      const wake = distanceFor('wake', layout, aspect);
+      const boss = distanceFor('boss', layout, aspect);
+      expect(explore).toBeLessThan(wake);
+      expect(wake).toBeLessThan(boss);
+      expect(explore).toBeGreaterThan(20);
+      expect(boss).toBeLessThan(160);
+    }
+    // An upright phone is held by its width: it stands further back than a desktop.
+    expect(distanceFor('wake', 'column', PHONE)).toBeGreaterThan(distanceFor('wake', 'docked', DESKTOP));
+  });
+
+  it('leans toward a colossus near enough, never far from the Wayfarer', () => {
+    expect(aimPoint({ x: 0, z: 0 }, undefined)).toEqual({ x: 0, z: 0 });
+    expect(aimPoint({ x: 0, z: 0 }, { x: 10, z: 0 }).x).toBeCloseTo(3);
+    expect(aimPoint({ x: 0, z: 0 }, { x: 25, z: 0 }).x).toBeCloseTo(LEAN_MAX);
+    expect(aimPoint({ x: 0, z: 0 }, { x: 50, z: 0 })).toEqual({ x: 0, z: 0 });
+  });
+});
+
+describe('the rig', () => {
+  const focus: Focus = { wayfarer: { x: 4, z: -2 }, frame: 'wake' };
+
+  it('starts on its aim and eases after it', () => {
+    const rig = new CameraRig();
+    const first = rig.update(1 / 60, focus, 'column', PHONE);
+    expect(first.target).toEqual({ x: 4, y: 0, z: -2 });
+    expect(first.position.y).toBeCloseTo(first.distance * Math.sin(PITCH));
+    const moved = rig.update(1 / 60, { ...focus, wayfarer: { x: 14, z: -2 } }, 'column', PHONE);
+    expect(moved.target.x).toBeGreaterThan(4);
+    expect(moved.target.x).toBeLessThan(14);
+    let pose = moved;
+    for (let i = 0; i < 120; i++)
+      pose = rig.update(1 / 60, { ...focus, wayfarer: { x: 14, z: -2 } }, 'column', PHONE);
+    expect(pose.target.x).toBeCloseTo(14, 2);
+  });
+
+  it('eases between frames, or cuts with reduced motion', () => {
+    const soft = new CameraRig();
+    const cut = new CameraRig({ reducedMotion: true });
+    soft.update(1 / 60, focus, 'docked', DESKTOP);
+    cut.update(1 / 60, focus, 'docked', DESKTOP);
+    const boss = distanceFor('boss', 'docked', DESKTOP);
+    const after = { ...focus, frame: 'boss' as const };
+    expect(soft.update(1 / 60, after, 'docked', DESKTOP).distance).toBeLessThan(boss - 1);
+    expect(cut.update(1 / 60, after, 'docked', DESKTOP).distance).toBeCloseTo(boss);
+  });
+
+  it('holds a colossus moment at most 1.5 s, and never while something warns', () => {
+    const rig = new CameraRig({ reducedMotion: true });
+    rig.update(1 / 60, focus, 'column', PHONE);
+    expect(rig.startMoment({ x: 30, z: 30 }, { ...focus, threatened: true })).toBe(false);
+    expect(rig.startMoment({ x: 30, z: 30 }, focus, 5)).toBe(true);
+    expect(rig.update(1 / 60, focus, 'column', PHONE).target).toEqual({ x: 30, y: 0, z: 30 });
+    for (let t = 0; t < MOMENT_MAX; t += 1 / 60) rig.update(1 / 60, focus, 'column', PHONE);
+    expect(rig.update(1 / 60, focus, 'column', PHONE).target).toEqual({ x: 4, y: 0, z: -2 });
+    rig.startMoment({ x: 30, z: 30 }, focus);
+    expect(rig.update(1 / 60, { ...focus, threatened: true }, 'column', PHONE).target.x).toBe(4);
+  });
+});

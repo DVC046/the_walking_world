@@ -1,6 +1,6 @@
 // The scene's colours (docs/game/11-art-direction.md#palette): the same values as the interface tokens
 // in ui/kit/tokens.css where they mean the same thing, as numbers for three. The material library
-// (card M0.C1) builds one material per asset slot on these.
+// (rendering/materials/looks.ts) builds one material per asset slot on these.
 
 export const SCENE = {
   /** The colossus: warm stone, living tissue, root tendons, muted gold. */
@@ -28,4 +28,10 @@ export const SCENE = {
   sun: 0xffb27a,
   sky: 0xc9705a,
   ground: 0x1a1412,
+  /** The cool light from the sky in the shade, and the dusk haze the fog fades into at the map's edge. */
+  skyLight: 0x8a93b0,
+  haze: 0x5b4643,
+  /** The Black Gate: a darker, redder sky and a lower, redder sun. */
+  gateHaze: 0x3d1f1c,
+  gateSun: 0xff7448,
 } as const;
