@@ -111,8 +111,10 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: tools/scripts/release.mjs, package.json, docs/systems/release.md, .github/workflows/**
 - read: docs/architecture/technical-design.md#release · docs/systems/release.md
 - do: `pnpm release`: build, all checks, a versioned folder, the changelog's section; CI on push to main; the deploy
-  steps for a static host behind a script that the director runs with the host chosen.
-- done when: A release folder serves locally and plays offline; the deploy is one command once a host exists.
+  steps for a static host behind a script that the director runs with the host chosen. The build checks that no
+  development code ships: the dev panel (`dev-spawn`, `playWithCheats`, M1.D2) and `window.__game` absent from `dist`.
+- done when: A release folder serves locally and plays offline; the deploy is one command once a host exists; a build
+  holding dev code fails.
 
 ### M5.D5 · Firefox and Safari
 - lane: D · size: S · needs: M5.G0
