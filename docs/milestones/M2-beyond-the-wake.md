@@ -167,11 +167,13 @@ map's sites with their guards on the `WalkMap`; the `interact` (F) and `recall` 
 
 ### M2.D1 · Record and replay a journey
 - lane: D · size: S · needs: M2.G0
-- touches: apps/client/src/dev/replay/**, packages/game-core/src/log.ts
+- touches: apps/client/src/dev/replay/**, packages/game-core/src/log.ts, apps/client/src/game/sample.ts
 - read: docs/systems/testing.md#the-dev-panel · docs/systems/testing.md#the-gamedriver · docs/systems/simulation.md
 - do: The session keeps its log and the dev panel's cheats already, and the e2e replays them in Node
   (`e2e/fixtures/replay.ts`, `playWithCheats`): the pause menu (dev) or the result's "save a replay" writes a file with
   the rules version, map, seed, log and cheats; `?replay=<file>` plays it back at speed; a bug report includes it.
+  `playSample` builds a data map without a seed (the fixed layout): pass the session's seed to `assembleMap` (M2.A6)
+  so `?play=<map>&seed=` and a replay give that seed's map (the e2e that rely on the fixed layout keep `?play`).
 - done when: A saved replay of an e2e run plays back to the same hash in the browser and in Node.
 
 ### M2.D2 · Exploration end to end

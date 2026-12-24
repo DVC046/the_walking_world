@@ -65,3 +65,6 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-24 M2.A5: game-core's tests and slow tests green (the stalker's 7 among them); the golden runs re-pinned at
   rules 12 with the same steps and ends (each body's post and rousing are hashed). Not played: the client draws no growl
   and no leap yet (M2.C3).
+- 2026-12-24 M2.A6: worldgen's tests green; the slow test passes 1,000 seeds of the Causeway and of the Ravine with
+  no fallback (≈ 50 s); three seeds of the Causeway printed in a snapshot. Not played: `?play=<map>` still builds the
+  fixed layout (M2.D1 passes the seed).

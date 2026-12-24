@@ -39,10 +39,24 @@ or not; `orient.ts` reads cells, doors and route through it).
 3. The modules' routes (flipped with their module) join into one polyline; a gap between two slots is reported.
 4. Spots, sites and the start are collected; then the checks run.
 
-`fixedLayout(map, modules)` (`layout.ts`) is the choice for now: the first module of each role in the map's region
-by id; a site goes to the side the slot's module opens to (`either`: east first), as `depth − 1` canyons and an end
-module (pocket and clearing in turn, site by site), mirrored on the west. `assembleMap({ map, modules, wayfarer,
-colossus })` is the two together. The seeded choice by weight and coin replaces `fixedLayout` with M2.A6.
+**By seed** (`seeded.ts`): `assembleMap({ map, modules, seed, wayfarer, colossus })` draws from
+`new Rng(seed).fork('map:<id>').fork('try:<t>')`, over the region's modules of weight above 0 sorted by id (the same
+seed gives the same map whatever order they come in):
+
+- each slot: a module of its role by weight from `fork('module:<slot>')`, plain or mirrored by a coin;
+- each site, from `fork('site:<index>')`: its side (`either` by a coin, the other side if the slot opens only that
+  one); a slot with no door there is flipped, or another module of its role that opens one is taken, unless an earlier
+  site already holds that slot; then `depth − 1` canyons (open towards the route and outwards) and a pocket or
+  clearing by weight, each facing the route, mirrored by a coin where both ways fit.
+
+The layout is assembled and checked; any problem rejects the try and the next fork is drawn, up to `MAP_TRIES` (32),
+then the fixed layout. The result says how: `tries` (0 without a seed, 1 at the first try), `fixed` (the fixed layout
+was built) and `retried` (why each rejected try failed).
+
+**The fixed layout** (`fixedLayout`, `layout.ts`), without a seed (the samples, the golden runs, `?play=<map>` for
+now) or after every try failed: the first module of each role in the region by id; a site on the side the slot's
+module opens to (`either`: east first), as `depth − 1` canyons and an end module (pocket and clearing in turn, site
+by site), mirrored on the west.
 
 **Problems, never throws.** `{ map, problems }`: the map is null only when nothing could be built (no slots, a role
 without a module); everything else comes with the map.
@@ -57,9 +71,11 @@ without a module); everything else comes with the map.
 - **Reachability** (`reach.ts`, after evobloom's): a circle of the Wayfarer's radius flooded from its start over
   points a quarter of a cell apart. It must fit at the start, cover every site, cover the whole route, and cover every
   open cell (no open ground cut off).
+- **The start is safe** (`startProblems`): no guard's post (`g`) and no boss arena (`B`) within
+  `MIN_SPAWN_DISTANCE` (14 m) of the Wayfarer's start. Spawn spots may be nearer (the start module has some): the
+  director never uses one within 14 m of the Wayfarer (docs/systems/hollow.md).
 
-Spawn distances, the walk out and back in 45 s, the Wake at the start and the sweep over thousands of seeds are
-M3.A6's.
+The walk out and back in 45 s, the Wake at the start and the sweep over 5,000 seeds with the walked path are M3.A6's.
 
 ## Samples and printing
 
@@ -72,8 +88,12 @@ snapshot (`__snapshots__/worldgen.test.ts.snap`).
 
 `worldgen.test.ts`: every route module (and its mirror) stacked on itself; every side door of every route module with
 every end module, one and two deep; the sample (no problems, the route on open ground, sites, spots, the snapshot, the
-same map whatever the modules' order); every map in the data (available ones without problems); a mismatched door, a
-broken route, a route over a cliff, feet on a ruin, a walled-in site, a missing role, a site beside a closed slot.
-`seeds.test.ts` (M2.B3): every map whose roles all have modules, from 100 seeded choices of its modules (any module of
-a role, mirrored by a coin, sites on either side with any canyons and end), assembles with no problem; every role it
-uses has two modules or more. The choice there stands in for the seeded `assembleMap` until M2.A6 replaces it.
+same map whatever the modules' order, the start safe and a guard or boss near it named); every map in the data
+(available ones without problems); a mismatched door, a broken route, a route over a cliff, feet on a ruin, a
+walled-in site, a missing role, a site beside a closed slot. `seeds.test.ts` (M2.B3, M2.A6): every map whose roles all
+have modules assembles from 100 seeds with no problem **at the first try** (a retry there means a module that does not
+join); every role it uses has two modules or more; the same seed gives the same map whatever the modules' order; 20
+seeds vary the modules, the mirroring and the sites' sides; three seeds of the Causeway print as in
+`__snapshots__/seeds.test.ts.snap`; a seed whose every try fails falls back to the fixed layout and reports the 32
+tries; no seed builds the fixed layout. `seeds.slow.test.ts`: 1,000 seeds of each such map pass every check without
+the fallback, at most 1 % of them after a retry (≈ 50 s for the two maps).

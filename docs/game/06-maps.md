@@ -50,16 +50,17 @@ stands on every `L` anchor of its modules (01-world.md#landmarks).
 
 ## Assembly
 
-`assembleMap({ map, modules, seed })` (`packages/worldgen`):
+`assembleMap({ map, modules, seed })` (`packages/worldgen`, docs/systems/worldgen.md#assembly):
 
-1. For each slot, pick a route module of that role in the map's region by weight from `rng.fork('slot:<i>')`; mirror
-   it east–west by a coin (a mirrored route is mirrored too).
+1. For each slot, pick a route module of that role in the map's region by weight from `rng.fork('module:<i>')`;
+   mirror it east–west by a coin (a mirrored route is mirrored too).
 2. For each site, pick the side (`either` by coin; a route module without a door there flips it or picks another
-   module), chain `depth − 1` canyons and a pocket or clearing, mirrored to face the route.
+   module), chain `depth − 1` canyons and a pocket or clearing by weight, mirrored to face the route.
 3. Join the route's polylines into one; seal unmatched side doors with cliff.
 4. **Check** (problems, not throws): every site reachable by the Wayfarer's radius from the route; the walk from the
-   route to each site and back takes at most 45 s at the Wayfarer's speed; every spawn spot at least 14 m from the
-   route's start; the route open for its length. A failed map retries with the next sub-seed (up to 32), then a fixed
+   route to each site and back takes at most 45 s at the Wayfarer's speed; no guard's post and no boss arena within
+   14 m of the Wayfarer's start (spawn spots may be nearer: the director never uses one within 14 m of the Wayfarer);
+   the route open for its length. A failed map retries with the next sub-seed (up to 32), then a fixed
    layout. Thousands of seeds are tested (M3.A6).
 
 The result is a `WalkMap` (docs/systems/worldgen.md): the cell grid (24 m wide plus side modules, ≈ 200 m long), the route, spawn spots by
