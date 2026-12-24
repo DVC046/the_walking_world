@@ -13,17 +13,18 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   WebGPU and WebGL 2; the game canvas (materials, light, the follow camera) on `/?stage`; e2e on five screens and WebGL 2.
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
-- **The first fight** (`/?play`): the causeway beside the colossus; Hollow fight on screen, the Mark calls Groundbreaker.
+- **The first journey** (Begin the journey): the causeway beside the colossus; Hollow fight, the Mark calls
+  Groundbreaker, a fall is lifted, the map ends on a result.
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks and fights (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), a map ends won or lost (journey.md), the skills run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
   deterministic glb files with clips, motion, variants and sockets, and `tools/pipeline` builds them to hashed files with a manifest
-  the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit, the Hollowling and the Ravager; `host` keeps a versioned profile (the settings so far) on the device, never silently reset; Play and the Archive are closed.
+  the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit, the Hollowling and the Ravager; `host` keeps a versioned profile (the settings so far) on the device, never silently reset; the Archive is closed.
 
 ## Next
 
-Lane A is in M1 (through A1; M0 done: step, map, moving, walking, log, runner), lanes B and D are through M0 (D: a browser
-run replays in Node to the same hash), lane C through C4 (canvas, input, session, the colossus on screen). Shortest way to the fun: M0.G1 (a phone walk), then M1.
+M1 is under way: lane A through M1.A6, lane C through M1.C4 (a journey from the title to the result); the board has
+the rest. Shortest way to the fun: M1.G1.
 
 ## Waits on the director
 
