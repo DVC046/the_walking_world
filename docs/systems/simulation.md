@@ -38,7 +38,7 @@ frames)` steps with frames from a function (tests, scripted players).
 ## Movement
 
 Circles on the cell grid (ADR 0014). The map's `cells` (a worldgen `FLOOR` per cell; `SimMap` carries them,
-`createWorld` refuses a map whose cells are not `width × height`): cliff and ruin block, and so does all off the map.
+`createWorld` refuses a map whose cells are not `width × height`): cliff, ruin and tree block, and so does all off the map.
 
 - **The Wayfarer steers** (`wayfarer/steer.ts`, the `wayfarer` slot): its velocity (m/s) turns toward the stick's
   direction × strength × `speed`, changing by at most `speed / accel` a step, so `accel` steps take it from rest to top

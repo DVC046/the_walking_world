@@ -135,14 +135,13 @@ its box. Every number is in `tuning.ts`.
 
 ### The map
 
-`src/rendering/map/`: `pieces.ts` (no three) lays a map's cells out as the ground kit's pieces by the legend, as
-`assets/module.test.ts` does: a ground tile under every open cell (ash and drift: `ash_ground`, the road: `stone_path`),
-`cliff` on cliff, a `ruin_wall` per pair of ruin cells (across one left alone), a dead tree on 3 % of the ash; variants and
-quarter turns from a stream named by the map, so a map always looks the same. Tiles stand `SURFACE` (0.04 m, the kit's,
+`src/rendering/map/`: `pieces.ts` (no three) lays a map's cells out as the ground kit's pieces by the legend:
+a ground tile under every open cell (ash and drift: `ash_ground`, the road: `stone_path`), `cliff` on cliff, a
+`ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a `dead_tree` on `t`; variants and quarter turns from a stream named by the map, so a map always looks the same. Tiles stand `SURFACE` (0.04 m, the kit's,
 held by a test) low. The roles name the Ashen Marches' pieces (`MARCHES_KIT`) until a region names its own.
 `models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the cache in development) and bakes a
 piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch per piece, variant and slot
-(21 for the Marches), over a wide plain of ash; a module is some 58k triangles, so when the camera has moved 0.75 m each
+(23 for the Marches), over a wide plain of ash; a module is some 58k triangles, so when the camera has moved 0.75 m each
 batch is refilled with only the pieces whose cell meets the view (the view's corners on the ground and at cliff height, then
 the frustum), tall ones 5 m beyond it for their shadows.
 

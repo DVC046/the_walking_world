@@ -105,11 +105,10 @@ node, a socket, a mirrored band, jitter from a named fork, three clips with the 
 
 ## The game's assets
 
-The Last Pilgrim (its feet held to the data's by `feet.test.ts`), the Wayfarer, its blade, the ground kit, the Hollowling
-and the Ravager. `lib/pose.ts`:
-clips as whole poses, the body carrying the nodes its rig names. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's
-surface is 0.04 u up, so **the client sets tiles 0.04 u low**. `module.test.ts` builds `marches_road_a` by its legend
-(a wall per pair of `w`), finds no gap from above or the game angle, draws `.build/sheets/module_marches_road_a.png`.
+The Last Pilgrim (feet held to the data's by `feet.test.ts`), the Wayfarer, its blade, the ground kit and props, the
+Hollowling and the Ravager. `lib/pose.ts`: clips as whole poses, the body carrying the nodes its rig names. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's
+surface is 0.04 u up, so **the client sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client
+does, finds no gap from above or the game angle, draws the causeway from each role's first and second modules.
 
 ## The pipeline
 

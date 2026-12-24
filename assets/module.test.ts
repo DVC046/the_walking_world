@@ -2,8 +2,9 @@
 // `marches_road_a` drawn by its legend (docs/game/06-maps.md#the-legend) with the kit's pieces, the
 // Wayfarer on the road with the blade on `hand_r`. The test holds the pieces to meeting without a gap,
 // from above and from the game's angle, and draws the picture to `.build/sheets/module_marches_road_a.png`
-// for review, with the Wayfarer alone at 48 px.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// for review, with the Wayfarer alone at 48 px. Then the Broken Causeway's slots (card M1.B2) laid twice side by
+// side, from the first and the second module of each role, to `.build/sheets/causeway.png`.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type BuiltAsset, buildAsset, rotate, socketRotation, type Vec3 } from '@ww/assetkit';
 import {
@@ -31,9 +32,14 @@ import { SURFACE } from './lib/ground';
 const MODULE = 'marches_road_a';
 const SIZE = 24;
 const paths = pipelinePaths();
-const cells: string[] = JSON.parse(
-  readFileSync(join(REPO, 'packages', 'game-data', 'data', 'modules', `${MODULE}.json`), 'utf8'),
-).cells;
+const MODULES_DIR = join(REPO, 'packages', 'game-data', 'data', 'modules');
+const MODULES: { id: string; role: string; cells: string[] }[] = readdirSync(MODULES_DIR)
+  .filter((f) => f.endsWith('.json'))
+  .sort()
+  .map((f) => JSON.parse(readFileSync(join(MODULES_DIR, f), 'utf8')));
+const cells = MODULES.find((m) => m.id === MODULE)?.cells ?? [];
+/** The Broken Causeway's slots, south to north (docs/game/06-maps.md#maps). */
+const CAUSEWAY = ['start', 'road', 'road', 'narrows', 'road', 'bend', 'arena', 'road'];
 
 const built: Record<string, BuiltAsset> = {};
 beforeAll(async () => {
@@ -43,6 +49,7 @@ beforeAll(async () => {
     'stone_path',
     'cliff',
     'ruin_wall',
+    'broken_pillar',
     'dead_tree',
     'wayfarer',
     'wayfarers_blade',
@@ -94,33 +101,48 @@ function armed(at: Vec3): Tri[] {
 
 /** Where cell (column i, row j) has its centre; the tiles stand SURFACE low, so the ground is y = 0. */
 const centre = (i: number, j: number, y = 0): Vec3 => [i - SIZE / 2 + 0.5, y, j - SIZE / 2 + 0.5];
-const cell = (i: number, j: number) => cells[j]?.[i] ?? '#';
 
-/** The module as the legend draws it: ground under everything open, a wall per run of ruin cells. */
-function moduleScene(): Tri[] {
-  const rng = new Rng(`sheet/${MODULE}`);
+/**
+ * A module's pieces by the legend, as the client lays them (apps/client/src/rendering/map/pieces.ts), cell (i, j)
+ * centred at `at(i, j)`: ground under everything open, a wall with the east or the next row's ruin cell while that
+ * one is free, else a broken pillar alone, a dead tree on a tree.
+ */
+function modulePieces(
+  rows: readonly string[],
+  at: (i: number, j: number, y?: number) => Vec3,
+  rng: Rng,
+): Tri[] {
   const tris: Tri[] = [];
+  const quarter = () => rng.int(0, 3) * (Math.PI / 2);
   const variant = (id: string) => rng.int(0, (built[id]?.variants.length ?? 1) - 1);
+  const cell = (i: number, j: number) => rows[j]?.[i] ?? '#';
+  const walled = new Set<string>();
+  const free = (i: number, j: number) => cell(i, j) === 'w' && !walled.has(`${i},${j}`);
+  const between = (p: Vec3, q: Vec3): Vec3 => [(p[0] + q[0]) / 2, 0, (p[2] + q[2]) / 2];
   for (let j = 0; j < SIZE; j++)
     for (let i = 0; i < SIZE; i++) {
       const c = cell(i, j);
-      const at = centre(i, j, -SURFACE);
-      if (c === '#') tris.push(...place('cliff', at, variant('cliff'), rng.int(0, 3) * (Math.PI / 2)));
-      else if (c === '=') tris.push(...place('stone_path', at, variant('stone_path')));
-      else tris.push(...place('ash_ground', at, variant('ash_ground'), rng.int(0, 3) * (Math.PI / 2)));
-      if (c === 'w') {
-        // A wall along a pair of ruin cells, across a single one; the pair's second cell is skipped.
-        if (cell(i - 1, j) === 'w' || cell(i, j - 1) === 'w') continue;
-        const along = cell(i + 1, j) === 'w' ? 'x' : cell(i, j + 1) === 'w' ? 'z' : null;
-        const [x, , z] = centre(i, j);
-        if (along === 'x') tris.push(...place('ruin_wall', [x + 0.5, 0, z]));
-        else if (along === 'z') tris.push(...place('ruin_wall', [x, 0, z + 0.5], 0, Math.PI / 2));
-        else tris.push(...place('ruin_wall', [x, 0, z], 0, Math.PI / 2));
+      const ground = at(i, j, -SURFACE);
+      if (c === '#') tris.push(...place('cliff', ground, variant('cliff'), quarter()));
+      else if (c === '=') tris.push(...place('stone_path', ground, variant('stone_path')));
+      else tris.push(...place('ash_ground', ground, variant('ash_ground'), quarter()));
+      if (free(i, j)) {
+        walled.add(`${i},${j}`);
+        const mate = free(i + 1, j) ? ([i + 1, j] as const) : free(i, j + 1) ? ([i, j + 1] as const) : null;
+        if (mate) {
+          walled.add(`${mate[0]},${mate[1]}`);
+          const [p, q] = [at(i, j), at(mate[0], mate[1])];
+          tris.push(...place('ruin_wall', between(p, q), 0, Math.abs(p[0] - q[0]) > 0.5 ? 0 : Math.PI / 2));
+        } else tris.push(...place('broken_pillar', at(i, j), 0, quarter()));
       }
-      if (c === '.' && rng.chance(0.03)) tris.push(...place('dead_tree', centre(i, j)));
+      if (c === 't') tris.push(...place('dead_tree', at(i, j), 0, quarter()));
     }
-  tris.push(...armed(centre(12, 14)));
   return tris;
+}
+
+/** The module with the Wayfarer on its road. */
+function moduleScene(): Tri[] {
+  return [...modulePieces(cells, centre, new Rng(`sheet/${MODULE}`)), ...armed(centre(12, 14))];
 }
 
 /** The pixels inside the module's ground (its square at y = 0, a hair inside) that nothing covers. */
@@ -190,4 +212,62 @@ describe(`the module ${MODULE} built from the ground kit`, () => {
     mkdirSync(paths.sheets, { recursive: true });
     writeFileSync(join(paths.sheets, `module_${MODULE}.png`), encodePng(sheet));
   }, 120_000);
+});
+
+describe("the Broken Causeway's modules", () => {
+  it('has two modules of every road role, and draws the causeway from the game angle', async () => {
+    const byRole = (role: string) => MODULES.filter((m) => m.role === role);
+    for (const role of ['start', 'road', 'narrows', 'bend'])
+      expect(byRole(role).length).toBeGreaterThanOrEqual(2);
+    const looks = await loadSheetLooks();
+    // The client's camera looks from the south-west: yaw 225 in these terms, the eye towards -x -z, so +x is
+    // screen-left. World units, x east, z north.
+    const view = { ...VIEWS.game, yaw: 225, label: 'game angle' };
+    const render = (tris: Tri[], target: Vec3, radius: number, w: number, h: number) => {
+      const frame = new Frame(new Camera(view, target, radius, w, h), looks.ui.panel);
+      drawSolid(frame, tris, (tri) => shadeOf(tri, looks));
+      return frame.img.downsample(2);
+    };
+    const lay = (m: { id: string; cells: string[] }, x0: number, z0: number) =>
+      modulePieces(
+        m.cells,
+        (i, j, y = 0) => [x0 + i + 0.5, y, z0 + SIZE - 1 - j + 0.5],
+        new Rng(`sheet/causeway/${m.id}/${x0}/${z0}`),
+      );
+    // The causeway twice: from the first module of each role (the sample map's) on the left, the second on the right.
+    const tris: Tri[] = [];
+    const names: string[][] = [[], []];
+    for (const strip of [0, 1])
+      CAUSEWAY.forEach((role, k) => {
+        const m = byRole(role)[strip] ?? byRole(role)[0];
+        if (!m) throw new Error(`no ${role} module`);
+        names[strip]?.push(m.id.replace('marches_', ''));
+        tris.push(...lay(m, -36 * strip, k * SIZE));
+      });
+    const length = CAUSEWAY.length * SIZE;
+    const overview = render(tris, [-6, 0, length / 2], length * 0.36, 2800, 2000);
+    // Each second module close, as the camera frames a fight.
+    const seconds = ['start', 'road', 'narrows', 'bend'].flatMap((role) => byRole(role).slice(1, 2));
+    const close = seconds.map((m) => render(lay(m, 0, 0), [SIZE / 2, 0, SIZE / 2], SIZE * 0.6, 1200, 1200));
+    const sheet = new Image(overview.width + 1210, Math.max(overview.height, 1240) + 90, looks.ui.panel);
+    drawText(
+      sheet,
+      12,
+      12,
+      `the broken causeway from the game angle: ${tris.length} triangles`,
+      looks.ui.text,
+      2,
+    );
+    names.forEach((n, i) => {
+      drawText(sheet, 12, 40 + i * 22, `${i ? 'right' : 'left'}: ${n.join(' ')}`, looks.ui.label, 2);
+    });
+    sheet.blit(overview, 0, 90);
+    close.forEach((img, i) => {
+      const [x, y] = [overview.width + 10 + (i % 2) * 600, 90 + Math.floor(i / 2) * 620];
+      drawText(sheet, x, y, seconds[i]?.id ?? '', looks.ui.label, 2);
+      sheet.blit(img, x, y + 20);
+    });
+    mkdirSync(paths.sheets, { recursive: true });
+    writeFileSync(join(paths.sheets, 'causeway.png'), encodePng(sheet));
+  }, 240_000);
 });

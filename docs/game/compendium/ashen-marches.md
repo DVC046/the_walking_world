@@ -129,6 +129,20 @@ Also the hidden workshop's model (the hidden one is found off the map's route).
 - **Image prompt:** A broken fragment of an ancient stone wall with a carved frieze of walking giants, on ash.
 - **3D prompt:** A stylized broken stone wall 2 units long and 2 high, jagged top, a carved band. Under 1,500 triangles.
 
+## Broken pillar
+
+`broken_pillar` · prop · 1 × 1 u, 2.2 u high · slots: `ruin`, `ruin_dark` · nodes: `root` · sockets: none · clips: none
+
+A lone ruin cell (06-maps.md#the-legend); pillars in a row line the narrows like a fallen colonnade.
+
+- **Now:** an eight-sided shaft on a dark square plinth, its top drum slipped askew where it broke, chips on the plinth.
+- **Redesign:** a fluted column of the builders, snapped at two thirds, carved with a band of walking figures, a root
+  from the ash climbing it.
+- **Image prompt:** A broken fluted stone column on a square plinth in grey ash, its top drum slipped, a carved band of
+  walking figures, isometric view, warm low light.
+- **3D prompt:** A stylized broken stone column 1 unit wide and 2.2 high on a square plinth, the top drum tilted. Under
+  1,500 triangles.
+
 ## Dead tree
 
 `dead_tree` · prop · 1 × 1 u, 4 u high · slots: `dead_wood` · nodes: `root` · sockets: none · clips: none

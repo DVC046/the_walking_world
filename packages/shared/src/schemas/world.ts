@@ -59,7 +59,7 @@ export const Door = z.enum(['n', 'e', 's', 'w']);
 export type Door = z.infer<typeof Door>;
 
 /**
- * The cell legend (docs/game/06-maps.md#the-legend). `#` and `w` block; every other cell is open ground, and a
+ * The cell legend (docs/game/06-maps.md#the-legend). `#`, `w` and `t` block; every other cell is open ground, and a
  * letter marks a spot on it.
  */
 export const CELL_LEGEND = {
@@ -68,6 +68,7 @@ export const CELL_LEGEND = {
   '~': 'drift',
   '#': 'cliff',
   w: 'ruin',
+  t: 'tree',
   S: 'site',
   e: 'spawn',
   g: 'guard',
@@ -114,7 +115,7 @@ export function moduleProblems(m: MapModule): string[] {
   });
   if (problems.length) return problems;
   const at = (x: number, y: number) => m.cells[y]?.[x] ?? '#';
-  const blocks = (c: string) => c === '#' || c === 'w';
+  const blocks = (c: string) => c === '#' || c === 'w' || c === 't';
   const last = MODULE_SIZE - 1;
   const edges: Record<Door, (i: number) => string> = {
     n: (i) => at(i, 0),

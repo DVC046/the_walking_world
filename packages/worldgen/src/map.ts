@@ -4,10 +4,10 @@
 import type { Vec2 } from '@ww/shared';
 import { type CellMark, type Door, type MapModule, MODULE_SIZE } from '@ww/shared/schemas';
 
-/** What lies on a cell. Ash, road and drift are open ground; cliff and ruin block movement. */
-export const FLOOR = { ash: 0, road: 1, drift: 2, cliff: 3, ruin: 4 } as const;
+/** What lies on a cell. Ash, road and drift are open ground; cliff, ruin and a dead tree block movement. */
+export const FLOOR = { ash: 0, road: 1, drift: 2, cliff: 3, ruin: 4, tree: 5 } as const;
 export type Floor = (typeof FLOOR)[keyof typeof FLOOR];
-export const FLOOR_NAMES = ['ash', 'road', 'drift', 'cliff', 'ruin'] as const;
+export const FLOOR_NAMES = ['ash', 'road', 'drift', 'cliff', 'ruin', 'tree'] as const;
 
 /** The floor under a module's cell. A spot's letter (`S`, `e`, `g`, `L`, `B`, `X`) stands on ash. */
 export function floorOf(mark: string): Floor {
@@ -20,13 +20,15 @@ export function floorOf(mark: string): Floor {
       return FLOOR.cliff;
     case 'w':
       return FLOOR.ruin;
+    case 't':
+      return FLOOR.tree;
     default:
       return FLOOR.ash;
   }
 }
 
 export function blocks(floor: number): boolean {
-  return floor === FLOOR.cliff || floor === FLOOR.ruin;
+  return floor === FLOOR.cliff || floor === FLOOR.ruin || floor === FLOOR.tree;
 }
 
 /** A side of the route: east or west. */

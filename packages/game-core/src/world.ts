@@ -67,7 +67,7 @@ export interface SimMap {
   readonly start: Vec2;
   /** The colossus's way, a polyline from the start of the map to its end (at least two points). */
   readonly route: readonly Vec2[];
-  /** A worldgen `FLOOR` per cell, row by row from the south (`floor(z) * width + floor(x)`); cliff and ruin block. */
+  /** A worldgen `FLOOR` per cell, row by row from the south (`floor(z) * width + floor(x)`); cliff, ruin and tree block. */
   readonly cells: Uint8Array;
   /** The places groups enter from (`e` cells; worldgen's `spawns`); none: the director makes a place on a ring. */
   readonly spawns?: readonly { readonly at: Vec2 }[];

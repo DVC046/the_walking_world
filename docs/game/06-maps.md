@@ -24,7 +24,8 @@ The route never crosses a blocked cell (checked by walking it); the colossus's f
 | `=` | The builders' road: open ground, drawn as paving |
 | `~` | Ash drift: open, the Wayfarer and the Hollow move at 70 % |
 | `#` | Cliff or rock: blocks everything; drawn 3 m high |
-| `w` | Ruin: blocks movement, not sight; drawn as broken walls and pillars |
+| `w` | Ruin: blocks movement, not sight; drawn as a broken wall along two ruin cells, a broken pillar on one alone |
+| `t` | A dead tree: blocks movement, not sight; the only trees on a map are the ones its modules place |
 | `S` | A site's place (side modules) |
 | `e` | A spawn spot: where groups enter from |
 | `g` | A guard's post (the site's guard waits here) |
@@ -73,4 +74,8 @@ camera's view where possible, and the group enters from there (07-fairness.md).
 
 Draw it in the 24 strings, keep the doors' cells open and every other edge cell blocked, give a route module its route,
 put spawn spots near its outer edges (two or more), and check it with `pnpm content:validate`. Make it readable from the
-camera's angle: cliffs on the far sides, nothing tall on the camera's side of the road (11-art-direction.md#camera).
+camera's angle: cliffs on the far sides, nothing tall on the camera's side of the road (11-art-direction.md#camera): the
+camera looks from the south-west, so trees (4 m) stand east of the road and the west keeps low walls and pillars. Lanes
+read at a glance: dressing stays at least a cell off the road, so the colossus's feet and the route stay clear, and
+each module keeps an open patch of ash some 6 m across for a group and a few walls, pillars or trees to fight round. A
+road role has two modules or more, so a map does not repeat itself (`assets/module.test.ts` draws them all).

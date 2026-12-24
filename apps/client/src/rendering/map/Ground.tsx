@@ -84,7 +84,7 @@ export function Ground({ map }: { map: GroundMap }) {
               mesh.count = 0;
               mesh.frustumCulled = false;
               mesh.receiveShadow = true;
-              mesh.castShadow = role === 'cliff' || role === 'wall' || role === 'tree';
+              mesh.castShadow = role !== 'ground' && role !== 'road';
               made.push({ mesh, role, variant: k });
             }
           });

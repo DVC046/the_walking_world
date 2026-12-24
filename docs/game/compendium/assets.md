@@ -8,6 +8,7 @@ entry in this folder.
 | Asset | Category | Triangles | Slots | Nodes | Sockets | Clips | Motion | Variants |
 | ----- | -------- | --------- | ----- | ----- | ------- | ----- | ------ | -------- |
 | `ash_ground` | terrain | 66 / 200 | `ash`, `dry_grass` | — | — | — | — | 3 |
+| `broken_pillar` | prop | 152 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
 | `cliff` | terrain | 78 / 200 | `ash`, `cliff` | — | — | — | — | 3 |
 | `dead_tree` | prop | 82 / 250 | `dead_wood` | — | — | — | — | 1 |
 | `hollowling` | enemy | 140 / 500 | `hollow_flesh`, `glow_eye` | `body`, `jaw` | — | `crawl`, `bite_wind`, `bite`, `hurt`, `die` | — | 1 |

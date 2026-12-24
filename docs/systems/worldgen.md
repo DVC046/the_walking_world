@@ -11,7 +11,7 @@ never by id (ADR 0013).
 `SimMap` as it is (`id`, `width`, `height`, `start`, `route`; game-core's `walkmap.test.ts` checks the type and
 starts a world on one), plus:
 
-- `cells`: a `FLOOR` per cell (`ash`, `road`, `drift` open; `cliff`, `ruin` block), row by row from the south:
+- `cells`: a `FLOOR` per cell (`ash`, `road`, `drift` open; `cliff`, `ruin`, `tree` block), row by row from the south:
   `floor(z) * width + floor(x)`. `floorAt` and `blockedAt` read it (cliff off the map). A spot's letter stands on ash.
 - `route` from the south edge to the north edge, `routeLengths` (distance to each point), `length`, `end`;
   `routeAt(map, d)` gives the point `d` m along it, `routeXAt(route, z)` where it crosses a row.

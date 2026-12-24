@@ -1,6 +1,7 @@
 // The ground of a map as pieces of the ground kit (docs/systems/client.md#the-map): every cell by the legend
 // (docs/game/06-maps.md#the-legend), as `assets/module.test.ts` draws a module: a ground tile under everything open,
-// cliff on cliff, a ruin wall per pair of ruin cells (across one left alone), now and then a dead tree on the ash.
+// cliff on cliff, a ruin wall per pair of ruin cells and a broken pillar on one left alone, a dead tree where the
+// module puts one (`t`).
 // Tiles stand `SURFACE` low, so their top is y 0 where the simulation walks. Each cell's look comes from a
 // random stream named by the map, so a map always looks the same. No three here: `Ground.tsx` draws the pieces
 // by instances, one batch per piece, variant and slot, only those in view.
@@ -16,13 +17,11 @@ export const MARCHES_KIT = {
   road: 'stone_path',
   cliff: 'cliff',
   wall: 'ruin_wall',
+  pillar: 'broken_pillar',
   tree: 'dead_tree',
 } as const;
 
 export type KitRole = keyof typeof MARCHES_KIT;
-
-/** The share of open ash cells that carry a dead tree. */
-export const TREE_CHANCE = 0.03;
 
 /** One piece where it stands: a kit role's variant, turned `yaw` about the vertical. */
 export interface Placement {
@@ -32,7 +31,7 @@ export interface Placement {
   readonly y: number;
   readonly z: number;
   readonly yaw: number;
-  /** The piece stands up out of the ground and casts a shadow (cliff, wall, tree). */
+  /** The piece stands up out of the ground and casts a shadow (cliff, wall, pillar, tree). */
   readonly tall: boolean;
 }
 
@@ -62,10 +61,10 @@ export function layGround(map: GroundMap, variants: (role: KitRole) => number): 
   const pick = (role: KitRole) => rng.int(0, Math.max(1, variants(role)) - 1);
   const floor = (x: number, z: number) =>
     x < 0 || z < 0 || x >= width || z >= height ? FLOOR.cliff : (cells[z * width + x] as number);
-  // A ruin cell takes one wall: with its east or north neighbour when that one is still free, else alone.
+  // A ruin cell takes one wall with its east or north neighbour when that one is still free, else a pillar alone.
   const walled = new Uint8Array(width * height);
   const free = (x: number, z: number) => floor(x, z) === FLOOR.ruin && !walled[z * width + x];
-  const counts: Record<KitRole, number> = { ground: 0, road: 0, cliff: 0, wall: 0, tree: 0 };
+  const counts: Record<KitRole, number> = { ground: 0, road: 0, cliff: 0, wall: 0, pillar: 0, tree: 0 };
   const byCell: Placement[][] = [];
 
   for (let z = 0; z < height; z++)
@@ -90,9 +89,9 @@ export function layGround(map: GroundMap, variants: (role: KitRole) => number): 
         } else if (free(x, z + 1)) {
           walled[(z + 1) * width + x] = 1;
           put('wall', [cx, 0, cz + 0.5], QUARTER, true);
-        } else put('wall', [cx, 0, cz], QUARTER, true);
+        } else put('pillar', [cx, 0, cz], rng.int(0, 3) * QUARTER, true);
       }
-      if (f === FLOOR.ash && rng.chance(TREE_CHANCE)) put('tree', [cx, 0, cz], 0, true);
+      if (f === FLOOR.tree) put('tree', [cx, 0, cz], rng.int(0, 3) * QUARTER, true);
       byCell.push(here);
     }
   return { width, height, byCell, counts };
