@@ -71,7 +71,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm work` · `next` · `show <id>` · `claim <id>` · `done <id> --summary "…"` · `mine` · `release <id>` | the board |
 | `pnpm work ask <name> "…"` · `wait <id> --on <card>` · `reply <note> "…"` · `inbox` · `park <id>` | talk; the same card twice (collaboration.md) |
 | `pnpm sync` | update this clone from main (pulls with rebase, regenerates) |
-| `pnpm dev` | the client on 5530+10·`DEV_SLOT` (no server before the MVP) |
+| `pnpm dev` · `dev:phone` | the client on 5530+10·`DEV_SLOT` (no server before the MVP) · on the network, a QR code for a phone |
 | `pnpm quick` | after each step: the changed files' Biome, tsc, related tests, content, docs tests; one line |
 | `pnpm check:fast` / `pnpm check` | gen --check, tsc, Biome, tests, content / + slow tests: at the major points |
 | `pnpm quiet <script> [args]` | any script, output in `.logs/`: one line when green, the first failure when red |

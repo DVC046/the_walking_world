@@ -68,6 +68,12 @@ For people to check: marked `CHECK`.
   desktop, the stage's wake on phone. Found: the route now runs up-right with ground ahead; the colossus fills the left half
   of an upright phone, its torso and near limb faded when the Wayfarer stands under it; the stage's walker began behind the
   block at 225° (fixed: it starts on the camera's side).
+- 2026-12-24 M0.D2: `pnpm dev:phone` run twice on Windows (slot 1): Vite on `0.0.0.0:5540`, the QR code and the LAN
+  address printed after Vite's own lines, the page answered 200 at that address from this machine; stopped with its
+  process tree. Found: this desk's network is Public and a Node *block* rule exists for public networks, and the script
+  said so (`⚠` and `✖` lines); no real phone was at hand, so the phone's side is the director's check below.
+- CHECK (M0.G1) a real phone (iPhone and Android) opens the title from `pnpm dev:phone`'s QR code; if not, which step of
+  setup.md#a-phone fixed it.
 - CHECK (M0.G1) walk the sample (`/?play`) on a real phone by the stick and on a desktop by keys: does it read, does it keep 60 fps,
   does the route running up the screen (yaw 225°, turned in M0.C4) feel right, the colossus beside or ahead?
 - 2026-12-24 M0.D1: host tests (24: new, migrated, corrupt set aside and recovered, newer, full and missing storage, the

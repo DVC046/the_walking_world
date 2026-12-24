@@ -19,6 +19,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | Command | Does |
 | ------- | ---- |
 | `pnpm dev` | `pnpm gen`, then the client (Vite); there is no server before the MVP |
+| `pnpm dev:phone` | `pnpm gen`, then the client on the network with a QR code of its address and a firewall note (docs/project/setup.md#a-phone) |
 | `pnpm gen` | Writes every generated file; `--check` fails on a stale committed one; `--local` writes only gitignored ones (postinstall) |
 | `pnpm typecheck` · `pnpm lint` · `pnpm fix` | `tsc -b` · `biome check .` · `biome check --write .` |
 | `pnpm test` · `pnpm test:slow` | Vitest through Turborepo (cached per package) · the `*.slow.test.ts` tier, one package at a time |

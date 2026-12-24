@@ -22,14 +22,35 @@ There is no database and no server before the MVP (ADR 0006): the browser keeps 
 
 ## A phone
 
-Touch is first-class. The browser's device view is good for layout; feel needs a real phone. `pnpm dev:phone` (card M0.D2)
-serves the client on the network and prints its address as a QR code. Until it lands: `pnpm -F @ww/client exec vite --host`
-and open `http://<this machine>:5530` on a phone on the same network; on Windows, allow Node through the firewall (private
-networks) the first time it asks.
+Touch is first-class. The browser's device view is good for layout; feel needs a real phone.
+
+`pnpm dev:phone` (`tools/scripts/dev-phone.mjs`) regenerates, serves the client on the network on this slot's port
+(5530 + 10 · `DEV_SLOT`) and prints the address as a QR code, with any other addresses of this machine below it. On
+Windows it also reads the firewall's rules for Node and the network's category and says when the phone is likely to be
+kept out. Ctrl+C stops it.
+
+- **iPhone:** open the Camera, point it at the QR code, tap the link (Safari). Same Wi-Fi as the computer.
+- **Android:** the Camera or Google Lens reads the code (some phones: the QR icon in the quick settings); open it in
+  Chrome. Same Wi-Fi as the computer.
 
 Plain http gives the **WebGL 2** renderer: WebGPU needs a secure context (ADR 0007). For **WebGPU** on Android, use USB:
 enable USB debugging, open `chrome://inspect/#devices` on the desktop, *Port forwarding* 5530 to `localhost:5530` (or
-`adb reverse tcp:5530 tcp:5530`), then open `http://localhost:5530` on the phone. An iPhone plays WebGL 2 over the network.
+`adb reverse tcp:5530 tcp:5530`; your slot's port), then open `http://localhost:5530` on the phone. An iPhone plays
+WebGL 2 over the network.
+
+**When the phone does not open it** (it spins, then "can't connect" or a timeout):
+
+1. **Same network.** The phone on the computer's Wi-Fi, not on mobile data nor a guest network; a guest or office
+   network that isolates its clients keeps them apart: use a phone hotspot with the computer joined to it, or USB.
+2. **The right address.** A machine with VPN or virtual adapters prints several; try the `or:` lines.
+3. **The Windows firewall** (the script's `⚠` or `✖` line). Make the network Private (Settings > Network & Internet >
+   the network > Properties), then Windows Security > Firewall & network protection > *Allow an app through
+   firewall* > Change settings > Node.js: tick Private. A *block* rule for Node (from a "Cancel" at the first prompt)
+   beats an allow: remove it in *Windows Defender Firewall with Advanced Security* > Inbound Rules. A managed (domain)
+   machine may forbid both: use USB (above) or a hotspot.
+4. **macOS:** System Settings > Network > Firewall > Options: allow incoming connections for node.
+5. **Check from the computer:** the printed address opens in its own browser? Then the server is fine and the network
+   or the firewall is in the way.
 
 ## e2e
 

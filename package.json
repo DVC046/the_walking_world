@@ -11,6 +11,7 @@
   "scripts": {
     "postinstall": "node tools/scripts/postinstall.mjs",
     "dev": "pnpm gen && pnpm -F @ww/client dev",
+    "dev:phone": "node tools/scripts/dev-phone.mjs",
     "build": "pnpm gen && turbo run build --output-logs=errors-only",
     "gen": "pnpm -F @ww/validation gen",
     "assets": "pnpm -F @ww/pipeline assets",
