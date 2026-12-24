@@ -46,6 +46,5 @@ its route, saves between maps (docs/game/concept/README.md).
 
 ## What needs the director
 
-The GitHub repository (`origin`; the board works locally until then) · playing at each gate (open on the gate
-cards; no card waits on it), on a real phone · a static host and a domain
+Playing at each gate (open on the gate cards; no card waits on it), on a real phone · a static host and a domain
 (deployed at M5.G1) · later the look of the rework, store accounts, prices.

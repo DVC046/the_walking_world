@@ -8,9 +8,9 @@
 3. Clone and install (collaboration.md#the-remote):
 
    ```bash
-   git clone https://<your GitHub user>@github.com/DVC046/the-walking-world.git
-   # a second clone on the same machine: … the-walking-world2
-   cd the-walking-world
+   git clone https://<your GitHub user>@github.com/DVC046/the_walking_world.git
+   # a second clone on the same machine: … the_walking_world2
+   cd the_walking_world
    git config user.name "<you>" && git config user.email "<your address>"
    pnpm install          # also: git hooks, a starting .env, the generated files
    ```

@@ -6,18 +6,17 @@ often**, and **generated files never committed**.
 
 ## The remote
 
-`origin` is to be created by the director (planned: **https://github.com/DVC046/the-walking-world**). Until it exists the
-board works in one clone: claims and done records are commits, and `pnpm sync` says "no remote yet". A claim locks a
-card once its commit is pushed.
+`origin` is **https://github.com/DVC046/the_walking_world** (since 2026-12-24). A claim locks a card once its commit is
+pushed.
 Commit as the person you are with a repo-local identity (`git config user.name` / `user.email`; check it in every new
 clone, the machine's global one may be another); a URL with your GitHub user in it
-(`https://<user>@github.com/DVC046/the-walking-world.git`) makes Git Credential Manager pick that account when a machine holds
+(`https://<user>@github.com/DVC046/the_walking_world.git`) makes Git Credential Manager pick that account when a machine holds
 several. History is never rewritten once pushed.
 
 ## One clone per person
 
 - Each person works in their own clone (`git clone <the repository URL>
-  the-walking-world2`). Two people never share a working directory. (Git worktrees cannot check out
+  the_walking_world2`). Two people never share a working directory. (Git worktrees cannot check out
   `main` twice, so they don't fit this flow.)
 - Each clone has its own `.env` with **`DEV_NAME`** (your handle: on claims and in commit trailers)
   and **`DEV_SLOT`** (0–3, unique per clone on the same machine). The slot offsets every port

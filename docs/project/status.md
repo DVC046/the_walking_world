@@ -28,8 +28,7 @@ desk). Shortest way to the fun: M0.G1 (a phone walk), then M1.
 
 ## Waits on the director
 
-Nothing blocks a card. The GitHub repository (`origin`): the board works in one clone until it exists. Open on
-the gates: M0.G1 walk beside it on a phone, M1.G1 is fighting beside the giant fun. Later: a static host and a
+Nothing blocks a card. Open on the gates: M0.G1 walk beside it on a phone, M1.G1 is fighting beside the giant fun. Later: a static host and a
 domain (M5.G1).
 
 ## Top risks
