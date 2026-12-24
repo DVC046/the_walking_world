@@ -1,4 +1,4 @@
-// What the combat effects read each frame (docs/systems/client.md#combat-on-screen): the world, the events of the
+// What the combat effects read each frame (docs/systems/effects.md): the world, the events of the
 // steps run since the last frame and the time drawn, in steps. The session gives it (game/session.ts); the effects
 // never write it. `effectStats` counts what they drew, for the dev handle and the e2e (no three here).
 import type { SimEvent, World } from '@ww/game-core';

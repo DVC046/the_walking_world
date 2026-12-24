@@ -1,4 +1,4 @@
-// The Hollow on screen (card M1.C1, docs/systems/client.md#combat-on-screen): every kind of the map's encounter by
+// The Hollow on screen (card M1.C1, docs/systems/effects.md): every kind of the map's encounter by
 // instances, one draw per part of its model (bake.ts), read from the Hollow's table each frame by reference. Each
 // body plays the clip its state calls for (pose.ts): moving, winding up over exactly its warning, striking, hurt.
 // A hit flashes the body white; a warning tints it violet as it winds up (the tell); the shove is the simulation's.

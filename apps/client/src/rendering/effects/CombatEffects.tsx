@@ -1,4 +1,4 @@
-// The combat's effects on the game canvas (card M1.C1, docs/systems/client.md#combat-on-screen): the warnings on the
+// The combat's effects on the game canvas (card M1.C1, docs/systems/effects.md): the warnings on the
 // ground, the blade's arcs, the ash and wisps of the fallen, and the hurt edge's driver. Each reads the feed (the
 // session) each frame after the session's clock has run.
 import type { CombatFeed } from './feed';

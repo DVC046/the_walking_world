@@ -1,4 +1,4 @@
-// Which clip a Hollow plays and how far through it (docs/systems/client.md#combat-on-screen). The clips are the
+// Which clip a Hollow plays and how far through it (docs/systems/effects.md). The clips are the
 // asset's contract (docs/game/compendium/hollow.md): a way of moving, `<attack>_wind` held over the warning and
 // `<attack>` at the strike, `hurt`, `die`. The simulation publishes the state; a clip of normalized length is
 // stretched over it: the wind over exactly the warning, so the pose and the ground marking end together. No three

@@ -1,4 +1,4 @@
-// A Hollow's model made ready to draw by instances (docs/systems/client.md#combat-on-screen). Its parts are rigid on
+// A Hollow's model made ready to draw by instances (docs/systems/effects.md). Its parts are rigid on
 // their nodes, so each clip is sampled once at `FRAMES + 1` keys into every part's matrix in the model's frame; a
 // body on screen is then its place times the part's matrix at its clip's key, and the whole crowd of a kind is one
 // draw per part. Made once per model and kept for the page's life, like the models themselves (rendering/map/models.ts).

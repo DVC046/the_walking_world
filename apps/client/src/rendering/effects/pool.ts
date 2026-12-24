@@ -1,4 +1,4 @@
-// A pool of short-lived particles (docs/systems/client.md#combat-on-screen): fixed columns made once, a spawn takes a
+// A pool of short-lived particles (docs/systems/effects.md): fixed columns made once, a spawn takes a
 // free slot or, when all are taken, the one nearest its end, so a burst never allocates and never grows. No three
 // here: the effects (Particles.tsx) draw the live slots by instances and read the columns by reference.
 

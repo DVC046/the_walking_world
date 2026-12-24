@@ -1,4 +1,4 @@
-// The unit shapes the effects draw on the ground (docs/systems/client.md#combat-on-screen), flat in x–z, facing up:
+// The unit shapes the effects draw on the ground (docs/systems/effects.md), flat in x–z, facing up:
 // a slice of a disc round +z (north) of radius 1, from `inner` out (a whole disc, a ring, a cone, a crescent), and
 // a strip from the origin 1 m north, 1 m wide (a line). An effect scales and turns them; each is made once per key.
 import * as THREE from 'three/webgpu';

@@ -96,12 +96,9 @@ colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it
 ### Frame time
 
 The stage, `pnpm e2e stage` (headless Chrome with the GPU, dev desktop), 2026-12-24: 65 draws (35 and the shadow pass), 8k
-triangles, 13.3–13.5 ms a frame on every project, which is the display's 75 Hz: the GPU is not the limit there; phone and
+triangles, 13.3–13.5 ms a frame on every project (the display's 75 Hz: not the GPU's limit); phone and
 sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the ground's 21 batches, the Wayfarer, the colossus by node
-and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate again). With
-the Hollow (M1.C1), `pnpm e2e combat`, 2026-12-24: 60 Hollowlings on the phone at ratio 2, 125–137 draws (each kind one draw a
-part, one shadow draw a kind, the effects' batches), some 145k triangles, 13.3 ms (the display's rate); a Ravager's nine parts
-bring a mixed fight near the 150 budget (debt.md, M3.D2). A real phone's number comes with M0.G1 (the reference phone, playable.md).
+and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); with 60 Hollow, effects.md. A real phone's number comes with M0.G1 (playable.md).
 
 ## The session
 
@@ -110,20 +107,16 @@ log. Each rendered frame hands it the time that passed (`advance(dt)`); it runs 
 its source (the input through the camera; a scripted player in tests), records each in the log, and after a long frame
 catches up at most five steps, then drops the rest (`dropped` counts those frames). It keeps the last two states:
 `view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab pauses it and the
-time away is never caught up. `projection()` is the world in brief (the map and its route, the step, the Wayfarer, the
-colossus, ended, paused, logged); `logText()` and `hash()` replay the run with the map, the content, the seed and the start
-(`session.test.ts` replays one through `run`). `events` holds the events of the steps the last `advance` ran (the
-simulation's own objects in a reused array) and `now` the time drawn in steps (`world.step − 1 + alpha`): what the combat's
-effects read; the projection adds the Hollow alive and the warnings under way.
+time away is never caught up. `projection()` is the world in brief; `logText()` and `hash()` replay the run with the map, the content, the seed and the
+start (`session.test.ts` replays one through `run`).
 
 `sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's
-sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `&seed=`, else `play/<sample>`; the map's
-encounter (the causeway: its region's first map's), or with `&crowd=<n>` a script of one group of n swarm Hollow sent at once
-(at most 60: the frame-time check). A map that cannot be built shows one line instead. `Play.tsx`: the screen: the input attached to its surface with the touch
+sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `&seed=`, else `play/<sample>`, with its
+encounter (effects.md). A map that cannot be built shows one line instead. `Play.tsx`: the screen: the input attached to its surface with the touch
 controls over it, the input's view from the game camera (`bridge.tsx` holds the camera for pointer rays), and on the game
 canvas `SessionClock` (steps first in each frame, priority −1), then the camera, the ground and the actors (`actors.tsx`):
 the Wayfarer's model with its blade on `hand_r`, run or idle by its speed; the colossus (below); the Hollow and the combat's
-effects (below), the hurt edge over the canvas. `live.ts` holds the session on screen outside the chunk for the
+effects (effects.md). `live.ts` holds the session on screen outside the chunk for the
 dev handle; leaving the screen detaches the input, disposes the batches and stops the mixers.
 
 ### The colossus
@@ -151,31 +144,10 @@ piece's look into one geometry per slot. `Ground.tsx` draws them by instances, o
 batch is refilled with only the pieces whose cell meets the view (the view's corners on the ground and at cliff height, then
 the frustum), tall ones 5 m beyond it for their shadows.
 
-### Combat on screen
-
-Card M1.C1. `src/game/hollow/`: `bake.ts` samples each clip of a Hollow's model once at 25 keys into every part's matrix
-(the parts are rigid on their nodes), so `HollowCrowd.tsx` draws each kind of the encounter by instances, one batch per
-part, only the biggest casting a shadow, from the Hollow's table each frame (positions eased back by the velocity between
-steps). `pose.ts` (no three) picks each body's clip from the state: its move clip looped by the distance walked,
-`<attack>_wind` stretched over exactly the warning (the attack's kind found by the shape it shows: no content id),
-`<attack>` for 18 steps after the strike, `hurt` and a white flash for 12 steps after a `hit`; the wind tints the body
-violet (the tell). A fallen body stays where it fell (a ring of 24 a kind): `die` over 36 steps, then it sinks for 24.
-
-`src/rendering/effects/` (each reads a `CombatFeed`: the world, the frame's events, `now`; `feed.ts` has no three):
-`Telegraphs.tsx` draws every attack still warning (`telegraph.ts`) as its shape on the ground at once, faint and whole, and
-a fill in world-space stripes growing from its origin to that edge, gone on the strike's step; ember for harm (any Hollow's,
-or harm to the Wayfarer), teal for the colossus's help; one batch of two draws per unit shape (`shapes.ts`: slices of a
-disc, a strip), the circle and the line made at once. `Trails.tsx`: a teal crescent over each swing's arc (the core's
-colour on a critical), a ring running out for a blow round the Wayfarer. `Particles.tsx`: a fallen body's ash flakes and
-violet wisp from two pools (`pool.ts`). `HurtEdge.tsx`: a red edge (a DOM layer of its own; the canvas writes only its
-opacity) for 24 steps after `wayfarer_hurt`. Nothing is allocated per frame; every batch is made when the screen opens and
-stays visible with no instances (a draw of none is skipped and not counted), so no pipeline is built mid-fight.
-`effectStats()` counts what was drawn (the dev handle's `effects()`). The proof: `e2e/specs/combat.spec.ts`.
-
 ## The dev handle
 
 Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the game
-canvas's numbers (`perf()`), what the combat's effects drew (`effects()`), and the session's: `play()` (its projection, null off the play screen), `log()` (the input log as
+canvas's numbers (`perf()`), `effects()` (effects.md), and the session's: `play()` (its projection, null off the play screen), `log()` (the input log as
 text), `hash()`, `sessions()` (on screen now, entered since the page loaded), `profile()`, `saves()`. The e2e
 GameDriver reads it; it grows with the session (testing.md#the-dev-handle).
 

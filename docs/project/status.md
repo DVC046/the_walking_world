@@ -13,8 +13,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   WebGPU and WebGL 2; the game canvas (materials, light, the follow camera) on `/?stage`; e2e on five screens and WebGL 2.
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
-- **The first walk** (`/?play`): the Wayfarer walks the sample causeway beside the colossus; the causeway's Hollow come
-  and fight on screen (their models and clips, warnings on the ground, the blade's arcs, ash). No skills' effects or HUD yet.
+- **The first walk** (`/?play`): the Wayfarer walks the sample causeway beside the colossus; its Hollow fight on screen.
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), the skills and the colossus's blows and supports run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
