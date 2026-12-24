@@ -75,7 +75,7 @@ cliff rim, a ruin wall with a one-cell gap and a corner-to-corner pair (`fixture
 full stick, unknown buttons dropped), so a broken adapter cannot break determinism; sanitizing twice changes nothing.
 Adapters build frames with `quantizeMove(dx, dz)` (a vector longer than 1 is a full stick) and `quantizeAim(dx, dz)`
 (metres); the rules read them with `frameMove` (unit direction and strength 0..1) and `frameAim` (metres).
-`packFrame` / `unpackFrame` turn a frame into one 41-bit safe integer and back (for the log, M0.A5, and the hash). The
+`packFrame` / `unpackFrame` turn a frame into one 41-bit safe integer and back (for the log and the hash). The
 input system keeps `held`, `pressed` (down now, up the step before) and `released` buttons.
 
 ## Events
@@ -99,8 +99,51 @@ or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP`
 (2 when the Wayfarer began to move, M0.A3; 3 when the colossus began to walk, M0.A4). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
+## The input log
+
+`log.ts`. A map's play is its map, content, seed, start and **input log**: one frame per step, stored as runs of equal
+packed frames (`InputLog { runs: { frame, count }[], steps }`). `recordFrame(log, frame)` appends a step's frame as
+`step` sees it (sanitized), `logOf(frames)` builds one, `logFrames(log)` gives the frames back in order.
+
+**The text** (`encodeLog` / `decodeLog`): `w1;` then the runs, `,` between; a run is the packed frame in base 36, then
+`*count` in base 36 when it is longer than one (`w1;zdk7zz*1c,2tlyb0qn`). It is canonical, one log one text, and
+`decodeLog` refuses (`LogError`) anything `encodeLog` would not write: another format, a leading zero, upper case, a
+count of 0 or a written count of 1, equal neighbouring runs, a number that is not a frame `packFrame` writes (a move
+longer than a stick, `choose` past 2, past 41 bits). **Bounds:** `MAX_LOG_STEPS` an hour (216,000 steps; `recordFrame`
+refuses past it) and `MAX_LOG_CHARS` (3.46 M characters, checked before parsing). `checkLog` holds a log object from
+elsewhere to the same rules. A steady minute is a dozen characters; a restless one a few KB.
+
+## `run`
+
+`run({ map, content, seed, start, log })` (`run.ts`) builds the world, checks the log (text or object) before the first
+step and plays every frame with `step`, nothing else: it returns `{ world, hash }`. A log recorded while playing step by
+step replays to the same hash (`run.test.ts`); the client's replays, the GameDriver's browser-equals-Node check
+(M0.D3) and the scripted players (M2.A5) use it.
+
+## Golden runs
+
+`src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
+the pinned hash, steps and end, with the player that recorded it (`golden/sample.ts`: `wanderer`, a busy random
+player; `follower`, who walks the colossus's way 8 m behind it, steering every quarter second).
+
+| File | Player | Steps | Ends the map | Hash (rules 3) |
+| ---- | ------ | ----- | ------------ | -------------- |
+| `causeway_follow.json` | follower | 9,639 | yes | `c3117ccc968095a0` |
+| `causeway_wander.json` | wanderer | 3,600 | no | `d7b78ac8def506cd` |
+
+`run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
+(`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with
+`PIN_GOLDEN=1 pnpm -F @ww/game-core exec vitest run src/run.test.ts` (from PowerShell: `$env:PIN_GOLDEN=1` first),
+which records each run again with its player and rewrites its file; say why in the commit. Not on purpose: a bug.
+
+## The cost
+
+`cost.slow.test.ts` (slow tier): the sample causeway with the game's content and the wanderer, 1,200 steps of warm-up,
+then 30 batches of 1,000 steps; the median batch is the cost of a step, held under the aim of **0.5 ms on a mid phone**
+(docs/architecture/technical-design.md#the-simulation). Measured 2026-12-24 on the dev desktop (Node, Windows): **4.1 µs
+a step** (worst batch 24 µs), about 1 % of the aim; a mid phone is some 4–6× slower. Today's world is the Wayfarer and
+the walking colossus only: M3.D2 measures a full boss fight and keeps the budget.
+
 ## Not yet
 
-The input log, `run` to the end state, golden runs as files, a browser-equals-Node check and the cost of a step:
-M0.A5. Drift cells slowing bodies to
-70 %: M1.A4.
+The browser-equals-Node check of a log: M0.D3. Drift cells slowing bodies to 70 %: M1.A4.

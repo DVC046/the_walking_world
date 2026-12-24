@@ -15,12 +15,12 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   25 ADRs, all cards up to the MVP, an outline of what follows.
 - **No game yet:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (bends at its turn rate, the
-  lateral gait and footfalls, waiting when far, `map_ended` at the end; the other systems still empty); `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
+  lateral gait and footfalls, waiting when far, `map_ended` at the end; the other systems still empty), and a run is a file: the input log, `run` replaying it, golden runs pinned, a step measured at 4 µs on a desktop; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `host` is empty; Play and the Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: A5 next in A (A1 the step, A2 the map, A3 the Wayfarer moving, A4 the colossus walking are done), B1 (asset kit), C1 (canvas), D1, D2 (host and
+M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), B1 (asset kit), C1 (canvas), D1, D2 (host and
 profile, a phone on the desk). Shortest way to the fun: C3 (the session), then M1.
 
 ## Waits on the director

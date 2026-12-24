@@ -17,3 +17,6 @@ For people to check: marked `CHECK`.
   ⌈length ÷ speed⌉ steps, within 1 m of the route, no foot on a blocked cell, footfalls in order a second apart; a restless
   Wayfarer about its feet never enters a standing foot or a wall. All green first run; golden re-pinned (`RULES_VERSION` 3).
   Not yet seen on screen (M0.C4).
+- 2026-12-24 M0.A5: game-core tests: two golden runs on the sample causeway replay to their pinned hashes (the follower
+  ends the map at step 9,639); logs recorded step by step replay through `run` to the same hash; 20 malformed and
+  oversized texts refused. Slow tier: a step costs 4.1 µs median on the dev desktop (aim 0.5 ms on a mid phone).
