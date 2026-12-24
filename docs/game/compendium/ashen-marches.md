@@ -49,8 +49,9 @@ Carried in both hands to the colossus (a relic, 05-exploration.md).
 
 `forgotten_shrine` · structure · 4 × 4 u, 4 u high · slots: `ruin`, `ruin_dark`, `gold`, `glow_discovery` · nodes: `root`, `altar`, `glow` · sockets: none · clips: `wake`, `spent`
 
-- **Now:** a square stone platform, two broken pillars, an altar block with a `glow_discovery` stone on top. `wake`: the
-  stone brightens as the Wayfarer comes near. `spent`: the glow fades to a dim ember.
+- **Now:** a square stepped platform, two broken pillars at its back corners (one tall, one snapped, its drum fallen on
+  the platform), an altar block with a gold bowl holding a `glow_discovery` stone. `wake`: as the Wayfarer comes near,
+  the altar grinds up and the stone lifts out of its bowl and swells. `spent`: it sinks back small, a dim ember.
 - **Redesign:** a small open shrine of the last people: worn steps, two broken columns carved with walking giants, an
   altar holding a gold-rimmed bowl of light.
 - **Image prompt:** A small ruined open-air shrine on an ash plain, worn steps, two broken columns carved with giants,
@@ -64,8 +65,9 @@ Carried in both hands to the colossus (a relic, 05-exploration.md).
 
 Also the hidden workshop's model (the hidden one is found off the map's route).
 
-- **Now:** a half-buried stone room with a broken roof, a bronze wheel on its wall, a `glow_ancient` lamp in the doorway.
-  `open`: the door slides.
+- **Now:** a stone room sunk in the ash, its walls broken to uneven heights, half its roof on and half fallen in; a
+  stone arch with a bronze door, a bronze wheel on the front wall, a `glow_ancient` lamp hung in the doorway, a bench
+  with a gear inside. `open`: the door slides into the wall and the lamp flares. `spent`: the lamp sinks to an ember.
 - **Redesign:** a workshop of the Keepers sunk into the ash: a stone arch with a bronze door, gears and lenses on a
   long bench under a collapsed roof, cold teal lamps still burning.
 - **Image prompt:** A half-buried ancient stone workshop with a collapsed roof, a bronze door in a stone arch, gears and
@@ -78,8 +80,9 @@ Also the hidden workshop's model (the hidden one is found off the map's route).
 
 `hidden_settlement` · structure · 8 × 8 u, 3 u high · slots: `ruin`, `cloth`, `dead_wood`, `glow_discovery` · nodes: `root`, `fire` · sockets: none · clips: `wake`
 
-- **Now:** three small huts of boxes and cloth roofs round a ring of stones with a `glow_discovery` fire. `wake`: the fire
-  rises.
+- **Now:** three small stone huts with cloth roofs and an awning on two poles each, turned to a ring of stones with a
+  `glow_discovery` fire on crossed logs; crates, a broken wall at the back, the front corner left open. `wake`: the fire
+  rises, overshoots and settles tall.
 - **Redesign:** the last camp of survivors in a ruin: patched cloth awnings, a cold firepit, wind chimes, drawings of
   the colossus on the walls. Empty, but someone was here.
 - **Image prompt:** An abandoned survivors' camp in a stone ruin, patched cloth awnings, a firepit, wind chimes, chalk

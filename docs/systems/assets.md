@@ -110,6 +110,12 @@ Hollowling and the Ravager. `lib/pose.ts`: clips as whole poses, the body carryi
 surface is 0.04 u up, so **the client sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client
 does, finds no gap from above or the game angle, draws the causeway from each role's first and second modules.
 
+The sites (structures): the forgotten shrine, the ancient workshop (also the hidden workshop's model) and the hidden
+settlement, each with its light on a node (`glow`, or the camp's `fire`) where the client draws the column of light
+(M2.C3). `structure/ancient_workshop/sites.test.ts` holds that light in sight from the client's camera at every quarter
+turn (the workshop's only with its door to the camera's half: from behind, the column carries it), and draws the three
+beside the Last Pilgrim and the Wayfarer to `.build/sheets/sites.png`.
+
 ## The pipeline
 
 `tools/pipeline` (Node, under tsx). Specs live in `assets/<category>/<id>/asset.ts` (the `@ww/assets` workspace

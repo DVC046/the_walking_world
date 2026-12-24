@@ -32,6 +32,9 @@ ship with it).
   whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
 - [M2.C2] The sideways phone (844×390) still holds the whole Wake frame: the Wayfarer stands about 20 px tall there
   (`play-colossus-*-sideways`). Give it a `hold` below 1 like the column's (`rendering/camera/framing.ts`) after M0.G1.
+- [M2.C3] The sites' models (M2.B1) face +z; the camera looks from the south-west, so a site set at yaw 0 shows its back.
+  The workshop's lamp hangs in its doorway and is hidden from behind (`structure/ancient_workshop/sites.test.ts`): turn
+  each site with its front to the route, and draw the column of light over its `glow`/`fire` node on top.
 - [M3.D2] The e2e frame checks (20 ms mean, `combat.spec.ts`, `play.spec.ts`) fail when the desk is loaded by other work (the
   M0.G1 run: 20–30 ms at 100% CPU, 13–17 ms at rest): they measure the desk, not the game. Read the load first (skip or
   annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
