@@ -40,14 +40,13 @@ the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that
 
 ## Settings
 
-`src/settings/settings.ts`: one versioned document per device (`ww.settings` in localStorage through the guarded
-`platform/storage.ts`), a zustand store, `updateSettings(patch)`, `sanitize` for anything read back. Today: `language`.
-Progress never lives here: it goes through the host seam (M0.D1), which takes the settings over too.
+`src/settings/settings.ts`: the profile's settings in a zustand store, taken from the host before the first render;
+`updateSettings(patch)` hands them back to it (docs/systems/host.md#in-the-client). Today: `language`.
 
 ## Platform
 
 `src/platform/`: `platform.ts` (web, android, ios, desktop: Capacitor and `window.walkingWorldDesktop` are detected by their
-globals), `storage.ts`. No other code asks where it runs (ADR 0009).
+globals), `host.ts` and `storage.ts` (the host of the visit and its stores: docs/systems/host.md). No other code asks where it runs (ADR 0009).
 
 ## Rendering
 
@@ -151,7 +150,7 @@ the frustum), tall ones 5 m beyond it for their shadows.
 
 Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the game
 canvas's numbers (`perf()`), and the session's: `play()` (its projection, null off the play screen), `log()` (the input log as
-text), `hash()`, `sessions()` (on screen now, entered since the page loaded). The e2e
+text), `hash()`, `sessions()` (on screen now, entered since the page loaded), `profile()`, `saves()`. The e2e
 GameDriver reads it; it grows with the session (testing.md#the-dev-handle).
 
 ## Ports

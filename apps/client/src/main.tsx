@@ -11,9 +11,11 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { currentSession, sessionCount } from './game/live';
+import { currentProfile, openProfile, useSaves } from './platform/host';
 import { platform } from './platform/platform';
 import { perfStats } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
+import { adoptSettings } from './settings/settings';
 
 if (import.meta.env.DEV) {
   // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle).
@@ -31,8 +33,14 @@ if (import.meta.env.DEV) {
     hash: () => currentSession()?.hash() ?? null,
     /** Sessions on screen (0 or 1) and entered since the page loaded. */
     sessions: sessionCount,
+    /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
+    profile: currentProfile,
+    saves: () => useSaves.getState(),
   };
 }
+
+// The profile (and with it the settings) before the first render: the language is known from the first word.
+adoptSettings((await openProfile()).settings);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');

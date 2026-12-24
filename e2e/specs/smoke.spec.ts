@@ -70,3 +70,26 @@ test('settings open and close, and the pseudo-locale shows long text', async ({ 
   await page.getByTestId('back').click();
   expect(await game.screen()).toBe('title');
 });
+
+test('the settings survive a reload, and `?fresh` starts a new profile in memory', async ({ page, game }) => {
+  const chosen = (name: string) => page.getByRole('radio', { name });
+  const saved = () =>
+    page.evaluate(
+      () => (window as unknown as { __game: { saves(): { saved: boolean } } }).__game.saves().saved,
+    );
+
+  await game.open();
+  await page.getByTestId('open-settings').click();
+  await chosen('[Ƥşéûδô]').click();
+  await expect(chosen('[Ƥşéûδô]')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(saved).toBe(true);
+
+  await game.open();
+  await page.getByTestId('open-settings').click();
+  await expect(chosen('[Ƥşéûδô]')).toHaveAttribute('aria-checked', 'true');
+
+  await game.open({ query: 'fresh' });
+  await page.getByTestId('open-settings').click();
+  await expect(chosen('[Ƥşéûδô]')).toHaveAttribute('aria-checked', 'false');
+  expect(await saved()).toBe(false);
+});

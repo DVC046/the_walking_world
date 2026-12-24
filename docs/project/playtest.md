@@ -70,3 +70,6 @@ For people to check: marked `CHECK`.
   block at 225° (fixed: it starts on the camera's side).
 - CHECK (M0.G1) walk the sample (`/?play`) on a real phone by the stick and on a desktop by keys: does it read, does it keep 60 fps,
   does the route running up the screen (yaw 225°, turned in M0.C4) feel right, the colossus beside or ahead?
+- 2026-12-24 M0.D1: host tests (24: new, migrated, corrupt set aside and recovered, newer, full and missing storage, the
+  memory host) green first run; `pnpm e2e smoke --all`: 30 passed, the language survives a reload on every screen class and
+  `?fresh` starts empty.

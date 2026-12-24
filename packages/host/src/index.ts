@@ -1,5 +1,17 @@
-// The host seam (docs/architecture/technical-design.md#the-host-seam): where the game keeps what lasts
-// between journeys, the profile (the colossus's upgrades, materials, the Archive, memories, a journey to
-// resume) and the settings. The browser keeps it on the device (ADR 0006); Capacitor and Electron hosts
-// follow the MVP. It arrives with card M0.D1.
-export {};
+// The host seam (docs/systems/host.md): where the game keeps what lasts between journeys, the profile
+// (materials, the colossus's upgrades, the Archive, memories, a journey to resume) and the settings. The
+// browser keeps it on the device (ADR 0006); Capacitor and Electron hosts follow the MVP.
+export { ASIDE_KEY, BrowserHost, type KeyStore, OLD_SETTINGS_KEY, PROFILE_KEY } from './browser-host';
+export type {
+  Bought,
+  Changed,
+  Host,
+  Imported,
+  JourneyOutcome,
+  Loaded,
+  MapSummary,
+  NotYet,
+  SaveProblem,
+} from './host';
+export { MemoryHost } from './memory-host';
+export { type Migrated, migrate } from './migrate';

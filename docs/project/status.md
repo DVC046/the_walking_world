@@ -19,12 +19,12 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   lateral gait and footfalls, waiting when far, `map_ended` at the end; the other systems still empty), and a run is a file: the input log, `run` replaying it, golden runs pinned, a step at 4 µs; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
   deterministic glb files with clips, motion, variants and sockets, and `tools/pipeline` builds them to hashed files with a manifest
-  the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit; `host` is empty; Play and the Archive are closed.
+  the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit; `host` keeps a versioned profile (the settings for now) in IndexedDB and localStorage, migrated, a broken one set aside, never reset; Play and the Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through M0's end, lane C through C4 (canvas, input, session, the colossus on screen); open: D1, D2 (host and profile, a phone on the
-desk). Shortest way to the fun: M0.G1 (a phone walk), then M1.
+M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through M0's end, lane C through C4 (canvas, input, session, the colossus on screen); open: D2, D3 (a phone on the
+desk, the GameDriver plays). Shortest way to the fun: M0.G1 (a phone walk), then M1.
 
 ## Waits on the director
 

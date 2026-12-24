@@ -6,7 +6,8 @@ boon, site, upgrade, screen or dev parameter).
 `pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
 diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
 pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** and the **Living
-Archive** are closed (M1.C4, M4.C3). **Settings** sets the language. `/?gallery` shows the kit (buttons, chips,
+Archive** are closed (M1.C4, M4.C3). **Settings** sets the language, kept on the device across reloads
+(`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,
 meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
 renderer. `/?stage` shows the game canvas: a field of boxes in every material slot round a 14 m block under
 the dusk sun, ash motes drifting, the camera following a stand-in Wayfarer walking round it; buttons switch the frame

@@ -67,7 +67,8 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: apps/client/src/ui/screens/Settings.tsx, apps/client/src/settings/**
 - read: docs/game/13-ui-ux.md#settings · docs/game/14-controls.md#rules
 - do: Volumes and mute; stick side; mark by tap or drag; auto-aim strength; screen shake; reduced motion; colour-blind
-  telegraph patterns; text size; language; data (export, import, reset with typed confirmation).
+  telegraph patterns; text size; language; data (export, import, reset with typed confirmation); a quiet notice
+  when the profile is not saved or was set aside (`useSaves`, docs/systems/host.md#in-the-client).
 - done when: e2e changes each setting and sees its effect after a reload on every screen.
 
 ### M5.C3 · The small screen and readability pass
