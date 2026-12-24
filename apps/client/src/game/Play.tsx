@@ -3,8 +3,10 @@
 // the camera (one InputFrame per step), the touch controls over it with the skills' rings, the Mark's aim and the
 // giant's answer (card M1.C2), and the HUD over it all with its pause (card M1.C3, ui/hud/). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
-import { useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFlow } from '../app/flow';
+import { Cheats } from '../dev/cheats';
+import { attachCheats } from '../dev/live';
 import { useT } from '../i18n/i18n';
 import { TouchControls } from '../input/controls';
 import { attachInput } from '../input/dom';
@@ -28,6 +30,10 @@ import { makeSkillsPaint, markCost, paintSkills } from './skills/look';
 import { SkillEffects } from './skills/SkillEffects';
 import './play.css';
 
+/** The dev panel and the shapes it draws (card M1.D2): development builds only, so a production build holds none. */
+const DevPanel = import.meta.env.DEV ? lazy(() => import('../dev/DevPanel')) : null;
+const DevShapes = import.meta.env.DEV ? lazy(() => import('../dev/DevShapes')) : null;
+
 export default function Play() {
   const t = useT();
   const go = useFlow((s) => s.go);
@@ -49,7 +55,11 @@ export default function Play() {
       },
       () => made?.view().wayfarer ?? { x: 0, z: 0 },
     );
-    made = new Session(sample.options, () => input.frame(view));
+    const frame = () => input.frame(view);
+    // In development the dev panel's cheats sit between the input and the session (dev/cheats.ts).
+    const cheats = import.meta.env.DEV ? new Cheats() : null;
+    made = new Session(sample.options, cheats ? cheats.wrap(frame) : frame);
+    if (cheats) attachCheats(made, cheats);
     return made;
   }, [sample, input]);
 
@@ -118,6 +128,11 @@ export default function Play() {
             <HollowCrowd session={session} />
             <CombatEffects feed={session} edge={edge.current} />
             <SkillEffects session={session} aim={aim} />
+            {DevShapes ? (
+              <Suspense fallback={null}>
+                <DevShapes session={session} />
+              </Suspense>
+            ) : null}
           </GameCanvas>
         ) : (
           <p className="ww-play-problem" data-testid="play-problem">
@@ -126,6 +141,11 @@ export default function Play() {
         )}
         {session ? <HurtEdge hold={edge.current} /> : null}
         {session ? <TouchControls input={input} skills={skills} markCost={markCost(session.world)} /> : null}
+        {session && DevPanel ? (
+          <Suspense fallback={null}>
+            <DevPanel session={session} />
+          </Suspense>
+        ) : null}
       </div>
       {session ? (
         <Hud session={session} {...hud} />

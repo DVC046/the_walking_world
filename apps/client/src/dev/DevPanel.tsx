@@ -1,0 +1,84 @@
+// The dev panel (card M1.D2, docs/systems/testing.md#the-dev-panel): development builds only (the play screen loads
+// it lazily behind `import.meta.env.DEV`, so a production build holds none of it). God mode, a group of any of the
+// map's Hollow, a jump to any phase of its encounter, the core energy full, the shapes drawn. Every cheat goes
+// through `Cheats` (cheats.ts): it takes effect before the next step and is recorded, so the run still replays.
+import { useState } from 'react';
+import type { Session } from '../game/session';
+import { useT } from '../i18n/i18n';
+import { Button, Panel, Toggle } from '../ui/kit/kit';
+import { SPAWN_COUNT } from './cheats';
+import { cheatsOf } from './live';
+import './dev.css';
+
+export default function DevPanel({ session }: { session: Session }) {
+  const t = useT();
+  const cheats = cheatsOf(session);
+  const [open, setOpen] = useState(false);
+  const [god, setGod] = useState(false);
+  const [shapes, setShapes] = useState(false);
+  if (!cheats) return null;
+  const kinds = session.world.hollow.table.defs;
+  const phases = session.world.encounter.def?.phases ?? [];
+  return (
+    <div className="ww-dev" data-testid="dev-panel" data-open={open ? '' : undefined}>
+      <Button
+        variant="secondary"
+        icon="settings"
+        className="ww-dev-open"
+        data-testid="dev-open"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {t('ui.dev.open')}
+      </Button>
+      {open ? (
+        <Panel className="ww-dev-body">
+          <Toggle
+            label={t('ui.dev.god')}
+            checked={god}
+            onChange={(on) => {
+              setGod(on);
+              cheats.ask({ kind: 'god', on });
+            }}
+          />
+          <Toggle
+            label={t('ui.dev.shapes')}
+            checked={shapes}
+            onChange={(on) => {
+              setShapes(on);
+              cheats.shapes = on;
+            }}
+          />
+          <Button data-testid="dev-energy" onClick={() => cheats.ask({ kind: 'energy' })}>
+            {t('ui.dev.energy')}
+          </Button>
+          <p className="ww-dev-label">{t('ui.dev.spawn')}</p>
+          <div className="ww-dev-row">
+            {kinds.map((def, enemy) => (
+              <Button
+                key={def.id}
+                data-testid={`dev-spawn-${def.id}`}
+                onClick={() => cheats.ask({ kind: 'spawn', enemy, count: SPAWN_COUNT })}
+              >
+                {t(def.name)}
+              </Button>
+            ))}
+          </div>
+          <p className="ww-dev-label">{t('ui.dev.phase')}</p>
+          <div className="ww-dev-row">
+            {phases.map((_, phase) => (
+              <Button
+                // biome-ignore lint/suspicious/noArrayIndexKey: the phases are the encounter's, fixed in their order
+                key={phase}
+                data-testid={`dev-phase-${phase}`}
+                onClick={() => cheats.ask({ kind: 'phase', phase })}
+              >
+                {t('ui.dev.phase_n', { n: phase + 1 })}
+              </Button>
+            ))}
+          </div>
+        </Panel>
+      ) : null}
+    </div>
+  );
+}

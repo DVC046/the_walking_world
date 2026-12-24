@@ -1,0 +1,33 @@
+/* The dev panel (development builds only): a small button at the left edge's middle, clear of the HUD's top, the
+   stick's half-height and the skills; the panel opens beside it and scrolls when the screen is short. */
+.ww-dev {
+  position: absolute;
+  left: calc(var(--ww-gap-2) + env(safe-area-inset-left));
+  top: 30%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ww-gap-2);
+  max-width: min(320px, calc(100% - 2 * var(--ww-gap-3)));
+}
+
+.ww-dev-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.ww-dev-label {
+  margin: 0;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.ww-dev-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ww-gap-2);
+}

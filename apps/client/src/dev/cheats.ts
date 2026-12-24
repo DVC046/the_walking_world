@@ -1,0 +1,177 @@
+// The dev panel's cheats (card M1.D2, docs/systems/testing.md#the-dev-panel), development builds only. A cheat changes
+// the world between two steps, so a run that used one replays only with it: each is recorded with the step it took
+// effect before (`CheatScript`), and `replayWithCheats` plays the log and the script together, in Node as in the
+// browser, to the same hash. No three, no React, no DOM: e2e/fixtures/replay.ts imports this file.
+import {
+  type InputFrame,
+  type InputLog,
+  logFrames,
+  type SimEvent,
+  sendGroup,
+  step,
+  stream,
+  type World,
+} from '@ww/game-core';
+
+export type Cheat =
+  /** The Wayfarer and the colossus take no harm while on (the Wayfarer's mercy held, both refilled each step). */
+  | { readonly kind: 'god'; readonly on: boolean }
+  /** A group of `count` of the map's Hollow kind `enemy` (an index into the table's kinds) on any edge. */
+  | { readonly kind: 'spawn'; readonly enemy: number; readonly count: number }
+  /** The encounter's phase `phase` starts now: its groups are due at once. */
+  | { readonly kind: 'phase'; readonly phase: number }
+  /** The colossus's core energy full. */
+  | { readonly kind: 'energy' };
+
+/** A cheat and the step it took effect before. */
+export interface CheatEntry {
+  readonly step: number;
+  readonly cheat: Cheat;
+}
+
+/** The script's format, its first token (like the log's `w1`). */
+export const CHEAT_FORMAT = 'c1';
+/** A group the panel sends: as many as the encounter's cap allows. */
+export const SPAWN_COUNT = 6;
+
+function encodeCheat(c: Cheat): string {
+  switch (c.kind) {
+    case 'god':
+      return `god:${c.on ? 1 : 0}`;
+    case 'spawn':
+      return `spawn:${c.enemy}:${c.count}`;
+    case 'phase':
+      return `phase:${c.phase}`;
+    case 'energy':
+      return 'energy';
+  }
+}
+
+/** The script as text: `c1` then `step:cheat` entries, comma-separated; `c1` alone for none. */
+export function encodeCheats(entries: readonly CheatEntry[]): string {
+  return [CHEAT_FORMAT, entries.map((e) => `${e.step}:${encodeCheat(e.cheat)}`).join(',')]
+    .filter(Boolean)
+    .join(' ');
+}
+
+const whole = (s: string | undefined): number => {
+  const n = Number(s);
+  if (!Number.isInteger(n) || n < 0) throw new RangeError(`cheat script: "${s}" is not a whole number`);
+  return n;
+};
+
+/** Reads `encodeCheats`' text back; throws on anything else. */
+export function decodeCheats(text: string): CheatEntry[] {
+  const [format, body = '', ...rest] = text.trim().split(' ');
+  if (format !== CHEAT_FORMAT || rest.length > 0) throw new RangeError(`cheat script: not ${CHEAT_FORMAT}`);
+  if (body === '') return [];
+  return body.split(',').map((part) => {
+    const [at, kind, a, b, ...more] = part.split(':');
+    const stepAt = whole(at);
+    const done = (cheat: Cheat, fields: number): CheatEntry => {
+      if ([a, b].filter((f) => f !== undefined).length !== fields || more.length > 0)
+        throw new RangeError(`cheat script: "${part}" has the wrong fields`);
+      return { step: stepAt, cheat };
+    };
+    if (kind === 'god') return done({ kind, on: whole(a) === 1 }, 1);
+    if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
+    if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
+    if (kind === 'energy') return done({ kind }, 0);
+    throw new RangeError(`cheat script: no cheat "${kind}"`);
+  });
+}
+
+/** What the cheats hold between steps: god mode and how many were applied (each spawn names its stream). */
+export interface CheatState {
+  god: boolean;
+  applied: number;
+}
+
+export function createCheatState(): CheatState {
+  return { god: false, applied: 0 };
+}
+
+/** Applies one cheat to the world, before the step `world.step` runs. */
+export function applyCheat(world: World, state: CheatState, cheat: Cheat): void {
+  const n = state.applied++;
+  switch (cheat.kind) {
+    case 'god':
+      state.god = cheat.on;
+      break;
+    case 'spawn':
+      sendGroup(world, cheat.enemy, cheat.count, 'any', stream(world, `dev:spawn:${n}`));
+      break;
+    case 'phase': {
+      const e = world.encounter;
+      const phase = e.def?.phases[cheat.phase];
+      if (!phase) break;
+      e.phase = cheat.phase;
+      e.next.fill(-1);
+      for (let g = 0; g < phase.groups.length; g++) e.next[g] = world.step;
+      break;
+    }
+    case 'energy':
+      world.colossus.energy = world.colossus.maxEnergy;
+      break;
+  }
+}
+
+/** What god mode does before every step while it holds. */
+export function holdCheats(world: World, state: CheatState): void {
+  if (!state.god) return;
+  const w = world.wayfarer;
+  if (w.health > 0) {
+    w.health = w.maxHealth;
+    w.mercyUntil = Math.max(w.mercyUntil, world.step);
+  }
+  const c = world.colossus;
+  if (c.vitality > 0) c.vitality = c.maxVitality;
+}
+
+/**
+ * The browser's side: cheats asked for wait in a queue and take effect before the next step, recorded with it.
+ * `wrap` puts this between the session and its input (the source is called once per step, before the step); it also
+ * counts the events of every step, for the GameDriver's `waitFor`.
+ */
+export class Cheats {
+  readonly state = createCheatState();
+  readonly entries: CheatEntry[] = [];
+  /** Events seen so far, by type. */
+  readonly seen: Partial<Record<SimEvent['type'], number>> = {};
+  /** Shapes drawn over the scene (rendering only: not a cheat, not recorded). */
+  shapes = false;
+  private readonly queue: Cheat[] = [];
+
+  ask(cheat: Cheat): void {
+    this.queue.push(cheat);
+  }
+
+  wrap(source: (world: World) => InputFrame): (world: World) => InputFrame {
+    return (world) => {
+      // The events still on the world are the last step's: `step` clears them first.
+      for (const e of world.events) this.seen[e.type] = (this.seen[e.type] ?? 0) + 1;
+      for (const cheat of this.queue.splice(0)) {
+        this.entries.push({ step: world.step, cheat });
+        applyCheat(world, this.state, cheat);
+      }
+      holdCheats(world, this.state);
+      return source(world);
+    };
+  }
+
+  text(): string {
+    return encodeCheats(this.entries);
+  }
+}
+
+/** Plays a log's frames on `world` with the script's cheats at their steps (`run` with cheats). */
+export function playWithCheats(world: World, log: InputLog, entries: readonly CheatEntry[]): void {
+  const state = createCheatState();
+  let next = 0;
+  for (const frame of logFrames(log)) {
+    for (let e = entries[next]; e !== undefined && e.step === world.step; e = entries[++next])
+      applyCheat(world, state, e.cheat);
+    holdCheats(world, state);
+    step(world, frame);
+  }
+}

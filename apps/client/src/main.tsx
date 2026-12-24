@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { devHandle } from './dev/live';
 import { currentSession, sessionCount } from './game/live';
 import { currentProfile, openProfile, useSaves } from './platform/host';
 import { platform } from './platform/platform';
@@ -39,6 +40,8 @@ if (import.meta.env.DEV) {
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
     profile: currentProfile,
     saves: () => useSaves.getState(),
+    /** The dev panel's cheat script and the events seen (dev/live.ts). */
+    dev: devHandle,
   };
 }
 

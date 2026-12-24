@@ -1,0 +1,64 @@
+import { createWorld, decodeLog, hashWorld, NEUTRAL_FRAME, quantizeMove } from '@ww/game-core';
+import { describe, expect, it } from 'vitest';
+import { playSample } from '../game/sample';
+import { Session } from '../game/session';
+import { Cheats, decodeCheats, encodeCheats, playWithCheats } from './cheats';
+
+function options() {
+  const s = playSample('?play&seed=cheats');
+  if ('problems' in s) throw new Error(s.problems.join('; '));
+  return s.options;
+}
+
+describe('the dev panel’s cheats', () => {
+  it('reads back the script it writes, and refuses anything else', () => {
+    const entries = [
+      { step: 3, cheat: { kind: 'god', on: true } },
+      { step: 10, cheat: { kind: 'spawn', enemy: 0, count: 6 } },
+      { step: 10, cheat: { kind: 'phase', phase: 2 } },
+      { step: 40, cheat: { kind: 'energy' } },
+    ] as const;
+    const text = encodeCheats(entries);
+    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy');
+    expect(decodeCheats(text)).toEqual(entries);
+    expect(decodeCheats('c1')).toEqual([]);
+    for (const bad of ['w1 3:god:1', 'c1 3:fly', 'c1 -1:energy', 'c1 3:spawn:0', 'c1 3:energy:1'])
+      expect(() => decodeCheats(bad)).toThrow(RangeError);
+  });
+
+  it('records each cheat at the step it took effect: the run replays with its script to the same hash', () => {
+    const cheats = new Cheats();
+    const s = new Session(
+      options(),
+      cheats.wrap(() => ({ ...NEUTRAL_FRAME, ...quantizeMove(0.3, 1) })),
+    );
+    for (let i = 0; i < 20; i++) s.tick();
+    const before = s.world.hollow.table.alive;
+    cheats.ask({ kind: 'god', on: true });
+    cheats.ask({ kind: 'spawn', enemy: 0, count: 6 });
+    s.world.colossus.energy = 0;
+    s.tick();
+    expect(s.world.hollow.table.alive).toBeGreaterThan(before);
+    cheats.ask({ kind: 'energy' });
+    cheats.ask({ kind: 'phase', phase: 1 });
+    for (let i = 0; i < 300; i++) s.tick();
+    expect(s.world.wayfarer.health).toBe(s.world.wayfarer.maxHealth);
+    expect(s.world.encounter.phase).toBeGreaterThanOrEqual(1);
+    expect(cheats.text()).toBe('c1 20:god:1,20:spawn:0:6,21:energy,21:phase:1');
+    expect(cheats.seen.hit).toBeGreaterThan(0);
+
+    // The energy set to 0 by hand above is not recorded, so replay what the panel can do: a fresh run.
+    const again = new Cheats();
+    const live = new Session(
+      options(),
+      again.wrap(() => NEUTRAL_FRAME),
+    );
+    for (let i = 0; i < 30; i++) live.tick();
+    again.ask({ kind: 'spawn', enemy: 0, count: 6 });
+    again.ask({ kind: 'god', on: true });
+    for (let i = 0; i < 200; i++) live.tick();
+    const world = createWorld(options());
+    playWithCheats(world, decodeLog(live.logText()), decodeCheats(again.text()));
+    expect(hashWorld(world)).toBe(live.hash());
+  });
+});

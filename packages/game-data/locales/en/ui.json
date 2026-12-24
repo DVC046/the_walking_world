@@ -70,5 +70,12 @@
   "ui.hud.resume": "Resume",
   "ui.hud.leave": "Leave the journey",
   "ui.gallery.skills": "Skill buttons",
+  "ui.dev.open": "Dev",
+  "ui.dev.god": "God mode",
+  "ui.dev.shapes": "Show shapes",
+  "ui.dev.energy": "Fill core energy",
+  "ui.dev.spawn": "Spawn a group",
+  "ui.dev.phase": "Skip to a phase",
+  "ui.dev.phase_n": "Phase {n}",
   "ui.perf.line": "{fps} fps · {ms} ms (worst {worst}) · {draws}/{budget} draws · {triangles}k triangles · ×{ratio}"
 }

@@ -1,14 +1,27 @@
 // The Node side of the GameDriver's replay (docs/systems/testing.md#the-gamedriver): the run a browser played, from
-// the same sample function the play screen calls (apps/client/src/game/sample.ts), replayed by `run` in Node. The
-// game's content is JSON imported without attributes, so this module loads through tsx (`replayInNode` in
-// driver.ts), not through Playwright's loader.
-import { run } from '@ww/game-core';
+// the same sample function the play screen calls (apps/client/src/game/sample.ts), replayed by `run` in Node, with
+// the dev panel's cheats at their steps when it used any (apps/client/src/dev/cheats.ts). The game's content is
+// JSON imported without attributes, so this module loads through tsx (`replayInNode` in driver.ts), not through
+// Playwright's loader.
+import { createWorld, decodeLog, hashWorld, run } from '@ww/game-core';
+import { decodeCheats, playWithCheats } from '../../apps/client/src/dev/cheats';
 import { playSample } from '../../apps/client/src/game/sample';
 
-/** The hash and steps of the log `text` replayed on `?play=<sample>&seed=<seed>`. */
-export function replay(sample: string, seed: string, text: string): { hash: string; steps: number } {
+/** The hash and steps of the log `text` (and the cheat script `cheats`) replayed on `?play=<sample>&seed=<seed>`. */
+export function replay(
+  sample: string,
+  seed: string,
+  text: string,
+  cheats?: string,
+): { hash: string; steps: number } {
   const built = playSample(`?${new URLSearchParams({ play: sample, seed })}`);
   if ('problems' in built) throw new Error(`no sample '${sample}': ${built.problems.join('; ')}`);
-  const { world, hash } = run({ ...built.options, log: text });
-  return { hash, steps: world.step };
+  const entries = cheats ? decodeCheats(cheats) : [];
+  if (entries.length === 0) {
+    const { world, hash } = run({ ...built.options, log: text });
+    return { hash, steps: world.step };
+  }
+  const world = createWorld(built.options);
+  playWithCheats(world, decodeLog(text), entries);
+  return { hash: hashWorld(world), steps: world.step };
 }
