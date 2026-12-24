@@ -10,7 +10,7 @@ import { type ClipSpec, type Easing, type Key, rotate, type Vec3 } from '@ww/ass
 export interface Change {
   rotate?: Vec3;
   translate?: Vec3;
-  scale?: number;
+  scale?: number | Vec3;
 }
 
 export interface Frame<N extends string> {

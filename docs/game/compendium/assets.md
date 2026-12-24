@@ -9,16 +9,21 @@ entry in this folder.
 | ----- | -------- | --------- | ----- | ----- | ------- | ----- | ------ | -------- |
 | `ancient_workshop` | structure | 394 / 1500 | `gold`, `ruin`, `ancient_metal`, `glow_ancient` | `door`, `glow` | — | `open`, `spent` | — | 1 |
 | `ash_ground` | terrain | 66 / 200 | `ash`, `dry_grass` | — | — | — | — | 3 |
+| `ashstone` | pickup | 58 / 80 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
 | `broken_aqueduct` | prop | 204 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
 | `broken_pillar` | prop | 152 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
 | `cliff` | terrain | 78 / 200 | `ash`, `cliff` | — | — | — | — | 3 |
+| `crystal_lens` | pickup | 76 / 80 | `gold`, `glow_energy` | `body`, `lens` | — | `spin` | — | 1 |
 | `dead_tree` | prop | 82 / 250 | `dead_wood` | — | — | — | — | 1 |
 | `fallen_statue` | prop | 192 / 250 | `stone`, `stone_dark` | — | — | — | — | 1 |
 | `forgotten_shrine` | structure | 276 / 1500 | `gold`, `ruin`, `ruin_dark`, `glow_discovery` | `altar`, `glow` | — | `wake`, `spent` | — | 1 |
 | `hidden_settlement` | structure | 382 / 1500 | `cloth`, `ruin`, `dead_wood`, `glow_discovery` | `fire` | — | `wake` | — | 1 |
+| `hollow_stalker` | enemy | 276 / 500 | `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` | — | `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die` | — | 1 |
 | `hollowling` | enemy | 140 / 500 | `hollow_flesh`, `glow_eye` | `body`, `jaw` | — | `crawl`, `bite_wind`, `bite`, `hurt`, `die` | — | 1 |
 | `last_pilgrim` | colossus | 1024 / 6000 | `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_energy`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
 | `ravager` | enemy | 306 / 500 | `hollow_flesh`, `hollow_shell`, `glow_eye` | `body`, `head`, `claw_l`, `claw_r` | — | `run`, `charge_wind`, `charge`, `bite`, `climb`, `hurt`, `die` | — | 1 |
+| `relic_parts` | pickup | 72 / 80 | `gold`, `ancient_metal` | `body` | — | `spin` | — | 1 |
+| `resonance_fragment` | pickup | 8 / 80 | `glow_energy` | `body` | — | `spin` | — | 1 |
 | `ruin_wall` | prop | 180 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
 | `stone_path` | terrain | 152 / 200 | `ash`, `road` | — | — | — | — | 3 |
 | `wayfarer` | character | 334 / 700 | `cloth`, `leather`, `skin`, `metal`, `glow_resonator` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r`, `cloak`, `resonator` | `hand_r`, `back`, `chest` | `idle`, `run`, `attack`, `dash`, `burst`, `mark`, `interact`, `hurt`, `fall`, `rise` | — | 1 |
