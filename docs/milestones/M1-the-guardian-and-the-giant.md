@@ -46,7 +46,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
   docs/game/10-journey.md#the-director
 - do: Enemies from data in typed arrays with a spatial hash; the `swarm` and `chase` behaviours with separation; the
   `bite` attack; targets (Wayfarer, nearest zone). The encounter runner: phases by the route's share walked, groups
-  from edges at ≥ 14 m from the Wayfarer, the cap; `phase` events.
+  from edges at ≥ 14 m from the Wayfarer, the cap; `phase` events. Drift cells (`~`) slow the Wayfarer and the Hollow
+  to 70 % (06-maps.md), the share in data, applied where `move/` moves bodies.
 - done when: Tests: no spawn closer than 14 m or inside a wall, the cap holds, a swarm surrounds without overlapping;
   equal hashes.
 
