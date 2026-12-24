@@ -1,0 +1,89 @@
+// Hand-written content and a map for the simulation's tests, until worldgen (M0.A2) builds maps. Not
+// exported from the package; ids are test ids, never the game's (ADR 0013).
+import type { Colossus, Wayfarer } from '@ww/shared/schemas';
+import type { Content, SimMap, WorldOptions } from './world';
+
+export const TEST_WAYFARER: Wayfarer = {
+  id: 'test_wayfarer',
+  name: 'wayfarer.test.name',
+  hint: 'wayfarer.test.hint',
+  health: 100,
+  speed: 5.5,
+  accel: 8,
+  radius: 0.4,
+  pickupRadius: 2.5,
+  mercy: 40,
+  weapon: 'test_weapon',
+  skills: { dash: 'test_dash', burst: 'test_burst', mark: 'test_mark' },
+  asset: 'test_wayfarer',
+};
+
+export const TEST_COLOSSUS: Colossus = {
+  id: 'test_colossus',
+  name: 'colossus.test.name',
+  hint: 'colossus.test.hint',
+  vitality: 3000,
+  armour: 0.2,
+  stability: 300,
+  staggerSteps: 180,
+  recovery: 4,
+  coreEnergy: { max: 100, regen: 1.5 },
+  walkSpeed: 1.2,
+  turnRate: 12,
+  stepLength: 2.4,
+  feet: [
+    { x: -2.2, z: -3, radius: 1 },
+    { x: -2.4, z: 3, radius: 1.1 },
+    { x: 2.2, z: -3, radius: 1 },
+    { x: 2.4, z: 3, radius: 1.1 },
+  ],
+  footfall: { radius: 2.2, damage: 25, knockback: 2 },
+  wake: { radius: 14, damageTaken: 0.8, regen: 1, far: 45, waitSpeed: 0.5 },
+  zones: [
+    { zone: 'legs', integrity: 500, broken: { kind: 'slow', mul: 0.6 } },
+    { zone: 'back', integrity: 350, broken: { kind: 'no_structures' } },
+  ],
+  supports: ['test_support'],
+  structureSockets: 2,
+  height: 14,
+  asset: 'test_colossus',
+};
+
+export const TEST_CONTENT: Content = {
+  wayfarers: { [TEST_WAYFARER.id]: TEST_WAYFARER },
+  weapons: {},
+  skills: {},
+  colossi: { [TEST_COLOSSUS.id]: TEST_COLOSSUS },
+  supports: {},
+  structures: {},
+  upgrades: {},
+  boons: {},
+  enemies: {},
+  resources: {},
+  discoveries: {},
+  memories: {},
+  encounters: {},
+};
+
+/** Two modules' worth of road, south to north, with a bend. */
+export const TEST_MAP: SimMap = {
+  id: 'test_strip',
+  width: 24,
+  height: 48,
+  start: { x: 12, z: 6 },
+  route: [
+    { x: 12, z: 0 },
+    { x: 12, z: 20 },
+    { x: 14, z: 30 },
+    { x: 12, z: 48 },
+  ],
+};
+
+export function testOptions(seed: string | number = 'test'): WorldOptions {
+  return {
+    map: TEST_MAP,
+    content: TEST_CONTENT,
+    seed,
+    start: { wayfarer: TEST_WAYFARER.id, colossus: TEST_COLOSSUS.id },
+  };
+}
