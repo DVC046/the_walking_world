@@ -2,8 +2,8 @@
 
 `apps/client`: Vite, React, zustand; three.js through React Three Fiber in a lazy chunk
 (docs/architecture/technical-design.md#client). Today it is the adaptive shell: the title with its colossus diorama, Settings, the
-development gallery, and the game canvas with its materials and camera, shown on the development stage. Input arrives with
-M0.C2, the session with M0.C3.
+development gallery, and the game canvas with its materials and camera, shown on the development stage, and the input (docs/systems/input.md), shown on the development
+input pad (`/?input`). The session arrives with M0.C3.
 
 ## The shell
 

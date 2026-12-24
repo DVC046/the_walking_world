@@ -11,6 +11,8 @@ meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `
 renderer. `/?stage` shows the game canvas: a field of boxes in every material slot round a 14 m block under
 the dusk sun, ash motes drifting, the camera following a stand-in Wayfarer walking round it; buttons switch the frame
 (Wake, exploring, boss) and start a colossus moment; `&frame=boss` starts in a frame. `?perf` lays the frame time, draw
-calls, triangles and pixel ratio over it.
+calls, triangles and pixel ratio over it. `/?input` is the input pad: a marker walks by the floating stick (left two
+thirds), the mouse held toward a place, or WASD and arrows; the three skill buttons and their keys light the readout,
+and the Mark aims a reticle by a drag from its button, E at the cursor, or a click on it then on the place.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

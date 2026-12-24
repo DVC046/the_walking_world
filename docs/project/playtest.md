@@ -51,3 +51,9 @@ For people to check: marked `CHECK`.
   desktop and WebGL 2 (65 draws of 150, 13.3 ms at the display's 75 Hz), the title in the library's materials.
 - CHECK the stage (`/?stage`) on a real phone: is the dusk readable, the Wayfarer big enough in each frame, and which should
   be wider, exploring or the Wake (debt.md, M2.C2)?
+- 2026-12-24 M0.C2: input unit tests (23: each device to the same frames, the stick, buffering, release, the Mark's
+  gestures); `pnpm e2e input --all` green on all six projects after one fix (holds timed in ms walked too short on a
+  loaded run; now counted in steps); `ui-gallery` and `smoke` on phone green. Screenshots looked at: the pad on phone
+  (the right-thumb arc: burst, dash, the larger Mark), the gallery's skill buttons (ready, cooling, armed, blocked).
+- CHECK the input pad (`/?input`) on a real phone: does the stick feel right (8 px dead zone, 56 px reach), can the
+  right thumb reach all three buttons on 360×640, and is the Mark's drag-to-aim comfortable?

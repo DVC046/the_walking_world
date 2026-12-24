@@ -22,7 +22,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through M0's end, lane C through C1 (the canvas); open: C2 (input), D1, D2 (host and profile, a phone on the
+M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through M0's end, lane C through C2 (the canvas; input by touch, mouse and keys, on the `/?input` pad); open: D1, D2 (host and profile, a phone on the
 desk). Shortest way to the fun: C3 (the session), then M1.
 
 ## Waits on the director

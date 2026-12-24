@@ -62,7 +62,8 @@ drives Chromium on SwiftShader.
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
 pseudo-locale), `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `stage` (the game canvas's
-showcase in each frame, within the draw-call budget; it logs the frame time).
+showcase in each frame, within the draw-call budget; it logs the frame time) and `input` (a marker on `/?input` walked by
+keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events).
 
 ## The GameDriver
 
