@@ -3,7 +3,6 @@
 // walked, the lifts, the zones broken), the colossus's state (its vitality and its zones), then Again or the title.
 // Materials, Archive entries and memories join it with the cards that bring them (M2, M4). Presentational: the flow
 // store holds the result (app/flow.ts, written by game/result.ts).
-import { useEffect, useRef } from 'react';
 import { type JourneyResult, useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ZoneIcon } from '../hud/ZoneIcon';
@@ -22,14 +21,16 @@ export function clock(seconds: number): { minutes: number; seconds: string } {
   return { minutes: Math.floor(s / 60), seconds: String(s % 60).padStart(2, '0') };
 }
 
+/** Again takes the focus as the screen opens (Enter plays on). */
+function focusFirst(el: HTMLElement | null): void {
+  el?.querySelector<HTMLButtonElement>('button')?.focus();
+}
+
 export function Result() {
   const t = useT();
   const r = useFlow((s) => s.result);
   const begin = useFlow((s) => s.begin);
   const go = useFlow((s) => s.go);
-  const actions = useRef<HTMLDivElement>(null);
-  // Again takes the focus (Enter plays on).
-  useEffect(() => actions.current?.querySelector<HTMLButtonElement>('button')?.focus(), []);
 
   const words = r ? resultWords(r) : null;
   return (
@@ -88,7 +89,7 @@ export function Result() {
               </div>
             </>
           ) : null}
-          <div ref={actions} className="ww-result-actions">
+          <div ref={focusFirst} className="ww-result-actions">
             <Button variant="primary" icon="expedition" wide data-testid="again" onClick={begin}>
               {t('ui.result.again')}
             </Button>
