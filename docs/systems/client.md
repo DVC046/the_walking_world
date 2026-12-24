@@ -2,8 +2,8 @@
 
 `apps/client`: Vite, React, zustand; three.js through React Three Fiber in a lazy chunk
 (docs/architecture/technical-design.md#client). Today it is the adaptive shell: the title with its colossus diorama, Settings, the
-development gallery, and the game canvas with its materials and camera, shown on the development stage, and the input (docs/systems/input.md), shown on the development
-input pad (`/?input`). The session arrives with M0.C3.
+development gallery, the game canvas with its materials and camera, shown on the development stage, the input (docs/systems/input.md), shown on the development
+input pad (`/?input`), and the session: the Wayfarer walking a sample map beside the colossus (`/?play`).
 
 ## The shell
 
@@ -11,7 +11,8 @@ input pad (`/?input`). The session arrives with M0.C3.
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
 `src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `gallery` (development: `/?gallery`), `stage`
-(development: `/?stage`). One line per screen.
+(development: `/?stage`), `input` (development: `/?input`), `play` (development: `/?play=<sample>`; the title opens it with M1.C4).
+One line per screen.
 
 ## Screen classes
 
@@ -97,12 +98,48 @@ colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it
 
 The stage, `pnpm e2e stage` (headless Chrome with the GPU, dev desktop), 2026-12-24: 65 draws (35 and the shadow pass), 8k
 triangles, 13.3–13.5 ms a frame on every project, which is the display's 75 Hz: the GPU is not the limit there; phone and
-sideways at ratio 2, desktop at 1. A real phone's number comes with M0.G1 (the reference phone, playable.md).
+sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24: 87 draws (the ground's 21 batches, the Wayfarer, the block, the shadow
+pass), 96k–125k triangles by the screen, 13.2–13.5 ms on every project (the display's rate again). A real phone's number
+comes with M0.G1 (the reference phone, playable.md).
+
+## The session
+
+`src/game/` (a lazy chunk with three). `session.ts` (no three): the `Session` owns the world, the accumulator and the input
+log. Each rendered frame hands it the time that passed (`advance(dt)`); it runs whole 60 Hz steps, one `InputFrame` each from
+its source (the input through the camera; a scripted player in tests), records each in the log, and after a long frame
+catches up at most five steps, then drops the rest (`dropped` counts those frames). It keeps the last two states:
+`view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab pauses it and the
+time away is never caught up. `projection()` is the world in brief (the map and its route, the step, the Wayfarer, the
+colossus, ended, paused, logged); `logText()` and `hash()` replay the run with the map, the content, the seed and the start
+(`session.test.ts` replays one through `run`).
+
+`sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's
+sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `play/<sample>`. A map
+that cannot be built shows one line instead. `Play.tsx`: the screen: the input attached to its surface with the touch
+controls over it, the input's view from the game camera (`bridge.tsx` holds the camera for pointer rays), and on the game
+canvas `SessionClock` (steps first in each frame, priority −1), then the camera, the ground and the actors (`actors.tsx`):
+the Wayfarer's model with its blade on `hand_r`, run or idle by its speed; the colossus as a stone block on four posts
+standing on the simulation's feet until its model (M0.C4). `live.ts` holds the session on screen outside the chunk for the
+dev handle; leaving the screen detaches the input, disposes the batches and stops the mixers.
+
+### The map
+
+`src/rendering/map/`: `pieces.ts` (no three) lays a map's cells out as the ground kit's pieces by the legend, as
+`assets/module.test.ts` does: a ground tile under every open cell (ash and drift: `ash_ground`, the road: `stone_path`),
+`cliff` on cliff, a `ruin_wall` per pair of ruin cells (across one left alone), a dead tree on 3 % of the ash; variants and
+quarter turns from a stream named by the map, so a map always looks the same. Tiles stand `SURFACE` (0.04 m, the kit's,
+held by a test) low. The roles name the Ashen Marches' pieces (`MARCHES_KIT`) until a region names its own.
+`models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the cache in development) and bakes a
+piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch per piece, variant and slot
+(21 for the Marches), over a wide plain of ash; a module is some 58k triangles, so when the camera has moved 0.75 m each
+batch is refilled with only the pieces whose cell meets the view (the view's corners on the ground and at cliff height, then
+the frustum), tall ones 5 m beyond it for their shadows.
 
 ## The dev handle
 
-Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state and the game
-canvas's numbers (`perf()`). The e2e
+Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the game
+canvas's numbers (`perf()`), and the session's: `play()` (its projection, null off the play screen), `log()` (the input log as
+text), `hash()`, `sessions()` (on screen now, entered since the page loaded). The e2e
 GameDriver reads it; it grows with the session (testing.md#the-dev-handle).
 
 ## Ports

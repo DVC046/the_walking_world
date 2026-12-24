@@ -14,5 +14,9 @@ the dusk sun, ash motes drifting, the camera following a stand-in Wayfarer walki
 calls, triangles and pixel ratio over it. `/?input` is the input pad: a marker walks by the floating stick (left two
 thirds), the mouse held toward a place, or WASD and arrows; the three skill buttons and their keys light the readout,
 and the Mark aims a reticle by a drag from its button, E at the cursor, or a click on it then on the place.
+`/?play` is the first walk: the Wayfarer (its model, the blade in hand, running and standing) on the sample causeway
+(`?play=broken_causeway` builds that map) drawn with the ground kit, by the stick, the mouse held or WASD; the colossus, a
+stone block on four posts for now, walks the road up from the south behind them, and the map ends at its north edge
+(nothing happens there yet). No Hollow, no skills' effects, no HUD. Back returns to the title; `?perf` shows the numbers.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

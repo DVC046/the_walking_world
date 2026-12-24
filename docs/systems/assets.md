@@ -137,7 +137,7 @@ id)` throws on an unknown id (never a silent miss); `manifestUrl()` is `/models/
 `assetsPlugin` (`vite.ts`, in `apps/client/vite.config.ts`): `pnpm dev` builds the assets at start and again when
 `assets/` or the kit changes (a child process under tsx), serves `.build/assets` at `/models/` (the manifest
 `no-cache`, the hashed glbs `immutable`; only plain names) and tells the page with the HMR event `ww:assets`.
-`vite build` builds them first and copies them into `dist/models/`. Loading models in the scene: M0.C3.
+`vite build` builds them first and copies them into `dist/models/`. The scene loads them through `apps/client/src/rendering/map/models.ts` (docs/systems/client.md#the-map).
 
 ## The sheet
 

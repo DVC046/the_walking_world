@@ -12,4 +12,7 @@ ship with it).
 - [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
   06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
   runtime 14 m from the Wayfarer.
+- [M2.C2] The camera stands at +X +Z (ADR 0024) and routes run +Z, so the journey walks toward the camera: down-left on
+  screen, little ground ahead of the Wayfarer, the colossus behind and above. A yaw of 225° would put north up-right; the
+  director decides at M0.G1 (playtest.md CHECK), M2.C2 turns it and amends the ADR if so.
 - [M1.A4] Drift cells (`~`) do not slow the Wayfarer yet (GDD 03 and 06-maps.md say 70 %); no data holds the share.

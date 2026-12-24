@@ -57,3 +57,10 @@ For people to check: marked `CHECK`.
   (the right-thumb arc: burst, dash, the larger Mark), the gallery's skill buttons (ready, cooling, armed, blocked).
 - CHECK the input pad (`/?input`) on a real phone: does the stick feel right (8 px dead zone, 56 px reach), can the
   right thumb reach all three buttons on 360×640, and is the Mark's drag-to-aim comfortable?
+- 2026-12-24 M0.C3: session and ground tests (11) green; `pnpm e2e play --all`: the sample causeway walked from the start to its
+  north edge by keys on six projects (a stretch by touch, by the held mouse on desktop), left and entered three times with one
+  session and the same 87 draws; 96k–125k triangles, 13.2–13.5 ms (the display's rate). Screenshots looked at: start and end on
+  phone, sideways, desktop. Found: the route runs toward the camera (north is down-left on screen), so the Wayfarer walks the
+  journey down the screen with little ground ahead (debt, M2.C2); the Wayfarer is small on the upright phone.
+- CHECK (M0.G1) walk the sample (`/?play`) on a real phone by the stick and on a desktop by keys: does it read, does it keep 60 fps,
+  does going north toward the bottom of the screen feel right.
