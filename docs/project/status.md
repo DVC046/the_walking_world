@@ -16,14 +16,14 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The first walk** (`/?play`): the Wayfarer walks the sample causeway beside the colossus (a block for now). No Hollow yet.
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (bends at its turn rate, the
-  lateral gait and footfalls, waiting when far, `map_ended` at the end), attacks warn then strike (shapes fixed at the warning, the floors held by construction) through one damage path (armour, the cap, mercy, knockback, zones), and a run is a file: the input log, `run` replaying it, golden runs pinned, a step at 4 µs; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
+  lateral gait and footfalls, waiting when far, `map_ended` at the end), attacks warn then strike through one damage path (combat.md), and a run is a file: the input log, `run` replaying it, golden runs pinned, a step at 4 µs; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
   deterministic glb files with clips, motion, variants and sockets, and `tools/pipeline` builds them to hashed files with a manifest
   the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit; `host` keeps a versioned profile (the settings so far) on the device, never silently reset; Play and the Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner) and has begun M1 (A1: damage and the warning rule), lane B through M0's end, lane C through C4 (canvas, input, session, the colossus on screen); lane D through D2; open:
+M0 is open in all four lanes: lane A through M1.A1 (M0 done: the step, the map, moving, walking, the log, the runner), lane B through M0's end, lane C through C4 (canvas, input, session, the colossus on screen); lane D through D2; open:
 D3 (the GameDriver plays). Shortest way to the fun: M0.G1 (a phone walk), then M1.
 
 ## Waits on the director
