@@ -31,7 +31,8 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - read: docs/game/16-design-guidance.md · docs/systems/testing.md
 - do: Move the numbers in data with `pnpm balance`: clear rates per map and profile, time per map, the colossus's
   lowest vitality, marks per minute, quiet share; costs so a first expedition buys Stone Knuckles. Record each change
-  and why in docs/project/playtest.md.
+  and why in docs/project/playtest.md. The combat constants still in code (`HIT_KNOCKBACK`, `SPIT_RADIUS`, `MAUL_RADIUS`,
+  docs/systems/combat.md) move into the attack schema and data where balance needs them per attack (M1.A1).
 - done when: The guidance's aims are met by the scripted players over 200 seeds, and the golden runs are re-pinned.
 
 ## Lane B
