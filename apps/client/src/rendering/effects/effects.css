@@ -1,0 +1,11 @@
+/* The hurt edge (HurtEdge.tsx): a red glow round the screen's edge, its opacity driven by the canvas. */
+.ww-hurt-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 58%, var(--ww-danger) 135%);
+  /* Its own layer: the canvas changes only its opacity, which the compositor does without a repaint. */
+  will-change: opacity;
+  z-index: 1;
+}

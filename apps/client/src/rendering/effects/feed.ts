@@ -1,0 +1,46 @@
+// What the combat effects read each frame (docs/systems/client.md#combat-on-screen): the world, the events of the
+// steps run since the last frame and the time drawn, in steps. The session gives it (game/session.ts); the effects
+// never write it. `effectStats` counts what they drew, for the dev handle and the e2e (no three here).
+import type { SimEvent, World } from '@ww/game-core';
+
+export interface CombatFeed {
+  readonly world: World;
+  readonly events: readonly SimEvent[];
+  /** The time drawn, in steps (`Session.now`). */
+  readonly now: number;
+  readonly paused: boolean;
+}
+
+/** What the combat effects drew in the last frame. */
+export interface EffectStats {
+  /** Warnings on the ground. */
+  telegraphs: number;
+  /** Blade arcs and bursts fading. */
+  trails: number;
+  /** Ash and wisps. */
+  particles: number;
+  /** The hurt edge's opacity, 0 to 1. */
+  hurt: number;
+}
+
+/** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
+export const drawn: EffectStats = { telegraphs: 0, trails: 0, particles: 0, hurt: 0 };
+
+export function effectStats(): EffectStats {
+  return { ...drawn };
+}
+
+/** Steps a hit on the Wayfarer reddens the screen's edge. */
+export const HURT_EDGE_STEPS = 24;
+
+/** The hurt edge's opacity at `now`, the Wayfarer last hurt at `hurtAt` (steps). */
+export function hurtEdge(now: number, hurtAt: number): number {
+  const since = now - hurtAt;
+  return since >= 0 && since < HURT_EDGE_STEPS ? 1 - since / HURT_EDGE_STEPS : 0;
+}
+
+/** A number in [0, 1) from an integer (the effects' scatter: no `Math.random`, the same burst for the same event). */
+export function scatter(n: number): number {
+  const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+  return s - Math.floor(s);
+}

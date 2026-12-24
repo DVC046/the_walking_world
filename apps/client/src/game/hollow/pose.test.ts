@@ -1,0 +1,83 @@
+import { circle, line } from '@ww/game-core';
+import { ENEMIES_BY_ID } from '@ww/game-data';
+import { describe, expect, it } from 'vitest';
+import { warningFill } from '../../rendering/effects/telegraph';
+import {
+  createPose,
+  DIE_STEPS,
+  fallenPose,
+  frameAt,
+  HURT_STEPS,
+  hollowPose,
+  kindClips,
+  SINK_STEPS,
+  STRIKE_STEPS,
+} from './pose';
+
+// The clips of the game's Hollowling, as its model names them (docs/game/compendium/hollow.md).
+const NAMES = ['crawl', 'bite_wind', 'bite', 'hurt', 'die'];
+const hollowling = ENEMIES_BY_ID.hollowling;
+
+describe('the clip a Hollow plays', () => {
+  it('finds the move, hurt and die clips and its attacks by the shape they show', () => {
+    if (!hollowling) throw new Error('no hollowling in the content');
+    const clips = kindClips(hollowling, NAMES);
+    expect(clips.move).toBe(0);
+    expect(clips.hurt).toBe(3);
+    expect(clips.die).toBe(4);
+    expect(clips.attacks.line).toEqual({ wind: 1, strike: 2 });
+    // A model without a clip for an attack shows its move clip through it.
+    expect(kindClips(hollowling, ['crawl']).attacks).toEqual({});
+  });
+
+  it('winds up over exactly the warning, as the ground marking fills, then strikes and moves again', () => {
+    if (!hollowling) throw new Error('no hollowling in the content');
+    const clips = kindClips(hollowling, NAMES);
+    const attack = { shape: line(0, 0, 0, 1, 1.4, 0.6), warned: 100, strikeAt: 130, struck: false };
+    const pose = createPose();
+    for (const now of [100, 110, 120, 129.5]) {
+      hollowPose(clips, attack, now, Number.NEGATIVE_INFINITY, 0, pose);
+      expect(pose.clip).toBe(1);
+      expect(pose.phase).toBeCloseTo(warningFill(attack, now), 9);
+      expect(pose.tell).toBe(pose.phase);
+    }
+    hollowPose(clips, attack, 130 + STRIKE_STEPS / 2, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose.clip).toBe(2);
+    expect(pose.phase).toBeCloseTo(0.5, 9);
+    hollowPose(clips, attack, 130 + STRIKE_STEPS, Number.NEGATIVE_INFINITY, 2.25, pose);
+    expect(pose.clip).toBe(0);
+    expect(pose.phase).toBeCloseTo(0.25, 9);
+  });
+
+  it('flashes and plays hurt after a hit; an attack it has no clip for leaves it moving', () => {
+    if (!hollowling) throw new Error('no hollowling in the content');
+    const clips = kindClips(hollowling, NAMES);
+    const pose = createPose();
+    hollowPose(clips, undefined, 50, 50, 0, pose);
+    expect(pose.flash).toBe(1);
+    expect(pose.clip).toBe(3);
+    hollowPose(clips, undefined, 50 + HURT_STEPS, 50, 0, pose);
+    expect(pose.flash).toBe(0);
+    expect(pose.clip).toBe(0);
+    hollowPose(clips, { shape: circle(0, 0, 2), warned: 0, strikeAt: 40 }, 10, -100, 0, pose);
+    expect(pose.clip).toBe(0);
+    expect(pose.tell).toBe(0);
+  });
+
+  it('shows a fallen body crumbling, then sinking, then gone', () => {
+    const out = { phase: 0, sunk: 0 };
+    expect(fallenPose(DIE_STEPS / 2, out)).toBe(true);
+    expect(out).toEqual({ phase: 0.5, sunk: 0 });
+    expect(fallenPose(DIE_STEPS + SINK_STEPS / 2, out)).toBe(true);
+    expect(out).toEqual({ phase: 1, sunk: 0.5 });
+    expect(fallenPose(DIE_STEPS + SINK_STEPS, out)).toBe(false);
+    expect(fallenPose(-1, out)).toBe(false);
+  });
+
+  it('picks a key: looping clips wrap, the rest hold their end', () => {
+    expect(frameAt(0.5, 24, true)).toBe(12);
+    expect(frameAt(1.25, 24, true)).toBe(6);
+    expect(frameAt(1.25, 24, false)).toBe(24);
+    expect(frameAt(-0.5, 24, false)).toBe(0);
+  });
+});

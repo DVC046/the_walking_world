@@ -1,7 +1,7 @@
 // The session (docs/systems/client.md#the-session): owns the world, the accumulator and the input log. Each
 // rendered frame gives it the time that passed; it runs whole 60 Hz steps with one InputFrame each, at most five
 // to catch up after a long frame (then it drops the rest rather than stutter), and keeps the last two states so
-// rendering can interpolate between them. A hidden tab pauses it. No three and no DOM here: the play screen
+// rendering can interpolate between them, with the events of the steps it ran (`events`). A hidden tab pauses it. No three and no DOM here: the play screen
 // drives it (Play.tsx), the tests drive it by hand.
 import {
   createLog,
@@ -12,6 +12,7 @@ import {
   type InputLog,
   MAX_LOG_STEPS,
   recordFrame,
+  type SimEvent,
   sanitizeFrame,
   step,
   type World,
@@ -44,6 +45,9 @@ export interface Projection {
   step: number;
   wayfarer: { x: number; z: number; facing: number };
   colossus: { x: number; z: number; heading: number; distance: number; arrived: boolean };
+  /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
+  hollow: number;
+  warnings: number;
   ended: boolean;
   paused: boolean;
   /** Steps recorded in the log (equal to `step`). */
@@ -92,6 +96,11 @@ export class Session {
   private acc = 0;
   private hidden = false;
   private droppedFrames = 0;
+  /**
+   * The events of the steps run by the last `advance` (and by `tick` since), oldest first: what rendering reacts to
+   * in this frame (hits, deaths, swings). The array is reused; the events are the simulation's own objects.
+   */
+  readonly events: SimEvent[] = [];
 
   /** `source` gives each step's frame (the input, a scripted player); it is called once per step. */
   constructor(options: WorldOptions, source: (world: World) => InputFrame) {
@@ -116,6 +125,7 @@ export class Session {
 
   /** The time since the last rendered frame, in seconds; returns the steps run. */
   advance(dt: number): number {
+    this.events.length = 0;
     if (this.hidden || !(dt > 0)) return 0;
     this.acc += dt;
     let n = 0;
@@ -137,6 +147,7 @@ export class Session {
     const frame = sanitizeFrame(this.source(this.world));
     recordFrame(this.log, frame);
     step(this.world, frame);
+    for (const e of this.world.events) this.events.push(e);
     const was = this.previous;
     this.previous = this.current;
     this.current = snap(this.world, was);
@@ -145,6 +156,14 @@ export class Session {
   /** How far the clock is between the last step and the next, 0 to 1. */
   get alpha(): number {
     return Math.min(1, this.acc / STEP);
+  }
+
+  /**
+   * The time drawn now, in steps: between the last two steps' states by `alpha`. A warning that started on step `w`
+   * and strikes on `s` is `(now − w) / (s − w)` filled, and whole once its strike's step has run.
+   */
+  get now(): number {
+    return this.world.step - 1 + this.alpha;
   }
 
   /** The actors as drawn now: between the last two steps by `alpha`. The object is reused: read, don't keep. */
@@ -180,6 +199,8 @@ export class Session {
       step: this.world.step,
       wayfarer: { x: w.x, z: w.z, facing: w.facing },
       colossus: { x: c.x, z: c.z, heading: c.heading, distance: c.distance, arrived: c.arrived },
+      hollow: this.world.hollow.table.alive,
+      warnings: this.world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),
       ended: this.world.ended,
       paused: this.hidden,
       logged: this.log.steps,

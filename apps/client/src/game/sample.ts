@@ -1,14 +1,18 @@
 // What a play session starts on (development: `/?play=<sample>`): a map built by worldgen from the game's modules,
 // the game's content, a seed and the start. `causeway` is worldgen's sample (the Broken Causeway's shape); a map's
-// id (`broken_causeway`, …) builds that map's fixed layout. The journey's choice of map replaces this (M1.C4).
+// id (`broken_causeway`, …) builds that map's fixed layout, with its encounter. The journey's choice of map replaces
+// this (M1.C4).
 import type { Content, WorldOptions } from '@ww/game-core';
 import {
   BOONS_BY_ID,
   COLOSSI,
   COLOSSI_BY_ID,
   DISCOVERIES_BY_ID,
+  ENCOUNTERS,
   ENCOUNTERS_BY_ID,
+  ENEMIES,
   ENEMIES_BY_ID,
+  MAPS,
   MAPS_BY_ID,
   MEMORIES_BY_ID,
   MODULES,
@@ -22,6 +26,7 @@ import {
   WAYFARERS_BY_ID,
   WEAPONS_BY_ID,
 } from '@ww/game-data';
+import type { Encounter } from '@ww/shared/schemas';
 import { assembleMap, causeway, type WalkMap } from '@ww/worldgen';
 
 /** The sample `?play` takes when it names none. */
@@ -70,13 +75,41 @@ export function playSample(search: string): Sample | { problems: string[] } {
         ? assembleMap({ map: def, modules: MODULES, ...bodies })
         : { map: null, problems: [`no sample or map '${name}'`] };
   if (!built.map || built.problems.length) return { problems: built.problems };
+  // The map's script: the map's own, the sample causeway its region's first map's; `&crowd=<n>` a crowd instead.
+  const script = def?.encounter ?? MAPS.find((m) => m.region === region)?.encounter;
+  const crowd = crowdOf(params.get('crowd'));
+  const encounter = crowd?.id ?? script;
   return {
     name,
     options: {
-      map: built.map,
-      content: GAME_CONTENT,
+      map: encounter ? { ...built.map, encounter } : built.map,
+      content: crowd
+        ? { ...GAME_CONTENT, encounters: { ...GAME_CONTENT.encounters, [crowd.id]: crowd } }
+        : GAME_CONTENT,
       seed: params.get('seed') || `play/${name}`,
       start: { wayfarer: wayfarer.id, colossus: colossus.id },
     },
+  };
+}
+
+/** The most bodies a crowd sends (an encounter's group holds at most 60). */
+export const CROWD_MAX = 60;
+
+/**
+ * `&crowd=<n>` (development, the frame-time check of card M1.C1): a script of one group of `n` swarm Hollow sent
+ * ahead of the colossus at once, in place of the map's; null without one.
+ */
+function crowdOf(value: string | null): Encounter | null {
+  const n = Math.min(Math.trunc(Number(value)), CROWD_MAX);
+  const swarm = ENEMIES.find((e) => e.role === 'swarm');
+  const base = ENCOUNTERS[0];
+  if (!(n > 0) || !swarm || !base) return null;
+  return {
+    id: 'crowd',
+    name: base.name,
+    hint: base.hint,
+    variation: 'pursuit',
+    cap: n,
+    phases: [{ at: 0, kind: 'wave', groups: [{ enemy: swarm.id, count: n, edge: 'ahead' }] }],
   };
 }

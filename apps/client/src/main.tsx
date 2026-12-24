@@ -13,6 +13,7 @@ import { useFlow } from './app/flow';
 import { currentSession, sessionCount } from './game/live';
 import { currentProfile, openProfile, useSaves } from './platform/host';
 import { platform } from './platform/platform';
+import { effectStats } from './rendering/effects/feed';
 import { perfStats } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
 import { adoptSettings } from './settings/settings';
@@ -33,6 +34,8 @@ if (import.meta.env.DEV) {
     hash: () => currentSession()?.hash() ?? null,
     /** Sessions on screen (0 or 1) and entered since the page loaded. */
     sessions: sessionCount,
+    /** What the combat effects drew in the last frame: warnings on the ground, arcs, ash, the hurt edge. */
+    effects: effectStats,
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
     profile: currentProfile,
     saves: () => useSaves.getState(),

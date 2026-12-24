@@ -1,0 +1,116 @@
+// Which clip a Hollow plays and how far through it (docs/systems/client.md#combat-on-screen). The clips are the
+// asset's contract (docs/game/compendium/hollow.md): a way of moving, `<attack>_wind` held over the warning and
+// `<attack>` at the strike, `hurt`, `die`. The simulation publishes the state; a clip of normalized length is
+// stretched over it: the wind over exactly the warning, so the pose and the ground marking end together. No three
+// here and no content id: the attack's kind is the data's, matched to the shape the attack shows.
+import { type AttackState, planAttack, type ShapeKind } from '@ww/game-core';
+import type { Enemy } from '@ww/shared/schemas';
+
+/** The ways of moving a Hollow's model may have, in the order one is chosen. */
+export const MOVE_CLIPS = ['crawl', 'run', 'walk', 'stalk', 'idle'] as const;
+
+/** Steps the strike clip runs from the strike; the hurt clip and the hit's flash from the hit. */
+export const STRIKE_STEPS = 18;
+export const HURT_STEPS = 12;
+/** Steps the body crumbles (the `die` clip), then sinks into the ash. */
+export const DIE_STEPS = 36;
+export const SINK_STEPS = 24;
+/** A body's stride in its radii: the move clip loops once per stride walked. */
+export const STRIDE_RADII = 4;
+/** Loops a second of the move clip when standing (a slow breath, never frozen). */
+export const IDLE_RATE = 0.4;
+
+export interface KindClips {
+  /** Indices into the model's clips; −1 where it has none. */
+  readonly move: number;
+  readonly hurt: number;
+  readonly die: number;
+  /** By the shape an attack shows: its wind and strike clips. */
+  readonly attacks: Partial<Record<ShapeKind, { readonly wind: number; readonly strike: number }>>;
+}
+
+/** The clips of a kind, found by name among its model's (`names`, in the model's order). */
+export function kindClips(def: Enemy, names: readonly string[]): KindClips {
+  const at = (name: string) => names.indexOf(name);
+  const move = MOVE_CLIPS.map(at).find((i) => i >= 0) ?? -1;
+  const attacks: Partial<Record<ShapeKind, { wind: number; strike: number }>> = {};
+  for (const attack of def.attacks) {
+    const wind = at(`${attack.kind}_wind`);
+    if (wind < 0) continue;
+    // The shape this kind shows (one target a step north: only the kind matters); the first kind to show it wins.
+    const shape = planAttack(attack, 0, 0, 0, 1).shape.kind;
+    attacks[shape] ??= { wind, strike: at(attack.kind) };
+  }
+  return { move, hurt: at('hurt'), die: at('die'), attacks };
+}
+
+export interface HollowPose {
+  /** The clip (−1: the model's rest pose) and how far through it, 0 to 1. */
+  clip: number;
+  phase: number;
+  /** The warning's tell, 0 to 1 (the body tints violet as it winds up). */
+  tell: number;
+  /** A hit's flash, 1 at the hit fading to 0. */
+  flash: number;
+}
+
+export function createPose(): HollowPose {
+  return { clip: -1, phase: 0, tell: 0, flash: 0 };
+}
+
+/**
+ * The pose of a living Hollow at `now` (steps): `attack` its attack under way, `hurtAt` the step it was last hit,
+ * `cycle` how far its move clip has run (loops). Writes into `out` and returns it.
+ */
+export function hollowPose(
+  clips: KindClips,
+  attack: Pick<AttackState, 'shape' | 'warned' | 'strikeAt'> | undefined,
+  now: number,
+  hurtAt: number,
+  cycle: number,
+  out: HollowPose,
+): HollowPose {
+  const since = now - hurtAt;
+  out.flash = since >= 0 && since < HURT_STEPS ? 1 - since / HURT_STEPS : 0;
+  out.tell = 0;
+  const own = attack ? clips.attacks[attack.shape.kind] : undefined;
+  if (attack && own) {
+    const span = Math.max(1, attack.strikeAt - attack.warned);
+    if (now < attack.strikeAt) {
+      out.clip = own.wind;
+      out.phase = Math.min(1, Math.max(0, (now - attack.warned) / span));
+      out.tell = out.phase;
+      return out;
+    }
+    if (now < attack.strikeAt + STRIKE_STEPS && own.strike >= 0) {
+      out.clip = own.strike;
+      out.phase = (now - attack.strikeAt) / STRIKE_STEPS;
+      return out;
+    }
+  }
+  if (out.flash > 0 && clips.hurt >= 0) {
+    out.clip = clips.hurt;
+    out.phase = 1 - out.flash;
+    return out;
+  }
+  out.clip = clips.move;
+  out.phase = cycle - Math.floor(cycle);
+  return out;
+}
+
+/**
+ * How a fallen body shows `age` steps after it fell: the `die` clip's phase, then how far it has sunk (0 to 1),
+ * written into `out`; false once it is gone.
+ */
+export function fallenPose(age: number, out: { phase: number; sunk: number }): boolean {
+  if (!(age >= 0 && age < DIE_STEPS + SINK_STEPS)) return false;
+  out.phase = Math.min(1, age / DIE_STEPS);
+  out.sunk = age < DIE_STEPS ? 0 : (age - DIE_STEPS) / SINK_STEPS;
+  return true;
+}
+
+/** The frame of a clip sampled at `frames + 1` keys for `phase` (looping clips wrap; the rest hold their end). */
+export function frameAt(phase: number, frames: number, loop: boolean): number {
+  const p = loop ? phase - Math.floor(phase) : Math.min(1, Math.max(0, phase));
+  return Math.min(frames, Math.round(p * frames));
+}

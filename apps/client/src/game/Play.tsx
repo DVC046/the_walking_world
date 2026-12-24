@@ -1,5 +1,5 @@
 // The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
-// map, the game canvas following the Wayfarer, the ground and the actors, the input wired to the session through
+// map, the game canvas following the Wayfarer, the ground, the actors, the Hollow and the combat's effects, the input wired to the session through
 // the camera (one InputFrame per step), the touch controls over it. Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 import { useEffect, useMemo, useRef } from 'react';
@@ -10,12 +10,15 @@ import { attachInput } from '../input/dom';
 import { InputState } from '../input/state';
 import { cameraView } from '../input/view';
 import { YAW } from '../rendering/camera/framing';
+import { CombatEffects } from '../rendering/effects/CombatEffects';
+import { type EdgeHold, HurtEdge } from '../rendering/effects/HurtEdge';
 import { Ground } from '../rendering/map/Ground';
 import { IconButton } from '../ui/kit/kit';
 import { SessionClock, WayfarerActor } from './actors';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
 import GameCanvas from './GameCanvas';
+import { HollowCrowd } from './hollow/HollowCrowd';
 import { enterSession, leaveSession } from './live';
 import { playSample } from './sample';
 import { Session } from './session';
@@ -26,6 +29,7 @@ export default function Play() {
   const go = useFlow((s) => s.go);
   const surface = useRef<HTMLDivElement>(null);
   const hold = useRef<CameraHold>({ camera: null, element: null });
+  const edge = useRef<EdgeHold>({ el: null });
   const sample = useMemo(() => playSample(location.search), []);
   const input = useMemo(
     () => new InputState(matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'),
@@ -87,12 +91,15 @@ export default function Play() {
             <Ground map={session.world.map} />
             <WayfarerActor session={session} />
             <ColossusActor session={session} />
+            <HollowCrowd session={session} />
+            <CombatEffects feed={session} edge={edge.current} />
           </GameCanvas>
         ) : (
           <p className="ww-play-problem" data-testid="play-problem">
             {t('ui.play.no_map')}
           </p>
         )}
+        {session ? <HurtEdge hold={edge.current} /> : null}
         {session ? <TouchControls input={input} /> : null}
       </div>
       <header className="ww-play-bar">

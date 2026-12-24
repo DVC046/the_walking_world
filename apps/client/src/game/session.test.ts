@@ -19,6 +19,28 @@ describe('the play samples', () => {
     const none = playSample('?play=nowhere');
     expect('problems' in none && none.problems[0]).toMatch(/nowhere/);
   });
+
+  it('plays a map with its encounter, the causeway with the first map of its region, a crowd on asking', () => {
+    expect(sample('?play=broken_causeway').options.map.encounter).toBe('causeway_crossing');
+    expect(sample('?play').options.map.encounter).toBe('causeway_crossing');
+    const crowd = sample('?play&crowd=60').options;
+    expect(crowd.map.encounter).toBe('crowd');
+    const s = new Session(crowd, () => NEUTRAL_FRAME);
+    s.tick();
+    expect(s.projection().hollow).toBe(60);
+  });
+});
+
+describe('the session and rendering', () => {
+  it('keeps the events of the steps run since the last frame, and the time drawn', () => {
+    const s = new Session(sample('?play&crowd=8').options, () => NEUTRAL_FRAME);
+    s.advance(STEP * 2 + STEP / 4);
+    expect(s.events.filter((e) => e.type === 'hollow_spawned')).toHaveLength(8);
+    expect(s.now).toBeCloseTo(1.25, 9);
+    s.advance(STEP / 2);
+    expect(s.events).toHaveLength(0);
+    expect(s.now).toBeCloseTo(1.75, 9);
+  });
 });
 
 describe('the session', () => {
