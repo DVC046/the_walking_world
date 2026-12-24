@@ -14,7 +14,6 @@ import { CanvasBoundary, makeRenderer } from '../probe/canvas';
 import { noteFrame } from '../probe/probe-store';
 import { type Ember, embers, type Pillar, PLAIN, pillars, WAYFARER } from './layout';
 
-
 /** The game's view (docs/game/11-art-direction.md#camera): from above and to the side, a narrow lens. */
 const DIRECTION = new THREE.Vector3(1, 0.8, 1.15).normalize();
 const FOV = 28;

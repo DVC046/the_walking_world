@@ -10,20 +10,20 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   three skills, the Last Pilgrim with three supports, a turret, four upgrades, 14 boons, five Hollow, four
   resources, four sites, a memory, three encounters, nine modules, three maps, the region and four journeys as
   validated data; the client shell with its kit and four layouts; the title diorama (the colossus walking) on
-  WebGPU and WebGL 2; e2e on five screens and WebGL 2.
+  WebGPU and WebGL 2; the game canvas (materials, light, the follow camera) on `/?stage`; e2e on five screens and WebGL 2.
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
 - **No game yet:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (bends at its turn rate, the
   lateral gait and footfalls, waiting when far, `map_ended` at the end; the other systems still empty), and a run is a file: the input log, `run` replaying it, golden runs pinned, a step measured at 4 µs on a desktop; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
-  deterministic glb files with clips, motion, variants and sockets (a direction, a node, a room; attachments fit on them), and `tools/pipeline` builds them to hashed files with a manifest
+  deterministic glb files with clips, motion, variants and sockets, and `tools/pipeline` builds them to hashed files with a manifest
   the client is served, and draws review sheets; the game's assets: the Last Pilgrim (nine sockets, ten clips, its feet on the data's places), the Wayfarer and its blade, and the ground kit, which builds a module without a gap; `host` is empty; Play and the Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through M0's end (the asset kit, pipeline, sockets, the Last Pilgrim, the Wayfarer and the ground kit), C1 (canvas), D1, D2 (host and
-profile, a phone on the desk). Shortest way to the fun: C3 (the session), then M1.
+M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through M0's end, lane C through C1 (the canvas); open: C2 (input), D1, D2 (host and profile, a phone on the
+desk). Shortest way to the fun: C3 (the session), then M1.
 
 ## Waits on the director
 

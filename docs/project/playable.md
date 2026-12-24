@@ -8,6 +8,9 @@ diorama from primitives: knuckle-walking, the shrine on its back, the core pulsi
 pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** and the **Living
 Archive** are closed (M1.C4, M4.C3). **Settings** sets the language. `/?gallery` shows the kit (buttons, chips,
 meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
-renderer.
+renderer. `/?stage` shows the game canvas: a field of boxes in every material slot round a 14 m block under
+the dusk sun, ash motes drifting, the camera following a stand-in Wayfarer walking round it; buttons switch the frame
+(Wake, exploring, boss) and start a colossus moment; `&frame=boss` starts in a frame. `?perf` lays the frame time, draw
+calls, triangles and pixel ratio over it.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

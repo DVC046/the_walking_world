@@ -61,17 +61,18 @@ drives Chromium on SwiftShader.
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
-pseudo-locale) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
+pseudo-locale), `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `stage` (the game canvas's
+showcase in each frame, within the draw-call budget; it logs the frame time).
 
 ## The GameDriver
 
-`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer` today; from M0.D3 it swims, feeds and chooses.
+`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames) today; from M0.D3 it swims, feeds and chooses.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
 ## The dev handle
 
-`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`. The session adds the
+`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`. The session adds the
 world's projection and the input log (M0.C3). Reading only: whatever changes the game goes through the interface.
 
 ## CI

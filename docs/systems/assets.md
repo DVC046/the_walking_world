@@ -147,9 +147,8 @@ time and can be diffed. One sheet: the **game view** (yaw 45°, pitch 50°, fov 
 the glb's size and hash, every problem in the problem colour) with a 64 px thumbnail; then every **variant** at the
 game's angle; then every **clip** as six moments of 64 px in black and white (`states.ts`: a state is told by its
 outline and light, never by colour; glows rise over a `*_wind` clip and fade as it dies). The floor's tile grid, the
-declared size as a dashed box, sockets as crosses and pivots as squares are drawn over each view. The slot colours
-(`looks.ts`) are mixed from the scene palette (`rendering/palette.ts`) until the client's material library (M0.C1)
-exports its looks.
+declared size as a dashed box, sockets as crosses and pivots as squares are drawn over each view. Slot colours
+come from the client's material library (`rendering/materials/looks.ts`): a sheet shows what the game draws.
 
 ## The table and the tests
 

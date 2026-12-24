@@ -4,8 +4,9 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
-- [M0.C1] The asset sheets' slot colours are a stand-in mixed from the scene palette (`tools/pipeline/src/looks.ts`): when the
-  material library exists, export its looks (colour, emissive) and let `loadSheetLooks` read them, so sheets show what the game draws.
+- [M2.C2] ADR 0024 says exploration pulls the camera back by a third; GDD 11, technical-design.md#client and M2.C2 say closer
+  outside the Wake. `rendering/camera/framing.ts` follows the GDD (explore 13 × 19 m, wake 16 × 24); M2.C2 amends the ADR
+  with a superseding note once the director has seen both (M0.G1).
 - [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
   06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
   runtime 14 m from the Wayfarer.

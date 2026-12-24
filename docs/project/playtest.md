@@ -45,3 +45,9 @@ For people to check: marked `CHECK`.
   reads as a paved road between ash flats and a cliff plateau, walls and trees standing; the Wayfarer at 48 px a pale
   hooded figure with a teal Resonator and blade, apart from the ground. The clips seen only as 64 px moments; dash and
   fall read as strong poses. Not yet on screen (M0.C3).
+- 2026-12-24 M0.C1: client tests (looks, sky, field, framing, rig, governor); `pnpm e2e stage` on phone, sideways, desktop and
+  WebGL 2, `smoke` on phone: green. Two fixes on the way: the hemisphere light gave almost nothing at 0.9 (physical units;
+  now 3.6), and glows washed to white (strengths lowered to 1–1.8). Screenshots looked at: the stage in each frame on phone,
+  desktop and WebGL 2 (65 draws of 150, 13.3 ms at the display's 75 Hz), the title in the library's materials.
+- CHECK the stage (`/?stage`) on a real phone: is the dusk readable, the Wayfarer big enough in each frame, and which should
+  be wider, exploring or the Wake (debt.md, M2.C2)?
