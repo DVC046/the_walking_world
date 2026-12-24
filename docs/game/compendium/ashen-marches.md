@@ -91,7 +91,9 @@ Also the hidden workshop's model (the hidden one is found off the map's route).
 
 `ash_ground` · terrain · 1 × 1 u tile · slots: `ash`, `dry_grass` · nodes: `root` · sockets: none · clips: none
 
-- **Now:** a flat tile with slight vertex noise and a few `dry_grass` tufts on one in five tiles.
+- **Now:** a thin slab, its surface 0.04 u above the origin, gently bumped inside while its edges stay flat (any two
+  tiles meet without a step); `dry_grass` tufts, one small, then two, then three by variant (every variant uses every
+  slot).
 - **Redesign:** soft grey ash with footprints, cinders and a few blades of pale grass.
 - **Image prompt:** A top-down tileable texture of soft grey ash with cinders and sparse pale grass.
 - **3D prompt:** A flat stylized ground tile 1 by 1 unit with gentle bumps and a few grass tufts. Under 1,500 triangles.
@@ -100,7 +102,8 @@ Also the hidden workshop's model (the hidden one is found off the map's route).
 
 `stone_path` · terrain · 1 × 1 u tile · slots: `road`, `ash` · nodes: `root` · sockets: none · clips: none
 
-- **Now:** a tile of four cracked slabs with ash between them.
+- **Now:** a bed of ash to the edges (its top the ground's surface) and four cut-cornered slabs, a hair tilted, the
+  joints between them as wide as those between tiles; each variant cracks a different slab in two.
 - **Redesign:** wide worn paving of the old pilgrim road, slabs tilted and cracked, ash drifted in the joints.
 - **Image prompt:** A top-down tileable texture of an ancient cracked stone road half buried in grey ash.
 - **3D prompt:** A stylized ground tile 1 by 1 unit of four worn cracked paving slabs, slightly uneven. Under 1,500
@@ -110,7 +113,8 @@ Also the hidden workshop's model (the hidden one is found off the map's route).
 
 `cliff` · terrain · 1 × 1 u, 3 u high · slots: `cliff`, `ash` · nodes: `root` · sockets: none · clips: none
 
-- **Now:** a faceted block with a jagged top edge and an ash cap.
+- **Now:** three strata of dark rock, each drawn in at its top (ledges, and joints between neighbours), a cap of ash
+  to the edges with a ragged top so that a mass of cliffs reads as one plateau, a spur or two of rock through it.
 - **Redesign:** layered dark rock with ash on its ledges, cracks glowing nothing: the world here is dead.
 - **Image prompt:** A layered dark rock cliff face with grey ash on the ledges, isometric view.
 - **3D prompt:** A stylized cliff block 1 by 1 by 3 units with layered rock strata, a jagged top, tileable sides. Under

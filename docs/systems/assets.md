@@ -94,20 +94,21 @@ per slot, the material named by the slot and nothing else (the client owns the l
 textures, no extensions. The root's extras carry `ww`: the `AssetInfo` (id, category, size, slots, nodes, sockets,
 `on`, stats, clips, motion, variants). `readGlb` reads each socket back from its node: point, direction, node (the
 room from the extras). Each clip is an animation by its name, each motion `motion/<node>`, LINEAR keys only.
-Each further variant is a **scene of its own**, `<id>#<n>`, laid out the same way. The bytes depend only on the spec: two builds are byte-identical, and `glb.test.ts` pins the sample's size
-and hash, so a change in the kit or in gltf-transform shows there. `readGlb(bytes)` reads a file back: what it says
-of itself and what it holds (the first scene, measured), its animations and its count of scenes.
+Each further variant is a **scene of its own**, `<id>#<n>`. The bytes depend only on the spec; `glb.test.ts` pins
+the sample's size and hash, so a change in the kit or gltf-transform shows there. `readGlb(bytes)` reads a file back
+(what it says of itself, the first scene measured, its animations, its count of scenes).
 
 ## The sample
 
 `src/sample.ts`, `kit_sample`: a small reliquary using each feature once (three slots, a lid on its hinge, a gem
-node, a socket, a mirrored band, jitter from a named fork, three clips with the four easings, a pulse). The tests
-build it and `pnpm asset kit_sample` draws it; no content names it.
+node, a socket, a mirrored band, jitter from a named fork, three clips with the four easings, a pulse). `pnpm asset kit_sample` draws it; no content names it.
 
 ## The game's assets
 
-`assets/colossus/last_pilgrim` (M0.B4): its clips are whole poses (`pose.ts`: the torso carries the head and
-core); `feet.test.ts` holds its feet to the data's within 0.1 u.
+The Last Pilgrim (its feet held to the data's by `feet.test.ts`), the Wayfarer, its blade, the ground kit. `lib/pose.ts`:
+clips as whole poses, the body carrying the nodes its rig names. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's
+surface is 0.04 u up, so **the client sets tiles 0.04 u low**. `module.test.ts` builds `marches_road_a` by its legend
+(a wall per pair of `w`), finds no gap from above or the game angle, draws `.build/sheets/module_marches_road_a.png`.
 
 ## The pipeline
 
@@ -159,6 +160,6 @@ holds every spec to its folder, budget and contract, to the same bytes twice, re
 ## Not yet
 
 The pipeline fitting each attachment on its body at `pnpm assets`, and content validation of an upgrade's
-`shows.sockets` against its asset's `on`: M4.B1, with the first attachments. Card pictures (a model drawn for a boon or an Archive card) and
-scenes of several pieces placed together: when a card asks. Reworks from a 3D tool (`source/*.glb`, meshopt, KTX2):
+`shows.sockets` against its asset's `on`: M4.B1, with the first attachments. Card pictures and a `pnpm asset` command for scenes: when a card
+asks. Reworks from a 3D tool (`source/*.glb`, meshopt, KTX2):
 after the MVP.

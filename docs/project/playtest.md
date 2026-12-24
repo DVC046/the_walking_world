@@ -39,3 +39,9 @@ For people to check: marked `CHECK`.
   sheet looked at in four passes (game view at full size and scaled to 128 px): first a table on four pillars; now a
   warm stone quadruped, the back sloping from humped shoulders, the head and its eyes low in front, the gold arch on
   top. The clips seen only as 64 px moments (slam, sweep, fall and rest read apart); not yet on screen (M0.C3).
+- 2026-12-24 M0.B5: asset tests (the seven new specs within budget: Wayfarer 334 / 700, blade 84 / 120, tiles 66–152 /
+  200, wall 180 / 250, tree 82 / 250; stable bytes; the Last Pilgrim's bytes unchanged on the shared rig), the module
+  test (`marches_road_a` from the kit: no uncovered pixel from above or the game angle). Sheets looked at: the module
+  reads as a paved road between ash flats and a cliff plateau, walls and trees standing; the Wayfarer at 48 px a pale
+  hooded figure with a teal Resonator and blade, apart from the ground. The clips seen only as 64 px moments; dash and
+  fall read as strong poses. Not yet on screen (M0.C3).

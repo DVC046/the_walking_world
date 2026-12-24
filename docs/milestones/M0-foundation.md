@@ -172,9 +172,9 @@ and on a desktop, in the real renderer, from the real simulation, with a recorde
 - lane: C · size: M · needs: M0.A3, M0.A4, M0.B5, M0.C1, M0.C2
 - touches: apps/client/src/game/**, apps/client/src/rendering/map/**, apps/client/src/app/flow.ts,
   apps/client/src/main.tsx
-- read: docs/architecture/technical-design.md#client · docs/systems/client.md
+- read: docs/architecture/technical-design.md#client · docs/systems/client.md · docs/systems/assets.md#the-games-assets
 - do: The session owns the world, the accumulator and the log; steps at 60 Hz, interpolates, catches up at most five
-  steps, pauses in a hidden tab. The map drawn with the ground kit by instances; the Wayfarer's model; the colossus as a
+  steps, pauses in a hidden tab. The map drawn with the ground kit by instances (the tiles `SURFACE` low, by the legend as `assets/module.test.ts` does); the Wayfarer's model; the colossus as a
   block until C4. Screen `play` with `?play=<sample>` in development; `window.__game` gains the projection and the log.
 - done when: The sample is walked end to end by touch and by keys on a real phone; leaving and re-entering leaks
   nothing; screenshots for phone, sideways and desktop.
