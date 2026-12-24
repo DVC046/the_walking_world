@@ -26,6 +26,8 @@ The skills (M1.A5, on screen M1.C2): the buttons show their cooldown rings and t
 mark would fail); a dash carries the Wayfarer 5 m, half seen, along a teal streak; the burst shows its ring; the Mark (tap,
 drag to aim with a preview, click then click, E) lays a teal sigil, the colossus's ring fills on the ground, its fists glow,
 and Groundbreaker lands with a flash, a shock ring, debris, a crater and a shake; a mark it cannot answer shows an ember
-cross. The sweep raises dust along its strip. No HUD. Back returns to the title; `?perf` shows the numbers.
+cross. The sweep raises dust along its strip. The HUD (M1.C3): health, the colossus's vitality, energy and three zone
+icons that redden and crack, the route's progress, the encounter's line, the compass past the Wake, ember chevrons for
+warnings off screen; pause (the button, Esc, P) offers Resume and Leave, which returns to the title; `?perf` shows the numbers.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

@@ -106,8 +106,8 @@ and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms 
 log. Each rendered frame hands it the time that passed (`advance(dt)`); it runs whole 60 Hz steps, one `InputFrame` each from
 its source (the input through the camera; a scripted player in tests), records each in the log, and after a long frame
 catches up at most five steps, then drops the rest (`dropped` counts those frames). It keeps the last two states:
-`view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab pauses it and the
-time away is never caught up. `projection()` is the world in brief; `logText()` and `hash()` replay the run with the map, the content, the seed and the
+`view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab or a pause (`setPaused`) stops it; the
+time away is never caught up. `projection()`: hud.md; `logText()` and `hash()` replay the run with the map, the content, the seed and the
 start (`session.test.ts` replays one through `run`).
 
 `sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's

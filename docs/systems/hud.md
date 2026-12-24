@@ -1,0 +1,20 @@
+# The HUD
+
+The play screen's heads-up display (card M1.C3, docs/game/13-ui-ux.md#the-hud), in the client (client.md#the-session):
+it reads the session and never writes the world. The proof is `e2e/specs/hud.spec.ts`.
+
+`game/projection.ts` (no three): `project` writes the world in brief, the meters
+(health, vitality, core energy), the zones with the step each was last hit, the route's progress (distance over the path),
+the encounter's last line, the counts; the session keeps the little memory state lacks (`noteEvents` after every step:
+`zone_hit`, `phase`'s message) and counts the events the HUD shows at once (`HUD_EVENTS`). `ui/hud/Hud.tsx` takes a
+projection ten times a second and at once when that count moves, into React; the compass and up to three ember chevrons
+follow the camera every animation frame by reference (`screen.ts` projects a world point, `look.ts` places a marker at
+the edge of the room between the top and the skill buttons, pure and tested). The top: health left; vitality, a thin
+energy bar and the three zone icons (`ZoneIcon.tsx`: worn under half reddens, broken red with a crack, a hit glows 45
+steps) right; pause in the corner; the progress line under them (between the columns when docked or sideways). The
+encounter's line shows 4 s at a third of the height. The compass (the colossus, the distance in m, the band's colour:
+Wake teal, exploring gold, far ember and pulsing) shows when the colossus's feet and middle are both off screen or the
+Wayfarer is past the Wake; a chevron marks a warning that hurts within 18 m of the Wayfarer whose place is off screen.
+Pause: the button, Esc or P (caught before the input, so Esc cancels an aimed Mark first); the panel offers Resume and
+Leave (to the title until M1.C4). The Resonator bar comes with M4.A1. `pnpm e2e hud --all` keeps it off the controls and
+inside the screen, and the pseudo-locale fitting.

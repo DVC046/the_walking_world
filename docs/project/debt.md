@@ -20,8 +20,6 @@ ship with it).
   the impact alone. A colossus moment (`CameraRig.startMoment`) on the slam, or the camera's framing, would show it.
 - [M3.D2] The Wayfarer's dash ghost turns its materials transparent (`game/actors.tsx`): the first dash builds those
   pipelines mid-fight (a hitch not measured). Warm them when the screen opens, or fade by a node opacity.
-- [M1.C3] The ember chevron at the screen's edge for a warning aimed at the Wayfarer that started off screen
-  (07-fairness.md#how-danger-shows) is not drawn yet: the HUD's, beside the compass.
 - [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the
   whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
 - [M2.C2] The sideways phone (844×390) still holds the whole Wake frame: the Wayfarer stands about 20 px tall there

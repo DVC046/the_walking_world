@@ -116,3 +116,8 @@ For people to check: marked `CHECK`.
   the screen as the colossus walks away from the camera), then the flash, shock ring and debris over the Hollow
   (`skills-impact`); the button shows its rest. E marks ahead with no group near. The slam's raised fists are rarely in view
   when the mark falls behind the colossus (debt.md, M2.C2).
+- 2026-12-24 M1.C3: `pnpm e2e hud --all` (12 passed): the meters, zones and progress line on all five screens, the line
+  "The colossus walks. Stay close to it." at the start, the compass once the colossus walks past the Wake (`hud-compass`),
+  pause holding the steps (`hud-pause`), `?lang=qps` fitting. On the upright phone the colossus starts beside the
+  Wayfarer with its middle off the left edge, so the compass shows from the start there (on screen counts its feet or
+  middle within 20 % past the edge). The chevrons are not yet seen in a capture (no warning began off screen in the run).
