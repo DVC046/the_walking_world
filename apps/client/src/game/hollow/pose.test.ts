@@ -1,4 +1,4 @@
-import { circle, line } from '@ww/game-core';
+import { line } from '@ww/game-core';
 import { ENEMIES_BY_ID } from '@ww/game-data';
 import { describe, expect, it } from 'vitest';
 import { warningFill } from '../../rendering/effects/telegraph';
@@ -19,13 +19,13 @@ const NAMES = ['crawl', 'bite_wind', 'bite', 'hurt', 'die'];
 const hollowling = ENEMIES_BY_ID.hollowling;
 
 describe('the clip a Hollow plays', () => {
-  it('finds the move, hurt and die clips and its attacks by the shape they show', () => {
+  it('finds the move, hurt and die clips and its attacks by their kind', () => {
     if (!hollowling) throw new Error('no hollowling in the content');
     const clips = kindClips(hollowling, NAMES);
     expect(clips.move).toBe(0);
     expect(clips.hurt).toBe(3);
     expect(clips.die).toBe(4);
-    expect(clips.attacks.line).toEqual({ wind: 1, strike: 2 });
+    expect(clips.attacks.bite).toEqual({ wind: 1, strike: 2 });
     // A model without a clip for an attack shows its move clip through it.
     expect(kindClips(hollowling, ['crawl']).attacks).toEqual({});
   });
@@ -33,7 +33,13 @@ describe('the clip a Hollow plays', () => {
   it('winds up over exactly the warning, as the ground marking fills, then strikes and moves again', () => {
     if (!hollowling) throw new Error('no hollowling in the content');
     const clips = kindClips(hollowling, NAMES);
-    const attack = { shape: line(0, 0, 0, 1, 1.4, 0.6), warned: 100, strikeAt: 130, struck: false };
+    const attack = {
+      kind: 'bite',
+      shape: line(0, 0, 0, 1, 1.4, 0.6),
+      warned: 100,
+      strikeAt: 130,
+      struck: false,
+    } as const;
     const pose = createPose();
     for (const now of [100, 110, 120, 129.5]) {
       hollowPose(clips, attack, now, Number.NEGATIVE_INFINITY, 0, pose);
@@ -59,7 +65,11 @@ describe('the clip a Hollow plays', () => {
     hollowPose(clips, undefined, 50 + HURT_STEPS, 50, 0, pose);
     expect(pose.flash).toBe(0);
     expect(pose.clip).toBe(0);
-    hollowPose(clips, { shape: circle(0, 0, 2), warned: 0, strikeAt: 40 }, 10, -100, 0, pose);
+    hollowPose(clips, { kind: 'spit', warned: 0, strikeAt: 40 }, 10, -100, 0, pose);
+    expect(pose.clip).toBe(0);
+    expect(pose.tell).toBe(0);
+    // A support's attack (no kind) leaves it moving too.
+    hollowPose(clips, { kind: undefined, warned: 0, strikeAt: 40 }, 10, -100, 0, pose);
     expect(pose.clip).toBe(0);
     expect(pose.tell).toBe(0);
   });

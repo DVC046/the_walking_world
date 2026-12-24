@@ -12,6 +12,7 @@ export * from './hollow';
 export * from './input';
 export * from './log';
 export * from './move';
+export * from './objective';
 export * from './run';
 export * from './step';
 export * from './wayfarer';

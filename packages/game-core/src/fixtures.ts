@@ -92,7 +92,7 @@ export const TEST_COLOSSUS: Colossus = {
   stability: 300,
   staggerSteps: 180,
   recovery: 4,
-  coreEnergy: { max: 100, regen: 1.5 },
+  coreEnergy: { max: 100, regen: 1.5, lift: 40 },
   walkSpeed: 1.2,
   turnRate: 12,
   stepLength: 2.4,

@@ -56,6 +56,7 @@
   "encounter.causeway_crossing.hint": "The colossus has woken, and the Hollow have heard it.",
   "encounter.causeway_crossing.legs": "Ravagers go for its legs. Mark them!",
   "encounter.causeway_crossing.name": "Crossing the Causeway",
+  "encounter.causeway_crossing.push": "They come from both ends of the causeway. Guard its legs!",
   "encounter.causeway_crossing.wake": "The colossus walks. Stay close to it.",
   "encounter.ravine_siege.blocked": "The way is blocked. Hold them off while the colossus breaks through.",
   "encounter.ravine_siege.canyon": "A side canyon. Something old is hidden down there.",

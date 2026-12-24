@@ -17,7 +17,7 @@
       "groups": [
         {
           "enemy": "hollowling",
-          "count": 6,
+          "count": 4,
           "edge": "behind",
           "every": 600
         }
@@ -36,7 +36,8 @@
         {
           "enemy": "ravager",
           "count": 1,
-          "edge": "ahead"
+          "edge": "ahead",
+          "every": 1200
         }
       ],
       "message": "encounter.causeway_crossing.legs"
@@ -71,14 +72,21 @@
         {
           "enemy": "hollowling",
           "count": 12,
-          "edge": "any"
+          "edge": "any",
+          "every": 420
+        },
+        {
+          "enemy": "ravager",
+          "count": 1,
+          "edge": "ahead"
         },
         {
           "enemy": "ravager",
           "count": 2,
           "edge": "behind"
         }
-      ]
+      ],
+      "message": "encounter.causeway_crossing.push"
     },
     {
       "at": 0.97,

@@ -2,9 +2,9 @@
 // asset's contract (docs/game/compendium/hollow.md): a way of moving, `<attack>_wind` held over the warning and
 // `<attack>` at the strike, `hurt`, `die`. The simulation publishes the state; a clip of normalized length is
 // stretched over it: the wind over exactly the warning, so the pose and the ground marking end together. No three
-// here and no content id: the attack's kind is the data's, matched to the shape the attack shows.
-import { type AttackState, planAttack, type ShapeKind } from '@ww/game-core';
-import type { Enemy } from '@ww/shared/schemas';
+// here and no content id: the attack's kind is the data's, carried on the attack under way.
+import type { AttackState } from '@ww/game-core';
+import type { Attack, Enemy } from '@ww/shared/schemas';
 
 /** The ways of moving a Hollow's model may have, in the order one is chosen. */
 export const MOVE_CLIPS = ['crawl', 'run', 'walk', 'stalk', 'idle'] as const;
@@ -25,21 +25,18 @@ export interface KindClips {
   readonly move: number;
   readonly hurt: number;
   readonly die: number;
-  /** By the shape an attack shows: its wind and strike clips. */
-  readonly attacks: Partial<Record<ShapeKind, { readonly wind: number; readonly strike: number }>>;
+  /** By the attack's kind: its wind and strike clips. */
+  readonly attacks: Partial<Record<Attack['kind'], { readonly wind: number; readonly strike: number }>>;
 }
 
 /** The clips of a kind, found by name among its model's (`names`, in the model's order). */
 export function kindClips(def: Enemy, names: readonly string[]): KindClips {
   const at = (name: string) => names.indexOf(name);
   const move = MOVE_CLIPS.map(at).find((i) => i >= 0) ?? -1;
-  const attacks: Partial<Record<ShapeKind, { wind: number; strike: number }>> = {};
+  const attacks: Partial<Record<Attack['kind'], { wind: number; strike: number }>> = {};
   for (const attack of def.attacks) {
     const wind = at(`${attack.kind}_wind`);
-    if (wind < 0) continue;
-    // The shape this kind shows (one target a step north: only the kind matters); the first kind to show it wins.
-    const shape = planAttack(attack, 0, 0, 0, 1).shape.kind;
-    attacks[shape] ??= { wind, strike: at(attack.kind) };
+    if (wind >= 0) attacks[attack.kind] = { wind, strike: at(attack.kind) };
   }
   return { move, hurt: at('hurt'), die: at('die'), attacks };
 }
@@ -64,7 +61,7 @@ export function createPose(): HollowPose {
  */
 export function hollowPose(
   clips: KindClips,
-  attack: Pick<AttackState, 'shape' | 'warned' | 'strikeAt'> | undefined,
+  attack: Pick<AttackState, 'kind' | 'warned' | 'strikeAt'> | undefined,
   now: number,
   hurtAt: number,
   cycle: number,
@@ -73,7 +70,7 @@ export function hollowPose(
   const since = now - hurtAt;
   out.flash = since >= 0 && since < HURT_STEPS ? 1 - since / HURT_STEPS : 0;
   out.tell = 0;
-  const own = attack ? clips.attacks[attack.shape.kind] : undefined;
+  const own = attack?.kind ? clips.attacks[attack.kind] : undefined;
   if (attack && own) {
     const span = Math.max(1, attack.strikeAt - attack.warned);
     if (now < attack.strikeAt) {

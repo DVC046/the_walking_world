@@ -2,11 +2,13 @@
 // warning starts and published at once (`warned`); on the strike step what is inside it then is hurt, through the
 // damage path; the attacker rests at least as long as it warned. The floors hold by construction: a warning shorter
 // than the shape needs is lengthened, never trusted (docs/game/07-fairness.md#the-floors).
-import { MIN_WARNING_STEPS, type Zone } from '@ww/shared/schemas';
+import { type Attack, MIN_WARNING_STEPS, type Zone } from '@ww/shared/schemas';
 import { HIT_KNOCKBACK, hitColossus, hurtWayfarer } from '../damage';
 import type { Hasher } from '../hash';
 import { emit, type World } from '../world';
 import { inShape, minWarning, type Shape } from './shape';
+
+type AttackKind = Attack['kind'];
 
 /** What a caller (a Hollow's behaviour, a test) asks for. */
 export interface AttackSpec {
@@ -14,6 +16,8 @@ export interface AttackSpec {
   readonly owner: number;
   /** An id from the data (the attacker's), carried on the events. */
   readonly ref?: string;
+  /** The data's attack kind it comes from (the client picks the attacker's clips by it); none for a support's. */
+  readonly kind?: AttackKind;
   readonly shape: Shape;
   /** Steps from the warning to the strike; raised to the shape's floor. */
   readonly warn: number;
@@ -35,6 +39,7 @@ export interface AttackState {
   readonly id: number;
   readonly owner: number;
   readonly ref: string | undefined;
+  readonly kind: AttackKind | undefined;
   readonly shape: Shape;
   readonly damage: number;
   readonly colossusDamage: number;
@@ -62,6 +67,7 @@ export function startAttack(world: World, spec: AttackSpec): AttackState {
     id: world.nextAttackId++,
     owner: spec.owner,
     ref: spec.ref,
+    kind: spec.kind,
     shape: spec.shape,
     damage: Math.max(spec.damage, 0),
     colossusDamage: Math.max(spec.colossusDamage, 0),

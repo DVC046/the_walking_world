@@ -27,6 +27,7 @@ import { createEncounterState, type EncounterState } from './encounter/director'
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
 import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
+import { createObjective, type ObjectiveState } from './objective/state';
 import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
 import { createWeaponState, type WeaponState } from './wayfarer/weapon';
 
@@ -34,7 +35,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -208,7 +209,9 @@ export interface World {
   /** The boons and upgrades held, in the order they were taken. */
   readonly boons: string[];
   readonly upgrades: string[];
-  /** The map has ended (`map_ended` was emitted). */
+  /** What the map counts, the Wayfarer's fall and lift, its summary once it ends (`objective/`). */
+  readonly objective: ObjectiveState;
+  /** The map has ended (`map_ended` was emitted; `objective.summary` says how). */
   ended: boolean;
   /** This step's events (read them after `step`). */
   readonly events: SimEvent[];
@@ -311,6 +314,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     nextAttackId: 0,
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
+    objective: createObjective(),
     ended: false,
     events: eventBuffer.list,
     eventBuffer,

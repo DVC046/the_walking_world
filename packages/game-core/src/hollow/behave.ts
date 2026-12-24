@@ -1,6 +1,7 @@
 // The Hollow's system (docs/systems/hollow.md#the-step, docs/game/08-enemies.md): the fallen leave the table
 // (`hollow_died`); each body picks what it goes for, its behaviour sets its velocity (the movement system moves it),
-// and a body in reach starts its bite. Rules read roles, kinds and behaviours from the data, never an id (ADR 0013).
+// and a body in reach starts its charge or its bite. Rules read roles, kinds and behaviours from the data, never an id
+// (ADR 0013).
 import { datan2 } from '@ww/shared';
 import type { Attack, Enemy } from '@ww/shared/schemas';
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
@@ -26,8 +27,13 @@ export const NEAR = 0.9;
 export const LOOK_EVERY = 8;
 /** A bite starts when its target is within this share of its lunge and reach. */
 const BITE_START = 0.9;
+/** A charge starts when its target is within this share of its length, seen straight. */
+export const CHARGE_START = 0.9;
+/** A pursuer turns on a Wayfarer who stands in its way: nearer than the legs and within 45° of them (cos² 45°). */
+const BLOCK_COS2 = 0.5;
 
 type Bite = Extract<Attack, { kind: 'bite' }>;
+type Charge = Extract<Attack, { kind: 'charge' }>;
 
 /** What a body goes for: a point and the radius round it it stops at. */
 interface Goal {
@@ -54,7 +60,23 @@ function biteOf(def: Enemy): Bite | undefined {
   return undefined;
 }
 
-/** Whom body `i` goes for (docs/game/08-enemies.md#targets). */
+function chargeOf(def: Enemy): Charge | undefined {
+  for (const a of def.attacks) if (a.kind === 'charge') return a;
+  return undefined;
+}
+
+/** The steps a charge runs, at the end of its warning: its length at its speed, never longer than the warning. */
+export function chargeRunSteps(charge: Charge, warn: number): number {
+  return Math.min(warn, Math.max(1, Math.ceil((charge.length / charge.speed) * STEPS_PER_SECOND)));
+}
+
+const legs: Goal = { x: 0, z: 0, radius: 0 };
+
+/**
+ * Whom body `i` goes for (docs/game/08-enemies.md#targets): the Wayfarer within its `aggro`, else what it prefers. A
+ * pursuer goes for the legs first: it turns on the Wayfarer only when they stand in its way (nearer than its foot and
+ * within 45° of the way to it), and charges them.
+ */
 function aimOf(world: World, t: HollowTable, i: number, def: Enemy): number {
   const w = world.wayfarer;
   const c = world.colossus;
@@ -65,9 +87,19 @@ function aimOf(world: World, t: HollowTable, i: number, def: Enemy): number {
   const allowed = !def.targets.outsideWakeOnly || wx * wx + wz * wz > wake * wake;
   if (!allowed) return AIM.colossus;
   if (def.targets.prefer === 'wayfarer') return AIM.wayfarer;
-  const dx = w.x - (t.x[i] ?? 0);
-  const dz = w.z - (t.z[i] ?? 0);
-  return dx * dx + dz * dz <= def.targets.aggro * def.targets.aggro ? AIM.wayfarer : AIM.colossus;
+  const x = t.x[i] ?? 0;
+  const z = t.z[i] ?? 0;
+  const dx = w.x - x;
+  const dz = w.z - z;
+  const d2 = dx * dx + dz * dz;
+  if (d2 > def.targets.aggro * def.targets.aggro) return AIM.colossus;
+  if (def.role !== 'pursuer') return AIM.wayfarer;
+  goalOf(world, t, i, AIM.colossus, def, legs);
+  const lx = legs.x - x;
+  const lz = legs.z - z;
+  const l2 = lx * lx + lz * lz;
+  const dot = dx * lx + dz * lz;
+  return d2 < l2 && dot > 0 && dot * dot >= BLOCK_COS2 * d2 * l2 ? AIM.wayfarer : AIM.colossus;
 }
 
 /** The point body `i` goes for: the Wayfarer; on the colossus the nearest foot for its legs, else under its body. */
@@ -176,14 +208,28 @@ export function runHollow(world: World): void {
       continue;
     }
 
-    // An attack under way holds it; a bite lunges along its line in the last steps of its warning.
+    // An attack under way holds it; a bite lunges along its line in the last steps of its warning, a charge runs its
+    // line at its speed in the last steps it needs to reach the end.
     const id = t.attack[i] ?? -1;
     const running = id >= 0 ? findAttack(world, id) : undefined;
-    if (id >= 0 && running === undefined) t.attack[i] = -1;
+    if (id >= 0 && running === undefined) {
+      t.attack[i] = -1;
+      t.charging[i] = 0;
+    }
     if (running && world.step < running.strikeAt) {
       const bite = biteOf(def);
+      const charge = chargeOf(def);
       const s = running.shape;
-      if (bite && s.kind === 'line' && running.strikeAt - world.step <= LUNGE_STEPS) {
+      const left = running.strikeAt - world.step;
+      if (
+        charge &&
+        t.charging[i] === 1 &&
+        s.kind === 'line' &&
+        left <= chargeRunSteps(charge, running.strikeAt - running.warned)
+      ) {
+        t.vx[i] = s.dx * charge.speed;
+        t.vz[i] = s.dz * charge.speed;
+      } else if (bite && t.charging[i] === 0 && s.kind === 'line' && left <= LUNGE_STEPS) {
         const v = (bite.lunge / LUNGE_STEPS) * STEPS_PER_SECOND;
         t.vx[i] = s.dx * v;
         t.vz[i] = s.dz * v;
@@ -201,6 +247,29 @@ export function runHollow(world: World): void {
     const apart = Math.sqrt(gx * gx + gz * gz);
     const gap = apart - r - goal.radius;
 
+    // The charge: when nothing of its own runs, its charge has rested and the target is within its line, seen straight.
+    const charge = chargeOf(def);
+    const reach = apart - (aim === AIM.wayfarer ? 0 : goal.radius);
+    if (
+      charge &&
+      !running &&
+      world.step >= (t.nextCharge[i] ?? 0) &&
+      reach <= charge.length * CHARGE_START &&
+      seesStraight(world.map, x, z, goal.x, goal.z, r)
+    ) {
+      // Its rest is the warning's; the charge's own cooldown runs on `nextCharge`, so the bites go on meanwhile.
+      const spec = planAttack(charge, x, z, goal.x, goal.z, i, def.id);
+      const started = startAttack(world, { ...spec, rest: 0 });
+      t.attack[i] = started.id;
+      t.charging[i] = 1;
+      t.nextCharge[i] = started.strikeAt + charge.cooldown;
+      t.aim[i] = aim;
+      t.facing[i] = datan2(gx, gz);
+      t.vx[i] = 0;
+      t.vz[i] = 0;
+      continue;
+    }
+
     // The bite: when nothing of its own runs and the target is in reach.
     const bite = biteOf(def);
     if (
@@ -212,6 +281,7 @@ export function runHollow(world: World): void {
       const spec = planAttack(bite, x, z, goal.x, goal.z, i, def.id);
       const started = startAttack(world, live && live !== 'legs' ? { ...spec, zone: live } : spec);
       t.attack[i] = started.id;
+      t.charging[i] = 0;
       t.aim[i] = aim;
       t.facing[i] = datan2(gx, gz);
       t.vx[i] = 0;

@@ -10,6 +10,7 @@ import { clearEvents } from './events';
 import { runHollow } from './hollow/behave';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
 import { moveBodies } from './move/system';
+import { runObjective } from './objective/system';
 import { runSkills } from './wayfarer/skills/run';
 import type { SkillsState } from './wayfarer/skills/state';
 import type { SkillTargets } from './wayfarer/skills/targets';
@@ -65,7 +66,7 @@ export const SYSTEMS: readonly System[] = [
   { name: 'pickups', run: empty }, // pickups, interaction, relics (M1, M2)
   { name: 'wake', run: empty }, // the Wake and distance (M2)
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)
-  { name: 'objective', run: empty }, // the objective and the map's end (M1)
+  { name: 'objective', run: runObjective }, // the summary, the fall and the lift, the map's end (M1.A6)
 ];
 
 /** Runs one step of 1/60 s. `world.events` afterwards holds what happened in it. */

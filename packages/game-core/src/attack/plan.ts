@@ -85,6 +85,7 @@ export function planAttack(
   return {
     owner,
     ...(ref === undefined ? {} : { ref }),
+    kind: attack.kind,
     shape,
     warn,
     rest: attack.cooldown,

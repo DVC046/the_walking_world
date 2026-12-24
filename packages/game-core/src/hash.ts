@@ -7,6 +7,7 @@ import { hashSupports } from './colossus/supports/state';
 import { hashEncounter } from './encounter/director';
 import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
+import { hashObjective } from './objective/state';
 import { hashSkills } from './wayfarer/skills/state';
 import { hashWeapon } from './wayfarer/weapon';
 import type { World } from './world';
@@ -109,6 +110,7 @@ export function hashWorld(world: World): string {
   for (const id of world.boons) h.str(id);
   h.u32(world.upgrades.length);
   for (const id of world.upgrades) h.str(id);
+  hashObjective(h, world.objective);
   h.bool(world.ended);
 
   // Streams by name, so the order they were first used in does not matter.

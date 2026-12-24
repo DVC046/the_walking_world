@@ -228,7 +228,12 @@ export const Colossus = z
     /** Vitality per second restored while nothing hurts it. */
     recovery: z.number().min(0).max(100),
     coreEnergy: z
-      .object({ max: z.number().int().min(1).max(1000), regen: z.number().min(0).max(50) })
+      .object({
+        max: z.number().int().min(1).max(1000),
+        regen: z.number().min(0).max(50),
+        /** What lifting a fallen Wayfarer costs (docs/game/03-wayfarer.md#falling). */
+        lift: z.number().int().min(0).max(1000),
+      })
       .strict(),
     /** Walking speed along the route in m per second, and its turning in degrees per second. */
     walkSpeed: z.number().min(0.2).max(6),

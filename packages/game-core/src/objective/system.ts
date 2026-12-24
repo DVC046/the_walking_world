@@ -1,0 +1,86 @@
+// The objective system (docs/systems/journey.md#the-end-of-a-map), last in the step: it counts what the map's summary
+// holds, lifts a fallen Wayfarer with the colossus's core energy (docs/game/03-wayfarer.md#falling) and ends the map:
+// completed when the colossus has reached its route's end with the Wayfarer standing in the Wake, fallen when the
+// colossus has no vitality left or the Wayfarer falls with no energy to be lifted. Ending sets `world.ended`, writes
+// the summary and emits `map_ended` (`ref` the outcome) once.
+import { STEPS_PER_SECOND } from '@ww/shared/schemas';
+import { emit, type World } from '../world';
+import type { MapFall } from './state';
+
+/** A fallen Wayfarer is lifted this many steps after the fall: the core flares at once, the lift lands after 3 s. */
+export const LIFT_STEPS = 3 * STEPS_PER_SECOND;
+/** The share of its health a lifted Wayfarer stands up with. */
+export const LIFT_HEALTH = 0.5;
+
+function endMap(world: World, fell?: MapFall): void {
+  const o = world.objective;
+  const c = world.colossus;
+  world.ended = true;
+  o.liftAt = -1;
+  o.summary = {
+    outcome: fell === undefined ? 'completed' : 'fallen',
+    ...(fell === undefined ? {} : { fell }),
+    steps: world.step,
+    defeated: o.defeated,
+    lifted: o.lifted,
+    zonesBroken: o.zonesBroken,
+    vitality: Math.max(0, Math.round(c.vitality)),
+  };
+  emit(world, 'map_ended', c.x, c.z, { ref: o.summary.outcome });
+}
+
+/** The colossus lifts the Wayfarer onto its back: at its centre, `LIFT_HEALTH` of its health, a fresh mercy. */
+function lift(world: World): void {
+  const o = world.objective;
+  const w = world.wayfarer;
+  const c = world.colossus;
+  w.x = c.x;
+  w.z = c.z;
+  w.vx = 0;
+  w.vz = 0;
+  w.kx = 0;
+  w.kz = 0;
+  w.knockSteps = 0;
+  w.health = Math.max(1, Math.ceil(w.maxHealth * LIFT_HEALTH));
+  w.mercyUntil = world.step + world.wayfarerDef.mercy;
+  o.fellAt = -1;
+  o.liftAt = -1;
+  o.lifted++;
+  emit(world, 'wayfarer_lifted', w.x, w.z, { amount: world.colossusDef.coreEnergy.lift });
+}
+
+export function runObjective(world: World): void {
+  if (world.ended) return;
+  const o = world.objective;
+  for (const e of world.events) {
+    if (e.type === 'hollow_died') o.defeated++;
+    else if (e.type === 'zone_broken') o.zonesBroken++;
+  }
+
+  const c = world.colossus;
+  if (c.vitality <= 0) {
+    endMap(world, 'colossus');
+    return;
+  }
+
+  // The fall: the core flares at once and spends its energy, or the map is lost.
+  const w = world.wayfarer;
+  if (w.health <= 0 && o.fellAt < 0) {
+    o.fellAt = world.step;
+    const cost = world.colossusDef.coreEnergy.lift;
+    if (c.energy < cost) {
+      endMap(world, 'wayfarer');
+      return;
+    }
+    c.energy -= cost;
+    o.liftAt = world.step + LIFT_STEPS;
+  }
+  if (o.liftAt >= 0 && world.step >= o.liftAt) lift(world);
+
+  if (c.arrived && w.health > 0) {
+    const dx = w.x - c.x;
+    const dz = w.z - c.z;
+    const wake = world.colossusDef.wake.radius;
+    if (dx * dx + dz * dz <= wake * wake) endMap(world);
+  }
+}

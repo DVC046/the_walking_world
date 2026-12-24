@@ -12,6 +12,12 @@ const FACING_MIN_SPEED = 0.01;
 export function steerWayfarer(world: World, frame: InputFrame): void {
   const def = world.wayfarerDef;
   const w = world.wayfarer;
+  // Fallen, it lies where it fell until it is lifted (objective/system.ts).
+  if (w.health <= 0) {
+    w.vx = 0;
+    w.vz = 0;
+    return;
+  }
   const move = frameMove(frame);
   const tx = move.x * move.strength * def.speed;
   const tz = move.z * move.strength * def.speed;
