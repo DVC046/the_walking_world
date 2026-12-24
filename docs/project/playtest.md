@@ -34,3 +34,8 @@ For people to check: marked `CHECK`.
   missing socket, an oversized attachment, a roomless socket and an off-base origin are refused; the sockets read back
   from the glb with their point, direction and node (the fist's socket a child of its arm). The sample's glb bytes
   changed once (sockets carry `dir`): pin updated. No sheet looked at (no game asset yet).
+- 2026-12-24 M0.B4: asset tests (the Last Pilgrim within budget, 1,024 / 6,000 triangles, to stable bytes, read back;
+  its four feet on the data's within 0.1 u; the walk lifts them in the lateral order), `pnpm check:fast` green. The
+  sheet looked at in four passes (game view at full size and scaled to 128 px): first a table on four pillars; now a
+  warm stone quadruped, the back sloping from humped shoulders, the head and its eyes low in front, the gold arch on
+  top. The clips seen only as 64 px moments (slam, sweep, fall and rest read apart); not yet on screen (M0.C3).

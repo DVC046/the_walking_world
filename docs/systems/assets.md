@@ -104,6 +104,15 @@ of itself and what it holds (the first scene, measured), its animations and its 
 node, a socket, a mirrored band, jitter from a named fork, three clips with the four easings, a pulse). The tests
 build it and `pnpm asset kit_sample` draws it; no content names it.
 
+## The game's assets
+
+`assets/colossus/last_pilgrim` (M0.B4): the Last Pilgrim's "Now". Its torso and everything on it ride the `body`
+node (pivot at the hips), so the shrine and the back sockets sway with it. The kit's nodes are flat, so `pose.ts`
+writes each clip as whole poses: the body's lean carries the head and the core (their pivot moved, the lean added to
+their turn), and the limbs only where a clip names them (a planted fist stays put while the torso sags). The walk's
+limbs swing about their joints and drop by what the lean lifts, so a planted foot stays on the floor. `feet.test.ts`
+holds the fists and soles to `colossi/last_pilgrim.json`'s four feet (within 0.1 u) and the walk to the lateral order.
+
 ## The pipeline
 
 `tools/pipeline` (Node, under tsx). Specs live in `assets/<category>/<id>/asset.ts` (the `@ww/assets` workspace

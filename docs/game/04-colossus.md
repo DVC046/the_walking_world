@@ -7,7 +7,7 @@ giant, and the giant protects the player.**
 
 ## Body and scale
 
-About 14 m tall at the shrine, 9 m long, 5 m wide, walking on four limbs: long front **arms** on their knuckles, shorter
+About 14 m tall at the shrine, 12 m long, 7 m wide (fist to fist), walking on four limbs: long front **arms** on their knuckles, shorter
 hind **legs**. Feet in the body's frame (x right, z front): hind left (−2.2, −3), fore left (−2.4, 3), hind right (2.2,
 −3), fore right (2.4, 3), radius 1–1.1 m each. Only the feet collide (ADR 0014); the body passes over everything.
 
