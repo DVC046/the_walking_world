@@ -12,6 +12,7 @@ import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { devHandle } from './dev/live';
 import { currentSession, sessionCount } from './game/live';
+import { lastMusicCue } from './game/wake/music';
 import { currentProfile, openProfile, useSaves } from './platform/host';
 import { platform } from './platform/platform';
 import { effectStats } from './rendering/effects/feed';
@@ -37,6 +38,8 @@ if (import.meta.env.DEV) {
     sessions: sessionCount,
     /** What the combat effects drew in the last frame: warnings on the ground, arcs, ash, the hurt edge. */
     effects: effectStats,
+    /** The music's last thinning cue by the Wayfarer's band (game/wake/music.ts), for the audio to come. */
+    music: lastMusicCue,
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
     profile: currentProfile,
     saves: () => useSaves.getState(),

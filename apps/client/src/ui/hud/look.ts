@@ -1,6 +1,6 @@
 // What the HUD shows, worked out from the projection and the screen (no DOM, no three): the zones' looks, how long the
-// encounter's line stays, the colossus's distance band (docs/game/05-exploration.md#distance-bands), and where a marker
-// sits at the screen's edge toward a point off screen (the compass, the ember chevrons).
+// encounter's line stays, and where a marker sits at the screen's edge toward a point off screen (the compass, the
+// ember chevrons).
 import type { Projection, ZoneLook } from '../../game/projection';
 
 /** Steps a zone glows red after a hit. */
@@ -32,14 +32,6 @@ export function zoneShown(zone: ZoneLook, step: number): ZoneShown {
 /** The encounter's line while it shows, else null. */
 export function lineShown(p: Pick<Projection, 'line' | 'step'>): { key: string; at: number } | null {
   return p.line && p.step - p.line.at < LINE_STEPS ? p.line : null;
-}
-
-export type Band = 'wake' | 'explore' | 'far';
-
-/** The band the Wayfarer stands in at `distance` m from the colossus, by its Wake (`colossi/*.json`). */
-export function bandOf(distance: number, wake: { radius: number; far: number }): Band {
-  if (distance <= wake.radius) return 'wake';
-  return distance <= wake.far ? 'explore' : 'far';
 }
 
 /** A rectangle on the screen, in CSS px. */

@@ -3,6 +3,7 @@
 // effect before (`CheatScript`), and `replayWithCheats` plays the log and the script together, in Node as in the
 // browser, to the same hash. No three, no React, no DOM: e2e/fixtures/replay.ts imports this file.
 import {
+  canLand,
   type InputFrame,
   type InputLog,
   logFrames,
@@ -12,6 +13,7 @@ import {
   stream,
   type World,
 } from '@ww/game-core';
+import { dcos, dsin } from '@ww/shared';
 
 export type Cheat =
   /** The Wayfarer and the colossus take no harm while on (the Wayfarer's mercy held, both refilled each step). */
@@ -25,7 +27,12 @@ export type Cheat =
   /** The Wayfarer falls (no health): the core lifts it if it can spare the energy, else the map is lost (card M1.C4). */
   | { readonly kind: 'fall' }
   /** The colossus's core energy empty. */
-  | { readonly kind: 'drain' };
+  | { readonly kind: 'drain' }
+  /**
+   * The Wayfarer set down `metres` from the colossus (card M2.C1: the far and lost bands without the walk), ahead of it
+   * first and then round it, on the first place it could land (`canLand`); none free: it stays.
+   */
+  | { readonly kind: 'away'; readonly metres: number };
 
 /** A cheat and the step it took effect before. */
 export interface CheatEntry {
@@ -46,6 +53,8 @@ function encodeCheat(c: Cheat): string {
       return `spawn:${c.enemy}:${c.count}`;
     case 'phase':
       return `phase:${c.phase}`;
+    case 'away':
+      return `away:${c.metres}`;
     case 'energy':
     case 'fall':
     case 'drain':
@@ -82,6 +91,7 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (kind === 'god') return done({ kind, on: whole(a) === 1 }, 1);
     if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
     if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
+    if (kind === 'away') return done({ kind, metres: whole(a) }, 1);
     if (kind === 'energy' || kind === 'fall' || kind === 'drain') return done({ kind }, 0);
     throw new RangeError(`cheat script: no cheat "${kind}"`);
   });
@@ -125,6 +135,33 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
     case 'drain':
       world.colossus.energy = 0;
       break;
+    case 'away':
+      setAway(world, cheat.metres);
+      break;
+  }
+}
+
+/** Bearings tried round the colossus for `away`, from straight ahead round both sides. */
+const AWAY_BEARINGS = 24;
+
+function setAway(world: World, metres: number): void {
+  const c = world.colossus;
+  const w = world.wayfarer;
+  if (w.health <= 0) return;
+  for (let i = 0; i < AWAY_BEARINGS; i++) {
+    const side = i % 2 === 0 ? 1 : -1;
+    const turn = c.heading + side * Math.ceil(i / 2) * ((2 * Math.PI) / AWAY_BEARINGS);
+    const x = c.x + dsin(turn) * metres;
+    const z = c.z + dcos(turn) * metres;
+    if (!canLand(world, x, z)) continue;
+    w.x = x;
+    w.z = z;
+    w.vx = 0;
+    w.vz = 0;
+    w.kx = 0;
+    w.kz = 0;
+    w.knockSteps = 0;
+    return;
   }
 }
 

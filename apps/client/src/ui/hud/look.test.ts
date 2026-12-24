@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ZoneLook } from '../../game/projection';
 import {
-  bandOf,
   type EdgePlace,
   edgePlace,
   LINE_STEPS,
@@ -35,13 +34,6 @@ describe('the HUD looks', () => {
     expect(lineShown({ line: null, step: 0 })).toBeNull();
     expect(lineShown({ line, step: 50 + LINE_STEPS - 1 })).toBe(line);
     expect(lineShown({ line, step: 50 + LINE_STEPS })).toBeNull();
-  });
-
-  it('names the band by the Wake', () => {
-    const wake = { radius: 14, far: 45 };
-    expect(bandOf(14, wake)).toBe('wake');
-    expect(bandOf(20, wake)).toBe('explore');
-    expect(bandOf(46, wake)).toBe('far');
   });
 
   it('puts a marker on a point inside, at the edge toward a point outside', () => {

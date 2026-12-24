@@ -1,7 +1,8 @@
 // The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
 // map, the game canvas following the Wayfarer, the ground, the actors, the Hollow and the combat's effects, the input wired to the session through
 // the camera (one InputFrame per step), the touch controls over it with the skills' rings, the Mark's aim and the
-// giant's answer (card M1.C2), and the HUD over it all with its pause (card M1.C3, ui/hud/). The map's end and the pause's
+// giant's answer (card M1.C2), the Wake's ring, the route ahead and the recall's tether (card M2.C1, wake/), and the HUD
+// over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/). The map's end and the pause's
 // Leave hand the journey's result to the flow (card M1.C4, result.ts). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
@@ -32,6 +33,7 @@ import { playSample } from './sample';
 import { Session } from './session';
 import { makeSkillsPaint, markCost, paintSkills } from './skills/look';
 import { SkillEffects } from './skills/SkillEffects';
+import { WakeEffects } from './wake/WakeEffects';
 import './play.css';
 
 /** The dev panel and the shapes it draws (card M1.D2): development builds only, so a production build holds none. */
@@ -126,6 +128,10 @@ export default function Play() {
       },
       onLeave: () =>
         session ? finish(resultOf(session.world, 'problems' in sample ? null : sample.title)) : go('title'),
+      recall: {
+        press: (device: 'touch' | 'mouse') => input.pressControl('recall', device),
+        release: () => input.releaseControl('recall'),
+      },
     }),
     [input, go, finish, session, sample],
   );
@@ -162,6 +168,7 @@ export default function Play() {
             <LiftLight session={session} />
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
+            <WakeEffects session={session} />
             <CombatEffects feed={session} edge={edge.current} />
             <SkillEffects session={session} aim={aim} />
             {DevShapes ? (

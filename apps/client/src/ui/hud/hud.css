@@ -251,15 +251,22 @@
   display: none;
 }
 
-.ww-hud-compass[data-band="explore"] {
+.ww-hud-compass[data-band="exploring"] {
   border-color: var(--ww-energy);
   color: var(--ww-energy);
 }
 
-.ww-hud-compass[data-band="far"] {
+.ww-hud-compass[data-band="far"],
+.ww-hud-compass[data-band="lost"] {
   border-color: var(--ww-warning);
   color: var(--ww-warning);
   animation: ww-hud-pulse 0.9s var(--ww-ease) infinite alternate;
+}
+
+/* Lost: the ring thickens and pulses faster; the recall waits for no rest. */
+.ww-hud-compass[data-band="lost"] {
+  border-width: 3px;
+  animation-duration: 0.45s;
 }
 
 .ww-hud-compass-m {
@@ -308,6 +315,60 @@
   margin-inline-start: -2px;
 }
 
+/* ── The recall: above the skill buttons outside the Wake (placed by the HUD); a ring fills while it is held ───────── */
+
+.ww-hud-recall {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.ww-hud-recall[hidden] {
+  display: none;
+}
+
+.ww-hud-recall-hold {
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  background: conic-gradient(var(--ww-accent) calc(var(--ww-recall-hold, 0) * 360deg), transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), var(--ww-text) calc(100% - 3px));
+  pointer-events: none;
+}
+
+.ww-hud-recall[data-holding] {
+  border-color: var(--ww-accent);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-hud-recall[data-lost]:not([data-holding]) {
+  border-color: var(--ww-warning);
+  animation: ww-hud-pulse 0.45s var(--ww-ease) infinite alternate;
+}
+
+/* The key beside it for a keyboard; a thumb has none. */
+.ww-hud-recall-key {
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline-end: -4px;
+  min-inline-size: 18px;
+  padding: 1px 4px;
+  border: 1px solid var(--ww-line-strong);
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-panel-strong);
+  color: var(--ww-text-dim);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .ww-hud-recall-key {
+    display: none;
+  }
+}
+
 @keyframes ww-hud-pulse {
   to {
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--ww-warning) 35%, transparent);
@@ -316,7 +377,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ww-hud-zone[data-hit],
-  .ww-hud-compass[data-band="far"] {
+  .ww-hud-compass[data-band="far"],
+  .ww-hud-compass[data-band="lost"],
+  .ww-hud-recall[data-lost] {
     animation: none;
   }
 

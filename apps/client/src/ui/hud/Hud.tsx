@@ -4,17 +4,20 @@
 // The compass at the edge toward the colossus when it is off screen or the Wayfarer has left its Wake, and an ember
 // chevron for a warning off screen near the Wayfarer. The meters read the projection (game/projection.ts), taken ten
 // times a second and at once after an event they show; the compass and the chevrons follow the camera every animation
-// frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css).
+// frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css). The band is the
+// simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
+// Wake, and the music's cue when it changes (game/wake/music.ts).
 import { useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
 import type { Projection } from '../../game/projection';
 import type { Session } from '../../game/session';
+import { makeRecallPaint, recallPaint } from '../../game/wake/look';
+import { BandWatch, resetMusic } from '../../game/wake/music';
 import { useT } from '../../i18n/i18n';
 import { cx } from '../kit/format';
 import { Icon, type IconName } from '../kit/icons';
 import { IconButton } from '../kit/kit';
 import {
-  bandOf,
   type EdgePlace,
   edgePlace,
   HUD_EVERY_MS,
@@ -25,6 +28,7 @@ import {
   zoneShown,
 } from './look';
 import { PausePanel } from './PausePanel';
+import { paintRecall, RECALL_SIZE, RecallButton, type RecallHold } from './RecallButton';
 import { type ScreenPoint, screenOf } from './screen';
 import { ZoneIcon } from './ZoneIcon';
 import './hud.css';
@@ -51,6 +55,8 @@ export interface HudProps {
   canPause: () => boolean;
   onPause(paused: boolean): void;
   onLeave(): void;
+  /** The recall's hold by its button (the input's `recall`); R reaches it through the input itself. */
+  recall?: RecallHold;
 }
 
 interface HudBarProps {
@@ -92,7 +98,10 @@ function HudBar({ icon, label, value, max, tone, low, small, testid }: HudBarPro
   );
 }
 
-export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
+/** The recall button's own hold when the screen gives none (the gallery): nothing. */
+const NO_HOLD: RecallHold = { press: () => {}, release: () => {} };
+
+export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_HOLD }: HudProps) {
   const t = useT();
   const [p, setP] = useState<Projection>(() => session.projection());
   const [paused, setPaused] = useState(false);
@@ -100,6 +109,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
   const root = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const compass = useRef<HTMLDivElement>(null);
+  const recallButton = useRef<HTMLButtonElement>(null);
   const chevrons = useRef<(HTMLDivElement | null)[]>([]);
   const tRef = useRef(t);
   tRef.current = t;
@@ -150,15 +160,33 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
       rect.right = width - EDGE_GAP;
       rect.top = (bar ? bar.offsetTop + bar.offsetHeight : 0) + EDGE_GAP;
       const controls = el.parentElement?.querySelector('.ww-controls');
-      const below = controls ? controls.getBoundingClientRect().top - el.getBoundingClientRect().top : height;
-      rect.bottom = Math.max(rect.top + 2 * COMPASS_HALF, Math.min(height, below) - EDGE_GAP);
+      const own = el.getBoundingClientRect();
+      const box = controls?.getBoundingClientRect();
+      const below = box ? box.top - own.top : height;
+      // The recall button stands above the skill buttons, at their outer edge; the markers keep above it.
+      const button = recallButton.current;
+      if (button) {
+        const right = box ? controls?.getAttribute('data-side') !== 'left' : true;
+        const x = box
+          ? right
+            ? box.right - own.left - RECALL_SIZE
+            : box.left - own.left
+          : width - EDGE_GAP - RECALL_SIZE;
+        const y = Math.min(height, below) - 2 * EDGE_GAP - RECALL_SIZE;
+        // By its corner, not a transform: a pressed skill button scales (kit.css).
+        button.style.left = `${x}px`;
+        button.style.top = `${y}px`;
+      }
+      rect.bottom = Math.max(
+        rect.top + 2 * COMPASS_HALF,
+        Math.min(height, below) - 3 * EDGE_GAP - RECALL_SIZE,
+      );
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
 
     const world = session.world;
-    const wake = world.colossusDef.wake;
     const middle = world.colossusDef.height / 2;
     const at: ScreenPoint = { x: 0, y: 0, ahead: true };
     const place: EdgePlace = { x: 0, y: 0, angle: 0, inside: false };
@@ -169,6 +197,9 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
     let taken = 0;
     let noted = session.memory.noted;
     let raf = 0;
+    const paint = makeRecallPaint();
+    const bands = new BandWatch();
+    resetMusic();
 
     const drawCompass = (cam: THREE.Camera | null) => {
       const c = compass.current;
@@ -176,7 +207,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
       const w = world.wayfarer;
       const col = world.colossus;
       const metres = Math.hypot(col.x - w.x, col.z - w.z);
-      const band = bandOf(metres, wake);
+      const band = world.wake.band;
       let show = false;
       if (cam) {
         // On screen while its feet or its middle show; the compass then points at its middle.
@@ -242,6 +273,9 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
         setP(session.projection());
       }
       const cam = camera();
+      if (bands.update(world.wake.band, world.step)) el.dataset.band = world.wake.band;
+      const button = recallButton.current;
+      if (button) paintRecall(button, recallPaint(world, paint));
       drawCompass(cam);
       drawChevrons(cam);
       raf = requestAnimationFrame(frame);
@@ -341,6 +375,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
         <Icon name="colossus" size={18} />
         <span className="ww-hud-compass-m" />
       </div>
+      <RecallButton hold={recall} ref={recallButton} />
       {Array.from({ length: CHEVRONS }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed pool, written by place every frame

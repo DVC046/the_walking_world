@@ -7,6 +7,10 @@ import type { Session } from '../game/session';
 import { useT } from '../i18n/i18n';
 import { Button, Panel, Toggle } from '../ui/kit/kit';
 import { SPAWN_COUNT } from './cheats';
+
+/** The `away` cheat's distances (m): into the far band and beyond the lost one (the Last Pilgrim's Wake, 45 and 70 m). */
+const AWAY = [50, 75] as const;
+
 import { cheatsOf } from './live';
 import './dev.css';
 
@@ -60,6 +64,18 @@ export default function DevPanel({ session }: { session: Session }) {
             <Button data-testid="dev-fall" onClick={() => cheats.ask({ kind: 'fall' })}>
               {t('ui.dev.fall')}
             </Button>
+          </div>
+          <p className="ww-dev-label">{t('ui.dev.away')}</p>
+          <div className="ww-dev-row">
+            {AWAY.map((metres) => (
+              <Button
+                key={metres}
+                data-testid={`dev-away-${metres}`}
+                onClick={() => cheats.ask({ kind: 'away', metres })}
+              >
+                {t('ui.hud.metres', { metres })}
+              </Button>
+            ))}
           </div>
           <p className="ww-dev-label">{t('ui.dev.spawn')}</p>
           <div className="ww-dev-row">

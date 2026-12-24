@@ -27,6 +27,12 @@ export interface EffectStats {
   blows: number;
   /** The colossus's fists glowing through a slam's wind-up. */
   fists: number;
+  /** The Wake's ring brightness (card M2.C1): at rest, brighter after a crossing; 0 before it is drawn. */
+  ring: number;
+  /** The route's dashes drawn ahead of the colossus after leaving the Wake. */
+  route: number;
+  /** The recall's tether while held and its streak after a pull. */
+  tether: number;
 }
 
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
@@ -38,6 +44,9 @@ export const drawn: EffectStats = {
   marks: 0,
   blows: 0,
   fists: 0,
+  ring: 0,
+  route: 0,
+  tether: 0,
 };
 
 export function effectStats(): EffectStats {

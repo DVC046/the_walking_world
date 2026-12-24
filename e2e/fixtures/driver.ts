@@ -272,6 +272,14 @@ export class GameDriver {
     return this.devAction(`dev-${kind}`);
   }
 
+  /**
+   * The Wayfarer set down `metres` (50 or 75) from the colossus by the dev panel (the far and lost bands without the
+   * walk), once it has. Recorded like `spawn`.
+   */
+  async away(metres: 50 | 75): Promise<PlayState> {
+    return this.devAction(`dev-away-${metres}`);
+  }
+
   /** Opens the dev panel, presses one of its buttons, closes it again, and waits for its cheat to take effect. */
   private async devAction(testId: string): Promise<PlayState> {
     const cheats = () =>

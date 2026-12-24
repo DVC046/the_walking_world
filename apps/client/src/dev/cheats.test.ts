@@ -19,12 +19,20 @@ describe('the dev panel’s cheats', () => {
       { step: 40, cheat: { kind: 'energy' } },
       { step: 41, cheat: { kind: 'drain' } },
       { step: 41, cheat: { kind: 'fall' } },
+      { step: 50, cheat: { kind: 'away', metres: 75 } },
     ] as const;
     const text = encodeCheats(entries);
-    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall');
+    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75');
     expect(decodeCheats(text)).toEqual(entries);
     expect(decodeCheats('c1')).toEqual([]);
-    for (const bad of ['w1 3:god:1', 'c1 3:fly', 'c1 -1:energy', 'c1 3:spawn:0', 'c1 3:energy:1'])
+    for (const bad of [
+      'w1 3:god:1',
+      'c1 3:fly',
+      'c1 -1:energy',
+      'c1 3:spawn:0',
+      'c1 3:energy:1',
+      'c1 3:away',
+    ])
       expect(() => decodeCheats(bad)).toThrow(RangeError);
   });
 
@@ -62,6 +70,24 @@ describe('the dev panel’s cheats', () => {
     const world = createWorld(options());
     playWithCheats(world, decodeLog(live.logText()), decodeCheats(again.text()));
     expect(hashWorld(world)).toBe(live.hash());
+  });
+
+  it('sets the Wayfarer down far from the colossus, on open ground, and replays', () => {
+    const cheats = new Cheats();
+    const s = new Session(
+      options(),
+      cheats.wrap(() => NEUTRAL_FRAME),
+    );
+    s.tick();
+    cheats.ask({ kind: 'away', metres: 75 });
+    s.tick();
+    s.tick();
+    const { wayfarer: w, colossus: c } = s.world;
+    expect(Math.hypot(w.x - c.x, w.z - c.z)).toBeGreaterThan(70);
+    expect(s.world.wake.band).toBe('lost');
+    const world = createWorld(options());
+    playWithCheats(world, decodeLog(s.logText()), decodeCheats(cheats.text()));
+    expect(hashWorld(world)).toBe(s.hash());
   });
 
   it('a fall is lifted while the core can pay for it; emptied, the next fall loses the map', () => {

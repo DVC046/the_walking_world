@@ -2,7 +2,14 @@
 // itself. `project` writes it from the world and a little memory the session keeps from its events (`noteEvents`: when
 // each zone was last hit, the encounter's last line); the HUD takes a fresh one ten times a second and at once after an
 // event it shows (`HUD_EVENTS`, counted by `HudMemory.noted`). No three and no React here: the session reads it.
-import type { SimEvent, World } from '@ww/game-core';
+import {
+  RECALL_HOLD,
+  recallCooldown,
+  recallOffered,
+  type SimEvent,
+  type WakeBand,
+  type World,
+} from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
 
 /** The events the HUD answers at once rather than at its next tenth of a second. */
@@ -16,6 +23,9 @@ export const HUD_EVENTS: ReadonlySet<SimEvent['type']> = new Set([
   'support_fired',
   'phase',
   'map_ended',
+  'wake_entered',
+  'wake_left',
+  'recalled',
 ]);
 
 /** What the session remembers of its events for the HUD (state alone does not say when a zone was hit). */
@@ -89,6 +99,10 @@ export interface Projection {
   zones: ZoneLook[];
   /** How far along its way the colossus has walked, 0 to 1. */
   progress: number;
+  /** The Wayfarer's distance band from the colossus (the simulation's, docs/systems/exploration.md#the-bands). */
+  band: WakeBand;
+  /** The recall: offered (outside the Wake), the hold 0 to 1, the steps of rest left, the recalls this map. */
+  recall: { offered: boolean; hold: number; cooldown: number; count: number };
   /** The encounter's last line (a text key) and the step it began; null before any. */
   line: { key: string; at: number } | null;
   /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
@@ -144,6 +158,13 @@ export function project(world: World, memory: HudMemory, extras: ProjectionExtra
       hitAt: memory.zoneHitAt[i] ?? -1,
     })),
     progress: c.arrived ? 1 : path > 0 ? Math.min(1, Math.max(0, c.distance / path)) : 0,
+    band: world.wake.band,
+    recall: {
+      offered: recallOffered(world),
+      hold: Math.min(1, world.recall.progress / RECALL_HOLD),
+      cooldown: recallCooldown(world),
+      count: world.recall.count,
+    },
     line: memory.line ? { key: memory.line, at: memory.lineAt } : null,
     hollow: world.hollow.table.alive,
     warnings: world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),

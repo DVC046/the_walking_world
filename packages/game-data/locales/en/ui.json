@@ -64,6 +64,7 @@
   "ui.hud.progress": "The way walked",
   "ui.hud.metres": "{metres} m",
   "ui.hud.compass": "The colossus, {metres} m away",
+  "ui.hud.recall": "Hold to return to the colossus",
   "ui.hud.pause": "Pause",
   "ui.hud.paused": "Paused",
   "ui.hud.paused_hint": "The colossus waits for you.",
@@ -97,5 +98,6 @@
   "ui.dev.phase_n": "Phase {n}",
   "ui.dev.fall": "Fall",
   "ui.dev.drain": "Empty core energy",
+  "ui.dev.away": "Away from the colossus",
   "ui.perf.line": "{fps} fps · {ms} ms (worst {worst}) · {draws}/{budget} draws · {triangles}k triangles · ×{ratio}"
 }
