@@ -73,7 +73,7 @@ development stage's field of boxes, every slot in one instanced batch, round a 1
 
 ### The camera
 
-`src/rendering/camera/` (ADR 0024): `framing.ts` holds the numbers: pitch 50°, yaw 45° (screen-up is world −X −Z), fov 30°;
+`src/rendering/camera/` (ADR 0024): `framing.ts` holds the numbers: pitch 50°, yaw 225° (screen-up is world +X +Z: the route runs up the screen), fov 30°;
 the frames as ground to hold round the aim (`wake` 16 × 24 m, `explore` 13 × 19, `boss` 24 × 34; width × depth), the play area
 and the Wayfarer's place per layout (slightly below centre, right of it when docked); the aim leans toward a colossus within
 30 m by 0.3 of the way, at most 5 m. `rig.ts` eases the aim (rate 6/s) and the frame's distance (2.5/s), holds a colossus

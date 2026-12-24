@@ -63,4 +63,4 @@ For people to check: marked `CHECK`.
   phone, sideways, desktop. Found: the route runs toward the camera (north is down-left on screen), so the Wayfarer walks the
   journey down the screen with little ground ahead (debt, M2.C2); the Wayfarer is small on the upright phone.
 - CHECK (M0.G1) walk the sample (`/?play`) on a real phone by the stick and on a desktop by keys: does it read, does it keep 60 fps,
-  does going north toward the bottom of the screen feel right.
+  does the route running up the screen (yaw 225°, turned in M0.C4) feel right, the colossus beside or ahead?

@@ -11,7 +11,7 @@ export interface SkyLook {
   haze: number;
   sun: number;
   sunIntensity: number;
-  /** Toward the sun, in world axes (the camera looks from +X +Z): from the screen's left, a little toward the viewer, low. */
+  /** Toward the sun, in world axes (the camera looks from −X −Z): from the screen's left, a little toward the viewer, low. */
   sunDirection: readonly [number, number, number];
   /** The hemisphere: the sky's cool light from above, the ground's dark below. */
   skyLight: number;
@@ -26,7 +26,7 @@ export const SKIES: Record<Sky, SkyLook> = {
     haze: SCENE.haze,
     sun: SCENE.sun,
     sunIntensity: 2.4,
-    sunDirection: [-0.55, 0.75, 1.15],
+    sunDirection: [0.55, 0.75, -1.15],
     skyLight: SCENE.skyLight,
     groundLight: SCENE.ground,
     ambient: 3.6,
@@ -36,7 +36,7 @@ export const SKIES: Record<Sky, SkyLook> = {
     haze: SCENE.gateHaze,
     sun: SCENE.gateSun,
     sunIntensity: 2.1,
-    sunDirection: [-0.6, 0.5, 1.1],
+    sunDirection: [0.6, 0.5, -1.1],
     skyLight: SCENE.sky,
     groundLight: SCENE.ground,
     ambient: 2.4,

@@ -6,9 +6,11 @@ const PHONE = 390 / 844;
 const DESKTOP = 1440 / 900;
 
 describe('the framing', () => {
-  it('looks about 50° down from 45° round', () => {
+  it('looks about 50° down from 225° round, the route (+Z) running up the screen', () => {
     expect((PITCH * 180) / Math.PI).toBeCloseTo(50);
-    expect((YAW * 180) / Math.PI).toBeCloseTo(45);
+    expect((YAW * 180) / Math.PI).toBeCloseTo(225);
+    // The camera stands south of what it looks at: north lies away from it, up the screen.
+    expect(VIEW_DIRECTION.z).toBeLessThan(0);
     expect(Math.hypot(VIEW_DIRECTION.x, VIEW_DIRECTION.y, VIEW_DIRECTION.z)).toBeCloseTo(1);
   });
 

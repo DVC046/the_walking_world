@@ -45,7 +45,7 @@ describe('each device gives the same frames', () => {
     });
   }
 
-  it('agree under the follow camera’s yaw too, screen up is north-west', () => {
+  it('agree under a turned camera too: at 45°, screen up is north-west', () => {
     const view = yawed(Math.PI / 4);
     const touch = new InputState();
     touch.stickStart(1, 0, 0);

@@ -6,10 +6,11 @@ import type { Layout } from '../../app/screen-class';
 /** About 50° down. */
 export const PITCH = (50 * Math.PI) / 180;
 /**
- * 45° round: the camera stands at +X +Z of what it looks at, so screen-up is world −X −Z (north-west on a
- * map whose rows run +Z). Input maps the stick through this angle (card M0.C2).
+ * 225° round: the camera stands at −X −Z of what it looks at, so screen-up is world +X +Z (north-east on a
+ * map whose rows run +Z): the route walks up the screen with the ground ahead of the Wayfarer in view. Input
+ * maps the stick through this angle (card M0.C2).
  */
-export const YAW = Math.PI / 4;
+export const YAW = (5 * Math.PI) / 4;
 /** A narrow lens: orthographic-feeling, with a little depth. */
 export const FOV = 30;
 
