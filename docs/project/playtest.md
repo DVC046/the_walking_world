@@ -121,3 +121,7 @@ For people to check: marked `CHECK`.
   pause holding the steps (`hud-pause`), `?lang=qps` fitting. On the upright phone the colossus starts beside the
   Wayfarer with its middle off the left edge, so the compass shows from the start there (on screen counts its feet or
   middle within 20 % past the edge). The chevrons are not yet seen in a capture (no warning began off screen in the run).
+- 2026-12-24 M1.D2: `pnpm e2e fight --all` (6 passed): the dev panel sends six Hollowlings, they close on the Wayfarer at
+  the colossus's feet, the Mark falls on them and `support_fired` follows; the run with its `spawn` cheat replays in Node
+  to the browser's hash on every project. `fight-shapes`: the Wayfarer's circle drawn teal (the group already crushed by
+  then). A production build holds no panel code (`dev-spawn`, `playWithCheats` absent from `dist`).

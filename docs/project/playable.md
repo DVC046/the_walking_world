@@ -29,5 +29,7 @@ and Groundbreaker lands with a flash, a shock ring, debris, a crater and a shake
 cross. The sweep raises dust along its strip. The HUD (M1.C3): health, the colossus's vitality, energy and three zone
 icons that redden and crack, the route's progress, the encounter's line, the compass past the Wake, ember chevrons for
 warnings off screen; pause (the button, Esc, P) offers Resume and Leave, which returns to the title; `?perf` shows the numbers.
+In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill core energy,
+a group of any of the map's Hollow, a jump to any phase of its encounter.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

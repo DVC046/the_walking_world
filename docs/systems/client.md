@@ -148,8 +148,8 @@ the frustum), tall ones 5 m beyond it for their shadows.
 
 Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the game
 canvas's numbers (`perf()`), `effects()` (effects.md), and the session's: `play()` (its projection, null off the play screen), `log()` (the input log as
-text), `hash()`, `sessions()` (on screen now, entered since the page loaded), `profile()`, `saves()`. The e2e
-GameDriver reads it; it grows with the session (testing.md#the-dev-handle).
+text), `hash()`, `sessions()` (on screen now, entered since the page loaded), `profile()`, `saves()`, `dev` (testing.md#the-dev-panel). The e2e
+GameDriver reads it (testing.md#the-dev-handle).
 
 ## Ports
 

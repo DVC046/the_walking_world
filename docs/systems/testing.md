@@ -64,7 +64,9 @@ today: `smoke` (the title on its layout, the renderer, turning the phone, reduce
 pseudo-locale), `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `stage` (the game canvas's
 showcase in each frame, within the draw-call budget; it logs the frame time) and `input` (a marker on `/?input` walked by
 keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
-walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash).
+walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash) and
+`fight` (a group sent by the dev panel, the Mark on it, `support_fired`, the run and its cheat replayed in Node to the same
+hash; `fight-shapes` per project).
 
 ## The GameDriver
 
@@ -72,16 +74,34 @@ walks beside the colossus to the causeway's end, about 2.8 min of steps, and the
 `play(sample, seed)` opens `/?play=<sample>&seed=<seed>` once it has stepped, `state()` and `steps(n)` read the session,
 `moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
 events on touch projects, WASD on the desktop; with `steps` it returns still holding, to steer on), `release()`, `log()` (the
-input log and the hash, read at one step) and `replayInNode(text)`: `fixtures/replay.ts`, loaded through tsx (the game's
-JSON content), replays the log with `run` on the client's own `playSample` and gives the hash. Skills and choices come
-with their cards.
+input log, the hash and the dev panel's `cheats`, read at one step) and `replayInNode(text, cheats?)`: `fixtures/replay.ts`,
+loaded through tsx (the game's JSON content), replays the log with `run` on the client's own `playSample` (with the
+cheats at their steps when given) and gives the hash. `mark()` presses the Mark as the project does (a tap; by mouse a
+click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
+simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
+panel and returns once it is in the world. The boon choice comes with its card.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
 ## The dev handle
 
 `window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), and the session's
-`play()` (the world's projection), `log()`, `hash()`, `sessions()`, and the host's `profile()`, `saves()` (docs/systems/client.md#the-dev-handle). Reading only: whatever changes the game goes through the interface.
+`play()` (the world's projection), `log()`, `hash()`, `sessions()`, the host's `profile()`, `saves()` (docs/systems/client.md#the-dev-handle), and
+`dev`: `cheats()` (the dev panel's script, `c1 …`), `seen()` (events so far by type), `god()`, `shapes()`. Reading
+only: whatever changes the game goes through the interface, the dev panel's buttons included.
+
+## The dev panel
+
+Development builds only (card M1.D2, `apps/client/src/dev/`): the play screen loads it lazily behind
+`import.meta.env.DEV`, so a production build holds none of its code (only its seven `ui.dev.*` strings, in the
+catalogue like the gallery's). A **Dev** button at the left edge opens it: god mode (the Wayfarer's mercy held and
+both refilled each step), show shapes (the bodies' circles and the attacks' shapes while they warn, drawn over the
+scene), fill core energy, spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
+skip to a phase (its groups due at once; the colossus keeps its place). Each cheat goes through `Cheats`
+(`dev/cheats.ts`), which sits between the input and the session: it takes effect before the next step and is
+recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)
+in Node to the same hash. The same layer counts the events of every step for `waitFor`. Shapes are drawing only and
+not recorded. Events a cheat emits (a group's `hollow_spawned`) are cleared by the step that follows, unseen.
 
 ## CI
 
