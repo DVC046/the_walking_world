@@ -1,4 +1,92 @@
 # Combat
 
-Not written yet: card M1.A1 builds this and replaces the stub. It will hold: the damage path, mercy, knockback, attacks as warn → strike → recover, shapes, the blade and skills.
-Until then: docs/architecture/technical-design.md#the-wayfarer-the-colossus-and-the-hollow.
+`packages/game-core`: `damage.ts` and `attack/`. The rules are in docs/game/07-fairness.md (the floors) and
+docs/game/08-enemies.md#attacks; the design in docs/architecture/technical-design.md#the-simulation. This page is what
+the code does now (M1.A1). The blade, the skills (M1.A2, A3), the Hollow (M1.A4) and the colossus's blows (M1.A5) build
+on it.
+
+## The damage path
+
+Every hit goes through `damage.ts`:
+
+- **`dealtDamage(amount, armour, taken)`**: armour (a share, 0–0.8) takes its part, then the multiplier (the Wake's
+  `damageTaken`, boons: not applied yet, M2 and M4); rounded to a whole number, at least 1 when anything is left.
+- **The Wayfarer: `hurtWayfarer(world, blow)`.** Refused while it is down (health 0) or in its **mercy** (the steps up to
+  `wayfarer.mercyUntil`, set to the hit's step + the data's `mercy`, 40). Otherwise at most `MAX_HIT_DAMAGE` (35), the
+  mercy starts, the knockback starts, and `wayfarer_hurt` is emitted at its place (`subject` the attack's id, `amount`
+  the damage, `ref`); at no health left `wayfarer_fell` once. What falling does is the journey's (M1.C4, M3).
+- **The colossus: `hitColossus(world, blow, zone?)`.** Its `armour`, then vitality; the zone's integrity when the zone is
+  given and the colossus has it (`zone_hit`: `subject` the zone's index, −1 for none, `amount`, `ref` the zone's name).
+  A zone at no integrity is `broken` once (`zone_broken`); what breaking costs, stability and stagger are M1.A5.
+- **The colossus never hurts the Wayfarer:** its blows call `pushWayfarer(world, fromX, fromZ, distance)`, a knockback
+  with no damage and no mercy.
+- **The Hollow: `hitTarget(world, target, subject, x, z, amount, { armour, taken, ref })`** on anything with `health`:
+  no cap, no mercy; `hit` with the target's index. The caller removes what fell.
+
+### Knockback
+
+A shove away from the blow's origin, spread over `KNOCKBACK_STEPS` (8): the Wayfarer's `kx`, `kz` (m/s) and
+`knockSteps`. The **damage** system (`runDamage`, after movement) moves it its share each step with `moveBody`, sliding
+along walls and round standing feet; a wall takes away the part of the shove into it. A Hollow's hit shoves
+`HIT_KNOCKBACK` (0.8 m) unless the attack says otherwise; `knockDistance(knockback, mass)` scales a shove by a Hollow's
+`mass` (0 takes it all, 1 never moves).
+
+## Shapes
+
+`attack/shape.ts`: `circle(x, z, radius)`, `ring(x, z, inner, radius)`, `line(x, z, tx, tz, length, width)` (from a place
+toward a target), `cone(x, z, tx, tz, radius, angle)` (`angle` the full spread in degrees; its half-angle's cosine and
+sine are kept so the test needs no trigonometry). Toward its own place a shape points north.
+
+`inShape(shape, x, z, pad = 0)`: the edge is inside. **The Wayfarer is struck when its centre is inside:** stepping out
+of the marking is always enough. `pad` widens the test by a body's radius where part of a body is enough (the
+colossus's feet).
+
+**Big areas:** `shapeReach` is a radius, or half a line's width; past `BIG_AREA` (3 m) the shape `isBig` and
+`minWarning(shape)` is `MIN_BIG_WARNING_STEPS` (60), else `MIN_WARNING_STEPS` (30). A long, narrow charge is not big.
+
+## Attacks
+
+`attack/system.ts`. An attack is a state machine **warn → strike → recover**:
+
+- **`startAttack(world, spec)`** (`AttackSpec`: `owner`, `ref`, `shape`, `warn`, `rest`, `damage`, `colossusDamage`, `zone`,
+  `knockback`). The warning is raised to the shape's floor when it hurts the Wayfarer (to 30 when it hurts nobody);
+  the rest is raised to the warning (the attacker rests at least as long as it warns). The floors hold by construction,
+  whatever the data or a caller asks. `warned` is emitted at once at the shape's anchor (`subject` the attack's id,
+  `amount` the warning in steps, `ref`, **`shape`**): the shape is fixed from this step on.
+- **The strike** happens on the step `warned + warn`, in the **attacks** system (after movement): `struck` at the
+  anchor; the Wayfarer is hurt if its centre is inside the shape then; the colossus is hit if a foot (padded by its
+  radius) or its centre is inside, on the spec's zone, else its legs when a foot was in it.
+- **The rest** runs `rest` steps after the strike; then the attack ends. `isAttacking(world, owner)` is true from the
+  warning to the end of the rest.
+- **`cancelAttack(world, id)`**, **`cancelAttacksOf(world, owner)`**: a cancelled warning never strikes (the attacker
+  died, Groundbreaker interrupted a maul).
+
+State: `world.attacks` (in the order they started) and `world.nextAttackId`; both in the hash (`hashAttacks`).
+
+## From the data
+
+`planAttack(attack, x, z, tx, tz, owner, ref)` (`attack/plan.ts`) turns an `Attack` of the data, from an attacker at
+(x, z) at a target standing at (tx, tz) when the warning starts, into a spec:
+
+| Kind | Shape | Hurts |
+| ---- | ----- | ----- |
+| `bite` | a line toward the target, `lunge + reach` long, `2 × reach` wide | `damage`, `colossusDamage` |
+| `charge` | a line toward the target, `length` × `width` | `damage`, `colossusDamage` |
+| `spit` | a circle of `SPIT_RADIUS` (0.8 m) at the target, at most `range` away; the warning grows by its flight | `damage`, `colossusDamage` |
+| `leap` | a circle of `radius` at the target, at most `range` away | `damage` |
+| `ring` | a circle of `radius` round the attacker | `damage` |
+| `scream` | a circle of `radius` round the attacker | nobody (the haste is the Hollow's, M3) |
+| `maul` | a circle of `MAUL_RADIUS` (1.5 m) at the target on the colossus | `colossusDamage` on its `zone` |
+
+The attacker's own movement (a lunge, a charge's run, a leap's flight) is the Hollow's (M1.A4): the shape does not move.
+Rings with a hole and cones come from code for now (the Ashen Maw, M3).
+
+## Tests
+
+`shape.test.ts`: each shape's edges, padding, wide cones, the big-area floor. `damage.test.ts`: armour and multipliers,
+the cap and the mercy step by step, falling once, a knockback's length and a wall stopping it, the colossus pushing
+without hurting, zones breaking once, `hit` on a Hollow. `system.test.ts`: the phases step by step, floors raised, a
+miss after stepping out, a cancelled warning, hits on the colossus's feet and zones, every kind's shape from the data;
+**the warning rule**: 3 × 4,000 steps of random input under random attacks (every kind, cones, rings, warnings from 0 to
+90 steps) find no hit without a warning of its floor before it, none outside the shape the `warned` event showed, none
+over 35 or inside the mercy, with dozens of hits and misses each; equal runs give equal hashes.

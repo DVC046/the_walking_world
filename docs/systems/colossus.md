@@ -63,7 +63,8 @@ slides round. A foot in the air blocks nothing. The Wayfarer is never hurt by a 
 ## State and hash
 
 `world.colossus`: `x`, `z`, `heading`, `distance` (along the path), `speed`, `arrived`, `feet` (in the data's order),
-vitality and core energy (used from M1.A5). `world.ended`. All in the hash; `RULES_VERSION` 3.
+vitality and core energy (used from M1.A5), `zones` (integrity and `broken`, hit through the damage path: combat.md). `world.ended`.
+All in the hash; `RULES_VERSION` 4.
 
 ## Tests
 

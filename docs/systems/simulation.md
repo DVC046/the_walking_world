@@ -19,9 +19,9 @@ docs/architecture/technical-design.md#the-simulation; this page is what the code
 It throws on content that is not there and on a map that cannot be walked (no size, a route of one point, a start or a
 route outside the map): those are programming errors, not player states.
 
-State now: `step` (steps done), `input`, `wayfarer` (position, velocity, facing, health), `colossus` (position,
-heading, distance along its path, speed, arrived, feet, vitality, core energy; colossus.md), `colossusPath`, the boons and
-upgrades held, `ended` (the map has ended), `events`, the named streams.
+State now: `step` (steps done), `input`, `wayfarer` (position, velocity, facing, health, mercy, knockback), `colossus` (position,
+heading, distance along its path, speed, arrived, feet, vitality, core energy, zones; colossus.md), `colossusPath`, `attacks`
+(combat.md), the boons and upgrades held, `ended` (the map has ended), `events`, the named streams.
 Angles are radians from north (+z) towards east (+x), from `datan2(dx, dz)`.
 
 **Randomness:** `stream(world, name)` gives a named `Stream`, seeded from `<seed>/<name>`: adding a stream never shifts
@@ -31,7 +31,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
-objective. `input`, `wayfarer`, `colossus` (colossus.md) and `movement` run (below); each empty slot names the card that fills it. A card adds
+objective. `input`, `wayfarer`, `colossus` (colossus.md), `movement` (below), `attacks` and `damage` (combat.md) run; each empty slot names the card that fills it. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests, scripted players).
 
@@ -81,7 +81,8 @@ input system keeps `held`, `pressed` (down now, up the step before) and `release
 ## Events
 
 `events.ts`: `EVENT_TYPES` lists every event (the technical design's list); `SimEvent { type, step, x, z, subject?,
-amount?, ref? }` — `subject` an index into its table, `amount` a number, `ref` an id from the data. `emit(world, …)`
+amount?, ref?, shape? }` — `subject` an index into its table, `amount` a number, `ref` an id from the data, `shape`
+the area a `warned` attack will strike (combat.md). `emit(world, …)`
 stamps the current step. `world.events` after `step` holds that step's events only; past `MAX_EVENTS_PER_STEP` (512)
 events are dropped and counted in `world.eventBuffer.dropped` (a bug to fix, never a rule). Rendering, sound and the HUD
 read them; nothing outside `game-core` writes the world.
@@ -95,8 +96,9 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 3
-(2 when the Wayfarer began to move, M0.A3; 3 when the colossus began to walk, M0.A4). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 4
+(2 when the Wayfarer began to move, M0.A3; 3 when the colossus began to walk, M0.A4; 4 when the hash took in mercy,
+knockback, zones and attacks, M1.A1). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -126,10 +128,10 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 the pinned hash, steps and end, with the player that recorded it (`golden/sample.ts`: `wanderer`, a busy random
 player; `follower`, who walks the colossus's way 8 m behind it, steering every quarter second).
 
-| File | Player | Steps | Ends the map | Hash (rules 3) |
+| File | Player | Steps | Ends the map | Hash (rules 4) |
 | ---- | ------ | ----- | ------------ | -------------- |
-| `causeway_follow.json` | follower | 9,639 | yes | `c3117ccc968095a0` |
-| `causeway_wander.json` | wanderer | 3,600 | no | `d7b78ac8def506cd` |
+| `causeway_follow.json` | follower | 9,639 | yes | `8f897ce822ec8106` |
+| `causeway_wander.json` | wanderer | 3,600 | no | `45d5ce1b5c81ceff` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with

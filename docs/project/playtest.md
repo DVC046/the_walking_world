@@ -79,3 +79,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M0.D1: host tests (24: new, migrated, corrupt set aside and recovered, newer, full and missing storage, the
   memory host) green first run; `pnpm e2e smoke --all`: 30 passed, the language survives a reload on every screen class and
   `?fresh` starts empty.
+- 2026-12-24 M1.A1: game-core tests: the warning rule over 3 × 4,000 steps of random input under random attacks (every kind,
+  cones, rings, warnings asked from 0 to 90 steps): no hit without its floor's warning, none outside the shown shape, none
+  over 35 or in the mercy. Two test fixes, no rule fix: a foot in the air had walked out of the test's circle. Goldens
+  re-pinned (`RULES_VERSION` 4: new state in the hash, logs unchanged). Nothing on screen yet.
