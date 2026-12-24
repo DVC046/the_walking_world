@@ -75,6 +75,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm quick` | after each step: the changed files' Biome, tsc, related tests, content, docs tests; one line |
 | `pnpm check:fast` / `pnpm check` | gen --check, tsc, Biome, tests, content / + slow tests: at the major points |
 | `pnpm quiet <script> [args]` | any script, output in `.logs/`: one line when green, the first failure when red |
+| `pnpm balance` | the scripted players over 50 seeds of the causeway: a table, the aims (docs/systems/scripted.md) |
 | `pnpm -F <pkg> exec vitest run <file>` | iterate on one test file (from PowerShell on Windows) |
 | `pnpm gen` · `pnpm content:validate` · `pnpm i18n:report` · `pnpm fix` | regenerate · content · texts · Biome --write |
 | `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2); `screenshots/` |

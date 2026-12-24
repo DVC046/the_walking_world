@@ -37,3 +37,9 @@ Open from the M0 log (archive/playtest-m0.md):
   same draws, no canvas left); `e2e hud` and `e2e play` on the phone green through the result. Looked at the shots: the
   core's column of light over the kneeling Wayfarer reads; the result fits the upright phone. The Dev button, over the
   settings' header when they opened from the pause, now hides while paused.
+- 2026-12-24 M1.D1: `pnpm balance`, 50 seeds of the causeway each (15 s on 11 workers): the `guardian` clears 98 % (the
+  colossus whole), completes 100 % in 161 s, least vitality 90 % (worst 83 %), 2.6 marks a minute; the `careless` player
+  clears none, completes 94 % in 194 s with the legs broken every time, least vitality 26 %, the colossus fallen in 3;
+  the `random` player is 85 % outside the Wake, takes no damage, and the colossus falls in every run while it waits.
+  The guardian 6 m behind the giant and hunting the pursuer nearest itself cleared 74 % (the final push broke the front
+  legs); hunting the pursuer nearest the giant 82 %; 3 m behind 98 %; at the giant's centre 100 %. Open on M2.A1, M5.A2.

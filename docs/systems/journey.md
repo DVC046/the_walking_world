@@ -38,8 +38,9 @@ cheats (lifted, then an empty core and the map lost) and Again, ten round trips 
 when the Wayfarer falls short of the lift's energy; a fall paid at once, the Wayfarer still through it whatever the
 stick, lifted at the colossus with half its health and mercy, moving again; zones broken and Hollow defeated counted;
 equal hashes. `objective/causeway.slow.test.ts` (slow tier, ~35 s): on the sample causeway with `causeway_crossing`, two
-seeds each, the `guardian` (golden/sample.ts: it keeps 6 m behind the giant, hunts a pursuer within the Wake, steps out
-of warnings, bursts a crowd, marks when the core can spare it) crosses to **completed** never leaving the Wake, the legs
-never broken; the `bystander` (the same without the hunt or the Mark, 4 m from any pursuer) loses the legs; each run replays to its hash. Measured 2026-12-24 on
-ten seeds: the guardian completes every one in 161 s, the legs' least integrity 41 to 337 of 500; the bystander breaks
-the legs in every one and arrives 13 to 34 s later.
+seeds each, the `guardian` (scripted.md#the-players: it keeps 3 m behind the giant's centre, hunts the pursuer nearest it
+within the Wake, steps out of warnings, bursts a crowd, marks when the core can spare it) crosses to **completed** never
+leaving the Wake, the legs never broken; the `careless` player (the same without the hunt or the Mark, 4 m from any
+pursuer) loses the legs; each run replays to its hash. Over 50 seeds (`pnpm balance`, scripted.md#pnpm-balance) the
+guardian crosses whole in 98 % in 161 s; the careless player breaks the legs in every one, completes 94 % about 30 s
+later, and the colossus falls in 6 %.

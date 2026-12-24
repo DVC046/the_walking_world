@@ -34,7 +34,7 @@ step. The order: **input** → wayfarer → colossus → hollow → movement →
 objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon, then the skills:
 skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run; each empty slot names the card that fills it. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
-frames)` steps with frames from a function (tests, scripted players).
+frames)` steps with frames from a function (tests).
 
 ## Movement
 
@@ -124,27 +124,28 @@ elsewhere to the same rules. A steady minute is a dozen characters; a restless o
 `run({ map, content, seed, start, log })` (`run.ts`) builds the world, checks the log (text or object) before the first
 step and plays every frame with `step`, nothing else: it returns `{ world, hash }`. A log recorded while playing step by
 step replays to the same hash (`run.test.ts`); the client's replays, the GameDriver's browser-equals-Node check
-(M0.D3) and the scripted players (M2.A5) use it.
+(M0.D3) and the scripted players (scripted.md) use it.
 
 ## Golden runs
 
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
-the pinned hash, steps and end, the `encounter` its map runs (both: `causeway_crossing`), with the player that recorded it (`golden/sample.ts`: `wanderer`, a busy random
-player; `follower`, who walks the colossus's way 8 m behind it, steering every quarter second).
+the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends the map | Hash (rules 7) |
-| ---- | ------ | ----- | ------------ | -------------- |
+| File | Player | Steps | Ends | Hash (rules 7) |
+| ---- | ------ | ----- | ---- | -------------- |
 | `causeway_follow.json` | follower | 8,828 | yes | `ea91496758752ca4` |
-| `causeway_wander.json` | wanderer | 3,600 | no | `86b18f4f80e87214` |
+| `causeway_wander.json` | random | 3,600 | no | `86b18f4f80e87214` |
+| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `5923eb9367826250` |
+| `causeway_careless.json` | careless | 10,841 | yes, the legs broken | `8dd612a3d009b12d` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with
-`PIN_GOLDEN=1 pnpm -F @ww/game-core exec vitest run src/run.test.ts` (from PowerShell: `$env:PIN_GOLDEN=1` first),
+`PIN_GOLDEN=1 pnpm -F @ww/game-core exec vitest run src/run.test.ts` (PowerShell: `$env:PIN_GOLDEN=1` first),
 which records each run again with its player and rewrites its file; say why in the commit. Not on purpose: a bug.
 
 ## The cost
 
-`cost.slow.test.ts` (slow tier): the sample causeway with the game's content, its encounter and the wanderer, 1,200 steps of warm-up,
+`cost.slow.test.ts` (slow tier): the sample causeway with the game's content, its encounter and the random player, 1,200 steps of warm-up,
 then 30 batches of 1,000 steps; the median batch is the cost of a step, held under the aim of **0.5 ms on a mid phone**
 (docs/architecture/technical-design.md#the-simulation). Measured 2026-12-24 on the dev desktop (Node, Windows), with the
 causeway's Hollow (60 alive, the cap, from about step 6,000): **120–140 µs a step** on a quiet machine (the Hollow about
