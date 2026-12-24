@@ -94,3 +94,7 @@ For people to check: marked `CHECK`.
   drawn at the game's angle at 40 px on the `ash` colour they read darker than the ground (mean luminance 51 and 43
   against 68) with their eyes lit; the wind-up changes about half the silhouette's pixels (the Hollowling rears, the
   Ravager drops low). The Ravager's eyes are only 2 px there: enough, no more.
+- 2026-12-24 M1.A4: game-core tests: twelve Hollow surround a standing Wayfarer without overlapping; a chaser finds the gap
+  in the test wall; the causeway with `causeway_crossing` (three seeds, 12,000 steps): every spawn ≥ 14 m and out of walls,
+  the cap held. The follower golden run: 116 spawned, 56 felled by the blade alone, the Wayfarer down at about step 7,000
+  and the legs broken, the map still ended (no skills or colossus blows yet: M1.A5). Cost 120–140 µs a step with 60 alive.

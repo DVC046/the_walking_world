@@ -1,0 +1,84 @@
+# The Hollow and the director
+
+`packages/game-core/src/hollow/` (the bodies) and `src/encounter/` (the script and where groups enter), M1.A4. The
+design: docs/game/08-enemies.md (roles, targets, behaviours, attacks), docs/game/10-journey.md#encounters and
+#the-director, docs/game/07-fairness.md. Attacks and the damage path they use: combat.md. Rules read roles, kinds and
+behaviours from the data, never an id (ADR 0013).
+
+## On the world
+
+A `SimMap` may name its **`encounter`** (an id; none: no Hollow come) and carry **`spawns`** (`{ at }` places; worldgen's
+`WalkMap.spawns` fit). `createWorld` takes the encounter from the content and its groups' enemies, in the order they are
+first named (it throws on one missing). `world.hollow` holds the table and its caches; `world.encounter` the script under
+way; `world.weapon` the blade (combat.md#the-weapon). The golden runs play the causeway with `causeway_crossing`
+(simulation.md#golden-runs); the client's `/?play` names no encounter yet (M1.C1 renders the Hollow and adds it).
+
+## The table
+
+`hollow/table.ts`: one slot per body in typed arrays (`x`, `z`, `vx`, `vz`, `facing`, `radius`, `health`, `armour`,
+`mass`, `priority`, `aim`, `sees`, `attack`, a shove's `kx`, `kz`, `knockSteps`, the `kind` index into `defs` and a
+`serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
+by it, the weapon its target); a body that falls frees it, and `addHollow` takes the lowest free slot, so nothing moves.
+`count` is one past the highest slot in use: the weapon and the skills read the columns up to it and skip health 0. The
+table is a `SkillTargets` (and so a `WeaponTargets`): `priority` is 1 for an elite or a boss, `shove(i, dx, dz)` spreads a
+shove over `KNOCKBACK_STEPS`. `hashHollow` covers every slot in use, in order.
+
+## The spatial hash
+
+`hollow/grid.ts`: the bodies by 1 m buckets (`BUCKET`), refilled from the table when asked (no allocation), chained in
+slot order; `bucketRange` gives the buckets a circle touches. Crowding and parting read neighbours from it, bounded by the
+widest kind (`widestOf`).
+
+## The step
+
+`runHollow` (the `hollow` slot, after the colossus): the fallen leave the table (`hollow_died` at their place, `subject`
+the slot, `ref` the enemy; their attacks cancelled). Then each body:
+
+- **Its attack** holds it while it warns; a bite lunges its `lunge` along its line in the last `LUNGE_STEPS` (6) steps.
+- **Its aim** (08-enemies.md#targets): the Wayfarer within `aggro` (only outside the Wake for `outsideWakeOnly`), or
+  always when it `prefer`s the Wayfarer; else the colossus. A Wayfarer that is down is never the aim. Its goal on the
+  colossus: the nearest foot for the legs (no zone: the legs), under the body for the back or arms.
+- **The bite** (the first `bite` of its attacks; other kinds come with their cards): when nothing of its own runs and
+  the goal is within 90 % of `lunge + reach` (the Wayfarer's centre, a foot's edge), `planAttack` from where it stands
+  at the goal; on the colossus the zone it attacks (the legs by the foot in the shape).
+- **Chase**: straight at the goal when it sees it (`seesStraight`: no blocked cell under the line or its edges within
+  `SIGHT`, 16 m; looked again every `LOOK_EVERY` (8) steps, each body on its own step, and when its aim changes;
+  closer than `NEAR`, 0.9 m, always straight), else down a flow field (`hollow/flow.ts`: costs 2 straight, 3 diagonal from
+  every open cell to the target's, never cutting a blocked corner, filled again only when the target stands in another
+  cell; one toward the Wayfarer, one toward the colossus), else straight.
+- **Swarm**: the chase, and kin keep `spacing` apart: the push from every kin closer than both radii and the spacing
+  (`SEPARATION` 1.6 against a pull of 1) turns the crowd round its goal, so a swarm surrounds. Any behaviour keeps at
+  least `MIN_SPACING` (0.15 m). The others (`keep_distance`, `guard`, `flank`, `burrow`) are chased until their cards.
+- It slows within 0.5 m of its goal's edge and stops at `ARRIVE` (0.05 m); it faces the way it moves.
+
+## Moving
+
+`moveHollow` (`hollow/move.ts`), in the `movement` slot after the Wayfarer: each body by its velocity plus a shove under
+way, times its `drift` share on a drift cell, sliding along walls, round the standing feet and round the Wayfarer
+(pushed out first when a foot or the Wayfarer came onto it). Then kin that overlap are parted (`PARTINGS`, 1 a step):
+each pair half the overlap each, summed per body and taken in one move along the walls. The Wayfarer slows on drift the
+same way (`floorSpeed`, its own `drift`).
+
+## The director
+
+`encounter/director.ts`, the `director` slot. **Phases** start when the colossus has walked their `at` share of its path
+(`phase` at the colossus, `subject` the phase's index, `ref` its kind: the HUD reads its `message` from the def). A
+phase's groups enter on its first step, then every `every` steps until the next phase. A group sends at most its
+`count`, never above the cap alive; a group that cannot enter is skipped until its next turn.
+
+**Where** (10-journey.md#the-director): each group draws from its own stream, `spawn:<phase>:<n>`. The places: the map's
+`spawns` within `SPAWN_REACH` (48 m) of the colossus on the group's **edge** (the bearing from the colossus against its
+heading: `ahead` within 60°, `behind` beyond 120°, `left`/`right` 30–150° to that side, `sides` both, `any`), where a
+body may enter (`canEnter`: on the map, on open ground, clear of the feet and of kin, at least `MIN_SPAWN_DISTANCE`, 14 m,
+from the Wayfarer); those beyond `OFF_SCREEN` (20 m) from the Wayfarer first. No such spot: a place on a ring of `RING`
+(24 m) round the colossus on that edge. Its bodies are placed on a sunflower round the place, each where it may enter
+(`hollow_spawned`, `subject` the slot, `ref` the enemy), facing the colossus.
+
+## Tests
+
+`hollow/hollow.test.ts`: twelve from one side surround a standing Wayfarer (no gap round it over 120°, overlaps under
+3 cm, none in a wall); a chaser finds the gap round `TEST_MAP`'s wall; a bite hurts 30 steps after its warning; the
+blade fells one (`hollow_died`, the slot freed and taken again); the legs bitten at the nearest foot; drift slows the
+Wayfarer and a chaser to their share; equal seeds hash alike. `encounter/director.test.ts`: on the causeway with its
+encounter (three seeds, a busy player, 12,000 steps) and on `TEST_MAP` (no spawn spots: the ring), every spawn at least
+14 m from the Wayfarer and out of the walls, the cap held, phases once and in order; the edges.

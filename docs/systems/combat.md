@@ -99,7 +99,8 @@ Rings with a hole and cones come from code for now (the Ashen Maw, M3).
   `every`; with no target it swings at once when one comes. Moving does not stop it; a Wayfarer that is down does
   nothing. A target that fell is let go (the Hollow's system removes it).
 - **State:** `WeaponState` (`def`, `cooldown`, `target`, `swings`) from `createWeaponState(world)`; `hashWeapon(h, state)`.
-  It joins the world, the hash and the step with the Hollow's table (M1.A4).
+  It is `world.weapon`, in the hash, and runs in the `wayfarer` slot after steering on the Hollow's table (M1.A4,
+  hollow.md).
 
 ## The skills
 
