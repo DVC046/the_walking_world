@@ -2,8 +2,8 @@
 
 `tools/assetkit`: simple low-poly models from code on a lasting contract (ADR 0005). The plan is in
 docs/architecture/technical-design.md#assets; this page is what the code does now. The kit is isomorphic and headless
-(no `fs`, no DOM, no three): I/O, sheets and the manifest belong to `tools/pipeline`. Both are ported from underkeep's
-(M0.B1, M0.B2).
+(no `fs`, no DOM, no three): I/O, sheets and the manifest belong to `tools/pipeline`. Both come from underkeep
+(M0.B1, B2).
 
 ## The kernel
 
@@ -100,8 +100,7 @@ the sample's size and hash, so a change in the kit or gltf-transform shows there
 
 ## The sample
 
-`src/sample.ts`, `kit_sample`: a small reliquary using each feature once (three slots, a lid on its hinge, a gem
-node, a socket, a mirrored band, jitter from a named fork, three clips with the four easings, a pulse). `pnpm asset kit_sample` draws it; no content names it.
+`src/sample.ts`, `kit_sample`: a small reliquary using each feature once (`pnpm asset kit_sample`).
 
 ## The game's assets
 
@@ -110,11 +109,8 @@ Hollowling and the Ravager. `lib/pose.ts`: clips as whole poses, the body carryi
 surface is 0.04 u up, so **the client sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client
 does, finds no gap from above or the game angle, draws the causeway from each role's first and second modules.
 
-The sites (structures): the forgotten shrine, the ancient workshop (also the hidden workshop's model) and the hidden
-settlement, each with its light on a node (`glow`, or the camp's `fire`) where the client draws the column of light
-(M2.C3). `structure/ancient_workshop/sites.test.ts` holds that light in sight from the client's camera at every quarter
-turn (the workshop's only with its door to the camera's half: from behind, the column carries it), and draws the three
-beside the Last Pilgrim and the Wayfarer to `.build/sheets/sites.png`.
+The sites (shrine, workshop, camp): their light on `glow`/`fire` (M2.C3's column), kept in sight from the game
+camera by `structure/ancient_workshop/sites.test.ts` (`sites.png`).
 
 ## The pipeline
 
