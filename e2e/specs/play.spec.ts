@@ -135,7 +135,8 @@ test('the sample is walked end to end by keys and by touch; leaving and entering
 
   // Leave and enter again, three times: one session at a time, the same draws at the start.
   for (let round = 0; round < 3; round++) {
-    await page.getByTestId('back').click();
+    await page.getByTestId('pause').click();
+    await page.getByTestId('leave').click();
     await expect(page.locator('[data-screen]')).toHaveAttribute('data-screen', 'title');
     expect(
       (await page.evaluate(() => (window as unknown as { __game: Handle }).__game.sessions())).live,

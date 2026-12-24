@@ -1,0 +1,409 @@
+/* The HUD (Hud.tsx): kept to the edges over the play screen, under nothing but the pause panel. Colours from tokens.css
+   only; the layouts by `data-layout` (app/screen-class.ts). Only the pause button and the panel take pointers. */
+
+.ww-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--ww-text);
+  font-family: var(--ww-font-body);
+}
+
+/* ── The top: health left, the colossus right, pause in the corner, the route's progress under them ───────────── */
+
+.ww-hud-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "wayfarer colossus pause"
+    "progress progress progress";
+  column-gap: var(--ww-gap-2);
+  row-gap: var(--ww-gap-2);
+  align-items: start;
+  padding: calc(var(--ww-gap-2) + env(safe-area-inset-top)) calc(var(--ww-gap-3) + env(safe-area-inset-right))
+    0 calc(var(--ww-gap-3) + env(safe-area-inset-left));
+}
+
+.ww-hud-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-1);
+  min-inline-size: 0;
+  padding: var(--ww-gap-1) var(--ww-gap-2);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: color-mix(in srgb, var(--ww-basalt-900) 62%, transparent);
+}
+
+.ww-hud-side--wayfarer {
+  grid-area: wayfarer;
+}
+
+.ww-hud-side--colossus {
+  grid-area: colossus;
+}
+
+.ww-hud-pause {
+  grid-area: pause;
+  pointer-events: auto;
+}
+
+.ww-hud-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-1);
+  min-inline-size: 0;
+  min-block-size: 22px;
+  font-size: var(--ww-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-hud-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 24px;
+  block-size: 8px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  overflow: hidden;
+}
+
+.ww-hud-bar--small .ww-hud-track {
+  block-size: 6px;
+}
+
+.ww-hud-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transition: transform var(--ww-fast) linear;
+  border-radius: inherit;
+}
+
+.ww-hud-value {
+  flex: none;
+  min-inline-size: 2ch;
+  text-align: end;
+}
+
+.ww-hud-bar--health .ww-icon,
+.ww-hud-bar--health .ww-hud-fill {
+  color: var(--ww-life);
+  background-color: var(--ww-life);
+}
+
+.ww-hud-bar--vitality .ww-icon,
+.ww-hud-bar--vitality .ww-hud-fill {
+  color: var(--ww-vitality);
+  background-color: var(--ww-vitality);
+}
+
+.ww-hud-bar--energy .ww-icon,
+.ww-hud-bar--energy .ww-hud-fill {
+  color: var(--ww-energy);
+  background-color: var(--ww-energy);
+}
+
+.ww-hud-bar .ww-icon {
+  background-color: transparent;
+}
+
+/* Low: the fill turns to danger and the number with it (the number says it too, never the hue alone). */
+.ww-hud-bar--low .ww-hud-fill {
+  background-color: var(--ww-danger);
+}
+
+.ww-hud-bar--low .ww-hud-value {
+  color: var(--ww-danger);
+}
+
+.ww-hud-energy-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  min-inline-size: 0;
+}
+
+.ww-hud-energy-row .ww-hud-bar {
+  flex: 1 1 auto;
+}
+
+/* The zones: whole in ash, worn reddened, broken red and cracked; a hit glows for a moment. */
+.ww-hud-zones {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.ww-hud-zone {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--ww-radius-sm);
+  color: var(--ww-text-dim);
+}
+
+.ww-hud-zone[data-state="worn"] {
+  color: var(--ww-warning);
+}
+
+.ww-hud-zone[data-state="broken"] {
+  color: var(--ww-danger);
+  background: color-mix(in srgb, var(--ww-danger) 22%, transparent);
+}
+
+.ww-hud-zone[data-hit] {
+  animation: ww-hud-zone-hit 0.6s var(--ww-ease) infinite alternate;
+}
+
+.ww-hud-crack {
+  stroke: var(--ww-text);
+  stroke-width: 1.5;
+}
+
+@keyframes ww-hud-zone-hit {
+  from {
+    background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
+    color: var(--ww-text);
+  }
+}
+
+.ww-hud-progress {
+  grid-area: progress;
+  position: relative;
+  block-size: 3px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  overflow: hidden;
+}
+
+.ww-hud-progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--ww-gold-400);
+  transition: transform var(--ww-medium) linear;
+}
+
+/* ── The encounter's line: briefly, at the centre, above the Wayfarer ─────────────────────────────────────────── */
+
+.ww-hud-line {
+  position: absolute;
+  inset: 30% var(--ww-gap-4) auto;
+  margin: 0 auto;
+  max-inline-size: min(var(--ww-measure), 100% - 2 * var(--ww-gap-4));
+  padding: var(--ww-gap-2) var(--ww-gap-4);
+  border-radius: var(--ww-radius-md);
+  background: color-mix(in srgb, var(--ww-basalt-900) 70%, transparent);
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: ww-hud-line 4s var(--ww-ease) both;
+}
+
+@keyframes ww-hud-line {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── The compass and the ember chevrons at the edge (placed by the HUD every frame) ───────────────────────────── */
+
+.ww-hud-compass {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 52px;
+  block-size: 52px;
+  padding-inline: var(--ww-gap-1);
+  border: 2px solid var(--ww-vitality);
+  border-radius: var(--ww-radius-pill);
+  background: color-mix(in srgb, var(--ww-basalt-900) 80%, transparent);
+  color: var(--ww-vitality);
+  font-size: var(--ww-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  will-change: transform;
+}
+
+.ww-hud-compass[hidden],
+.ww-hud-chevron[hidden] {
+  display: none;
+}
+
+.ww-hud-compass[data-band="explore"] {
+  border-color: var(--ww-energy);
+  color: var(--ww-energy);
+}
+
+.ww-hud-compass[data-band="far"] {
+  border-color: var(--ww-warning);
+  color: var(--ww-warning);
+  animation: ww-hud-pulse 0.9s var(--ww-ease) infinite alternate;
+}
+
+.ww-hud-compass-m {
+  color: var(--ww-text);
+  white-space: nowrap;
+}
+
+/* The arrow: a notch on the ring, turned toward the colossus. */
+.ww-hud-compass-arrow {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--ww-hud-angle, 0rad));
+}
+
+.ww-hud-compass-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 50% -9px auto auto;
+  margin-block-start: -7px;
+  border-block: 7px solid transparent;
+  border-inline-start: 9px solid currentColor;
+}
+
+.ww-hud-chevron {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 32px;
+  block-size: 32px;
+  will-change: transform;
+}
+
+.ww-hud-chevron::before,
+.ww-hud-chevron::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 12px;
+  block-size: 12px;
+  margin: -6px 0 0 -10px;
+  border-block-start: 4px solid var(--ww-warning);
+  border-inline-end: 4px solid var(--ww-warning);
+  transform: rotate(45deg);
+}
+
+.ww-hud-chevron::after {
+  margin-inline-start: -2px;
+}
+
+@keyframes ww-hud-pulse {
+  to {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ww-warning) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-hud-zone[data-hit],
+  .ww-hud-compass[data-band="far"] {
+    animation: none;
+  }
+
+  .ww-hud-zone[data-hit] {
+    background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
+  }
+
+  .ww-hud-line {
+    animation-name: ww-hud-line-still;
+  }
+}
+
+@keyframes ww-hud-line-still {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ── Pause ───────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ww-hud-pause-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--ww-gap-4);
+  background: color-mix(in srgb, var(--ww-basalt-950) 55%, transparent);
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.ww-hud-pause-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  inline-size: min(340px, 100%);
+  background: var(--ww-panel-strong);
+  box-shadow: var(--ww-shadow);
+}
+
+.ww-hud-pause-title {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  text-align: center;
+}
+
+.ww-hud-pause-hint {
+  margin: 0;
+  color: var(--ww-text-dim);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ww-hud-pause-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+}
+
+/* ── Wide and docked: the meters in side columns, the centre clear ──────────────────────────────────────── */
+
+[data-layout="wide"] .ww-hud-top {
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 300px) auto;
+  grid-template-areas:
+    "wayfarer . colossus pause"
+    "progress progress progress progress";
+}
+
+[data-layout="docked"] .ww-hud-top {
+  grid-template-columns: minmax(0, var(--ww-dock)) minmax(0, 1fr) minmax(0, var(--ww-dock)) auto;
+  grid-template-areas: "wayfarer progress colossus pause";
+  align-items: start;
+}
+
+[data-layout="docked"] .ww-hud-progress {
+  align-self: center;
+  margin-inline: var(--ww-gap-5);
+}
+
+[data-layout="sideways"] .ww-hud-top {
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr) minmax(0, 260px) auto;
+  grid-template-areas: "wayfarer progress colossus pause";
+}
+
+[data-layout="sideways"] .ww-hud-progress {
+  align-self: center;
+  margin-inline: var(--ww-gap-3);
+}

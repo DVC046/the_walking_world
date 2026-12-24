@@ -1,7 +1,7 @@
 // The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
 // map, the game canvas following the Wayfarer, the ground, the actors, the Hollow and the combat's effects, the input wired to the session through
 // the camera (one InputFrame per step), the touch controls over it with the skills' rings, the Mark's aim and the
-// giant's answer (card M1.C2). Leaving stops the session and frees what it
+// giant's answer (card M1.C2), and the HUD over it all with its pause (card M1.C3, ui/hud/). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 import { useEffect, useMemo, useRef } from 'react';
 import { useFlow } from '../app/flow';
@@ -14,7 +14,8 @@ import { YAW } from '../rendering/camera/framing';
 import { CombatEffects } from '../rendering/effects/CombatEffects';
 import { type EdgeHold, HurtEdge } from '../rendering/effects/HurtEdge';
 import { Ground } from '../rendering/map/Ground';
-import { IconButton } from '../ui/kit/kit';
+import { Hud } from '../ui/hud/Hud';
+import { Button } from '../ui/kit/kit';
 import { SessionClock, WayfarerActor } from './actors';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
@@ -75,6 +76,18 @@ export default function Play() {
   /** The frame the Mark is aimed by while it is aimed (a drag, E at the cursor, an armed click); else none. */
   const aim = useMemo(() => () => (input.look().mark === 'idle' ? null : input.last), [input]);
 
+  const hud = useMemo(
+    () => ({
+      camera: () => hold.current.camera,
+      canPause: () => input.look().mark === 'idle',
+      onPause: (paused: boolean) => {
+        if (paused) input.releaseAll();
+      },
+      onLeave: () => go('title'),
+    }),
+    [input, go],
+  );
+
   const follow = useMemo(() => {
     const focus = {
       wayfarer: { x: 0, z: 0 },
@@ -114,9 +127,15 @@ export default function Play() {
         {session ? <HurtEdge hold={edge.current} /> : null}
         {session ? <TouchControls input={input} skills={skills} markCost={markCost(session.world)} /> : null}
       </div>
-      <header className="ww-play-bar">
-        <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={() => go('title')} />
-      </header>
+      {session ? (
+        <Hud session={session} {...hud} />
+      ) : (
+        <header className="ww-play-bar">
+          <Button variant="secondary" icon="back" data-testid="leave" onClick={() => go('title')}>
+            {t('ui.common.back')}
+          </Button>
+        </header>
+      )}
     </section>
   );
 }

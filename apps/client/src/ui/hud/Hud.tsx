@@ -1,0 +1,354 @@
+// The HUD (card M1.C3, docs/game/13-ui-ux.md#the-hud, docs/systems/client.md#the-hud): kept to the edges over the play
+// screen. The top: the Wayfarer's health at the left; the colossus's vitality, core energy and three zone icons at the
+// right; pause in the corner; the route's progress as a thin line under them. The encounter's line briefly at the centre.
+// The compass at the edge toward the colossus when it is off screen or the Wayfarer has left its Wake, and an ember
+// chevron for a warning off screen near the Wayfarer. The meters read the projection (game/projection.ts), taken ten
+// times a second and at once after an event they show; the compass and the chevrons follow the camera every animation
+// frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css).
+import { useEffect, useRef, useState } from 'react';
+import type * as THREE from 'three/webgpu';
+import type { Projection } from '../../game/projection';
+import type { Session } from '../../game/session';
+import { useT } from '../../i18n/i18n';
+import { cx } from '../kit/format';
+import { Icon, type IconName } from '../kit/icons';
+import { IconButton } from '../kit/kit';
+import {
+  bandOf,
+  type EdgePlace,
+  edgePlace,
+  HUD_EVERY_MS,
+  lineShown,
+  onScreen,
+  type Rect,
+  toPixels,
+  zoneShown,
+} from './look';
+import { PausePanel } from './PausePanel';
+import { type ScreenPoint, screenOf } from './screen';
+import { ZoneIcon } from './ZoneIcon';
+import './hud.css';
+
+/** Ember chevrons drawn at most at once. */
+const CHEVRONS = 3;
+/** A warning this near the Wayfarer (m) is aimed at it. */
+const NEAR_WAYFARER = 18;
+/** Half a marker's size at the edge (px), and the room kept from the HUD's top and the controls. */
+const COMPASS_HALF = 26;
+const CHEVRON_HALF = 16;
+const EDGE_GAP = 8;
+/**
+ * The colossus counts as on screen while its middle is no further than this outside the edges (in device units): a giant
+ * that big still shows its flank while its middle is just off.
+ */
+const ON_SCREEN_MARGIN = -0.2;
+
+export interface HudProps {
+  session: Session;
+  /** The game camera, once the canvas has drawn. */
+  camera: () => THREE.Camera | null;
+  /** Whether Esc or P may pause now (while the Mark is aimed, Esc cancels it instead). */
+  canPause: () => boolean;
+  onPause(paused: boolean): void;
+  onLeave(): void;
+}
+
+interface HudBarProps {
+  icon: IconName;
+  label: string;
+  value: number;
+  max: number;
+  tone: 'health' | 'vitality' | 'energy';
+  low?: boolean;
+  small?: boolean;
+  testid: string;
+}
+
+function HudBar({ icon, label, value, max, tone, low, small, testid }: HudBarProps) {
+  const shown = Math.max(0, Math.ceil(value));
+  const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a native meter cannot carry the kit's track and fill
+    <div
+      className={cx(
+        'ww-hud-bar',
+        `ww-hud-bar--${tone}`,
+        low && 'ww-hud-bar--low',
+        small && 'ww-hud-bar--small',
+      )}
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={shown}
+      data-testid={testid}
+    >
+      <Icon name={icon} size={small ? 14 : 18} />
+      <span className="ww-hud-track">
+        <span className="ww-hud-fill" style={{ transform: `scaleX(${share})` }} />
+      </span>
+      {small ? null : <span className="ww-hud-value">{shown}</span>}
+    </div>
+  );
+}
+
+export function Hud({ session, camera, canPause, onPause, onLeave }: HudProps) {
+  const t = useT();
+  const [p, setP] = useState<Projection>(() => session.projection());
+  const [paused, setPaused] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const compass = useRef<HTMLDivElement>(null);
+  const chevrons = useRef<(HTMLDivElement | null)[]>([]);
+  const tRef = useRef(t);
+  tRef.current = t;
+
+  const pause = (next: boolean) => {
+    setPaused(next);
+    session.setPaused(next);
+    onPause(next);
+  };
+  const pauseRef = useRef(pause);
+  pauseRef.current = pause;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  // Esc and P pause and resume (caught before the input, so Esc still cancels an aimed Mark first).
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.code !== 'Escape' && e.code !== 'KeyP') || e.repeat) return;
+      if (!pausedRef.current && !canPause()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      pauseRef.current(!pausedRef.current);
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [canPause]);
+
+  // Leaving the screen never leaves the session held.
+  useEffect(() => () => session.setPaused(false), [session]);
+
+  // The projection ten times a second and at once after an event; the markers at the edge every frame.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const rect: Rect = { left: 0, top: 0, right: 0, bottom: 0 };
+    let width = 0;
+    let height = 0;
+    const measure = () => {
+      width = el.clientWidth;
+      height = el.clientHeight;
+      const bar = top.current;
+      rect.left = EDGE_GAP;
+      rect.right = width - EDGE_GAP;
+      rect.top = (bar ? bar.offsetTop + bar.offsetHeight : 0) + EDGE_GAP;
+      const controls = el.parentElement?.querySelector('.ww-controls');
+      const below = controls ? controls.getBoundingClientRect().top - el.getBoundingClientRect().top : height;
+      rect.bottom = Math.max(rect.top + 2 * COMPASS_HALF, Math.min(height, below) - EDGE_GAP);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+
+    const world = session.world;
+    const wake = world.colossusDef.wake;
+    const middle = world.colossusDef.height / 2;
+    const at: ScreenPoint = { x: 0, y: 0, ahead: true };
+    const place: EdgePlace = { x: 0, y: 0, angle: 0, inside: false };
+    let shownMetres = -1;
+    let shownBand = '';
+    let half = COMPASS_HALF;
+    let compassOn = false;
+    let taken = 0;
+    let noted = session.memory.noted;
+    let raf = 0;
+
+    const drawCompass = (cam: THREE.Camera | null) => {
+      const c = compass.current;
+      if (!c) return;
+      const w = world.wayfarer;
+      const col = world.colossus;
+      const metres = Math.hypot(col.x - w.x, col.z - w.z);
+      const band = bandOf(metres, wake);
+      let show = false;
+      if (cam) {
+        // On screen while its feet or its middle show; the compass then points at its middle.
+        screenOf(cam, col.x, 0, col.z, at);
+        const feet = onScreen(at.x, at.y, at.ahead, ON_SCREEN_MARGIN);
+        screenOf(cam, col.x, middle, col.z, at);
+        show = band !== 'wake' || !(feet || onScreen(at.x, at.y, at.ahead, ON_SCREEN_MARGIN));
+        if (show) {
+          const px = toPixels(at.x, at.y, width, height);
+          edgePlace(px.x, px.y, rect, half, place);
+          c.style.transform = `translate(${place.x - half}px, ${place.y - COMPASS_HALF}px)`;
+          c.style.setProperty('--ww-hud-angle', `${place.angle}rad`);
+        }
+      }
+      if (show !== compassOn) {
+        compassOn = show;
+        c.hidden = !show;
+      }
+      if (!show) return;
+      const m = Math.round(metres);
+      if (m !== shownMetres) {
+        shownMetres = m;
+        const label = c.querySelector('.ww-hud-compass-m');
+        if (label) label.textContent = tRef.current('ui.hud.metres', { metres: m });
+        c.setAttribute('aria-label', tRef.current('ui.hud.compass', { metres: m }));
+        // A longer label widens it (the pseudo-locale): the edge keeps the whole of it on screen.
+        half = Math.max(COMPASS_HALF, c.offsetWidth / 2);
+      }
+      if (band !== shownBand) {
+        shownBand = band;
+        c.dataset.band = band;
+      }
+    };
+
+    const drawChevrons = (cam: THREE.Camera | null) => {
+      let n = 0;
+      if (cam) {
+        const w = world.wayfarer;
+        for (const a of world.attacks) {
+          if (n >= CHEVRONS) break;
+          if (a.struck || a.damage <= 0 || world.step >= a.strikeAt) continue;
+          if (Math.hypot(a.shape.x - w.x, a.shape.z - w.z) > NEAR_WAYFARER) continue;
+          screenOf(cam, a.shape.x, 0, a.shape.z, at);
+          if (onScreen(at.x, at.y, at.ahead)) continue;
+          const px = toPixels(at.x, at.y, width, height);
+          edgePlace(px.x, px.y, rect, CHEVRON_HALF, place);
+          const el = chevrons.current[n++];
+          if (!el) continue;
+          el.hidden = false;
+          el.style.transform = `translate(${place.x - CHEVRON_HALF}px, ${place.y - CHEVRON_HALF}px) rotate(${place.angle}rad)`;
+        }
+      }
+      for (let i = n; i < CHEVRONS; i++) {
+        const el = chevrons.current[i];
+        if (el && !el.hidden) el.hidden = true;
+      }
+    };
+
+    const frame = (now: number) => {
+      if (now - taken >= HUD_EVERY_MS || session.memory.noted !== noted) {
+        taken = now;
+        noted = session.memory.noted;
+        setP(session.projection());
+      }
+      const cam = camera();
+      drawCompass(cam);
+      drawChevrons(cam);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      watch.disconnect();
+    };
+  }, [session, camera]);
+
+  const w = p.wayfarer;
+  const c = p.colossus;
+  const line = lineShown(p);
+  return (
+    <div ref={root} className="ww-hud" data-testid="hud">
+      <div ref={top} className="ww-hud-top">
+        <div className="ww-hud-side ww-hud-side--wayfarer" data-testid="hud-wayfarer">
+          <HudBar
+            icon="health"
+            label={t('ui.hud.health')}
+            value={w.health}
+            max={w.maxHealth}
+            tone="health"
+            low={w.health < w.maxHealth * 0.3}
+            testid="hud-health"
+          />
+        </div>
+        <div className="ww-hud-side ww-hud-side--colossus" data-testid="hud-colossus">
+          <HudBar
+            icon="colossus"
+            label={t('ui.hud.vitality')}
+            value={c.vitality}
+            max={c.maxVitality}
+            tone="vitality"
+            low={c.vitality < c.maxVitality * 0.3}
+            testid="hud-vitality"
+          />
+          <div className="ww-hud-energy-row">
+            <HudBar
+              icon="pulse"
+              label={t('ui.hud.energy')}
+              value={c.energy}
+              max={c.maxEnergy}
+              tone="energy"
+              small
+              testid="hud-energy"
+            />
+            <div className="ww-hud-zones" data-testid="hud-zones">
+              {p.zones.map((z) => {
+                const look = zoneShown(z, p.step);
+                const name = t(`zone.${z.zone}`);
+                return (
+                  <span
+                    key={z.zone}
+                    className="ww-hud-zone"
+                    data-state={look.state}
+                    data-hit={look.hit ? '' : undefined}
+                    role="img"
+                    aria-label={t(`ui.hud.zone_${look.state}`, { zone: name })}
+                    data-testid={`hud-zone-${z.zone}`}
+                  >
+                    <ZoneIcon zone={z.zone} broken={look.state === 'broken'} />
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <IconButton
+          icon="pause"
+          label={t('ui.hud.pause')}
+          className="ww-hud-pause"
+          data-testid="pause"
+          onClick={() => pause(true)}
+        />
+        {/* biome-ignore lint/a11y/useSemanticElements: a native meter cannot carry the kit's track and fill */}
+        <div
+          className="ww-hud-progress"
+          role="meter"
+          aria-label={t('ui.hud.progress')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(p.progress * 100)}
+          data-testid="hud-progress"
+        >
+          <span className="ww-hud-progress-fill" style={{ transform: `scaleX(${p.progress})` }} />
+        </div>
+      </div>
+      {line ? (
+        <p key={line.at} className="ww-hud-line" role="status" data-testid="hud-line">
+          {t(line.key)}
+        </p>
+      ) : null}
+      <div ref={compass} className="ww-hud-compass" role="img" hidden data-testid="hud-compass">
+        <span className="ww-hud-compass-arrow" />
+        <Icon name="colossus" size={18} />
+        <span className="ww-hud-compass-m" />
+      </div>
+      {Array.from({ length: CHEVRONS }, (_, i) => (
+        <div
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed pool, written by place every frame
+          key={i}
+          ref={(el) => {
+            chevrons.current[i] = el;
+          }}
+          className="ww-hud-chevron"
+          aria-hidden="true"
+          hidden
+          data-testid="hud-chevron"
+        />
+      ))}
+      {paused ? <PausePanel onResume={() => pause(false)} onLeave={onLeave} /> : null}
+    </div>
+  );
+}

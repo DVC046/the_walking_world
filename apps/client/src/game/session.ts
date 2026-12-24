@@ -18,6 +18,9 @@ import {
   type World,
   type WorldOptions,
 } from '@ww/game-core';
+import { createHudMemory, type HudMemory, noteEvents, type Projection, project } from './projection';
+
+export type { Projection } from './projection';
 
 /** One step, in seconds. */
 export const STEP = 1 / 60;
@@ -29,31 +32,6 @@ export interface Snapshot {
   wayfarer: { x: number; z: number; facing: number; speed: number };
   /** `distance` walked (m) and `speed` (m/s): the colossus's gait is keyed to them (game/colossus/). */
   colossus: { x: number; z: number; heading: number; distance: number; speed: number };
-}
-
-/** The world in brief, for the dev handle and later the HUD (written on demand, never the world itself). */
-export interface Projection {
-  map: {
-    id: string;
-    width: number;
-    height: number;
-    start: { x: number; z: number };
-    /** The colossus's way, south to north. */
-    route: { x: number; z: number }[];
-    length: number;
-  };
-  step: number;
-  wayfarer: { x: number; z: number; facing: number };
-  colossus: { x: number; z: number; heading: number; distance: number; arrived: boolean };
-  /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
-  hollow: number;
-  warnings: number;
-  ended: boolean;
-  paused: boolean;
-  /** Steps recorded in the log (equal to `step`). */
-  logged: number;
-  /** Rendered frames whose time ran past the catch-up and was dropped. */
-  dropped: number;
 }
 
 function snap(world: World, into?: Snapshot): Snapshot {
@@ -95,12 +73,15 @@ export class Session {
   private readonly drawn: Snapshot;
   private acc = 0;
   private hidden = false;
+  private held = false;
   private droppedFrames = 0;
   /**
    * The events of the steps run by the last `advance` (and by `tick` since), oldest first: what rendering reacts to
    * in this frame (hits, deaths, swings). The array is reused; the events are the simulation's own objects.
    */
   readonly events: SimEvent[] = [];
+  /** What the HUD needs of the events past (projection.ts): updated after every step. */
+  readonly memory: HudMemory;
 
   /** `source` gives each step's frame (the input, a scripted player); it is called once per step. */
   constructor(options: WorldOptions, source: (world: World) => InputFrame) {
@@ -111,10 +92,18 @@ export class Session {
     this.current = snap(this.world);
     this.previous = snap(this.world);
     this.drawn = snap(this.world);
+    this.memory = createHudMemory(this.world);
   }
 
+  /** Stopped: a hidden tab or the player's pause. */
   get paused(): boolean {
-    return this.hidden;
+    return this.hidden || this.held;
+  }
+
+  /** The player's pause (the HUD's button, Esc or P): no steps run while it holds; the clock starts afresh after. */
+  setPaused(paused: boolean): void {
+    this.held = paused;
+    this.acc = 0;
   }
 
   /** A hidden tab pauses; coming back starts the clock afresh (the time away is not caught up). */
@@ -126,7 +115,7 @@ export class Session {
   /** The time since the last rendered frame, in seconds; returns the steps run. */
   advance(dt: number): number {
     this.events.length = 0;
-    if (this.hidden || !(dt > 0)) return 0;
+    if (this.paused || !(dt > 0)) return 0;
     this.acc += dt;
     let n = 0;
     while (this.acc >= STEP && n < MAX_CATCH_UP) {
@@ -148,6 +137,7 @@ export class Session {
     recordFrame(this.log, frame);
     step(this.world, frame);
     for (const e of this.world.events) this.events.push(e);
+    noteEvents(this.memory, this.world, this.world.events);
     const was = this.previous;
     this.previous = this.current;
     this.current = snap(this.world, was);
@@ -184,28 +174,13 @@ export class Session {
     return d;
   }
 
+  /** The world in brief (projection.ts), freshly written. */
   projection(): Projection {
-    const { map, wayfarer: w, colossus: c } = this.world;
-    const length = 'length' in map && typeof map.length === 'number' ? map.length : 0;
-    return {
-      map: {
-        id: map.id,
-        width: map.width,
-        height: map.height,
-        start: { ...map.start },
-        route: map.route.map((p) => ({ x: p.x, z: p.z })),
-        length,
-      },
-      step: this.world.step,
-      wayfarer: { x: w.x, z: w.z, facing: w.facing },
-      colossus: { x: c.x, z: c.z, heading: c.heading, distance: c.distance, arrived: c.arrived },
-      hollow: this.world.hollow.table.alive,
-      warnings: this.world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),
-      ended: this.world.ended,
-      paused: this.hidden,
+    return project(this.world, this.memory, {
+      paused: this.paused,
       logged: this.log.steps,
       dropped: this.droppedFrames,
-    };
+    });
   }
 
   /** The log as text (`encodeLog`): with the map, the content, the seed and the start it replays this run. */
