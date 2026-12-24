@@ -19,12 +19,13 @@ const deviceOf = (e: ReactPointerEvent): Device => (e.pointerType === 'mouse' ? 
 const NAME: Readonly<Record<string, string>> = Object.fromEntries(SKILLS.map((s) => [s.slot, s.name]));
 
 type Slot = 'dash' | 'burst' | 'mark';
+type SkillsLook = { readonly [K in Slot]: SkillPaint };
 
 interface ControlsProps {
   input: InputState;
   side?: StickSide;
   /** Each button's ring and state now, read every animation frame (the session's skills). */
-  skills?: () => Readonly<Record<Slot, SkillPaint>>;
+  skills?: () => SkillsLook;
   /** The core energy a mark costs the colossus, shown on its button. */
   markCost?: number;
 }
