@@ -9,6 +9,7 @@ export const EVENT_TYPES = [
   'warned',
   'struck',
   'swung',
+  'skill_used',
   'hollow_died',
   'wayfarer_hurt',
   'wayfarer_fell',

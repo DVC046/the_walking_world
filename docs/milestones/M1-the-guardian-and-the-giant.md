@@ -60,7 +60,10 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - do: Footfall damage and knockback; vitality, armour, recovery, core energy; zones taking hits and breaking with their
   effect (broken legs scale the walk in `colossus/walk.ts`); stability and stagger (a stagger stops the walk). Supports as triggered state machines: Groundbreaker on the mark (energy, wind-up ≥ 45,
   response steps in or out of the Wake), Defensive Sweep when legs are attacked. Events `footfall`, `zone_hit`,
-  `zone_broken`, `support_charged`, `support_fired`, `staggered`.
+  `zone_broken`, `support_charged`, `support_fired`, `staggered`. Wire the skills (M1.A3, combat.md#the-skills):
+  `SkillsState` on the world and in the hash, `runSkills` after steering on the Hollow's table (raise RULES_VERSION);
+  Groundbreaker answers the state's mark at `answerAt`, and without energy refunds half its rest (`refundCooldown`);
+  `pushWayfarer` skips a Wayfarer whose invulnerable dash runs.
 - done when: Tests per support (trigger, energy, wind-up, area); a broken arm forbids the slam; stagger at the
   threshold; equal hashes.
 
