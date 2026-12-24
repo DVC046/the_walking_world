@@ -4,6 +4,7 @@
 
 import { Rng } from '@ww/shared';
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
+import { YAW } from '../camera/framing';
 
 export const BLOCK = { width: 7, height: 14, depth: 12 } as const;
 /** The stand-in Wayfarer walks this circle round the block, at this pace in m/s. */
@@ -47,8 +48,11 @@ export function fieldBoxes(seed = 'stage'): FieldBox[] {
   return boxes;
 }
 
+/** The walk starts on the camera's side of the block, in view (the camera's direction on the ground). */
+const WALK_START = Math.atan2(Math.cos(YAW), Math.sin(YAW));
+
 /** Where the stand-in Wayfarer is after `t` seconds. */
 export function walkerAt(t: number): { x: number; z: number } {
-  const a = (t * WALK_SPEED) / WALK_RADIUS + Math.PI / 4;
+  const a = (t * WALK_SPEED) / WALK_RADIUS + WALK_START;
   return { x: Math.cos(a) * WALK_RADIUS, z: Math.sin(a) * WALK_RADIUS };
 }
