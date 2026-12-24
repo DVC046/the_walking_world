@@ -86,3 +86,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M0.D3: `pnpm e2e walk --all`: the GameDriver walks the Wayfarer beside the colossus to the causeway's end
   (stick by touch, WASD on the desktop; ≈ 2.9 min each, 6 passed) and the log replays in Node to the browser's hash. One driver fix: the
   session starts a moment after the play screen, so `play()` waits for its first step.
+- 2026-12-24 M1.A3: `skills/*.test.ts` (25 tests) and the push's full check: the dash goes 5 m in 11 steps and a wide blow
+  mid-dash misses through its last step; the burst strikes 6 steps after the press; auto-aim picks the largest group,
+  an elite's on a tie, then the nearest centre (a test fix: the nearest was a group's second body, not its first); a press
+  waits 6 steps, not 7. Not in the step yet (M1.A5 wires it): nothing on screen, goldens unchanged.
