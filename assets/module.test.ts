@@ -3,7 +3,8 @@
 // Wayfarer on the road with the blade on `hand_r`. The test holds the pieces to meeting without a gap,
 // from above and from the game's angle, and draws the picture to `.build/sheets/module_marches_road_a.png`
 // for review, with the Wayfarer alone at 48 px. Then the Broken Causeway's slots (card M1.B2) laid twice side by
-// side, from the first and the second module of each role, to `.build/sheets/causeway.png`.
+// side, from the first and the second module of each role, to `.build/sheets/causeway.png`; the Hollow Ravine's
+// sample and its modules close (card M2.B3) to `.build/sheets/ravine.png`.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type BuiltAsset, buildAsset, rotate, socketRotation, type Vec3 } from '@ww/assetkit';
@@ -269,5 +270,78 @@ describe("the Broken Causeway's modules", () => {
     });
     mkdirSync(paths.sheets, { recursive: true });
     writeFileSync(join(paths.sheets, 'causeway.png'), encodePng(sheet));
+  }, 240_000);
+});
+
+/** The Hollow Ravine's slots, south to north (docs/game/06-maps.md#maps), and its sample's modules (card M2.B3). */
+const RAVINE = ['start', 'road', 'narrows', 'obstacle', 'road', 'arena', 'road', 'narrows', 'road'];
+const RAVINE_MODULES: Record<string, string> = {
+  start: 'marches_start_b',
+  road: 'marches_road_c',
+  narrows: 'marches_narrows_a',
+  obstacle: 'marches_obstacle_a',
+  arena: 'marches_arena_b',
+};
+const RAVINE_CLOSE = [
+  'marches_road_c',
+  'marches_bend_c',
+  'marches_obstacle_a',
+  'marches_obstacle_b',
+  'marches_arena_b',
+  'marches_pocket_b',
+  'marches_clearing_b',
+  'marches_canyon_b',
+];
+
+describe("the Hollow Ravine's modules", () => {
+  it('reads as a narrow canyon from the game angle, and draws the ravine to its sheet', async () => {
+    const byId = (id: string) => {
+      const m = MODULES.find((x) => x.id === id);
+      if (!m) throw new Error(`no module ${id}`);
+      return m;
+    };
+    const looks = await loadSheetLooks();
+    const view = { ...VIEWS.game, yaw: 225, label: 'game angle' };
+    const render = (tris: Tri[], target: Vec3, radius: number, w: number, h: number) => {
+      const frame = new Frame(new Camera(view, target, radius, w, h), looks.ui.panel);
+      drawSolid(frame, tris, (tri) => shadeOf(tri, looks));
+      return frame.img.downsample(2);
+    };
+    const lay = (m: { id: string; cells: string[] }, x0: number, z0: number) =>
+      modulePieces(
+        m.cells,
+        (i, j, y = 0) => [x0 + i + 0.5, y, z0 + SIZE - 1 - j + 0.5],
+        new Rng(`sheet/ravine/${m.id}/${x0}/${z0}`),
+      );
+    const strip = RAVINE.map((role) => byId(RAVINE_MODULES[role] as string));
+    // A canyon: the ravine's sample is open on under 60 % of its ground (the causeway's first modules: 67 %).
+    const openShare = (ms: { cells: string[] }[]) =>
+      ms.reduce((sum, m) => sum + m.cells.join('').replace(/[#wt]/g, '').length, 0) /
+      (ms.length * SIZE * SIZE);
+    expect(openShare(strip)).toBeLessThan(0.6);
+    const tris = strip.flatMap((m, k) => lay(m, 0, k * SIZE));
+    const length = RAVINE.length * SIZE;
+    const overview = render(tris, [SIZE / 2, 0, length / 2], length * 0.34, 2400, 2000);
+    const close = RAVINE_CLOSE.map((id) =>
+      render(lay(byId(id), 0, 0), [SIZE / 2, 0, SIZE / 2], SIZE * 0.6, 1000, 1000),
+    );
+    const sheet = new Image(overview.width + 1010, Math.max(overview.height, 4 * 520) + 90, looks.ui.panel);
+    drawText(
+      sheet,
+      12,
+      12,
+      `the hollow ravine from the game angle: ${tris.length} triangles`,
+      looks.ui.text,
+      2,
+    );
+    drawText(sheet, 12, 40, strip.map((m) => m.id.replace('marches_', '')).join(' '), looks.ui.label, 2);
+    sheet.blit(overview, 0, 90);
+    close.forEach((img, i) => {
+      const [x, y] = [overview.width + 10 + (i % 2) * 500, 90 + Math.floor(i / 2) * 520];
+      drawText(sheet, x, y, RAVINE_CLOSE[i] ?? '', looks.ui.label, 2);
+      sheet.blit(img, x, y + 20);
+    });
+    mkdirSync(paths.sheets, { recursive: true });
+    writeFileSync(join(paths.sheets, 'ravine.png'), encodePng(sheet));
   }, 240_000);
 });

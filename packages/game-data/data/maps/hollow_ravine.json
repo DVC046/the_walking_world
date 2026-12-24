@@ -27,5 +27,5 @@
     }
   ],
   "encounter": "ravine_siege",
-  "available": false
+  "available": true
 }
