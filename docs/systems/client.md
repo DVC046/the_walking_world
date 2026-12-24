@@ -64,12 +64,11 @@ roughness and metalness, and for a glow slot its light and how dark it goes when
 flare) lights a glow slot; `dress(root)` gives a loaded glb's meshes the library's material named by their slot. The title's
 diorama draws in it too.
 
-`sky.ts` (no three) and `Atmosphere.tsx`: the light and air of a map, the one its data names (`MapDef.sky`, the play screen passes it;
-`&sky=<sky>` shows another in development): `amber` (the Causeway), `dusk` (the Ravine) and `gate` (darker, redder).
-One warm low sun (about 30° up, from the screen's left) whose shadow follows the point the camera looks at, the sky's cool
-hemisphere light in the shade, the haze as background and fog that starts 12 m beyond that point and is whole at 70 m, and
-ash motes (140) with embers (14) drifting in a box round it, two instanced draws. `field.ts` and `Showcase.tsx`: the
-development stage's field of boxes, every slot in one instanced batch, round a 14 m block.
+`sky.ts` (no three) and `Atmosphere.tsx`: the light and air of the sky a map names (`MapDef.sky`; `&sky=` in development):
+`amber`, `dusk`, `gate` (darker, redder). A warm low sun from the left whose shadow follows where the camera looks,
+the sky's cool hemisphere light, the haze as background and fog (its reach per sky), and ash motes (140) with embers (14)
+drifting round it (two instanced draws). `field.ts` and `Showcase.tsx`: the
+dev stage's field of boxes, every slot in one instanced batch, round a 14 m block.
 
 ### The camera
 
@@ -137,15 +136,14 @@ its box. Every number is in `tuning.ts`.
 
 `src/rendering/map/`: `pieces.ts` (no three) lays a map's cells out as the ground kit's pieces by the legend:
 a ground tile under every open cell (ash and drift: `ash_ground`, the road: `stone_path`), `cliff` on cliff, a
-`ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a `dead_tree` on `t`; variants and quarter turns from a stream named by the map, so a map always looks the same. Tiles stand `SURFACE` (0.04 m, the kit's,
-held by a test) low. The roles name the Ashen Marches' pieces (`MARCHES_KIT`) until a region names its own.
+`ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a `dead_tree` on `t`; variants and quarter turns from a stream named by the map. Tiles stand `SURFACE` (0.04 m, the kit's,
+held by a test) low. The roles name the Marches' pieces (`MARCHES_KIT`).
 `models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the cache in development) and bakes a
 piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch per piece, variant and slot
-(23 for the Marches), over a wide plain of ash; a module is some 58k triangles, so when the camera has moved 0.75 m each
-batch is refilled with only the pieces whose cell meets the view (the view's corners on the ground and at cliff height, then
-the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx` draws the map's landmark (`MapDef.landmark`, through
-`Sample.look`) on every landmark anchor (`layLandmarks`: `WalkMap.landmarks`, turned a quarter so its length runs along the
-route), one batch per slot, never culled: only the fog takes it.
+(23 for the Marches) over a wide plain of ash; a module is ~58k triangles, so when the camera has moved 0.75 m each
+batch is refilled with only the pieces whose cell meets the view (the view's corners at ground and cliff height, then
+the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the map's landmark (`Sample.look`) on its
+anchors (`layLandmarks`), its length along the route, never culled: only the fog takes it.
 
 ## The dev handle
 
