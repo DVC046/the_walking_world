@@ -3,40 +3,14 @@
 // as the world will run them once they are wired in. Not exported from the package.
 import type { Skill } from '@ww/shared/schemas';
 import { clearEvents } from '../../events';
-import { TEST_CONTENT, TEST_WAYFARER, testOptions } from '../../fixtures';
+import { TEST_BURST, TEST_CONTENT, TEST_DASH, TEST_MARK, testOptions } from '../../fixtures';
 import { type InputFrame, NEUTRAL_FRAME, sanitizeFrame } from '../../input';
-import { SYSTEMS } from '../../step';
+import { runWayfarer, SYSTEMS } from '../../step';
 import { createWorld, type World } from '../../world';
-import { runSkills } from './run';
-import type { SkillOf, SkillsState } from './state';
+import type { SkillsState } from './state';
 import type { SkillTargets } from './targets';
 
-export const TEST_DASH: SkillOf<'dash'> = {
-  id: TEST_WAYFARER.skills.dash,
-  name: 'skill.test_dash.name',
-  hint: 'skill.test_dash.hint',
-  slot: 'dash',
-  cooldown: 300,
-  action: { kind: 'dash', distance: 5, steps: 11, invulnerable: true },
-};
-
-export const TEST_BURST: SkillOf<'burst'> = {
-  id: TEST_WAYFARER.skills.burst,
-  name: 'skill.test_burst.name',
-  hint: 'skill.test_burst.hint',
-  slot: 'burst',
-  cooldown: 600,
-  action: { kind: 'burst', radius: 3.5, damage: 30, knockback: 1.5, windup: 6 },
-};
-
-export const TEST_MARK: SkillOf<'mark'> = {
-  id: TEST_WAYFARER.skills.mark,
-  name: 'skill.test_mark.name',
-  hint: 'skill.test_mark.hint',
-  slot: 'mark',
-  cooldown: 900,
-  action: { kind: 'mark', range: 9, response: { inWake: 45, outside: 90 }, reach: 40, nearCooldown: 0.8 },
-};
+export { TEST_BURST, TEST_DASH, TEST_MARK };
 
 /** A world at step 0 with the test skills (any of them replaced). */
 export function skillsWorld(seed: string | number = 'skills', ...replace: Skill[]): World {
@@ -87,7 +61,10 @@ export function press(buttons: number, rest: Partial<InputFrame> = {}): InputFra
   return { ...NEUTRAL_FRAME, ...rest, buttons };
 }
 
-/** One step with the skills run after the `wayfarer` system, as `step` will run them. Returns the burst's hits. */
+/**
+ * One step with the `wayfarer` system running these skills on these targets (the world's own stay idle). Returns the
+ * burst's hits: the `swung` event's bodies.
+ */
 export function stepSkills(
   world: World,
   frame: InputFrame,
@@ -98,8 +75,8 @@ export function stepSkills(
   const f = sanitizeFrame(frame);
   let hits: number[] = [];
   for (const system of SYSTEMS) {
-    system.run(world, f);
-    if (system.name === 'wayfarer') hits = runSkills(world, f, state, targets);
+    if (system.name !== 'wayfarer') system.run(world, f);
+    else hits = runWayfarer(world, f, state, targets);
   }
   world.step++;
   return hits;

@@ -47,6 +47,8 @@ export interface HollowTable extends SkillTargets {
   readonly sees: Uint8Array;
   /** Its attack under way (an attack id), −1 for none. */
   readonly attack: Int32Array;
+  /** The last step of a stun (−1: none): it stands and starts nothing (Groundbreaker). */
+  readonly stunUntil: Int32Array;
   /** A shove under way: its velocity in m/s and the steps it still runs. */
   readonly kx: Float64Array;
   readonly kz: Float64Array;
@@ -78,6 +80,7 @@ export function createHollowTable(defs: readonly Enemy[], capacity: number): Hol
     aim: new Uint8Array(capacity),
     sees: new Uint8Array(capacity),
     attack: new Int32Array(capacity).fill(-1),
+    stunUntil: new Int32Array(capacity).fill(-1),
     kx: f64(),
     kz: f64(),
     knockSteps: new Uint8Array(capacity),
@@ -126,6 +129,7 @@ export function addHollow(table: HollowTable, kind: number, x: number, z: number
   table.aim[i] = 0;
   table.sees[i] = LOOK_AGAIN;
   table.attack[i] = -1;
+  table.stunUntil[i] = -1;
   table.kx[i] = 0;
   table.kz[i] = 0;
   table.knockSteps[i] = 0;
@@ -167,7 +171,8 @@ export function hashHollow(h: Hasher, table: HollowTable): void {
       .f64(table.armour[i] ?? 0);
     h.u32(table.aim[i] ?? 0)
       .u32(table.sees[i] ?? 0)
-      .int(table.attack[i] ?? 0);
+      .int(table.attack[i] ?? 0)
+      .int(table.stunUntil[i] ?? 0);
     h.f64(table.kx[i] ?? 0)
       .f64(table.kz[i] ?? 0)
       .u32(table.knockSteps[i] ?? 0);

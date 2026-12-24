@@ -40,6 +40,8 @@ describe('the Hollow', () => {
   it('a swarm surrounds the Wayfarer without overlapping', () => {
     const world = hollowWorld('swarm');
     const w = world.wayfarer;
+    // Ahead of the colossus, out of its footfalls' reach for the test's ten seconds.
+    w.z = 24;
     // Twelve come from the north-east, in a clump.
     for (let k = 0; k < 12; k++)
       place(world, TEST_HUNTER.id, w.x + 3 + (k % 4) * 0.8, w.z + 8 + Math.floor(k / 4) * 0.8);

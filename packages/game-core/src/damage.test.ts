@@ -105,7 +105,7 @@ describe('the damage path', () => {
     // A zone it does not have, or none: vitality only.
     const before = c.vitality;
     world.events.length = 0;
-    hitColossus(world, blow(10), 'arms');
+    hitColossus(world, blow(10), 'head');
     expect(c.vitality).toBe(before - 8);
     expect(world.events[0]).toMatchObject({ type: 'zone_hit', subject: -1 });
   });

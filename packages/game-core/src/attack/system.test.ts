@@ -79,7 +79,7 @@ describe('attacks', () => {
     startAttack(world, { ...spec(circle(foot.x + 30, foot.z, 0.5), 30, 0), colossusDamage: 50 });
     runSteps(world, 31, () => NEUTRAL_FRAME);
     const zones = world.colossus.zones;
-    expect(zones.map((z) => z.maxIntegrity - z.integrity)).toEqual([40, 40]);
+    expect(zones.map((z) => z.maxIntegrity - z.integrity)).toEqual([40, 40, 0]);
     expect(world.colossus.vitality).toBe(world.colossus.maxVitality - 80);
   });
 

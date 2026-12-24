@@ -22,6 +22,7 @@ export function startDash(world: World, state: SkillsState, frame: InputFrame): 
     state.dashZ = dcos(w.facing);
   }
   state.dashSteps = action.steps;
+  state.dashLast = world.step + action.steps - 1;
   startCooldown(state, 'dash', state.dash.cooldown);
   if (action.invulnerable) w.mercyUntil = Math.max(w.mercyUntil, world.step + action.steps - 1);
   emit(world, 'skill_used', w.x, w.z, { amount: action.steps, ref: state.dash.id });

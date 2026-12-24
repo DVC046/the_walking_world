@@ -1,9 +1,12 @@
 // The colossus walks (docs/systems/colossus.md, ADR 0016): along its path at its walking speed, at its waiting speed
 // while the Wayfarer is beyond `far`, easing between them; its feet follow the gait and each landing is a `footfall`.
-// At the route's end it stops, and the map ends (`map_ended`) once the Wayfarer stands within the Wake.
+// At the route's end it stops, and the map ends (`map_ended`) once the Wayfarer stands within the Wake. Its body
+// scales the speed (`walkScale`: broken legs slow it, a stagger stops it at once) and each footfall strikes.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import type { Circle } from '../move/collide';
 import { emit, type World } from '../world';
+import { footfallStrike } from './combat/footfall';
+import { walkScale } from './combat/state';
 import { gaitOf, lastLanding, placeFeet } from './gait';
 import { type Pose, poseAt } from './path';
 
@@ -23,9 +26,11 @@ export function walkColossus(world: World): void {
   if (!c.arrived) {
     const path = world.colossusPath;
     const far = apart2 > def.wake.far * def.wake.far;
-    const target = def.walkSpeed * (far ? def.wake.waitSpeed : 1);
+    const scale = walkScale(world);
+    const target = def.walkSpeed * (far ? def.wake.waitSpeed : 1) * scale;
     const most = def.walkSpeed / SPEED_EASE_STEPS;
-    c.speed = c.speed < target ? Math.min(target, c.speed + most) : Math.max(target, c.speed - most);
+    if (scale === 0) c.speed = 0;
+    else c.speed = c.speed < target ? Math.min(target, c.speed + most) : Math.max(target, c.speed - most);
 
     const d0 = c.distance;
     const d1 = Math.min(path.length, d0 + c.speed / STEPS_PER_SECOND);
@@ -46,7 +51,9 @@ export function walkColossus(world: World): void {
     c.feet.forEach((foot, i) => {
       const landed =
         lastLanding(gait, i, d1) > lastLanding(gait, i, d0) || ((wasAir & (1 << i)) !== 0 && !foot.air);
-      if (landed) emit(world, 'footfall', foot.x, foot.z, { subject: i });
+      if (!landed) return;
+      emit(world, 'footfall', foot.x, foot.z, { subject: i });
+      footfallStrike(world, foot);
     });
   }
 

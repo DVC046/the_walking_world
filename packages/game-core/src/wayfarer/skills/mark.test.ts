@@ -1,7 +1,7 @@
 // The Guardian's Mark (docs/game/03-wayfarer.md#skills, 14-controls.md#rules): auto-aim on a set of groups, the aimed
 // mark's snap and range, the response and cooldown in and out of the Wake, the colossus's reach, `mark_placed`.
-import type { Support } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
+import { TEST_COLOSSUS, TEST_SLAM, TEST_SWEEP } from '../../fixtures';
 import { Button, NEUTRAL_FRAME, quantizeAim } from '../../input';
 import { createWorld } from '../../world';
 import { type Body, bodies, press, skillsWorld, stepSkills, TEST_MARK } from './fixtures';
@@ -57,24 +57,15 @@ describe('auto-aim', () => {
 
   it("counts a group within the radius of the colossus's answer", () => {
     const world = skillsWorld();
-    expect(markGroupRadius(world)).toBe(MARK_GROUP_RADIUS);
-    const slam: Support = {
-      id: 'test_support',
-      name: 'support.test.name',
-      hint: 'support.test.hint',
-      trigger: { kind: 'mark' },
-      energy: 25,
-      cooldown: 0,
-      windup: 45,
-      action: { kind: 'slam', radius: 4, damage: 120, knockback: 3, stun: 60, interrupts: true },
-    };
-    const withSlam = createWorld({
+    expect(markGroupRadius(world)).toBe(TEST_SLAM.action.kind === 'slam' ? TEST_SLAM.action.radius : 0);
+    const colossus = { ...TEST_COLOSSUS, supports: [TEST_SWEEP.id] };
+    const noSlam = createWorld({
       map: world.map,
       start: world.start,
       seed: 'skills',
-      content: { ...world.content, supports: { [slam.id]: slam } },
+      content: { ...world.content, colossi: { [colossus.id]: colossus } },
     });
-    expect(markGroupRadius(withSlam)).toBe(4);
+    expect(markGroupRadius(noSlam)).toBe(MARK_GROUP_RADIUS);
   });
 });
 

@@ -6,6 +6,7 @@ import { MAX_HIT_DAMAGE, STEPS_PER_SECOND, type Zone } from '@ww/shared/schemas'
 import { direction } from './attack/shape';
 import { standingFeet } from './colossus/walk';
 import { moveBody, overlapsCircle } from './move/collide';
+import { dashShields } from './wayfarer/skills/state';
 import { emit, type World } from './world';
 
 /** A knockback is spread over this many steps, so it reads as a shove and not a jump. */
@@ -22,6 +23,8 @@ export interface Blow {
   readonly knockback: number;
   readonly source: number;
   readonly ref?: string;
+  /** How much it wears the colossus's stability (a breaker's maul); none when left out. */
+  readonly stability?: number;
 }
 
 /**
@@ -77,21 +80,36 @@ export function hurtWayfarer(world: World, blow: Blow): number {
   return dealt;
 }
 
-/** The colossus's push (a footfall, a sweep): it moves the Wayfarer and never hurts it. */
+/** The colossus's push (a footfall, a sweep): it moves the Wayfarer and never hurts it; an invulnerable dash skips it. */
 export function pushWayfarer(world: World, fromX: number, fromZ: number, distance: number): void {
+  if (dashShields(world.skills, world.step)) return;
   shove(world, fromX, fromZ, distance);
 }
 
 /**
  * A blow on the colossus: its armour takes its share, the rest comes off its vitality and, when given and the colossus
  * has it, the zone's integrity (`zone_hit`: the zone's index and name, the damage); a zone at no integrity breaks once
- * (`zone_broken`; what breaking costs is the colossus's combat, M1.A5). Returns the damage dealt.
+ * (`zone_broken`; what breaking costs: colossus/combat). A blow's `stability` wears the colossus's stability; at 0 it
+ * staggers for its `staggerSteps` (`staggered`, `amount` the steps), unless a stagger already runs. Returns the damage
+ * dealt.
  */
 export function hitColossus(world: World, blow: Blow, zone?: Zone): number {
   const c = world.colossus;
   const dealt = Math.min(dealtDamage(blow.amount, world.colossusDef.armour), c.vitality);
   if (dealt <= 0) return 0;
   c.vitality -= dealt;
+  c.hurtAt = world.step;
+  if ((blow.stability ?? 0) > 0 && c.staggerUntil < world.step) {
+    c.stability = Math.max(c.stability - (blow.stability ?? 0), 0);
+    if (c.stability === 0) {
+      const steps = world.colossusDef.staggerSteps;
+      c.staggerUntil = world.step + steps;
+      emit(world, 'staggered', c.x, c.z, {
+        amount: steps,
+        ...(blow.ref === undefined ? {} : { ref: blow.ref }),
+      });
+    }
+  }
   const index = zone === undefined ? -1 : c.zones.findIndex((z) => z.zone === zone);
   const z = index >= 0 ? c.zones[index] : undefined;
   if (z) {

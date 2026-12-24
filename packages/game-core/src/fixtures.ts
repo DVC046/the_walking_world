@@ -1,7 +1,8 @@
 // Hand-written content and a map for the simulation's tests, until worldgen (M0.A2) builds maps. Not
 // exported from the package; ids are test ids, never the game's (ADR 0013).
-import type { Colossus, Wayfarer, Weapon } from '@ww/shared/schemas';
+import type { Colossus, Support, Wayfarer, Weapon } from '@ww/shared/schemas';
 import { FLOOR } from '@ww/worldgen';
+import type { SkillOf } from './wayfarer/skills/state';
 import type { Content, SimMap, WorldOptions } from './world';
 
 export const TEST_WAYFARER: Wayfarer = {
@@ -31,6 +32,57 @@ export const TEST_WEAPON: Weapon = {
   asset: 'test_weapon',
 };
 
+/** The three skills with the design's numbers (docs/game/03-wayfarer.md#skills) under the test Wayfarer's ids. */
+export const TEST_DASH: SkillOf<'dash'> = {
+  id: TEST_WAYFARER.skills.dash,
+  name: 'skill.test_dash.name',
+  hint: 'skill.test_dash.hint',
+  slot: 'dash',
+  cooldown: 300,
+  action: { kind: 'dash', distance: 5, steps: 11, invulnerable: true },
+};
+
+export const TEST_BURST: SkillOf<'burst'> = {
+  id: TEST_WAYFARER.skills.burst,
+  name: 'skill.test_burst.name',
+  hint: 'skill.test_burst.hint',
+  slot: 'burst',
+  cooldown: 600,
+  action: { kind: 'burst', radius: 3.5, damage: 30, knockback: 1.5, windup: 6 },
+};
+
+export const TEST_MARK: SkillOf<'mark'> = {
+  id: TEST_WAYFARER.skills.mark,
+  name: 'skill.test_mark.name',
+  hint: 'skill.test_mark.hint',
+  slot: 'mark',
+  cooldown: 900,
+  action: { kind: 'mark', range: 9, response: { inWake: 45, outside: 90 }, reach: 40, nearCooldown: 0.8 },
+};
+
+/** Groundbreaker and the Defensive Sweep (docs/game/04-colossus.md#supports) under test ids. */
+export const TEST_SLAM: Support = {
+  id: 'test_slam',
+  name: 'support.test_slam.name',
+  hint: 'support.test_slam.hint',
+  trigger: { kind: 'mark' },
+  energy: 25,
+  cooldown: 0,
+  windup: 45,
+  action: { kind: 'slam', radius: 4, damage: 120, knockback: 3, stun: 60, interrupts: true },
+};
+
+export const TEST_SWEEP: Support = {
+  id: 'test_sweep',
+  name: 'support.test_sweep.name',
+  hint: 'support.test_sweep.hint',
+  trigger: { kind: 'zone_attacked', zone: 'legs', count: 3 },
+  energy: 10,
+  cooldown: 480,
+  windup: 50,
+  action: { kind: 'sweep', length: 9, width: 3, damage: 60, knockback: 4 },
+};
+
 export const TEST_COLOSSUS: Colossus = {
   id: 'test_colossus',
   name: 'colossus.test.name',
@@ -55,8 +107,9 @@ export const TEST_COLOSSUS: Colossus = {
   zones: [
     { zone: 'legs', integrity: 500, broken: { kind: 'slow', mul: 0.6 } },
     { zone: 'back', integrity: 350, broken: { kind: 'no_structures' } },
+    { zone: 'arms', integrity: 400, broken: { kind: 'no_support', action: 'slam' } },
   ],
-  supports: ['test_support'],
+  supports: [TEST_SLAM.id, TEST_SWEEP.id],
   structureSockets: 2,
   height: 14,
   asset: 'test_colossus',
@@ -65,9 +118,9 @@ export const TEST_COLOSSUS: Colossus = {
 export const TEST_CONTENT: Content = {
   wayfarers: { [TEST_WAYFARER.id]: TEST_WAYFARER },
   weapons: { [TEST_WEAPON.id]: TEST_WEAPON },
-  skills: {},
+  skills: { [TEST_DASH.id]: TEST_DASH, [TEST_BURST.id]: TEST_BURST, [TEST_MARK.id]: TEST_MARK },
   colossi: { [TEST_COLOSSUS.id]: TEST_COLOSSUS },
-  supports: {},
+  supports: { [TEST_SLAM.id]: TEST_SLAM, [TEST_SWEEP.id]: TEST_SWEEP },
   structures: {},
   upgrades: {},
   boons: {},

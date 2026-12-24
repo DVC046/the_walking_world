@@ -2,6 +2,7 @@
 // step is 1/60 s by definition. A card adds its system as one line in `SYSTEMS`, in its place in the order
 // (docs/architecture/technical-design.md#the-simulation); an empty slot keeps the order visible until then.
 import { runAttacks } from './attack/system';
+import { runColossusCombat } from './colossus/combat/system';
 import { walkColossus } from './colossus/walk';
 import { runDamage } from './damage';
 import { runEncounter } from './encounter/director';
@@ -9,6 +10,9 @@ import { clearEvents } from './events';
 import { runHollow } from './hollow/behave';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
 import { moveBodies } from './move/system';
+import { runSkills } from './wayfarer/skills/run';
+import type { SkillsState } from './wayfarer/skills/state';
+import type { SkillTargets } from './wayfarer/skills/targets';
 import { steerWayfarer } from './wayfarer/steer';
 import { runWeapon } from './wayfarer/weapon';
 import type { World } from './world';
@@ -23,21 +27,41 @@ export interface System {
 
 const empty: SystemFn = () => {};
 
+/**
+ * The `wayfarer` system: its intent (velocity, facing), the weapon on the Hollow, then the skills on them. Tests may
+ * hand the skills another state and other targets. Returns the bodies Arc Burst struck this step.
+ */
+export function runWayfarer(
+  world: World,
+  frame: InputFrame,
+  skills: SkillsState = world.skills,
+  targets: SkillTargets = world.hollow.table,
+): number[] {
+  steerWayfarer(world, frame);
+  runWeapon(world, frame, world.weapon, world.hollow.table);
+  return runSkills(world, frame, skills, targets);
+}
+
+/** The `colossus` system: its walk and footfalls, then its body and supports. */
+export function runColossus(world: World): void {
+  walkColossus(world);
+  runColossusCombat(world);
+}
+
 /** The order of the step. Never reorder silently: it changes every run (raise RULES_VERSION). */
 export const SYSTEMS: readonly System[] = [
   { name: 'input', run: (world, frame) => applyFrame(world.input, frame) },
   {
-    name: 'wayfarer', // its intent: velocity, facing (M0.A3); the weapon on the Hollow (M1.A4); skills (M1.A5)
+    name: 'wayfarer', // its intent (M0.A3), the weapon (M1.A4), the skills (M1.A5)
     run: (world, frame) => {
-      steerWayfarer(world, frame);
-      runWeapon(world, frame, world.weapon, world.hollow.table);
+      runWayfarer(world, frame);
     },
   },
-  { name: 'colossus', run: walkColossus }, // route, gait, footfalls (M0.A4); supports, structures (M1)
+  { name: 'colossus', run: runColossus }, // route, gait (M0.A4); footfalls, body, supports (M1.A5); structures (M4)
   { name: 'hollow', run: runHollow }, // the fallen leave, targets, behaviours, bites (M1.A4)
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'attacks', run: runAttacks }, // attacks: warn → strike → recover (M1.A1)
-  { name: 'damage', run: runDamage }, // knockback (M1.A1); zones breaking (M1.A5)
+  { name: 'damage', run: runDamage }, // knockback (M1.A1)
   { name: 'pickups', run: empty }, // pickups, interaction, relics (M1, M2)
   { name: 'wake', run: empty }, // the Wake and distance (M2)
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)

@@ -212,7 +212,9 @@ describe('the feet and the Wayfarer', () => {
     const w = world.wayfarer;
     const r = world.wayfarerDef.radius;
     let frame: InputFrame = NEUTRAL_FRAME;
-    let pushedOut = 0;
+    let landedOn = 0;
+    let underFor = 0;
+    let longest = 0;
     let before: { x: number; z: number; radius: number }[] = [];
     while (!world.colossus.arrived) {
       // A pest: runs about the feet, often straight at the colossus.
@@ -226,19 +228,26 @@ describe('the feet and the Wayfarer', () => {
           ),
         };
       }
-      const under = before.filter((f) => overlapsCircle(w.x, w.z, r, f));
       const clearBefore = before.filter((f) => !overlapsCircle(w.x, w.z, r, f));
+      const was = { x: w.x, z: w.z };
       step(world, frame);
+      for (const e of world.events) {
+        const radius = world.colossusDef.feet[e.subject ?? 0]?.radius ?? 0;
+        if (e.type === 'footfall' && overlapsCircle(was.x, was.z, r, { x: e.x, z: e.z, radius })) landedOn++;
+      }
       if (overlapsBlocked(world.map, w.x, w.z, r)) throw new Error(`step ${world.step}: inside a wall`);
       const now = standingFeet(world);
       // A foot that stood still through the step and was clear of it before is clear of it after.
       for (const f of clearBefore)
         if (now.some((g) => g.x === f.x && g.z === f.z) && overlapsCircle(w.x, w.z, r, f))
           throw new Error(`step ${world.step}: walked into a standing foot`);
-      if (under.length && !now.some((f) => overlapsCircle(w.x, w.z, r, f))) pushedOut++;
+      underFor = now.some((f) => overlapsCircle(w.x, w.z, r, f)) ? underFor + 1 : 0;
+      longest = Math.max(longest, underFor);
       before = now.map((f) => ({ ...f }));
     }
-    expect(pushedOut).toBeGreaterThan(0);
+    // Feet landed on it, and it never stayed under one for long (out at 0.5 m a step, the footfall's push besides).
+    expect(landedOn).toBeGreaterThan(0);
+    expect(longest).toBeLessThanOrEqual(4);
   });
 });
 

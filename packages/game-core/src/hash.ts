@@ -3,9 +3,11 @@
 // and the map are not hashed here: they are fixed for a run and fingerprinted where the log names them.
 // A card that adds state adds it to `hashWorld`, in a stable order (never over an object's keys).
 import { hashAttacks } from './attack/system';
+import { hashSupports } from './colossus/supports/state';
 import { hashEncounter } from './encounter/director';
 import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
+import { hashSkills } from './wayfarer/skills/state';
 import { hashWeapon } from './wayfarer/weapon';
 import type { World } from './world';
 
@@ -94,8 +96,11 @@ export function hashWorld(world: World): string {
   h.f64(c.vitality).f64(c.maxVitality).f64(c.energy).f64(c.maxEnergy);
   h.u32(c.zones.length);
   for (const z of c.zones) h.str(z.zone).f64(z.integrity).f64(z.maxIntegrity).bool(z.broken);
+  h.f64(c.stability).f64(c.maxStability).int(c.staggerUntil).int(c.hurtAt);
+  hashSupports(h, world.supports);
 
   hashWeapon(h, world.weapon);
+  hashSkills(h, world.skills);
   hashHollowState(h, world.hollow);
   hashEncounter(h, world.encounter);
   hashAttacks(h, world);

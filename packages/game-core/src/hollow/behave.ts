@@ -169,6 +169,13 @@ export function runHollow(world: World): void {
     const z = t.z[i] ?? 0;
     const r = t.radius[i] ?? 0;
 
+    // A stun holds it where it stands (a shove under way still carries it).
+    if (world.step <= (t.stunUntil[i] ?? -1)) {
+      t.vx[i] = 0;
+      t.vz[i] = 0;
+      continue;
+    }
+
     // An attack under way holds it; a bite lunges along its line in the last steps of its warning.
     const id = t.attack[i] ?? -1;
     const running = id >= 0 ? findAttack(world, id) : undefined;
@@ -205,6 +212,7 @@ export function runHollow(world: World): void {
       const spec = planAttack(bite, x, z, goal.x, goal.z, i, def.id);
       const started = startAttack(world, live && live !== 'legs' ? { ...spec, zone: live } : spec);
       t.attack[i] = started.id;
+      t.aim[i] = aim;
       t.facing[i] = datan2(gx, gz);
       t.vx[i] = 0;
       t.vz[i] = 0;

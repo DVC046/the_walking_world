@@ -35,6 +35,7 @@ export function runSkills(
   if (world.wayfarer.health <= 0) {
     for (const slot of SKILL_SLOTS) state.slots[slot].buffer = 0;
     state.dashSteps = 0;
+    state.dashLast = -1;
     state.windup = 0;
     return [];
   }

@@ -22,17 +22,19 @@ import type { Shape } from './attack/shape';
 import type { AttackState } from './attack/system';
 import { placeFeet } from './colossus/gait';
 import { buildPath, type Path, poseAt } from './colossus/path';
+import { createSupports, type SupportState } from './colossus/supports/state';
 import { createEncounterState, type EncounterState } from './encounter/director';
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
 import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
+import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
 import { createWeaponState, type WeaponState } from './wayfarer/weapon';
 
 /**
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -165,6 +167,13 @@ export interface ColossusState {
   energy: number;
   maxEnergy: number;
   readonly zones: ZoneState[];
+  /** Worn by breakers' blows; at 0 it staggers (docs/systems/colossus.md#combat). */
+  stability: number;
+  maxStability: number;
+  /** The last step of a stagger under way (−1: none): it stands, no supports; then stability refills. */
+  staggerUntil: number;
+  /** The step a blow last hurt it (−1: never): recovery and mending wait for quiet. */
+  hurtAt: number;
 }
 
 export interface World {
@@ -184,6 +193,10 @@ export interface World {
   readonly colossus: ColossusState;
   /** The Wayfarer's weapon (`wayfarer/weapon.ts`). */
   readonly weapon: WeaponState;
+  /** The Wayfarer's three skills (`wayfarer/skills/`). */
+  readonly skills: SkillsState;
+  /** The colossus's supports, in its data's order (`colossus/supports/`). */
+  readonly supports: SupportState[];
   /** The Hollow's table and its caches (`hollow/`). */
   readonly hollow: HollowState;
   /** The map's script under way (`encounter/director.ts`). */
@@ -284,8 +297,14 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
         maxIntegrity: z.integrity,
         broken: false,
       })),
+      stability: colossusDef.stability,
+      maxStability: colossusDef.stability,
+      staggerUntil: -1,
+      hurtAt: -1,
     },
     weapon: createWeaponState({ wayfarerDef, content }),
+    skills: createSkillsState({ wayfarerDef, content }),
+    supports: createSupports({ colossusDef, content }),
     hollow: createHollowState(map, enemies, encounter?.cap ?? 0),
     encounter: createEncounterState(encounter),
     attacks: [],

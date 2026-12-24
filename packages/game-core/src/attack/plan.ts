@@ -38,6 +38,7 @@ export function planAttack(
   let damage = 0;
   let colossusDamage = 0;
   let zone: AttackSpec['zone'];
+  let stability = 0;
   switch (attack.kind) {
     case 'bite':
       // The lunge's path and the jaws' reach at its end.
@@ -78,6 +79,7 @@ export function planAttack(
       shape = circle(tx, tz, MAUL_RADIUS);
       colossusDamage = attack.colossusDamage;
       zone = attack.zone;
+      stability = attack.stability;
       break;
   }
   return {
@@ -89,5 +91,6 @@ export function planAttack(
     damage,
     colossusDamage,
     ...(zone === undefined ? {} : { zone }),
+    ...(stability > 0 ? { stability } : {}),
   };
 }

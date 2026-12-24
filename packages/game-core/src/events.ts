@@ -20,6 +20,7 @@ export const EVENT_TYPES = [
   'footfall',
   'support_charged',
   'support_fired',
+  'support_failed',
   'mark_placed',
   'staggered',
   'pickup',

@@ -27,6 +27,8 @@ export interface AttackSpec {
   readonly zone?: Zone;
   /** How far a hit shoves the Wayfarer, in m; `HIT_KNOCKBACK` when left out. */
   readonly knockback?: number;
+  /** How much a hit on the colossus wears its stability (a breaker's maul); 0 when left out. */
+  readonly stability?: number;
 }
 
 export interface AttackState {
@@ -38,6 +40,7 @@ export interface AttackState {
   readonly colossusDamage: number;
   readonly zone: Zone | undefined;
   readonly knockback: number;
+  readonly stability: number;
   /** The step the warning started, the step it strikes and the last step of its rest. */
   readonly warned: number;
   readonly strikeAt: number;
@@ -64,6 +67,7 @@ export function startAttack(world: World, spec: AttackSpec): AttackState {
     colossusDamage: Math.max(spec.colossusDamage, 0),
     zone: spec.zone,
     knockback: spec.knockback ?? HIT_KNOCKBACK,
+    stability: Math.max(spec.stability ?? 0, 0),
     warned: world.step,
     strikeAt: world.step + warn,
     endsAt: world.step + warn + rest,
@@ -125,7 +129,15 @@ function strike(world: World, a: AttackState): void {
       const zone = a.zone ?? (foot ? 'legs' : undefined);
       hitColossus(
         world,
-        { amount: a.colossusDamage, x: s.x, z: s.z, knockback: 0, source: a.id, ...refOf(a) },
+        {
+          amount: a.colossusDamage,
+          x: s.x,
+          z: s.z,
+          knockback: 0,
+          source: a.id,
+          stability: a.stability,
+          ...refOf(a),
+        },
         zone,
       );
     }
@@ -158,13 +170,17 @@ export function hashAttacks(h: Hasher, world: World): void {
       .int(a.owner)
       .str(a.ref ?? '')
       .str(a.zone ?? '');
-    h.f64(a.damage).f64(a.colossusDamage).f64(a.knockback);
+    h.f64(a.damage).f64(a.colossusDamage).f64(a.knockback).f64(a.stability);
     h.int(a.warned).int(a.strikeAt).int(a.endsAt).bool(a.struck);
-    const s = a.shape;
-    h.u32(SHAPE_CODE[s.kind]).f64(s.x).f64(s.z);
-    if (s.kind === 'circle') h.f64(s.radius);
-    else if (s.kind === 'ring') h.f64(s.inner).f64(s.radius);
-    else if (s.kind === 'line') h.f64(s.dx).f64(s.dz).f64(s.length).f64(s.width);
-    else h.f64(s.dx).f64(s.dz).f64(s.radius).f64(s.angle);
+    hashShape(h, a.shape);
   }
+}
+
+/** A shape's part of the hash (an attack's, a support's). */
+export function hashShape(h: Hasher, s: Shape): void {
+  h.u32(SHAPE_CODE[s.kind]).f64(s.x).f64(s.z);
+  if (s.kind === 'circle') h.f64(s.radius);
+  else if (s.kind === 'ring') h.f64(s.inner).f64(s.radius);
+  else if (s.kind === 'line') h.f64(s.dx).f64(s.dz).f64(s.length).f64(s.width);
+  else h.f64(s.dx).f64(s.dz).f64(s.radius).f64(s.angle);
 }

@@ -32,8 +32,9 @@ export interface SkillsState {
   readonly burst: SkillOf<'burst'>;
   readonly mark: SkillOf<'mark'>;
   readonly slots: Record<SkillSlot, SlotState>;
-  /** The dash under way: steps it still moves (0: none) and its unit direction. */
+  /** The dash under way: steps it still moves (0: none), its last step (−1: none yet) and its unit direction. */
   dashSteps: number;
+  dashLast: number;
   dashX: number;
   dashZ: number;
   /** Arc Burst winding up: steps until it strikes (0: none). */
@@ -45,7 +46,7 @@ export interface SkillsState {
   answerAt: number;
 }
 
-function skillFor<K extends SkillSlot>(world: World, slot: K): SkillOf<K> {
+function skillFor<K extends SkillSlot>(world: SkillsOwner, slot: K): SkillOf<K> {
   const id = world.wayfarerDef.skills[slot];
   const def = Object.hasOwn(world.content.skills, id) ? world.content.skills[id] : undefined;
   if (def === undefined) throw new RangeError(`createSkillsState: no skill "${id}" in the content`);
@@ -56,14 +57,18 @@ function skillFor<K extends SkillSlot>(world: World, slot: K): SkillOf<K> {
 
 const slotState = (): SlotState => ({ cooldown: 0, full: 0, buffer: 0, uses: 0 });
 
+/** What the skills are made from: the world's Wayfarer and content. */
+export type SkillsOwner = Pick<World, 'wayfarerDef' | 'content'>;
+
 /** The ready skills of the world's Wayfarer. Throws when the content lacks one or it sits in another slot. */
-export function createSkillsState(world: World): SkillsState {
+export function createSkillsState(world: SkillsOwner): SkillsState {
   return {
     dash: skillFor(world, 'dash'),
     burst: skillFor(world, 'burst'),
     mark: skillFor(world, 'mark'),
     slots: { dash: slotState(), burst: slotState(), mark: slotState() },
     dashSteps: 0,
+    dashLast: -1,
     dashX: 0,
     dashZ: 0,
     windup: 0,
@@ -80,7 +85,7 @@ export function hashSkills(h: Hasher, state: SkillsState): void {
     const s = state.slots[slot];
     h.int(s.cooldown).int(s.full).int(s.buffer).int(s.uses);
   }
-  h.int(state.dashSteps).f64(state.dashX).f64(state.dashZ).int(state.windup);
+  h.int(state.dashSteps).int(state.dashLast).f64(state.dashX).f64(state.dashZ).int(state.windup);
   h.f64(state.markX).f64(state.markZ).int(state.markAt).int(state.answerAt);
 }
 
@@ -97,6 +102,11 @@ export function startCooldown(state: SkillsState, slot: SkillSlot, steps: number
 export function refundCooldown(state: SkillsState, slot: SkillSlot, share: number): void {
   const s = state.slots[slot];
   s.cooldown = Math.max(s.cooldown - Math.round(s.full * Math.min(Math.max(share, 0), 1)), 0);
+}
+
+/** Whether an invulnerable dash moves the Wayfarer this step: the colossus's pushes skip it then. */
+export function dashShields(state: SkillsState, step: number): boolean {
+  return state.dash.action.invulnerable && step <= state.dashLast;
 }
 
 /** How much of a slot's rest is left, 1 just used to 0 ready (the HUD's ring). */
