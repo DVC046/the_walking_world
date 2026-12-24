@@ -29,6 +29,7 @@ import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type Si
 import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
 import { createObjective, type ObjectiveState } from './objective/state';
+import { buildSites, createSitesState, type SimSite, type SitesState } from './sites/state';
 import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
 import { createWeaponState, type WeaponState } from './wayfarer/weapon';
 
@@ -36,7 +37,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 8;
+export const RULES_VERSION = 9;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -77,6 +78,8 @@ export interface SimMap {
   readonly spawns?: readonly { readonly at: Vec2 }[];
   /** The map's script (an encounter's id); none: no Hollow come. */
   readonly encounter?: string;
+  /** The places worth leaving the colossus for (worldgen's `sites`); none: no sites. */
+  readonly sites?: readonly SimSite[];
 }
 
 /** The state a map starts from: who walks it and what the journey carried in (docs/game/10-journey.md). */
@@ -87,6 +90,8 @@ export interface WorldStart {
   readonly boons?: readonly string[];
   /** The colossus's vitality carried from the last map; full when left out. */
   readonly vitality?: number;
+  /** The discovery ids the profile found before (`archive.discovered`): a once-per-profile site keeps its rare rewards. */
+  readonly discovered?: readonly string[];
 }
 
 export interface WorldOptions {
@@ -214,6 +219,8 @@ export interface World {
   /** The boons and upgrades held, in the order they were taken. */
   readonly boons: string[];
   readonly upgrades: string[];
+  /** The map's sites: channels, finds, guards and what they gave (`sites/`). */
+  readonly sites: SitesState;
   /** What the map counts, the Wayfarer's fall and lift, its summary once it ends (`objective/`). */
   readonly objective: ObjectiveState;
   /** The map has ended (`map_ended` was emitted; `objective.summary` says how). */
@@ -263,6 +270,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     for (const group of phase.groups)
       if (!enemies.some((e) => e.id === group.enemy))
         enemies.push(need(content.enemies, group.enemy, 'enemy'));
+  const sites = buildSites(map.sites ?? [], content, start.discovered ?? [], enemies);
   return {
     rulesVersion: RULES_VERSION,
     seed: String(seed),
@@ -317,12 +325,13 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
       bandAt(colossusDef.wake, (map.start.x - pose.x) ** 2 + (map.start.z - pose.z) ** 2),
     ),
     supports: createSupports({ colossusDef, content }),
-    hollow: createHollowState(map, enemies, encounter?.cap ?? 0),
+    hollow: createHollowState(map, enemies, (encounter?.cap ?? 0) + sites.guards),
     encounter: createEncounterState(encounter),
     attacks: [],
     nextAttackId: 0,
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
+    sites: createSitesState(sites.list),
     objective: createObjective(),
     ended: false,
     events: eventBuffer.list,

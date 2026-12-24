@@ -9,6 +9,7 @@ import { hashEncounter } from './encounter/director';
 import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
 import { hashObjective } from './objective/state';
+import { hashSites } from './sites/state';
 import { hashSkills } from './wayfarer/skills/state';
 import { hashWeapon } from './wayfarer/weapon';
 import type { World } from './world';
@@ -112,6 +113,7 @@ export function hashWorld(world: World): string {
   for (const id of world.boons) h.str(id);
   h.u32(world.upgrades.length);
   for (const id of world.upgrades) h.str(id);
+  hashSites(h, world.sites);
   hashObjective(h, world.objective);
   h.bool(world.ended);
 

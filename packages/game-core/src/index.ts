@@ -15,6 +15,7 @@ export * from './move';
 export * from './objective';
 export * from './run';
 export * from './scripted';
+export * from './sites';
 export * from './step';
 export * from './wayfarer';
 export * from './world';

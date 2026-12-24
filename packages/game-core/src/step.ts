@@ -12,6 +12,7 @@ import { runHollow } from './hollow/behave';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
 import { moveBodies } from './move/system';
 import { runObjective } from './objective/system';
+import { runSites } from './sites/system';
 import { runSkills } from './wayfarer/skills/run';
 import type { SkillsState } from './wayfarer/skills/state';
 import type { SkillTargets } from './wayfarer/skills/targets';
@@ -26,8 +27,6 @@ export interface System {
   readonly name: string;
   readonly run: SystemFn;
 }
-
-const empty: SystemFn = () => {};
 
 /**
  * The `wayfarer` system: its intent (velocity, facing), the weapon on the Hollow, then the skills on them. Tests may
@@ -64,7 +63,7 @@ export const SYSTEMS: readonly System[] = [
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'attacks', run: runAttacks }, // attacks: warn → strike → recover (M1.A1)
   { name: 'damage', run: runDamage }, // knockback (M1.A1)
-  { name: 'pickups', run: empty }, // pickups, interaction, relics (M1, M2)
+  { name: 'pickups', run: runSites }, // the sites (M2.A2); pickups, relics (M2.A3)
   { name: 'wake', run: runWake }, // the band, leaving and entering the Wake, its regeneration (M2.A1)
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)
   { name: 'objective', run: runObjective }, // the summary, the fall and the lift, the map's end (M1.A6)
