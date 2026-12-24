@@ -7,6 +7,9 @@ ship with it).
 - [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
   06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
   runtime 14 m from the Wayfarer.
+- [M3.A6] A landmark (`fallen_statue` 3.4 × 3.4 m, `broken_aqueduct` 7 × 2 m) stands on its `L` anchor, an open cell: the
+  Wayfarer and the Hollow walk through it. Block its footprint in worldgen (cells round the anchor as ruin), or mark it
+  in the modules; the aqueduct's arch (2 m wide between its piers) may stay open.
 - [M3.D2] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
   when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.

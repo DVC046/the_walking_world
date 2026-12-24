@@ -36,13 +36,15 @@ The route never crosses a blocked cell (checked by walking it); the colossus's f
 ## Maps
 
 A map (`maps/*.json`) names its **slots** (route roles from south to north), its **sites** (beside which slot, which
-side or `either`, at which depth of side modules, which discovery, which guard) and its **encounter**.
+side or `either`, at which depth of side modules, which discovery, which guard), its **encounter**, its **sky** (`amber`,
+`dusk`, `gate`: the light and the fog's tint, 11-art-direction.md#camera-and-light) and its **landmark**, a prop that
+stands on every `L` anchor of its modules (01-world.md#landmarks).
 
-| Map | Slots | Sites | Encounter |
-| --- | ----- | ----- | --------- |
-| Broken Causeway | start, road, road, narrows, road, bend, arena, road (8, ≈ 195 m) | shrine (slot 2, depth 1), workshop (slot 5, depth 2) | `causeway_crossing` (pursuit) |
-| Hollow Ravine | start, road, narrows, obstacle, road, arena, road, narrows, road (9) | shrine (1, 1), **hidden workshop** (4, depth 3, the Stalker), settlement (6, 2) | `ravine_siege` (siege) |
-| The Black Gate | start, road, bend, road, arena, gate (6) | workshop (2, 1) | `the_black_gate` (boss) |
+| Map | Slots | Sites | Encounter | Sky, landmark |
+| --- | ----- | ----- | --------- | ------------- |
+| Broken Causeway | start, road, road, narrows, road, bend, arena, road (8, ≈ 195 m) | shrine (slot 2, depth 1), workshop (slot 5, depth 2) | `causeway_crossing` (pursuit) | amber, `broken_aqueduct` |
+| Hollow Ravine | start, road, narrows, obstacle, road, arena, road, narrows, road (9) | shrine (1, 1), **hidden workshop** (4, depth 3, the Stalker), settlement (6, 2) | `ravine_siege` (siege) | dusk, `fallen_statue` |
+| The Black Gate | start, road, bend, road, arena, gate (6) | workshop (2, 1) | `the_black_gate` (boss) | gate, `fallen_statue` |
 
 `available: false` keeps a map out of play until its modules exist (the references test checks the rest).
 

@@ -51,7 +51,8 @@ A model names a slot, never a colour (`MATERIAL_SLOTS` in `packages/shared/src/r
   slightly below centre; the colossus kept in frame or shown by the compass; a wider frame while in the Wake, closer
   while exploring, wider still for a boss. No free camera rotation in the MVP.
 - One warm low sun, cool ambient from the sky, soft fog that hides the map's edge; emissive glows (the core, the
-  resonator, the Hollow's eyes) read in shade. Ash motes in the air; a darker, redder sky at the Black Gate.
+  resonator, the Hollow's eyes) read in shade. Ash motes in the air. Each map names its sky (06-maps.md#maps): amber
+  over the Causeway, dusk in the Ravine, a darker, redder sky at the Black Gate.
 
 ## Motion
 

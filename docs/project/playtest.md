@@ -128,3 +128,6 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M2.B3: `assets/module.test.ts` draws `.build/sheets/ravine.png`: the ravine's sample (start_b, road_c,
   narrows_a, obstacle_a, arena_b) reads as a narrow road walled by cliffs (open on 57 % of its ground against the
   causeway's 67 %); the eight new modules close. 100 seeded choices of the Causeway and the Ravine assemble clean.
+- 2026-12-24 M3.B3: `assets/module.test.ts` draws `.build/sheets/maps.png`: the three maps under their skies (amber,
+  dusk, red) with their landmarks on their anchors, the whole strip and the landmark close; they read apart at a glance
+  by the sky alone. The landmarks stand on open cells (walk-through, debt [M3.A6]); not on screen yet (M3.C4).
