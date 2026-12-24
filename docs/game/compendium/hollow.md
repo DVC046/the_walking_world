@@ -48,12 +48,13 @@ The pursuer that goes for the colossus's legs.
 
 ## Hollow Stalker
 
-`hollow_stalker` · enemy · radius 0.6, 2 u high · slots: `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` · nodes: `root`, `body`, `head`, `arm_l`, `arm_r` · sockets: none · clips: `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die`
+`hollow_stalker` · enemy · radius 0.6, 2 u high · slots: `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` · nodes: `root`, `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` · sockets: none · clips: `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die`
 
 The elite that hunts outside the Wake.
 
-- **Now:** a tall lean biped, `hollow_shell` mask, long arms with blade fingers, a `glow_hollow` stripe down the back.
-  `leap_wind`: it crouches deep; `leap`: an arc to the marked spot.
+- **Now:** a tall lean biped, hunched, `hollow_shell` mask, long arms with blade fingers, a `glow_hollow` stripe down
+  the back, digitigrade legs on nodes of their own. `leap_wind`: it folds its legs and crouches deep, arms flung wide;
+  `leap`: an arc to the marked spot (the clip carries the height).
 - **Redesign:** a gaunt hunter in a mask of pale bone, long blade-fingered arms trailing on the ground, a tattered
   shroud of shadow, a violet light in its chest where a heart should be.
 - **Image prompt:** A gaunt tall shadow hunter wearing a pale bone mask, long arms with blade fingers dragging on the

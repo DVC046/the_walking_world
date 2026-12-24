@@ -159,8 +159,9 @@ map's sites with their guards on the `WalkMap`; the `interact` (F) and `recall` 
   docs/systems/effects.md · docs/systems/input.md#devices
 - do: Sites drawn with their models and the gold column of light; the Interact button (the `interact` control the
   input already has, F on keys) that appears in range, with the channel's ring; the discovery moment (a gold burst,
-  the site's name and reward, a short line); pickups drifting; the relic in hand. The guard (M2.A5, hollow.md#guards):
-  on `hollow_roused` its eyes glow and it growls (an audio hook), its leap's crouch and flight (`motion`).
+  the site's name and reward, a short line); pickups drifting (their `spin` looped); the relic in hand. The guard
+  (M2.A5, hollow.md#guards): on `hollow_roused` its eyes glow and it growls (an audio hook), its leap's crouch and
+  flight (`motion`; the `leap` clip carries the arc's height, the client moves it over the ground only).
 - done when: e2e finds the shrine on a fixed seed, interacts, and sees the reward; screenshots on every screen.
 
 ## Lane D

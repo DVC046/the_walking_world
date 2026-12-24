@@ -5,7 +5,7 @@ power, gold is something to find.
 
 ## Resonance Fragment
 
-`resonance_fragment` · pickup · 0.25 u · slots: `glow_energy` · nodes: `root` · sockets: none · clips: `spin`
+`resonance_fragment` · pickup · 0.25 u · slots: `glow_energy` · nodes: `root`, `body` · sockets: none · clips: `spin`
 
 - **Now:** a small teal octahedron, spinning and bobbing, a soft light.
 - **Redesign:** a shard of teal crystal with a spark inside, trailing motes as it drifts to the Wayfarer.
@@ -15,9 +15,9 @@ power, gold is something to find.
 
 ## Ashstone
 
-`ashstone` · pickup · 0.35 u · slots: `stone_dark`, `glow_ancient` · nodes: `root` · sockets: none · clips: `spin`
+`ashstone` · pickup · 0.35 u · slots: `stone_dark`, `glow_ancient` · nodes: `root`, `body` · sockets: none · clips: `spin`
 
-- **Now:** a dark faceted lump with an amber seam.
+- **Now:** a dark faceted lump with a `glow_ancient` seam round its waist.
 - **Redesign:** a dense dark stone shot through with warm amber veins, warm to the touch, the colossus's own material.
 - **Image prompt:** A fist-sized dark stone with glowing amber veins lying in grey ash.
 - **3D prompt:** A stylized rough dark rock 0.35 units across with a separate inset mesh of thin veins, origin at its
@@ -25,9 +25,9 @@ power, gold is something to find.
 
 ## Relic Parts
 
-`relic_parts` · pickup · 0.4 u · slots: `ancient_metal`, `gold` · nodes: `root` · sockets: none · clips: `spin`
+`relic_parts` · pickup · 0.4 u · slots: `ancient_metal`, `gold` · nodes: `root`, `body` · sockets: none · clips: `spin`
 
-- **Now:** a cog and a short rod crossed, bronze and gold.
+- **Now:** a flat five-toothed gold cog with a short bronze rod laid across it.
 - **Redesign:** pieces of ancient mechanism: a toothed gold wheel, a bronze rod with runes, a small lens frame.
 - **Image prompt:** A small bundle of ancient bronze and gold machine parts, a toothed wheel and a runed rod, on ash.
 - **3D prompt:** A stylized small cluster of a toothed wheel, a short runed rod and a ring, 0.4 units across, origin at
@@ -35,11 +35,11 @@ power, gold is something to find.
 
 ## Crystal Lens
 
-`crystal_lens` · pickup · 0.5 u · slots: `gold`, `glow_energy` · nodes: `root`, `lens` · sockets: none · clips: `spin`
+`crystal_lens` · pickup · 0.5 u · slots: `gold`, `glow_energy` · nodes: `root`, `body`, `lens` · sockets: none · clips: `spin`
 
 Carried in both hands to the colossus (a relic, 05-exploration.md).
 
-- **Now:** a gold ring holding a flat teal disc, a strong glow.
+- **Now:** a gold ring standing on its edge holding a flat teal disc, a strong glow.
 - **Redesign:** a palm-sized lens of perfect teal crystal in a gold frame engraved with the colossus's outline.
 - **Image prompt:** A glowing teal crystal lens in an engraved gold frame resting on a stone workbench in a ruined workshop.
 - **3D prompt:** A stylized round gold frame 0.5 units across holding a separate thick faceted crystal disc, origin at

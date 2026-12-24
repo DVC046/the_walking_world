@@ -104,13 +104,14 @@ the sample's size and hash, so a change in the kit or gltf-transform shows there
 
 ## The game's assets
 
-The Last Pilgrim (feet held to the data's by `feet.test.ts`), the Wayfarer, its blade, the ground kit and props, the
-Hollowling and the Ravager. `lib/pose.ts`: clips as whole poses, the body carrying the nodes its rig names. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's
-surface is 0.04 u up, so **the client sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client
-does, finds no gap from above or the game angle, draws the causeway from each role's first and second modules.
+The Last Pilgrim (feet held by `feet.test.ts`), the Wayfarer, its blade, the ground kit, props, the Hollow (the
+Stalker's legs fold: `crouch.test.ts`). `lib/pose.ts`: clips as whole poses, the body carrying
+its rig's nodes. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's surface is 0.04 u up, so **the client
+sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client does, finds no gap from above or the
+game angle, draws the causeway from each role's first two modules.
 
-The sites (shrine, workshop, camp): their light on `glow`/`fire` (M2.C3's column), kept in sight from the game
-camera by `structure/ancient_workshop/sites.test.ts` (`sites.png`).
+The sites: their light on `glow`/`fire` (M2.C3's column) seen from the game camera (`sites.test.ts`).
+The pickups: `spin` (`lib/spin.ts`) on `body`; told apart at 24 px (`pickups.test.ts`).
 
 ## The pipeline
 
