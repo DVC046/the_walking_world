@@ -39,8 +39,8 @@ on the rounded path are M3.A6's.
 
 `walk.ts`, the `colossus` slot of the step (`walkColossus`):
 
-1. **Speed.** Walking speed; `wake.waitSpeed` × it (half) while the Wayfarer is beyond `wake.far` (45 m) from its
-   centre; × `walkScale` (its body: each broken zone's `slow`, the legs' 0.6; 0 in a stagger, which stops it at once).
+1. **Speed.** Walking speed; `wake.waitSpeed` × it (half) while the Wayfarer is far or lost (beyond `wake.far`, 45 m,
+   from its centre: the band, exploration.md); × `walkScale` (its body: each broken zone's `slow`, the legs' 0.6; 0 in a stagger, which stops it at once).
    It never stops in the open but for a stagger. The speed eases by walking speed ÷ `SPEED_EASE_STEPS` (60) a step. A
    world starts at walking speed (it walks in from the last map).
 2. **Distance.** `distance += speed / 60`, at most the path's length; the pose follows.

@@ -32,7 +32,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → pickups → wake → director →
 objective. `input`, `wayfarer` (steering, then the weapon on the Hollow: combat.md#the-weapon, then the skills:
-skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run; each empty slot names the card that fills it. A card adds
+skills.md), `colossus` (its walk and footfalls, its body, its supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run; each empty slot names the card that fills it. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests).
 
@@ -101,8 +101,8 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 7
-(2 M0.A3, 3 M0.A4, 4 M1.A1, 5 M1.A4, 6 M1.A5, 7 M1.A6: each when new rules or state joined the step). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 8
+(2 M0.A3, 3 M0.A4, 4 M1.A1, 5 M1.A4, 6 M1.A5, 7 M1.A6, 8 M2.A1: each when new rules or state joined). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -131,17 +131,17 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
 the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends | Hash (rules 7) |
+| File | Player | Steps | Ends | Hash (rules 8) |
 | ---- | ------ | ----- | ---- | -------------- |
-| `causeway_follow.json` | follower | 8,828 | yes | `ea91496758752ca4` |
-| `causeway_wander.json` | random | 3,600 | no | `86b18f4f80e87214` |
-| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `5923eb9367826250` |
-| `causeway_careless.json` | careless | 10,841 | yes, the legs broken | `8dd612a3d009b12d` |
+| `causeway_follow.json` | follower | 10,435 | yes | `a5a192d98bbd9e13` |
+| `causeway_wander.json` | random | 3,600 | no | `1c482b775e658e1e` |
+| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `444ef148610404b3` |
+| `causeway_careless.json` | careless | 10,841 | yes, the legs broken | `468f843e13a96447` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with
 `PIN_GOLDEN=1 pnpm -F @ww/game-core exec vitest run src/run.test.ts` (PowerShell: `$env:PIN_GOLDEN=1` first),
-which records each run again with its player and rewrites its file; say why in the commit. Not on purpose: a bug.
+which records each run again with its player and rewrites its file; say why in the commit.
 
 ## The cost
 

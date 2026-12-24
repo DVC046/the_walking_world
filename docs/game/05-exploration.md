@@ -27,8 +27,14 @@ can stay away.
 | -------------------------- | ------------ |
 | ≤ 14 m | Inside the Wake |
 | 14–45 m | Exploring: the compass appears with the distance |
-| > 45 m | Far: the colossus slows to half speed; the compass pulses; the mark is out of reach beyond 40 m |
+| > 45 m | Far: the colossus slows to half speed; the compass pulses; the mark is out of reach beyond 40 m; the colossus holds (below) |
 | > 70 m | Lost: the Resonator offers the **recall** at once (no cooldown wait) |
+
+**A waiting colossus.** The Hollow keep coming while the Wayfarer is away, but no faster than the colossus walks: their
+groups come by its walk, so waiting for the Wayfarer brings no more of them on its way. While the Wayfarer is far or
+lost, the colossus **holds**: the Hollow wear it down to a quarter of its vitality and no lower, its zones still
+breaking. A journey never ends because the Wayfarer was far away; coming back to a colossus at a quarter with the Hollow
+at its legs is the price, and the reason to hurry (07-fairness.md).
 
 ## The way back
 

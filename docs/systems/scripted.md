@@ -36,17 +36,19 @@ per core but one; each loads the simulation through tsx, `golden/sample.ts`'s `m
 and the aims, and exits 1 when one is missed: **the guardian clears ≥ 90 %, the careless player < 60 %**. 150 runs take
 about 15 s on the dev desktop. `--json` prints the rows and every run.
 
-Measured 2026-12-24, 50 seeds, rules 7:
+Measured 2026-12-24, 50 seeds, rules 8 (34 s):
 
 | Player | Cleared | Completed | Fallen | Time | Damage taken | Least vitality (worst) | Marks/min | Zones broken | Outside |
 | ------ | ------: | --------: | -----: | ---: | -----------: | ---------------------: | --------: | -----------: | ------: |
-| guardian | 98 % | 100 % | 0 % | 161 s | 14 | 90 % (83 %) | 2.6 | 0.02 | 0 % |
-| careless | 0 % | 94 % | 6 % | 194 s | 13 | 26 % (0 %) | 0 | 1.00 | 0 % |
-| random | 0 % | 0 % | 100 % | – | 0 | 0 % | 1.6 | 1.00 | 85 % |
+| guardian | 98 % | 100 % | 0 % | 161 s | 11 | 90 % (83 %) | 2.6 | 0.02 | 0 % |
+| careless | 0 % | 98 % | 2 % | 194 s | 6 | 32 % (0 %) | 0 | 1.00 | 0 % |
+| random | 0 % | 0 % | 0 % | – | 0 | 25 % (5 %) | 0.4 | 1.00 | 97 % |
 
-What it says (open on M2.A1 and M5.A2): ignoring the legs costs the colossus most of its vitality and half a minute, but
-rarely the map; the random player, away from the Wake, never meets the Hollow while the waiting colossus falls to
-them; the guardian's marks over a whole map, quiet stretches included, stay under the aim of 3 a minute in a fight.
+What it says (open on M5.A2): ignoring the legs costs the colossus most of its vitality and half a minute, but
+rarely the map; the random player, away from the Wake, never meets the Hollow (the Hollow Stalker's, M2.A5) and, since
+M2.A1, no longer loses the colossus: it holds while the Wayfarer is far (exploration.md#a-waiting-colossus); it never
+completes without a recall (M2.A4). The guardian's marks over a whole map, quiet stretches included, stay under the aim
+of 3 a minute in a fight.
 
 ## Tests
 

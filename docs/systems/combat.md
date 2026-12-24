@@ -10,12 +10,13 @@ the code does now (M1.A1, A2; the skills, M1.A3: skills.md). The Hollow (M1.A4: 
 Every hit goes through `damage.ts`:
 
 - **`dealtDamage(amount, armour, taken)`**: armour (a share, 0–0.8) takes its part, then the multiplier (the Wake's
-  `damageTaken`, boons: not applied yet, M2 and M4); rounded to a whole number, at least 1 when anything is left.
+  `damageTaken` on the Wayfarer inside it, exploration.md; boons: M4); rounded to a whole number, at least 1 when anything is left.
 - **The Wayfarer: `hurtWayfarer(world, blow)`.** Refused while it is down (health 0) or in its **mercy** (the steps up to
-  `wayfarer.mercyUntil`, set to the hit's step + the data's `mercy`, 40). Otherwise at most `MAX_HIT_DAMAGE` (35), the
+  `wayfarer.mercyUntil`, set to the hit's step + the data's `mercy`, 40). Otherwise at most `MAX_HIT_DAMAGE` (35), `hurtAt` is the step, the
   mercy starts, the knockback starts, and `wayfarer_hurt` is emitted at its place (`subject` the attack's id, `amount`
   the damage, `ref`); at no health left `wayfarer_fell` once. What falling does is the journey's (M1.C4, M3).
-- **The colossus: `hitColossus(world, blow, zone?)`.** Its `armour`, then vitality; the zone's integrity when the zone is
+- **The colossus: `hitColossus(world, blow, zone?)`.** Its `armour`, then vitality (down to `vitalityFloor`: it holds
+  while the Wayfarer is far, exploration.md#a-waiting-colossus); the zone's integrity when the zone is
   given and the colossus has it (`zone_hit`: `subject` the zone's index, −1 for none, `amount`, `ref` the zone's name).
   A zone at no integrity is `broken` once (`zone_broken`). The blow sets `hurtAt`, and its `stability` (an attack's,
   from a maul's data) wears the colossus's to a stagger: colossus.md#combat, with what breaking costs.
