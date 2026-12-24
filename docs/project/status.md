@@ -23,8 +23,8 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M0 is open in all four lanes: lane A through M1.A1 (M0 done: the step, the map, moving, walking, the log, the runner), lane B through M0's end, lane C through C4 (canvas, input, session, the colossus on screen); lane D through M0's end (the GameDriver plays, and a
-browser run replays in Node to the same hash). Shortest way to the fun: M0.G1 (a phone walk), then M1.
+Lane A is in M1 (through A1; M0 done: step, map, moving, walking, log, runner), lanes B and D are through M0 (D: a browser
+run replays in Node to the same hash), lane C through C4 (canvas, input, session, the colossus on screen). Shortest way to the fun: M0.G1 (a phone walk), then M1.
 
 ## Waits on the director
 
