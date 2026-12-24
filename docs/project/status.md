@@ -14,12 +14,13 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
 - **No game yet:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash (systems still
-  empty); `worldgen` and `host` are empty; Play and the Archive are closed.
+  empty); `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
+  colossus's feet and the Wayfarer's reach; `host` is empty; Play and the Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: A2 (the map; A1, the step, is done), B1 (asset kit), C1 (canvas), D1, D2 (host and
-profile, a phone on the desk). Shortest way to the fun: A2 → A3, A4 → C3, then M1.
+M0 is open in all four lanes: A3 next in A (A1, the step, and A2, the map, are done), B1 (asset kit), C1 (canvas), D1, D2 (host and
+profile, a phone on the desk). Shortest way to the fun: A3, A4 → C3, then M1.
 
 ## Waits on the director
 

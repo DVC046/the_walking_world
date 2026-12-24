@@ -59,7 +59,7 @@ side or `either`, at which depth of side modules, which discovery, which guard) 
    route's start; the route open for its length. A failed map retries with the next sub-seed (up to 32), then a fixed
    layout. Thousands of seeds are tested (M3.A6).
 
-The result is a `JourneyMap`: the cell grid (24 m wide plus side modules, ≈ 200 m long), the route, spawn spots by
+The result is a `WalkMap` (docs/systems/worldgen.md): the cell grid (24 m wide plus side modules, ≈ 200 m long), the route, spawn spots by
 module, the sites with their guards, landmarks, the module of every cell. The client draws it with instances; the
 simulation collides against it.
 
