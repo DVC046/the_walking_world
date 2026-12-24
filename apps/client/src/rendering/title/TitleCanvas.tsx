@@ -3,7 +3,7 @@
 // the 3D stack on every screen class and names the backend. It is not an asset: the kit's colossus and the
 // Ashen Marches pieces replace it (card M4.C4, the colossus as it has grown on the title). Its materials are
 // the game's: the library's slots (rendering/materials/library.ts), lit by the title's own dusk.
-import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
@@ -14,7 +14,6 @@ import { CanvasBoundary, makeRenderer } from '../probe/canvas';
 import { noteFrame } from '../probe/probe-store';
 import { type Ember, embers, type Pillar, PLAIN, pillars, WAYFARER } from './layout';
 
-extend(THREE as unknown as Parameters<typeof extend>[0]);
 
 /** The game's view (docs/game/11-art-direction.md#camera): from above and to the side, a narrow lens. */
 const DIRECTION = new THREE.Vector3(1, 0.8, 1.15).normalize();

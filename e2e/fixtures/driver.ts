@@ -11,6 +11,17 @@ export interface RendererInfo {
   frames: number;
 }
 
+/** The game canvas's numbers (apps/client/src/rendering/perf/stats.ts). */
+export interface PerfInfo {
+  frames: number;
+  frameMs: number;
+  worstMs: number;
+  drawCalls: number;
+  triangles: number;
+  pixelRatio: number;
+  budget: number;
+}
+
 export interface OpenOptions {
   /** Development screens and switches: `gallery`, `lang=qps`, `gl=webgl2`. */
   query?: string;
@@ -60,5 +71,18 @@ export class GameDriver {
     return this.page.evaluate(() =>
       (window as unknown as { __game: { renderer(): RendererInfo } }).__game.renderer(),
     );
+  }
+
+  /** The game canvas's numbers, once it has drawn `frames` more frames than when asked (steps, not time). */
+  async perf(frames = 60): Promise<PerfInfo> {
+    const read = () =>
+      this.page.evaluate(() => (window as unknown as { __game: { perf(): PerfInfo } }).__game.perf());
+    const from = (await read()).frames;
+    await this.page.waitForFunction(
+      (target) => (window as unknown as { __game: { perf(): PerfInfo } }).__game.perf().frames >= target,
+      from + frames,
+      { timeout: 30_000 },
+    );
+    return read();
   }
 }

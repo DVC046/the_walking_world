@@ -28,9 +28,9 @@ export const VIEW_DIRECTION = {
  */
 export type Frame = 'wake' | 'explore' | 'boss';
 export const FRAMES: Record<Frame, { width: number; depth: number }> = {
-  wake: { width: 22, depth: 30 },
-  explore: { width: 17, depth: 23 },
-  boss: { width: 30, depth: 40 },
+  wake: { width: 16, depth: 24 },
+  explore: { width: 13, depth: 19 },
+  boss: { width: 24, depth: 34 },
 };
 
 /**

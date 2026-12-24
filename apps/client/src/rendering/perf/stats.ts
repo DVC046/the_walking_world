@@ -13,9 +13,19 @@ export interface PerfStats {
   drawCalls: number;
   triangles: number;
   pixelRatio: number;
+  /** `DRAW_CALL_BUDGET`, for whoever reads the numbers from outside. */
+  budget: number;
 }
 
-const stats: PerfStats = { frames: 0, frameMs: 0, worstMs: 0, drawCalls: 0, triangles: 0, pixelRatio: 1 };
+const stats: PerfStats = {
+  frames: 0,
+  frameMs: 0,
+  worstMs: 0,
+  drawCalls: 0,
+  triangles: 0,
+  pixelRatio: 1,
+  budget: DRAW_CALL_BUDGET,
+};
 
 export function perfStats(): PerfStats {
   return { ...stats };

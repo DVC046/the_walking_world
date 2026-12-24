@@ -25,21 +25,21 @@ export const SKIES: Record<Sky, SkyLook> = {
   dusk: {
     haze: SCENE.haze,
     sun: SCENE.sun,
-    sunIntensity: 2.8,
-    sunDirection: [-0.55, 0.62, 1.15],
+    sunIntensity: 2.4,
+    sunDirection: [-0.55, 0.75, 1.15],
     skyLight: SCENE.skyLight,
     groundLight: SCENE.ground,
-    ambient: 0.9,
+    ambient: 3.6,
     fog: { near: 12, far: 70 },
   },
   gate: {
     haze: SCENE.gateHaze,
     sun: SCENE.gateSun,
-    sunIntensity: 2.2,
-    sunDirection: [-0.6, 0.42, 1.1],
+    sunIntensity: 2.1,
+    sunDirection: [-0.6, 0.5, 1.1],
     skyLight: SCENE.sky,
     groundLight: SCENE.ground,
-    ambient: 0.6,
+    ambient: 2.4,
     fog: { near: 6, far: 55 },
   },
 };
@@ -72,7 +72,7 @@ export function motes(kind: keyof typeof MOTE_COUNT, seed = 'atmosphere'): Mote[
     vy: ember ? rng.range(0.3, 0.7) : -rng.range(0.15, 0.35),
     vz: rng.range(-0.1, 0.2),
     phase: rng.range(0, TAU),
-    size: ember ? rng.range(0.035, 0.06) : rng.range(0.03, 0.07),
+    size: ember ? rng.range(0.04, 0.07) : rng.range(0.04, 0.09),
   }));
 }
 

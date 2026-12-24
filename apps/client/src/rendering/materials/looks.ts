@@ -53,13 +53,13 @@ export const SLOT_LOOKS: Record<MaterialSlot, SlotLook> = {
   dead_wood: solid(mix(SCENE.root, SCENE.ash, 0.4), 0.95),
   dry_grass: solid(mix(SCENE.gold, SCENE.ash, 0.55), 1),
   ancient_metal: solid(mix(SCENE.gold, SCENE.stoneDark, 0.55), 0.4, 0.7),
-  glow_energy: glow(SCENE.energy, 1.4),
-  glow_core: glow(SCENE.core, 2.2),
-  glow_resonator: glow(SCENE.resonator, 2.4),
-  glow_hollow: glow(SCENE.hollow, 1.8),
-  glow_eye: glow(SCENE.ember, 2.2),
-  glow_discovery: glow(SCENE.discovery, 1.8),
-  glow_ancient: glow(mix(SCENE.gold, SCENE.energy, 0.5), 1.4),
+  glow_energy: glow(SCENE.energy, 1.0),
+  glow_core: glow(SCENE.core, 1.6),
+  glow_resonator: glow(SCENE.resonator, 1.8),
+  glow_hollow: glow(SCENE.hollow, 1.2),
+  glow_eye: glow(SCENE.ember, 1.6),
+  glow_discovery: glow(SCENE.discovery, 1.2),
+  glow_ancient: glow(mix(SCENE.gold, SCENE.energy, 0.5), 1.0),
 };
 
 export type GlowSlot = Extract<MaterialSlot, `glow_${string}`>;
