@@ -1,4 +1,4 @@
-// The three skills' state (docs/game/03-wayfarer.md#skills, docs/systems/combat.md#the-skills): their data by slot, the
+// The three skills' state (docs/game/03-wayfarer.md#skills, docs/systems/skills.md): their data by slot, the
 // steps of rest left, a press waiting in the buffer, and what each has under way (a dash, a wind-up, the last mark).
 // The defs are content, fixed for the run; everything else is whole steps or world m, and all of it is in the hash.
 import type { Skill, SkillSlot } from '@ww/shared/schemas';

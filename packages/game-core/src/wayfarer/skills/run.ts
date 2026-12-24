@@ -1,4 +1,4 @@
-// The skills' part of a step (docs/systems/combat.md#the-skills), after steering in the `wayfarer` system: rests count
+// The skills' part of a step (docs/systems/skills.md), after steering in the `wayfarer` system: rests count
 // down, this step's presses enter the buffer, every slot whose press is waiting fires once it is ready (dash, burst,
 // mark, in that order), then the dash under way moves and the wind-up counts down. A press waits `BUFFER_STEPS` steps
 // beyond its own; holding a button presses it once. A Wayfarer that is down uses nothing: its presses, a dash and a
