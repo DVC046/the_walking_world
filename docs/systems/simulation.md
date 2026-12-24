@@ -140,8 +140,8 @@ which records each run again with its player and rewrites its file; say why in t
 
 `cost.slow.test.ts` (slow tier): the sample causeway with the game's content and the wanderer, 1,200 steps of warm-up,
 then 30 batches of 1,000 steps; the median batch is the cost of a step, held under the aim of **0.5 ms on a mid phone**
-(docs/architecture/technical-design.md#the-simulation). Measured 2026-12-24 on the dev desktop (Node, Windows): **4.1 µs
-a step** (worst batch 24 µs), about 1 % of the aim; a mid phone is some 4–6× slower. Today's world is the Wayfarer and
+(docs/architecture/technical-design.md#the-simulation). Measured 2026-12-24 on the dev desktop (Node, Windows): **4–7 µs
+a step** over runs (worst batch 21–24 µs), about 1 % of the aim; a mid phone is some 4–6× slower. Today's world is the Wayfarer and
 the walking colossus only: M3.D2 measures a full boss fight and keeps the budget.
 
 ## Not yet
