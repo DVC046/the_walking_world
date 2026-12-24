@@ -1,7 +1,7 @@
 // The world (docs/systems/simulation.md): plain state, built from a map, the content, a seed and a starting
 // state. Content arrives as an argument, never by importing @ww/game-data; no content id is named in code
 // (ADR 0013): the start names the Wayfarer and the colossus, the data names the rest.
-import { datan2, Rng, type Vec2 } from '@ww/shared';
+import { Rng, type Vec2 } from '@ww/shared';
 import type {
   Boon,
   Colossus,
@@ -17,6 +17,8 @@ import type {
   Wayfarer,
   Weapon,
 } from '@ww/shared/schemas';
+import { placeFeet } from './colossus/gait';
+import { buildPath, type Path, poseAt } from './colossus/path';
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
 import { createInputState, type InputState } from './input';
 
@@ -24,7 +26,7 @@ import { createInputState, type InputState } from './input';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -110,13 +112,30 @@ export interface WayfarerState {
   maxHealth: number;
 }
 
+/** A foot of the colossus (docs/systems/colossus.md#the-gait), in world m. */
+export interface FootState {
+  /** Where it stands; in the air, where it left the ground. */
+  x: number;
+  z: number;
+  /** Where it lands next; where it stands while it stands. */
+  tx: number;
+  tz: number;
+  air: boolean;
+}
+
 export interface ColossusState {
   x: number;
   z: number;
   /** In radians from north (+z) towards east (+x). */
   heading: number;
-  /** How far along the route it has walked, in m. */
+  /** How far along its path it has walked, in m. */
   distance: number;
+  /** Its speed now, in m/s (it eases between walking and waiting). */
+  speed: number;
+  /** It has reached the end of its path and stands there. */
+  arrived: boolean;
+  /** In the data's order. */
+  readonly feet: FootState[];
   vitality: number;
   maxVitality: number;
   energy: number;
@@ -131,6 +150,8 @@ export interface World {
   readonly start: WorldStart;
   readonly wayfarerDef: Wayfarer;
   readonly colossusDef: Colossus;
+  /** The colossus's way: the route with its bends rounded (`colossus/path.ts`). */
+  readonly colossusPath: Path;
   /** Steps done; the step being run while systems run. */
   step: number;
   readonly input: InputState;
@@ -139,6 +160,8 @@ export interface World {
   /** The boons and upgrades held, in the order they were taken. */
   readonly boons: string[];
   readonly upgrades: string[];
+  /** The map has ended (`map_ended` was emitted). */
+  ended: boolean;
   /** This step's events (read them after `step`). */
   readonly events: SimEvent[];
   readonly eventBuffer: EventBuffer;
@@ -171,7 +194,11 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
   for (const id of start.boons ?? []) need(content.boons, id, 'boon');
   for (const id of start.upgrades ?? []) need(content.upgrades, id, 'upgrade');
 
-  const [r0, r1] = map.route as [Vec2, Vec2];
+  // It walks its bends on a circle of its walking speed over its turn rate.
+  const colossusPath = buildPath(map.route, colossusDef.walkSpeed / ((colossusDef.turnRate * Math.PI) / 180));
+  const pose = poseAt(colossusPath, 0);
+  const feet: FootState[] = [];
+  placeFeet(colossusPath, colossusDef, 0, false, feet);
   const vitality = start.vitality ?? colossusDef.vitality;
   const eventBuffer = createEventBuffer();
   return {
@@ -182,6 +209,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     start,
     wayfarerDef,
     colossusDef,
+    colossusPath,
     step: 0,
     input: createInputState(),
     wayfarer: {
@@ -194,10 +222,13 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
       maxHealth: wayfarerDef.health,
     },
     colossus: {
-      x: r0.x,
-      z: r0.z,
-      heading: datan2(r1.x - r0.x, r1.z - r0.z),
+      x: pose.x,
+      z: pose.z,
+      heading: pose.heading,
       distance: 0,
+      speed: colossusDef.walkSpeed,
+      arrived: false,
+      feet,
       vitality: Math.min(Math.max(vitality, 0), colossusDef.vitality),
       maxVitality: colossusDef.vitality,
       energy: colossusDef.coreEnergy.max,
@@ -205,6 +236,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     },
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
+    ended: false,
     events: eventBuffer.list,
     eventBuffer,
     streams: new Map(),

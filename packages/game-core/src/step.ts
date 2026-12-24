@@ -1,6 +1,7 @@
 // The 60 Hz step (ADR 0002): one InputFrame in, the systems in one fixed order, events out. No clock: a
 // step is 1/60 s by definition. A card adds its system as one line in `SYSTEMS`, in its place in the order
 // (docs/architecture/technical-design.md#the-simulation); an empty slot keeps the order visible until then.
+import { walkColossus } from './colossus/walk';
 import { clearEvents } from './events';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
 import { moveBodies } from './move/system';
@@ -21,7 +22,7 @@ const empty: SystemFn = () => {};
 export const SYSTEMS: readonly System[] = [
   { name: 'input', run: (world, frame) => applyFrame(world.input, frame) },
   { name: 'wayfarer', run: steerWayfarer }, // its intent: velocity, facing (M0.A3); skills (M1)
-  { name: 'colossus', run: empty }, // route, gait, footfalls, supports, structures (M0.A4, M1)
+  { name: 'colossus', run: walkColossus }, // route, gait, footfalls (M0.A4); supports, structures (M1)
   { name: 'hollow', run: empty }, // behaviours (M1)
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'attacks', run: empty }, // attacks and warnings (M1)

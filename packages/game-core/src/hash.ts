@@ -83,13 +83,16 @@ export function hashWorld(world: World): string {
   h.f64(w.x).f64(w.z).f64(w.vx).f64(w.vz).f64(w.facing).f64(w.health).f64(w.maxHealth);
 
   const c = world.colossus;
-  h.f64(c.x).f64(c.z).f64(c.heading).f64(c.distance);
+  h.f64(c.x).f64(c.z).f64(c.heading).f64(c.distance).f64(c.speed).bool(c.arrived);
+  h.u32(c.feet.length);
+  for (const f of c.feet) h.f64(f.x).f64(f.z).f64(f.tx).f64(f.tz).bool(f.air);
   h.f64(c.vitality).f64(c.maxVitality).f64(c.energy).f64(c.maxEnergy);
 
   h.u32(world.boons.length);
   for (const id of world.boons) h.str(id);
   h.u32(world.upgrades.length);
   for (const id of world.upgrades) h.str(id);
+  h.bool(world.ended);
 
   // Streams by name, so the order they were first used in does not matter.
   const names = [...world.streams.keys()].sort();

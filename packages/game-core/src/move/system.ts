@@ -1,8 +1,19 @@
 // The movement system (docs/systems/simulation.md#movement): every body moves by its velocity, against the map's
-// cells. Now the Wayfarer; the Hollow join it with M1, in their table's order.
+// cells and round the colossus's standing feet (a foot that landed on a body pushes it out first). Now the Wayfarer;
+// the Hollow join it with M1, in their table's order.
+import { standingFeet } from '../colossus/walk';
 import type { World } from '../world';
-import { moveBody } from './collide';
+import { type Circle, moveBody, overlapsCircle, pushOut } from './collide';
+
+const clear: Circle[] = [];
 
 export function moveBodies(world: World): void {
-  moveBody(world.map, world.wayfarer, world.wayfarerDef.radius);
+  const w = world.wayfarer;
+  const r = world.wayfarerDef.radius;
+  const feet = standingFeet(world);
+  pushOut(world.map, w, r, feet);
+  // A foot it is still under (pinned against a wall) is left out of the move, or the move would jump it out at once.
+  clear.length = 0;
+  for (const foot of feet) if (!overlapsCircle(w.x, w.z, r, foot)) clear.push(foot);
+  moveBody(world.map, w, r, clear);
 }
