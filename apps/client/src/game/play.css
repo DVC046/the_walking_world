@@ -1,0 +1,31 @@
+/* The play screen: the canvas and the touch controls fill the window, the bar sits over the top. */
+.ww-play {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  background: var(--ww-backdrop);
+}
+
+.ww-play-surface {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-play-bar {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  padding: calc(var(--ww-gap-2) + env(safe-area-inset-top)) var(--ww-gap-3) var(--ww-gap-2)
+    calc(var(--ww-gap-3) + env(safe-area-inset-left));
+  z-index: 3;
+}
+
+.ww-play-problem {
+  position: absolute;
+  inset: 50% var(--ww-gap-4) auto;
+  margin: 0;
+  text-align: center;
+  color: var(--ww-text);
+}

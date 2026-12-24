@@ -11,6 +11,8 @@ import { useScreen, watchScreen } from './screen-class';
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Stage = import.meta.env.DEV ? lazy(() => import('../ui/screens/Stage')) : null;
 const InputPad = import.meta.env.DEV ? lazy(() => import('../input/InputPad')) : null;
+// The game: three.js and the session in their own chunk.
+const Play = lazy(() => import('../game/Play'));
 
 export function App() {
   const screen = useFlow((s) => s.screen);
@@ -34,6 +36,11 @@ export function App() {
         {screen === 'input' && InputPad ? (
           <Suspense fallback={null}>
             <InputPad />
+          </Suspense>
+        ) : null}
+        {screen === 'play' ? (
+          <Suspense fallback={null}>
+            <Play />
           </Suspense>
         ) : null}
       </main>

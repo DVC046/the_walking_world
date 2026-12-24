@@ -10,13 +10,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { currentSession, sessionCount } from './game/live';
 import { platform } from './platform/platform';
 import { perfStats } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
 
 if (import.meta.env.DEV) {
-  // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle). It grows
-  // with the run's session (card M0.C3).
+  // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle).
   window.__game = {
     platform,
     flow: useFlow,
@@ -24,6 +24,13 @@ if (import.meta.env.DEV) {
     renderer: () => ({ backend: useProbe.getState().backend, frames: probeFrames() }),
     /** The game canvas's numbers: frame time, draw calls, triangles, pixel ratio (rendering/perf/stats.ts). */
     perf: perfStats,
+    /** The session on screen in brief (game/session.ts `Projection`), or null off the play screen. */
+    play: () => currentSession()?.projection() ?? null,
+    /** The session's input log as text, and the hash of its world now: with the sample they replay the run. */
+    log: () => currentSession()?.logText() ?? null,
+    hash: () => currentSession()?.hash() ?? null,
+    /** Sessions on screen (0 or 1) and entered since the page loaded. */
+    sessions: sessionCount,
   };
 }
 

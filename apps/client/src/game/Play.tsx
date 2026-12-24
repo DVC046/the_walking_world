@@ -1,0 +1,102 @@
+// The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
+// map, the game canvas following the Wayfarer, the ground and the actors, the input wired to the session through
+// the camera (one InputFrame per step), the touch controls over it. Leaving stops the session and frees what it
+// made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
+import { useEffect, useMemo, useRef } from 'react';
+import { useFlow } from '../app/flow';
+import { useT } from '../i18n/i18n';
+import { TouchControls } from '../input/controls';
+import { attachInput } from '../input/dom';
+import { InputState } from '../input/state';
+import { cameraView } from '../input/view';
+import { YAW } from '../rendering/camera/framing';
+import { Ground } from '../rendering/map/Ground';
+import { IconButton } from '../ui/kit/kit';
+import { ColossusBlock, SessionClock, WayfarerActor } from './actors';
+import { CameraBridge, type CameraHold, rayAt } from './bridge';
+import GameCanvas from './GameCanvas';
+import { enterSession, leaveSession } from './live';
+import { playSample } from './sample';
+import { Session } from './session';
+import './play.css';
+
+export default function Play() {
+  const t = useT();
+  const go = useFlow((s) => s.go);
+  const surface = useRef<HTMLDivElement>(null);
+  const hold = useRef<CameraHold>({ camera: null, element: null });
+  const sample = useMemo(() => playSample(location.search), []);
+  const input = useMemo(
+    () => new InputState(matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'),
+    [],
+  );
+  const session = useMemo(() => {
+    if ('problems' in sample) return null;
+    let made: Session | null = null;
+    const view = cameraView(
+      {
+        yaw: YAW,
+        ray: (clientX, clientY) => rayAt(hold.current, clientX, clientY),
+      },
+      () => made?.view().wayfarer ?? { x: 0, z: 0 },
+    );
+    made = new Session(sample.options, () => input.frame(view));
+    return made;
+  }, [sample, input]);
+
+  useEffect(() => {
+    const el = surface.current;
+    if (!el || !session) return;
+    enterSession(session);
+    const detach = attachInput(el, input);
+    const visibility = () => session.setHidden(document.visibilityState === 'hidden');
+    visibility();
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      detach();
+      leaveSession(session);
+    };
+  }, [session, input]);
+
+  const follow = useMemo(() => {
+    const focus = {
+      wayfarer: { x: 0, z: 0 },
+      colossus: { x: 0, z: 0 },
+      frame: 'wake' as const,
+    };
+    return () => {
+      if (!session) return focus;
+      const v = session.view();
+      focus.wayfarer.x = v.wayfarer.x;
+      focus.wayfarer.z = v.wayfarer.z;
+      focus.colossus.x = v.colossus.x;
+      focus.colossus.z = v.colossus.z;
+      return focus;
+    };
+  }, [session]);
+
+  return (
+    <section className="ww-play" data-sample={'problems' in sample ? '' : sample.name}>
+      <div ref={surface} className="ww-play-surface" data-testid="play-surface">
+        {session ? (
+          <GameCanvas follow={follow}>
+            <CameraBridge hold={hold.current} />
+            <SessionClock session={session} />
+            <Ground map={session.world.map} />
+            <WayfarerActor session={session} />
+            <ColossusBlock session={session} />
+          </GameCanvas>
+        ) : (
+          <p className="ww-play-problem" data-testid="play-problem">
+            {t('ui.play.no_map')}
+          </p>
+        )}
+        {session ? <TouchControls input={input} /> : null}
+      </div>
+      <header className="ww-play-bar">
+        <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={() => go('title')} />
+      </header>
+    </section>
+  );
+}

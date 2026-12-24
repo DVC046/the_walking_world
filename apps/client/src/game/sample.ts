@@ -1,0 +1,78 @@
+// What a play session starts on (development: `/?play=<sample>`): a map built by worldgen from the game's modules,
+// the game's content, a seed and the start. `causeway` is worldgen's sample (the Broken Causeway's shape); a map's
+// id (`broken_causeway`, …) builds that map's fixed layout. The journey's choice of map replaces this (M1.C4).
+import type { Content, WorldOptions } from '@ww/game-core';
+import {
+  BOONS_BY_ID,
+  COLOSSI,
+  COLOSSI_BY_ID,
+  DISCOVERIES_BY_ID,
+  ENCOUNTERS_BY_ID,
+  ENEMIES_BY_ID,
+  MAPS_BY_ID,
+  MEMORIES_BY_ID,
+  MODULES,
+  REGIONS,
+  RESOURCES_BY_ID,
+  SKILLS_BY_ID,
+  STRUCTURES_BY_ID,
+  SUPPORTS_BY_ID,
+  UPGRADES_BY_ID,
+  WAYFARERS,
+  WAYFARERS_BY_ID,
+  WEAPONS_BY_ID,
+} from '@ww/game-data';
+import { assembleMap, causeway, type WalkMap } from '@ww/worldgen';
+
+/** The sample `?play` takes when it names none. */
+export const DEFAULT_SAMPLE = 'causeway';
+
+export const GAME_CONTENT: Content = {
+  wayfarers: WAYFARERS_BY_ID,
+  weapons: WEAPONS_BY_ID,
+  skills: SKILLS_BY_ID,
+  colossi: COLOSSI_BY_ID,
+  supports: SUPPORTS_BY_ID,
+  structures: STRUCTURES_BY_ID,
+  upgrades: UPGRADES_BY_ID,
+  boons: BOONS_BY_ID,
+  enemies: ENEMIES_BY_ID,
+  resources: RESOURCES_BY_ID,
+  discoveries: DISCOVERIES_BY_ID,
+  memories: MEMORIES_BY_ID,
+  encounters: ENCOUNTERS_BY_ID,
+};
+
+export interface Sample {
+  readonly name: string;
+  readonly options: WorldOptions & { readonly map: WalkMap };
+}
+
+/** The sample `?play=<name>` names (empty: the default), or the problems that stopped it. */
+export function playSample(search: string): Sample | { problems: string[] } {
+  const name = new URLSearchParams(search).get('play') || DEFAULT_SAMPLE;
+  const wayfarer = WAYFARERS[0];
+  const colossus = COLOSSI[0];
+  if (!wayfarer || !colossus) return { problems: ['the content has no wayfarer or no colossus'] };
+  const bodies = { wayfarer, colossus };
+  const def = Object.hasOwn(MAPS_BY_ID, name) ? MAPS_BY_ID[name] : undefined;
+  const region = REGIONS[0]?.id;
+  const built =
+    name === DEFAULT_SAMPLE
+      ? region
+        ? causeway(region, MODULES, bodies)
+        : { map: null, problems: ['the content has no region'] }
+      : def
+        ? assembleMap({ map: def, modules: MODULES, ...bodies })
+        : { map: null, problems: [`no sample or map '${name}'`] };
+  if (!built.map || built.problems.length) return { problems: built.problems };
+  return {
+    name,
+    options: {
+      map: built.map,
+      content: GAME_CONTENT,
+      seed: `play/${name}`,
+      start: { wayfarer: wayfarer.id, colossus: colossus.id },
+    },
+  };
+}

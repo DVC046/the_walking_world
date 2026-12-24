@@ -21,6 +21,12 @@
     },
     {
       "path": "../../packages/game-core"
+    },
+    {
+      "path": "../../packages/worldgen"
+    },
+    {
+      "path": "../../tools/pipeline"
     }
   ]
 }
