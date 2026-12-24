@@ -154,12 +154,13 @@ map's sites with their guards on the `WalkMap`; the `interact` (F) and `recall` 
 
 ### M2.C3 · The interaction prompt and the discovery moment
 - lane: C · size: M · needs: M2.A2, M2.A3, M2.B1
-- touches: apps/client/src/game/sites/**, apps/client/src/ui/hud/Interact.tsx
+- touches: apps/client/src/game/sites/**, apps/client/src/ui/hud/Interact.tsx, apps/client/src/game/hollow/**
 - read: docs/game/05-exploration.md#sites · docs/game/compendium/effects.md · docs/game/13-ui-ux.md#rules ·
   docs/systems/effects.md · docs/systems/input.md#devices
 - do: Sites drawn with their models and the gold column of light; the Interact button (the `interact` control the
   input already has, F on keys) that appears in range, with the channel's ring; the discovery moment (a gold burst,
-  the site's name and reward, a short line); pickups drifting; the relic in hand.
+  the site's name and reward, a short line); pickups drifting; the relic in hand. The guard (M2.A5, hollow.md#guards):
+  on `hollow_roused` its eyes glow and it growls (an audio hook), its leap's crouch and flight (`motion`).
 - done when: e2e finds the shrine on a fixed seed, interacts, and sees the reward; screenshots on every screen.
 
 ## Lane D
