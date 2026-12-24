@@ -75,11 +75,11 @@ development stage's field of boxes, every slot in one instanced batch, round a 1
 
 `src/rendering/camera/` (ADR 0024): `framing.ts` holds the numbers: pitch 50°, yaw 225° (screen-up is world +X +Z: the route runs up the screen), fov 30°;
 the frames as ground to hold round the aim (`wake` 16 × 24 m, `explore` 13 × 19, `boss` 24 × 34; width × depth), the play area
-and the Wayfarer's place per layout (slightly below centre, right of it when docked), and the share of each frame a layout holds (the upright phone 0.65, so the Wayfarer stands about 45 px tall at 390×844); the aim leans toward a colossus within
+and the Wayfarer's place per layout (slightly below centre, right of it when docked), and the share of each frame a layout holds (the upright phone 0.65: the Wayfarer reads); the aim leans toward a colossus within
 30 m by 0.3 of the way, at most 5 m. `rig.ts` eases the aim (rate 6/s) and the frame's distance (2.5/s), holds a colossus
 moment (`startMoment`, at most 1.5 s, refused or ended while something warns at the Wayfarer), and with reduced motion cuts
 instead of easing frames and moments. `FollowCamera.tsx` applies it each frame. The frame to use is the session's to say
-(M0.C3); M2.C2 blends them and fades the colossus out of the way.
+(M0.C3); M2.C2 blends them. The colossus fades its own parts out of the way (below).
 
 ### The game canvas
 
@@ -98,8 +98,8 @@ colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it
 
 The stage, `pnpm e2e stage` (headless Chrome with the GPU, dev desktop), 2026-12-24: 65 draws (35 and the shadow pass), 8k
 triangles, 13.3–13.5 ms a frame on every project, which is the display's 75 Hz: the GPU is not the limit there; phone and
-sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24: 87 draws (the ground's 21 batches, the Wayfarer, the block, the shadow
-pass), 96k–125k triangles by the screen, 13.2–13.5 ms on every project (the display's rate again). A real phone's number
+sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the ground's 21 batches, the Wayfarer, the colossus by node
+and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate again). A real phone's number
 comes with M0.G1 (the reference phone, playable.md).
 
 ## The session
@@ -118,9 +118,21 @@ sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the
 that cannot be built shows one line instead. `Play.tsx`: the screen: the input attached to its surface with the touch
 controls over it, the input's view from the game camera (`bridge.tsx` holds the camera for pointer rays), and on the game
 canvas `SessionClock` (steps first in each frame, priority −1), then the camera, the ground and the actors (`actors.tsx`):
-the Wayfarer's model with its blade on `hand_r`, run or idle by its speed; the colossus as a stone block on four posts
-standing on the simulation's feet until its model (M0.C4). `live.ts` holds the session on screen outside the chunk for the
+the Wayfarer's model with its blade on `hand_r`, run or idle by its speed; the colossus (below). `live.ts` holds the session on screen outside the chunk for the
 dev handle; leaving the screen detaches the input, disposes the batches and stops the mixers.
+
+### The colossus
+
+`src/game/colossus/` (card M0.C4, ADR 0015): `ColossusActor.tsx` draws the Last Pilgrim's model on the interpolated pose
+(the view carries the distance walked and the speed too). The `walk` clip is not played in time but set to the stride's
+phase (distance ÷ stride, offset half a swing so its footfalls land with the simulation's), so its sway and bob follow the
+gait and stop when the body stops; it blends into `idle` by speed. After the clips, each limb node (on the data's foot
+nearest its joint) is aimed at its foot as the simulation places it (`pose.ts`): standing where it stands, in the air eased
+from where it left to where it lands and lifted at mid-swing; the limb is rigid, its joint rises or sinks so it reaches.
+The feet never slide (pose.test.ts). A foot that lands (air → standing)
+raises a dust ring (a pool of 8) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
+motion. Each moving node with its own copies of its materials fades when the line from the camera to the Wayfarer crosses
+its box. Every number is in `tuning.ts`.
 
 ### The map
 

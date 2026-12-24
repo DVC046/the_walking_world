@@ -62,5 +62,11 @@ For people to check: marked `CHECK`.
   session and the same 87 draws; 96k–125k triangles, 13.2–13.5 ms (the display's rate). Screenshots looked at: start and end on
   phone, sideways, desktop. Found: the route runs toward the camera (north is down-left on screen), so the Wayfarer walks the
   journey down the screen with little ground ahead (debt, M2.C2); the Wayfarer is small on the upright phone.
+- 2026-12-24 M0.C4: pose tests (5) green, the causeway walked 30 s with every planted foot still; `pnpm e2e play --all` and
+  `stage --all` green (play: 117–121 draws, 113k–265k triangles, 13.2–13.5 ms but desktop 90 ms in one run beside other
+  work, 13.3 in the run before). Screenshots looked at: the colossus stride (`play-colossus-1…4`) on phone, small and
+  desktop, the stage's wake on phone. Found: the route now runs up-right with ground ahead; the colossus fills the left half
+  of an upright phone, its torso and near limb faded when the Wayfarer stands under it; the stage's walker began behind the
+  block at 225° (fixed: it starts on the camera's side).
 - CHECK (M0.G1) walk the sample (`/?play`) on a real phone by the stick and on a desktop by keys: does it read, does it keep 60 fps,
   does the route running up the screen (yaw 225°, turned in M0.C4) feel right, the colossus beside or ahead?
