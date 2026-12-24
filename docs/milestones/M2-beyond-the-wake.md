@@ -16,50 +16,70 @@ and a relic carried home.
 
 ## Lane A
 
+What M1 left in place (M2.G0): the colossus's `wake` data (radius 14, damage ×0.8, regen 1, far 45, wait speed ×0.5)
+and its slowing beyond `far` (`colossus/walk.ts`, its own distance check); the Mark's `inWake` (`wayfarer/skills/mark.ts`);
+the `wake_left` and `wake_entered` event types, never emitted; `outsideWakeOnly` read in `hollow/behave.ts`; the
+`leap` attack (`attack/plan.ts`); discoveries (`discoveries/*.json`: channel, interruptible, rewards, once) and the
+map's sites with their guards on the `WalkMap`; the `interact` (F) and `recall` (R) buttons in the InputFrame.
+
 ### M2.A1 · The Wake and the distance bands
-- lane: A · size: S · needs: M2.G0
-- touches: packages/game-core/src/colossus/wake.ts, packages/game-core/src/colossus/wake.test.ts
-- read: docs/game/05-exploration.md#the-wake · docs/game/05-exploration.md#distance-bands
-- do: The Wake from data: damage taken and regeneration inside it, the Mark's response steps in or out; the bands
-  (wake, exploring, far, lost) from the distance to the colossus; the colossus waits beyond `far`; `wake_left` and
-  `wake_entered` events. Write `docs/systems/exploration.md`. From M1.D1 (`pnpm balance`): the random player, 85 % of
-  its time beyond the Wake, never meets the Hollow while the colossus, waiting for it, falls to them in every run;
-  decide what the Hollow do to a waiting colossus (systems/scripted.md#pnpm-balance).
-- done when: Tests at each band's edge; the colossus never waits while the Wayfarer is inside; equal hashes.
+- lane: A · size: M · needs: M2.G0
+- touches: packages/game-core/src/colossus/wake.ts, packages/game-core/src/colossus/wake.test.ts,
+  packages/game-core/src/colossus/walk.ts, packages/game-core/src/wayfarer/skills/mark.ts,
+  packages/shared/src/schemas/content.ts, packages/game-data/data/colossi/**, docs/systems/exploration.md
+- read: docs/game/05-exploration.md#the-wake · docs/game/05-exploration.md#distance-bands ·
+  docs/systems/colossus.md#walking · docs/systems/scripted.md#pnpm-balance
+- do: The band (wake, exploring, far, lost) from the distance to the colossus, in one place: the schema gains
+  `wake.lost` (70 m), `walk.ts` and the Mark's `inWake` read the band instead of their own checks. Inside the Wake:
+  damage taken ×`damageTaken`, health back `regen` a second after 3 s unhit; `wake_left` and `wake_entered` emitted.
+  Replace the stub `docs/systems/exploration.md`. From M1.D1 (`pnpm balance`): the random player, 85 % of its time
+  beyond the Wake, never meets the Hollow while the colossus, slowed for it, falls to them in every run; decide what
+  the Hollow do to a waiting colossus (systems/scripted.md#pnpm-balance), and say it in 05-exploration.md.
+- done when: Tests at each band's edge; the colossus never slows while the Wayfarer is inside; the balance's random
+  player no longer loses the colossus in every run, or the card that answers it is written; equal hashes.
 
 ### M2.A2 · Sites and interaction
 - lane: A · size: M · needs: M2.G0
 - touches: packages/game-core/src/sites/**
-- read: docs/game/05-exploration.md#sites · docs/game/05-exploration.md#rewards-that-only-exploration-gives
-- do: Discoveries from data at the map's site spots: an interaction radius, a hold to interact (`interact` button),
-  the reward (materials, a boon offer later, a memory, a relic), once per map or once per profile; guards spawned on
-  approach when the data says so; `site_found` events.
-- done when: Tests: interaction only within the radius, a once-per-profile site gives nothing the second time, guards
-  warn before they strike; equal hashes.
+- read: docs/game/05-exploration.md#sites · docs/game/05-exploration.md#rewards-that-only-exploration-gives ·
+  docs/systems/worldgen.md#the-walkmap · docs/systems/combat.md#the-damage-path
+- do: The map's sites (`WalkMap.sites`, their `discoveries/*.json`) in the world: an interaction radius, the `interact`
+  button held for the discovery's `channel` steps (a hit interrupts it when `interruptible`), its rewards (resources,
+  a heal, a memory, a boon offer recorded for M4), once per journey or once per profile: game-core cannot see the
+  profile, so the run takes the ids already found as an option of `createWorld`; guards (the site's `guard`) spawned on
+  approach; `site_found` events.
+- done when: Tests: interaction only within the radius, a once-per-profile site gives its rare rewards only the first
+  time, an interrupted channel restarts, guards warn before they strike; equal hashes.
 
 ### M2.A3 · Resources, pickups and a relic carried home
 - lane: A · size: M · needs: M2.A2
 - touches: packages/game-core/src/pickups/**
-- read: docs/game/09-progression.md#resources · docs/game/05-exploration.md#relics-carried-home
-- do: Drops from Hollow and sites by data; pickups drift to the Wayfarer inside the pickup radius; materials counted in
-  the map summary. A relic is carried: the Wayfarer's speed falls, Dash is locked, a hit drops it where it can be
-  picked up again; delivered when the Wayfarer reaches the colossus's hand; `relic_delivered`.
-- done when: Tests for drift, the carried state, a drop on hit and delivery; nothing is lost when the map fails.
+- read: docs/game/09-progression.md#resources · docs/game/05-exploration.md#relics-carried-home ·
+  docs/systems/hollow.md#the-table · docs/systems/journey.md#the-end-of-a-map
+- do: Drops from Hollow (`drops` in `enemies/*.json`) and sites by data; pickups drift to the Wayfarer inside the
+  pickup radius (×1.5 in the Wake); materials and fragments counted in the map's summary (`objective/state.ts`). A
+  relic is carried: the Wayfarer's speed falls, Dash is locked, it drops where the Wayfarer falls and can be picked up
+  again; it counts once inside the Wake (05-exploration.md#relics-carried-home); `relic_delivered`.
+- done when: Tests for drift, the carried state, a drop on a fall and delivery in the Wake; nothing is lost when the
+  map fails.
 
 ### M2.A4 · The way back: recall
 - lane: A · size: S · needs: M2.A1
 - touches: packages/game-core/src/wayfarer/recall.ts, packages/game-core/src/wayfarer/recall.test.ts
-- read: docs/game/05-exploration.md#the-way-back
-- do: Recall held for 60 steps outside the Wake (interrupted by a hit), then the Wayfarer is placed safely beside the
-  colossus; a cooldown; beyond the lost band it is offered at once. A carried relic comes too.
+- read: docs/game/05-exploration.md#the-way-back · docs/systems/exploration.md
+- do: The `recall` button held for 60 steps outside the Wake (interrupted by a hit), then the Wayfarer is placed safely
+  beside the colossus; a 60 s cooldown; beyond the lost band no wait. A carried relic comes too.
 - done when: Tests: an interrupted recall restarts, the landing spot is never blocked or occupied; equal hashes.
 
 ### M2.A5 · The Hollow Stalker
 - lane: A · size: M · needs: M2.A1
-- touches: packages/game-core/src/hollow/stalker.test.ts, packages/game-data/data/enemies/hollow_stalker.json
-- read: docs/game/08-enemies.md#roles · docs/game/08-enemies.md#attacks
-- do: The `flank` behaviour and the `leap` attack (a landing ring warned ≥ 60 steps); elites that hunt only outside
-  the Wake (they give up and withdraw when the Wayfarer returns), a cue when they appear; the elite's reward.
+- touches: packages/game-core/src/hollow/**, packages/game-data/data/enemies/hollow_stalker.json
+- read: docs/game/08-enemies.md#roles · docs/game/08-enemies.md#attacks · docs/systems/hollow.md#the-step ·
+  docs/systems/exploration.md
+- do: The stalker as its data has it (`guard` its site, `chase`, bite and leap, `outsideWakeOnly`): the `guard`
+  behaviour, which nothing reads yet; it gives up and withdraws to its post when the Wayfarer returns to the Wake; a
+  cue (an event) when it appears; its reward. `flank`, which the Ravager's data names and `behave.ts` ignores: build it
+  or drop it from the data and 08-enemies.md.
 - done when: Tests: it never enters the Wake, every leap is warned, it withdraws within 3 s of the Wayfarer's return;
   equal hashes.
 
@@ -80,9 +100,10 @@ and a relic carried home.
 - lane: B · size: M · needs: M2.G0
 - touches: assets/structure/**
 - read: docs/game/compendium/ashen-marches.md#forgotten-shrine · docs/game/compendium/ashen-marches.md#ancient-workshop ·
-  docs/game/compendium/ashen-marches.md#hidden-settlement
+  docs/game/compendium/ashen-marches.md#hidden-settlement · docs/systems/assets.md#the-spec
 - do: `forgotten_shrine`, `ancient_workshop`, `hidden_settlement` as the "Now" of their entries, with their clips and a
-  `glow_discovery` that can be seen from far (a tall light the client draws on top).
+  `glow_discovery` that can be seen from far (a tall light the client draws on top). The hidden workshop
+  (`hidden_workshop`) uses the ancient workshop's model.
 - done when: The asset tests pass; each reads as "something to find" in a sheet at the game's angle beside the
   colossus for scale.
 
@@ -91,8 +112,9 @@ and a relic carried home.
 - touches: assets/pickup/**, assets/enemy/hollow_stalker/**
 - read: docs/game/compendium/ashen-marches.md#resonance-fragment · docs/game/compendium/ashen-marches.md#ashstone ·
   docs/game/compendium/ashen-marches.md#relic-parts · docs/game/compendium/ashen-marches.md#crystal-lens ·
-  docs/game/compendium/hollow.md#hollow-stalker
-- do: The four pickups and `hollow_stalker` as the "Now" of their entries.
+  docs/game/compendium/hollow.md#hollow-stalker · docs/systems/assets.md#clips-and-motion
+- do: The four pickups and `hollow_stalker` as the "Now" of their entries (the stalker's clips beside the Ravager's in
+  `assets/enemy/ravager`).
 - done when: The asset tests pass; each pickup is told apart from the others at 24 px; the stalker's crouch reads.
 
 ### M2.B3 · The Hollow Ravine's modules and the side modules
@@ -106,29 +128,38 @@ and a relic carried home.
 
 ## Lane C
 
-### M2.C1 · The Wake and the compass on screen
+### M2.C1 · The Wake and the way back on screen
 - lane: C · size: M · needs: M2.A1, M2.A4
-- touches: apps/client/src/game/wake/**, apps/client/src/ui/hud/Compass.tsx, apps/client/src/ui/hud/Recall.tsx
-- read: docs/game/05-exploration.md#distance-bands · docs/game/13-ui-ux.md#the-hud ·
-  docs/game/compendium/effects.md
-- do: The Wake's faint ring brightening at the crossing; the compass at the screen's edge in the band's colour and
-  shape; the recall button outside the Wake with its hold ring; the music thinning hook (an event for audio later).
+- touches: apps/client/src/game/wake/**, apps/client/src/ui/hud/**
+- read: docs/game/05-exploration.md#distance-bands · docs/game/05-exploration.md#the-way-back · docs/systems/hud.md ·
+  docs/systems/exploration.md · docs/game/compendium/effects.md
+- do: The compass and its bands already stand (M1.C3: `ui/hud/Hud.tsx`, `look.ts`'s `bandOf` from the colossus data):
+  read the simulation's band instead and add the lost band. The Wake's faint ring brightening at the crossing; the
+  route ahead drawn faintly for a few seconds after leaving the Wake; the recall button outside the Wake with its hold
+  ring; the music thinning hook (an event for audio later).
 - done when: Screenshots on every screen at each band; recall works by hold, mouse and key.
 
 ### M2.C2 · Camera frames and the colossus out of the way
-- lane: C · size: S · needs: M2.A1
-- touches: apps/client/src/rendering/camera/**
-- read: docs/adr/0024-an-isometric-follow-camera.md · docs/game/11-art-direction.md#camera-and-light
-- do: Frames that blend: wider in the Wake, closer outside, wider for a boss (a test hook); the camera leans toward
-  the colossus; the colossus's parts between camera and Wayfarer fade; the Wayfarer and Hollow behind it outlined.
-- done when: A recorded walk from the Wake to 40 m and back never loses the Wayfarer behind the giant on any layout.
+- lane: C · size: M · needs: M2.G0
+- touches: apps/client/src/rendering/camera/**, apps/client/src/game/Play.tsx
+- read: docs/adr/0024-an-isometric-follow-camera.md · docs/game/11-art-direction.md#camera-and-light ·
+  docs/systems/client.md#the-camera
+- do: The play screen holds the `wake` frame only (`Play.tsx`): blend to `explore` and `boss` (a test hook) by the band
+  (`ui/hud/look.ts`'s `bandOf` until M2.A1's band, then that); the camera leans toward the colossus; the colossus's
+  parts between camera and Wayfarer fade; the Wayfarer and Hollow behind it outlined. From M1 (debt.md): the Mark's
+  slam at the giant's front is off the phone's screen (a colossus moment, `CameraRig.startMoment`, or the framing),
+  and the sideways phone needs a `hold` below 1.
+- done when: A recorded walk from the Wake to 40 m and back never loses the Wayfarer behind the giant on any layout;
+  the slam is in frame on the upright phone.
 
 ### M2.C3 · The interaction prompt and the discovery moment
 - lane: C · size: M · needs: M2.A2, M2.A3, M2.B1
 - touches: apps/client/src/game/sites/**, apps/client/src/ui/hud/Interact.tsx
-- read: docs/game/05-exploration.md#sites · docs/game/compendium/effects.md · docs/game/13-ui-ux.md#rules
-- do: Sites drawn with their models and the gold column of light; the Interact button that appears in range; the
-  discovery moment (a gold burst, the site's name and reward, a short line); pickups drifting; the relic in hand.
+- read: docs/game/05-exploration.md#sites · docs/game/compendium/effects.md · docs/game/13-ui-ux.md#rules ·
+  docs/systems/effects.md · docs/systems/input.md#devices
+- do: Sites drawn with their models and the gold column of light; the Interact button (the `interact` control the
+  input already has, F on keys) that appears in range, with the channel's ring; the discovery moment (a gold burst,
+  the site's name and reward, a short line); pickups drifting; the relic in hand.
 - done when: e2e finds the shrine on a fixed seed, interacts, and sees the reward; screenshots on every screen.
 
 ## Lane D
@@ -136,17 +167,18 @@ and a relic carried home.
 ### M2.D1 · Record and replay a journey
 - lane: D · size: S · needs: M2.G0
 - touches: apps/client/src/dev/replay/**, packages/game-core/src/log.ts
-- read: docs/systems/testing.md#the-dev-handle · docs/systems/simulation.md
-- do: Every map keeps its log; the pause menu (dev) or the result's "save a replay" writes a file with the rules
-  version, map, seed and log; `?replay=<file>` plays it back at speed; a bug report includes it.
+- read: docs/systems/testing.md#the-dev-panel · docs/systems/testing.md#the-gamedriver · docs/systems/simulation.md
+- do: The session keeps its log and the dev panel's cheats already, and the e2e replays them in Node
+  (`e2e/fixtures/replay.ts`, `playWithCheats`): the pause menu (dev) or the result's "save a replay" writes a file with
+  the rules version, map, seed, log and cheats; `?replay=<file>` plays it back at speed; a bug report includes it.
 - done when: A saved replay of an e2e run plays back to the same hash in the browser and in Node.
 
 ### M2.D2 · Exploration end to end
 - lane: D · size: S · needs: M2.C1, M2.C3
 - touches: e2e/specs/explore.spec.ts, e2e/fixtures/**
-- read: docs/systems/testing.md#the-gamedriver
-- do: The driver gains `moveTo(site)`, `interact()`, `recall()`; a spec that leaves the Wake, finds a site, carries a
-  relic back and recalls once; one where the stalker appears outside and withdraws.
+- read: docs/systems/testing.md#the-gamedriver · docs/systems/exploration.md
+- do: The driver has `moveTo(x, z)`; it gains `moveTo(site)`, `interact()`, `recall()`; a spec that leaves the Wake,
+  finds a site, carries a relic back and recalls once; one where the stalker appears outside and withdraws.
 - done when: Both pass on all six projects with Node's hash.
 
 ## Gate
