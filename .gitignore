@@ -1,0 +1,42 @@
+# dependencies and build output
+node_modules/
+dist/
+.tsbuild/
+.turbo/
+.build/
+*.tsbuildinfo
+
+# generated on install / `pnpm gen` (never committed: no merge conflicts between parallel users)
+**/src/generated/
+packages/game-data/schemas/
+
+# local data, logs, screenshots, test output
+.data/
+.logs/
+.cache/
+.baselines/
+screenshots/
+.work/
+test-results/
+playwright-report/
+release/
+releases/
+
+# the director's local drop folder: reference images, music, video to work from; what is used is
+# copied, converted, to its home in the repo (CLAUDE.md, Where things live)
+draft/
+
+# secrets and per-machine settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# editors and OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

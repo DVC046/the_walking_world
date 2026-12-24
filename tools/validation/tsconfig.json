@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "../../.tsbuild/validation",
+    "tsBuildInfoFile": "../../.tsbuild/validation.tsbuildinfo",
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/i18n"
+    },
+    {
+      "path": "../work"
+    }
+  ]
+}

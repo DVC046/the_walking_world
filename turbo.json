@@ -1,0 +1,32 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    "@ww/validation#test": {
+      "dependsOn": ["transit"],
+      "outputs": [],
+      "cache": false
+    },
+    "test:slow": {
+      "dependsOn": ["transit"],
+      "outputs": [],
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["^build", "transit"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  },
+  "globalPassThroughEnv": ["EB_SKIP_GEN", "SKIP_VERIFY", "CI", "E2E_HEADED"]
+}

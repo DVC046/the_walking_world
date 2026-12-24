@@ -1,0 +1,10 @@
+#!/bin/sh
+# Installed by `pnpm install` (git config core.hooksPath .githooks). See tools/scripts/verify-push.mjs.
+# core.hooksPath bypasses the hook Git LFS installs in .git/hooks, so this one uploads LFS objects too
+# (it reads the refs on stdin, so the checks run first with stdin closed).
+node tools/scripts/verify-push.mjs </dev/null || exit 1
+command -v git-lfs >/dev/null 2>&1 || {
+  echo >&2 "This repository uses Git LFS, but git-lfs was not found on your path (docs/project/setup.md)."
+  exit 2
+}
+exec git lfs pre-push "$@"

@@ -1,0 +1,20 @@
+{
+  "name": "@ww/assetkit",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The in-house asset kit: modelling kernel, materials, glb export (isomorphic).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@ww/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

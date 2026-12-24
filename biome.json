@@ -1,0 +1,52 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+  "files": {
+    "includes": ["**", "!**/generated", "!assets/**/*.json", "!**/*.md"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 110
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/**", "tools/assetkit/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "Packages are headless (golden rule 3).",
+                  "react-dom": "Packages are headless (golden rule 3).",
+                  "three": "Packages are headless (golden rule 3).",
+                  "@react-three/fiber": "Packages are headless (golden rule 3).",
+                  "node:fs": "Packages run in the browser too; I/O belongs to apps and tools/pipeline.",
+                  "node:path": "Packages run in the browser too; I/O belongs to apps and tools/pipeline."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

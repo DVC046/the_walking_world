@@ -1,0 +1,43 @@
+# The fast checks and the e2e smoke on every screen. The Walking World has no server until after the MVP (ADR 0006),
+# so CI needs no database.
+# Manual only until the MVP gate, which turns pushes on (card M5.G1: add `push: { branches: [main] }`
+# under `on`): run it from Actions → CI → Run workflow. Until then the pre-push hook guards main.
+name: CI
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:fast
+      - name: e2e smoke (Chromium, every project)
+        run: |
+          pnpm -F @ww/e2e exec playwright install --with-deps chromium
+          pnpm e2e smoke --all
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            screenshots/
+          retention-days: 7
+      # The release is packed by `pnpm release` (card M5.D4).

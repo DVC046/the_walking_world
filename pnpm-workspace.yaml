@@ -1,0 +1,27 @@
+packages:
+  - packages/*
+  - apps/*
+  - tools/*
+  - assets
+  - e2e
+
+# Dependencies whose install scripts may run; pnpm blocks every other build.
+allowBuilds:
+  "@biomejs/biome": true
+  esbuild: true
+  sharp: true
+  turbo: true
+
+# Releases younger than pnpm's minimum release age that this workspace accepts (pnpm writes these).
+minimumReleaseAgeExclude:
+  - "@biomejs/biome@2.6.4"
+  - "@biomejs/cli-android-arm64@2.6.4"
+  - "@biomejs/cli-android-x64@2.6.4"
+  - "@biomejs/cli-darwin-arm64@2.6.4"
+  - "@biomejs/cli-darwin-x64@2.6.4"
+  - "@biomejs/cli-linux-arm64-musl@2.6.4"
+  - "@biomejs/cli-linux-arm64@2.6.4"
+  - "@biomejs/cli-linux-x64-musl@2.6.4"
+  - "@biomejs/cli-linux-x64@2.6.4"
+  - "@biomejs/cli-win32-arm64@2.6.4"
+  - "@biomejs/cli-win32-x64@2.6.4"

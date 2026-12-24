@@ -1,0 +1,27 @@
+{
+  "name": "@ww/validation",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Generated files (pnpm gen), content validation and the rule tests of the repository.",
+  "scripts": {
+    "gen": "tsx src/gen.ts",
+    "validate": "tsx src/validate.ts",
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow",
+    "i18n:report": "tsx src/i18n-cli.ts report",
+    "i18n:export": "tsx src/i18n-cli.ts export",
+    "i18n:freeze": "tsx src/i18n-cli.ts freeze"
+  },
+  "dependencies": {
+    "@ww/i18n": "workspace:*",
+    "@ww/shared": "workspace:*",
+    "@ww/work": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.0.5"
+  }
+}

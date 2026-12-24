@@ -1,0 +1,38 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/shared"
+    },
+    {
+      "path": "packages/i18n"
+    },
+    {
+      "path": "packages/game-data"
+    },
+    {
+      "path": "packages/worldgen"
+    },
+    {
+      "path": "packages/game-core"
+    },
+    {
+      "path": "packages/host"
+    },
+    {
+      "path": "apps/client"
+    },
+    {
+      "path": "e2e"
+    },
+    {
+      "path": "tools/validation"
+    },
+    {
+      "path": "tools/work"
+    },
+    {
+      "path": "tools/assetkit"
+    }
+  ]
+}

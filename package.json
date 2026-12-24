@@ -1,0 +1,41 @@
+{
+  "name": "the-walking-world",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The Walking World: protect an ancient living colossus on its journey across a dying world. An auto-attack survival and exploration roguelite for the browser, phones and desktops alike, in TypeScript.",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "postinstall": "node tools/scripts/postinstall.mjs",
+    "dev": "pnpm gen && pnpm -F @ww/client dev",
+    "build": "pnpm gen && turbo run build --output-logs=errors-only",
+    "gen": "pnpm -F @ww/validation gen",
+    "typecheck": "tsc -b",
+    "lint": "biome check .",
+    "fix": "biome check --write .",
+    "test": "turbo run test --output-logs=errors-only",
+    "test:slow": "turbo run test:slow --concurrency=1 --output-logs=errors-only",
+    "content:validate": "pnpm -F @ww/validation validate",
+    "check:fast": "pnpm gen --check && tsc -b && biome check . && turbo run test --output-logs=errors-only && pnpm content:validate && pnpm -s i18n:report --quiet",
+    "check": "pnpm check:fast && pnpm test:slow",
+    "verify:push": "node tools/scripts/verify-push.mjs",
+    "quiet": "node tools/scripts/quiet.mjs",
+    "quick": "node tools/scripts/quick.mjs",
+    "e2e": "node tools/scripts/e2e.mjs",
+    "work": "node --experimental-strip-types --no-warnings tools/work/src/cli.ts",
+    "sync": "node tools/scripts/sync.mjs",
+    "i18n:report": "pnpm -F @ww/validation i18n:report",
+    "i18n:export": "pnpm -F @ww/validation i18n:export",
+    "i18n:freeze": "pnpm -F @ww/validation i18n:freeze"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.4",
+    "@types/node": "^22.18.0",
+    "turbo": "^2.11.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}
