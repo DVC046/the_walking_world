@@ -104,20 +104,21 @@ and on a desktop, in the real renderer, from the real simulation, with a recorde
 
 ### M0.B2 · The asset pipeline, ported: build, sheet, manifest
 - lane: B · size: M · needs: M0.B1
-- touches: tools/pipeline/**, apps/client/vite.config.ts, package.json, tools/validation/src/generate.ts
-- read: docs/architecture/technical-design.md#assets · docs/systems/tooling.md#commands
+- touches: tools/pipeline/**, tools/assetkit/src/**, apps/client/vite.config.ts, package.json, tools/validation/src/generate.ts
+- read: docs/architecture/technical-design.md#assets · docs/systems/assets.md · docs/systems/tooling.md#commands
 - do: Port underkeep's `tools/pipeline`: `pnpm assets` (all to `.build/assets` with hashes and a typed manifest,
   unchanged ones skipped), `pnpm asset <id>` (one sheet: the isometric game view, front, wireframe, numbers; `--diff`),
-  assets served by Vite and copied into the build; clips and declared motion. The generated table
+  assets served by Vite and copied into the build; clips and declared motion (port underkeep's `clips.ts` and `motion.ts`
+  into the kit: spec, checks, the glb's animations) and variants (`ash_ground` has 3, M0.B5). The generated table
   `docs/game/compendium/assets.md` through `pnpm gen`.
 - done when: Changing one spec rebuilds only it, the client can fetch it by the manifest, and a sheet was looked at.
 
 ### M0.B3 · Sockets and the colossus rig
 - lane: B · size: S · needs: M0.B1
-- touches: tools/assetkit/src/sockets.ts, tools/assetkit/src/sockets.test.ts
+- touches: tools/assetkit/src/sockets.ts, tools/assetkit/src/sockets.test.ts, tools/assetkit/src/spec.ts, tools/assetkit/src/glb.ts
 - read: docs/adr/0015-one-modular-colossus.md · docs/game/compendium/README.md#the-contract-of-every-model
-- do: Sockets as named points with a direction on a spec (`COLOSSUS_SOCKETS`, the Wayfarer's `hand_r`); an attachment
-  names its sockets; the kit checks that its origin and size fit, and exports sockets as empty named nodes the client
+- do: Sockets as points exported as empty named nodes are in since M0.B1 (docs/systems/assets.md); add: a direction
+  on each (`COLOSSUS_SOCKETS`, the Wayfarer's `hand_r`); an attachment names its sockets; the kit checks that its origin and size fit, and exports sockets as empty named nodes the client
   can find. A test body with two test attachments.
 - done when: An attachment on a missing socket and an oversized one are refused; the exported nodes are read back with
   their transforms.

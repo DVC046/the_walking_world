@@ -20,3 +20,8 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M0.A5: game-core tests: two golden runs on the sample causeway replay to their pinned hashes (the follower
   ends the map at step 9,639); logs recorded step by step replay through `run` to the same hash; 20 malformed and
   oversized texts refused. Slow tier: a step costs 4.1 µs median on the dev desktop (aim 0.5 ms on a mid phone).
+- 2026-12-24 M0.B1: assetkit tests (33): every primitive watertight, outward, its volume and triangles; jitter equal on
+  the same fork; the sample `kit_sample` builds twice to the same glb (10,764 bytes, hash pinned) and reads back with
+  gltf-transform to its own contract; wrong ids, categories, sizes, slots, nodes, sockets (a colossus lacking one of
+  `COLOSSUS_SOCKETS`), budgets, floating and quarter-turned models refused with a sentence each. No model seen on screen
+  yet (the sheet is M0.B2).
