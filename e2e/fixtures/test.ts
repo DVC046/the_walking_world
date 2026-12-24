@@ -39,8 +39,8 @@ export const test = base.extend<
     },
     { auto: true },
   ],
-  game: async ({ page, gl }, use) => {
-    await use(new GameDriver(page, gl));
+  game: async ({ page, gl, hasTouch }, use) => {
+    await use(new GameDriver(page, gl, hasTouch));
   },
   shot: async ({ page }, use, testInfo) => {
     // The phone project's shots carry no suffix; the others are named after their project.

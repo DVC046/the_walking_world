@@ -1,9 +1,10 @@
 // The GameDriver (docs/systems/testing.md#the-gamedriver): drives the game for a spec through the
-// page and reads it through the dev handle `window.__game`. It grows with the game: from card
-// M0.D3 it plays through real pointer and key events (hold the stick, press a skill, tap a tile), never by
-// calling the engine.
-import type { Page } from '@playwright/test';
+// page and reads it through the dev handle `window.__game`. It plays (M0.D3) through real input of its project, the
+// floating stick by touch or the keys, never by calling the engine, and waits on steps, never on time. A run it
+// played replays in Node (`replayInNode`) to compare the hashes. It grows with the game: skills, the boon choice.
+import type { CDPSession, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { tsImport } from 'tsx/esm/api';
 
 export interface RendererInfo {
   /** `webgpu`, `webgl2`, or `none` when no context could be made. */
@@ -22,6 +23,63 @@ export interface PerfInfo {
   budget: number;
 }
 
+/** The session in brief, as the dev handle's `play()` gives it (apps/client/src/game/session.ts `Projection`). */
+export interface PlayState {
+  map: {
+    id: string;
+    width: number;
+    height: number;
+    start: MapPoint;
+    route: MapPoint[];
+    length: number;
+  };
+  step: number;
+  wayfarer: MapPoint & { facing: number };
+  colossus: MapPoint & { heading: number; distance: number; arrived: boolean };
+  ended: boolean;
+  paused: boolean;
+  logged: number;
+  dropped: number;
+}
+
+export interface MapPoint {
+  x: number;
+  z: number;
+}
+
+/** A run as the browser holds it: its input log as text and the hash of its world, read at the same step. */
+export interface PlayedLog {
+  text: string;
+  hash: string;
+  step: number;
+}
+
+export interface MoveOptions {
+  /** Arrived within this many metres: the input is let go (default 1). */
+  within?: number;
+  /**
+   * Give up after this many steps and return still holding the input, so the next `moveTo` steers on without a
+   * stop (a moving target). Without it, a walk that has not arrived after `MOVE_LIMIT` steps throws.
+   */
+  steps?: number;
+}
+
+/** The longest `moveTo` without a budget of its own: a minute of steps. */
+export const MOVE_LIMIT = 3600;
+
+/** The follow camera's yaw (apps/client/src/rendering/camera/framing.ts `YAW`): north is up-right on screen. */
+const YAW = (5 * Math.PI) / 4;
+/** The floating stick's reach in px (apps/client/src/input/tuning.ts `stickRadius`): held just inside it. */
+const STICK_HOLD = 52;
+/** A key direction is held when the way's share along it passes this (eight directions, 22.5° each side). */
+const KEY_SHARE = 0.38;
+
+type Handle = {
+  play(): PlayState | null;
+  log(): string | null;
+  hash(): string | null;
+};
+
 export interface OpenOptions {
   /** Development screens and switches: `gallery`, `lang=qps`, `gl=webgl2`. */
   query?: string;
@@ -30,10 +88,20 @@ export interface OpenOptions {
 export class GameDriver {
   private readonly page: Page;
   private readonly gl: 'auto' | 'webgl2';
+  /** Moves by the floating stick (touch projects) or by the keys (the desktop). */
+  private readonly touch: boolean;
+  /** What `play` opened, for `replayInNode`. */
+  private sample = '';
+  private seed = '';
+  /** The input held now: the keys down, or the stick's origin and where the finger is. */
+  private keys: string[] = [];
+  private stick: { cdp: CDPSession; from: { x: number; y: number }; at: { x: number; y: number } } | null =
+    null;
 
-  constructor(page: Page, gl: 'auto' | 'webgl2' = 'auto') {
+  constructor(page: Page, gl: 'auto' | 'webgl2' = 'auto', touch = false) {
     this.page = page;
     this.gl = gl;
+    this.touch = touch;
   }
 
   /** Opens the client and waits for the shell to be on screen. */
@@ -84,5 +152,132 @@ export class GameDriver {
       { timeout: 30_000 },
     );
     return read();
+  }
+
+  /**
+   * A session on the sample `?play=<sample>` (game/sample.ts: `causeway`, or a map's id) on `seed`, once it has
+   * stepped: its first state.
+   */
+  async play(sample = 'causeway', seed = 'e2e'): Promise<PlayState> {
+    this.sample = sample;
+    this.seed = seed;
+    await this.open({ query: `${new URLSearchParams({ play: sample, seed })}` });
+    expect(await this.screen()).toBe('play');
+    // The session starts once the screen has its canvas: wait for its first step.
+    await this.page.waitForFunction(
+      () => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= 1,
+      undefined,
+      { timeout: 30_000 },
+    );
+    return this.state();
+  }
+
+  /** The session now (throws off the play screen). */
+  async state(): Promise<PlayState> {
+    const now = await this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.play());
+    if (!now) throw new Error('no session on screen');
+    return now;
+  }
+
+  /** The state once the session has run `n` more steps (a slow machine walks as far as a fast one). */
+  async steps(n: number): Promise<PlayState> {
+    const from = (await this.state()).step;
+    await this.page.waitForFunction(
+      (target) => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= target,
+      from + n,
+      { timeout: 20_000 },
+    );
+    return this.state();
+  }
+
+  /** The run's input log and its world's hash, read in one go (no step falls between them). */
+  async log(): Promise<PlayedLog> {
+    const read = await this.page.evaluate(() => {
+      const game = (window as unknown as { __game: Handle }).__game;
+      return { text: game.log(), hash: game.hash(), step: game.play()?.step ?? 0 };
+    });
+    if (read.text === null || read.hash === null) throw new Error('no session on screen');
+    return { text: read.text, hash: read.hash, step: read.step };
+  }
+
+  /**
+   * Walks the Wayfarer to (x, z) on the map by the project's input, steering four times a second (sixteen when
+   * near), and lets go once within `within` m. With `steps`, returns after that many still holding the input.
+   */
+  async moveTo(x: number, z: number, options: MoveOptions = {}): Promise<PlayState> {
+    const within = options.within ?? 1;
+    const budget = options.steps ?? MOVE_LIMIT;
+    let now = await this.state();
+    const from = now.step;
+    for (;;) {
+      const dx = x - now.wayfarer.x;
+      const dz = z - now.wayfarer.z;
+      const d = Math.hypot(dx, dz);
+      if (d <= within) {
+        await this.release();
+        return now;
+      }
+      if (now.step - from >= budget) {
+        if (options.steps !== undefined) return now;
+        await this.release();
+        throw new Error(`moveTo(${x}, ${z}): still ${d.toFixed(1)} m away after ${budget} steps`);
+      }
+      await this.steer(dx / d, dz / d);
+      now = await this.steps(d < 3 ? 4 : 15);
+    }
+  }
+
+  /** Lets go of the keys and lifts the finger. */
+  async release(): Promise<void> {
+    for (const k of this.keys) await this.page.keyboard.up(k);
+    this.keys = [];
+    if (this.stick) {
+      await this.stick.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await this.stick.cdp.detach();
+      this.stick = null;
+    }
+  }
+
+  /** The hash and steps of the played log replayed in Node on the same sample and seed (e2e/fixtures/replay.ts). */
+  async replayInNode(text: string): Promise<{ hash: string; steps: number }> {
+    if (!this.sample) throw new Error('replayInNode before play');
+    // tsx loads the game's content (JSON imported without attributes), which Playwright's loader refuses.
+    const { replay } = (await tsImport('./replay.ts', import.meta.url)) as typeof import('./replay');
+    return replay(this.sample, this.seed, text);
+  }
+
+  /** Holds the input that walks the map's direction (dx, dz), a unit vector, on screen. */
+  private async steer(dx: number, dz: number): Promise<void> {
+    // Screen right is (cos yaw, −sin yaw) on the map, screen down (sin yaw, cos yaw) (apps/client/src/input/view.ts).
+    const right = dx * Math.cos(YAW) - dz * Math.sin(YAW);
+    const down = dx * Math.sin(YAW) + dz * Math.cos(YAW);
+    if (this.touch) return this.hold(right, down);
+    const keys: string[] = [];
+    if (right > KEY_SHARE) keys.push('KeyD');
+    if (right < -KEY_SHARE) keys.push('KeyA');
+    if (down > KEY_SHARE) keys.push('KeyS');
+    if (down < -KEY_SHARE) keys.push('KeyW');
+    for (const k of this.keys) if (!keys.includes(k)) await this.page.keyboard.up(k);
+    for (const k of keys) if (!this.keys.includes(k)) await this.page.keyboard.down(k);
+    this.keys = keys;
+  }
+
+  /** The floating stick: a finger down on the move side of the surface, then held `STICK_HOLD` px the way to go. */
+  private async hold(right: number, down: number): Promise<void> {
+    if (!this.stick) {
+      const box = await this.page.getByTestId('play-surface').boundingBox();
+      if (!box) throw new Error('no play surface');
+      const from = { x: box.x + box.width * 0.3, y: box.y + box.height * 0.6 };
+      const cdp = await this.page.context().newCDPSession(this.page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+      this.stick = { cdp, from, at: from };
+    }
+    const at = {
+      x: Math.round(this.stick.from.x + right * STICK_HOLD),
+      y: Math.round(this.stick.from.y + down * STICK_HOLD),
+    };
+    if (at.x === this.stick.at.x && at.y === this.stick.at.y) return;
+    await this.stick.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at] });
+    this.stick.at = at;
   }
 }

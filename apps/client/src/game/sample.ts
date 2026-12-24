@@ -48,9 +48,13 @@ export interface Sample {
   readonly options: WorldOptions & { readonly map: WalkMap };
 }
 
-/** The sample `?play=<name>` names (empty: the default), or the problems that stopped it. */
+/**
+ * The sample `?play=<name>` names (empty: the default) on the seed `&seed=` gives (none: `play/<name>`), or the
+ * problems that stopped it. The GameDriver replays a run in Node through this same function (e2e/fixtures/replay.ts).
+ */
 export function playSample(search: string): Sample | { problems: string[] } {
-  const name = new URLSearchParams(search).get('play') || DEFAULT_SAMPLE;
+  const params = new URLSearchParams(search);
+  const name = params.get('play') || DEFAULT_SAMPLE;
   const wayfarer = WAYFARERS[0];
   const colossus = COLOSSI[0];
   if (!wayfarer || !colossus) return { problems: ['the content has no wayfarer or no colossus'] };
@@ -71,7 +75,7 @@ export function playSample(search: string): Sample | { problems: string[] } {
     options: {
       map: built.map,
       content: GAME_CONTENT,
-      seed: `play/${name}`,
+      seed: params.get('seed') || `play/${name}`,
       start: { wayfarer: wayfarer.id, colossus: colossus.id },
     },
   };

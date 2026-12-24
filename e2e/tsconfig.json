@@ -7,5 +7,13 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node"]
   },
-  "include": ["specs", "fixtures", "playwright.config.ts", "teardown.ts"]
+  "include": ["specs", "fixtures", "playwright.config.ts", "teardown.ts"],
+  "references": [
+    {
+      "path": "../packages/game-core"
+    },
+    {
+      "path": "../apps/client"
+    }
+  ]
 }
