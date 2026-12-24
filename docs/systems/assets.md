@@ -22,14 +22,14 @@ docs/architecture/technical-design.md#assets; this page is what the code does no
 
 ## The spec
 
-`defineAsset({ id, category, size, slots, nodes?, sockets?, clips?, motion?, variants?, detailed?, build })` (`spec.ts`):
+`defineAsset({ id, category, size, slots, nodes?, sockets?, on?, clips?, motion?, variants?, detailed?, build })` (`spec.ts`):
 
 - `id` snake_case, never renamed once published; `category` one of `ASSET_CATEGORIES`.
 - `size` [width x, height y, depth z] in metres: the box the model fills, centred on the origin, its bottom on the
   floor, its front +Z (`ASSET_CONTRACT`).
 - `slots` from `MATERIAL_SLOTS`, every one used and no other: a model names a slot, never a colour.
-- `nodes`: moving parts, name → pivot. `sockets`: named points the game attaches to, name → point; a **colossus
-  declares every one of `COLOSSUS_SOCKETS`** (ADR 0015). Directions and attachment fits: M0.B3.
+- `nodes`: moving parts, name → pivot. `sockets`: named points the game attaches to, and `on`: the sockets of
+  another model this one goes on (below).
 - `clips`, `motion`: below.
 - `variants` (1 to `MAX_VARIANTS` = 8): looks of one contract (a ground tile's). `build` runs once per variant with
   `variant` set, each on its own stream (`asset/<id>`, then `asset/<id>#<n>`); every variant is checked as the first
@@ -50,6 +50,21 @@ node (body first, then the nodes in the spec's order, each relative to its pivot
 - a model **outside its declared size** on any axis, or filling less than half of it (`MIN_FILL`: the size is wrong);
   a model that only fits turned a quarter is told its front is +Z; one whose lowest point is above y = 0 floats;
 - a socket outside the declared size.
+
+## Sockets and attachments
+
+`sockets.ts` (ADR 0015). A socket is a bare point, or `{ at, dir?, node?, room? }`: its point at rest; its
+**direction**, where an attachment's +Y points (any length but zero, kept of unit length; default up); the declared
+**node** it moves with (the colossus's fist rides its arm; default the body); its **room**, [width, height along
+`dir`, depth], the largest attachment it takes (default none). A **colossus declares every one of
+`COLOSSUS_SOCKETS`**, a **character every one of `CHARACTER_SOCKETS`** (`hand_r`), each with its direction.
+
+An **attachment** names the sockets it goes `on` (1 to `MAX_ON` = 4, the upgrades' `shows.sockets`); a weapon may
+(the blade `on` `hand_r`); no other category does. Its origin, the centre of its base, sits on each socket, its +Y
+along the socket's direction, its front as close to the body's +Z as the turn allows. `checkFit(body, part)` holds two
+built assets' infos to each other, one sentence per problem, and `fitOn` throws `AttachmentError`: a socket the body
+lacks, a socket without a room, an attachment larger than the room on any axis, a base not at y = 0 or an origin
+outside its footprint. `sockets.test.ts` fits two test attachments on a small test colossus and refuses the rest.
 
 `strict: false` returns the build with its `problems` instead (for a sheet of what is wrong). `assemble` is the same
 measuring and checking for meshes that come from elsewhere (a rework's import, later).
@@ -72,10 +87,13 @@ clip on the same node's channel are refused (they would fight).
 ## The glb
 
 `toGlb(built)` (`glb.ts`, gltf-transform) writes one scene whose root node is named by the id and carries the body's
-mesh; each node is a child at its pivot with its own mesh; each socket an **empty child** at its point. One primitive
+mesh; each node is a child at its pivot with its own mesh; each socket an **empty node by its name**, a child of
+the node it moves with (else of the root), at its point and **turned from +Y to its direction** by the shortest arc
+(straight down: half a turn about +Z), its extras `ww.socket`; the client finds it by name. One primitive
 per slot, the material named by the slot and nothing else (the client owns the look); POSITION and NORMAL, no
 textures, no extensions. The root's extras carry `ww`: the `AssetInfo` (id, category, size, slots, nodes, sockets,
-stats, clips, motion, variants). Each clip is an animation by its name, each motion `motion/<node>`, LINEAR keys only.
+`on`, stats, clips, motion, variants). `readGlb` reads each socket back from its node: point, direction, node (the
+room from the extras). Each clip is an animation by its name, each motion `motion/<node>`, LINEAR keys only.
 Each further variant is a **scene of its own**, `<id>#<n>`, laid out the same way. The bytes depend only on the spec: two builds are byte-identical, and `glb.test.ts` pins the sample's size
 and hash, so a change in the kit or in gltf-transform shows there. `readGlb(bytes)` reads a file back: what it says
 of itself and what it holds (the first scene, measured), its animations and its count of scenes.
@@ -103,8 +121,8 @@ helpers several specs share. A folder that breaks the layout is reported, not sk
 
 ## The manifest
 
-`manifest.ts`, browser-safe (`@ww/pipeline/manifest`): `{ version: 1, assets: { <id>: entry } }`, sorted by id. An
-entry: `file`, `hash`, `bytes`, `category`, `size`, `slots`, `nodes`, `sockets`, `clips`, `motion` (node →
+`manifest.ts`, browser-safe (`@ww/pipeline/manifest`): `{ version: 2, assets: { <id>: entry } }`, sorted by id. An
+entry: `file`, `hash`, `bytes`, `category`, `size`, `slots`, `nodes`, `sockets` (name → `{ at, dir, node?, room? }`), `on` (an attachment's), `clips`, `motion` (node →
 kind and period), `variants` (the glb's scenes), `triangles`. `parseManifest` checks a fetched one; `modelUrl(m,
 id)` throws on an unknown id (never a silent miss); `manifestUrl()` is `/models/manifest.json`.
 
@@ -135,6 +153,7 @@ holds every spec to its folder, budget and contract, to the same bytes twice, re
 
 ## Not yet
 
-Sockets with directions and attachments: M0.B3. Card pictures (a model drawn for a boon or an Archive card) and
+The pipeline fitting each attachment on its body at `pnpm assets`, and content validation of an upgrade's
+`shows.sockets` against its asset's `on`: M4.B1, with the first attachments. Card pictures (a model drawn for a boon or an Archive card) and
 scenes of several pieces placed together: when a card asks. Reworks from a 3D tool (`source/*.glb`, meshopt, KTX2):
 after the MVP.

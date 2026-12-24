@@ -30,3 +30,7 @@ For people to check: marked `CHECK`.
   its source hash; the sheet's variant check sampled an empty pixel). `pnpm dev` with `kit_sample` as a spec: the
   manifest and the glb served at `/models/` (200, `model/gltf-binary`), a touched spec rebuilt in 0.1 s; `vite build`
   copied them to `dist/models/`. The `kit_sample` sheet looked at: views, numbers, the three clips in grey read apart.
+- 2026-12-24 M0.B3: kit and pipeline tests, `pnpm check:fast` green: a test colossus with two test attachments fits; a
+  missing socket, an oversized attachment, a roomless socket and an off-base origin are refused; the sockets read back
+  from the glb with their point, direction and node (the fist's socket a child of its arm). The sample's glb bytes
+  changed once (sockets carry `dir`): pin updated. No sheet looked at (no game asset yet).

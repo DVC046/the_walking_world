@@ -17,12 +17,12 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   moves (acceleration, facing, circles sliding on the cells), the colossus walks its route (bends at its turn rate, the
   lateral gait and footfalls, waiting when far, `map_ended` at the end; the other systems still empty), and a run is a file: the input log, `run` replaying it, golden runs pinned, a step measured at 4 µs on a desktop; `worldgen` assembles a map from the first module of each role (route, sides, sites, spawns) and checks the
   colossus's feet and the Wayfarer's reach; `tools/assetkit` builds checked low-poly models from code into
-  deterministic glb files with clips, motion and variants, and `tools/pipeline` builds them to hashed files with a manifest
+  deterministic glb files with clips, motion, variants and sockets (a direction, a node, a room; attachments fit on them), and `tools/pipeline` builds them to hashed files with a manifest
   the client is served, and draws review sheets (no game asset yet: M0.B4, B5); `host` is empty; Play and the Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through B2 (the asset kit and pipeline; B3 sockets is free), C1 (canvas), D1, D2 (host and
+M0 is open in all four lanes: lane A is done through A5 (the step, the map, the Wayfarer moving, the colossus walking, the log and the runner), lane B through B3 (the asset kit, pipeline and sockets; B4 the colossus and B5 the Wayfarer are free), C1 (canvas), D1, D2 (host and
 profile, a phone on the desk). Shortest way to the fun: C3 (the session), then M1.
 
 ## Waits on the director

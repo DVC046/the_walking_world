@@ -31,7 +31,10 @@ structures, enemies, pickups, sites) has a complete entry. An asset's spec repea
   ground. Cliffs are 3 u high (`ASSET_CONTRACT`).
 - **The colossus** is one rig (ADR 0015): named sockets (`COLOSSUS_SOCKETS`: `back_1`, `back_2`, `back_shrine`,
   `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`) carry attachments; an attachment's origin sits on its
-  socket. Its feet's places are in the data (`colossi/last_pilgrim.json`); the model's limbs must land there.
+  socket, its +Y along the socket's **direction** (the back, the shrine and the crown up, the shoulders up and out, the
+  arms out of the fists, the chest +Z), within the socket's **room**; a socket rides the node it moves with. A
+  character's `hand_r` (`CHARACTER_SOCKETS`) holds its weapon. A socket and a node never share a name
+  (docs/systems/assets.md#sockets-and-attachments). Its feet's places are in the data (`colossi/last_pilgrim.json`); the model's limbs must land there.
 - Parts that move are separate **named nodes** with their pivot at the joint. Clips carry the names in the facts line;
   the simulation decides when they play and how long they last.
 - Materials are slots (11-art-direction.md#material-slots), never colours; glows are emissive slots.

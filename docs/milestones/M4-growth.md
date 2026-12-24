@@ -68,7 +68,8 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - read: docs/game/compendium/colossus.md#stone-knuckles · docs/game/compendium/colossus.md#quake-fists ·
   docs/game/compendium/colossus.md#crystal-turret
 - do: `stone_knuckles`, `quake_fists`, `crystal_turret` as the "Now" of their entries, fitting their sockets on
-  `last_pilgrim`.
+  `last_pilgrim` (`on`, `fitOn`: docs/systems/assets.md#sockets-and-attachments); `pnpm assets` fits each attachment on
+  its body, and content validation holds an upgrade's `shows.sockets` to its asset's `on`.
 - done when: The asset tests pass; a sheet of the colossus with each attachment shows the change from the game's angle.
 
 ### M4.B2 · Icons for boons, upgrades and the Archive

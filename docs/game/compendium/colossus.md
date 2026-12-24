@@ -5,7 +5,7 @@ their origin on the socket point.
 
 ## The Last Pilgrim
 
-`last_pilgrim` · colossus · 14 u high, 12 u long, 7 u wide; feet at the data's four places · slots: `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_core`, `glow_energy` · nodes: `root`, `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r`, `core` · sockets: `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` · clips: `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest`
+`last_pilgrim` · colossus · 14 u high, 12 u long, 7 u wide; feet at the data's four places · slots: `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_core`, `glow_energy` · nodes: `root`, `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` · sockets: `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` · clips: `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest`
 
 The game's face: seen at a slant from above for minutes at a time, it must read as **old, huge, warm and alive**. It
 knuckle-walks on four limbs with a lateral gait: long front arms and shorter hind legs, the head low and forward.
