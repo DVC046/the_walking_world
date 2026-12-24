@@ -1,6 +1,9 @@
 // The encounter runner and the director (docs/game/10-journey.md#encounters, #the-director; docs/systems/hollow.md#the-
 // director). The script is the data's: phases start by the share of the route the colossus has walked (`phase`), and a
-// phase's groups enter at once, then `every` n steps until the next phase, never above the cap alive. The director only
+// phase's groups enter at once, then every `every` steps of the encounter's clock until the next phase, never above the
+// cap alive. The clock is the colossus's walk: a step at walking speed counts one, a step while it waits for a far
+// Wayfarer counts its share, a stagger or the route's end none; so a waiting colossus meets no more Hollow on its way
+// than a walking one (docs/systems/exploration.md#a-waiting-colossus). The director only
 // decides where: a spawn spot on the group's edge (relative to the colossus's way), at least `MIN_SPAWN_DISTANCE` from
 // the Wayfarer, off screen where it can, drawn from the stream `spawn:<phase>:<n>`; a map without such a spot gets a
 // place on a ring round the colossus on that edge. Every body is placed on open ground, clear of walls, the feet and
@@ -30,23 +33,26 @@ export interface EncounterState {
   readonly def: Encounter | null;
   /** The phase under way, an index into the def's; −1 before the first. */
   phase: number;
-  /** Per group of the phase: the step it enters next; −1 for no more. */
-  readonly next: Int32Array;
+  /** The encounter's clock, in steps of walking (above). */
+  clock: number;
+  /** Per group of the phase: the clock it enters next at; −1 for no more. */
+  readonly next: Float64Array;
   /** Groups sent so far (each names its stream). */
   groups: number;
 }
 
 export function createEncounterState(def: Encounter | null): EncounterState {
   const most = def ? Math.max(1, ...def.phases.map((p) => p.groups.length)) : 0;
-  return { def, phase: -1, next: new Int32Array(most).fill(-1), groups: 0 };
+  return { def, phase: -1, clock: 0, next: new Float64Array(most).fill(-1), groups: 0 };
 }
 
 export function hashEncounter(h: Hasher, state: EncounterState): void {
   h.str(state.def?.id ?? '')
     .int(state.phase)
-    .int(state.groups);
+    .int(state.groups)
+    .f64(state.clock);
   h.u32(state.next.length);
-  for (const n of state.next) h.int(n);
+  for (const n of state.next) h.f64(n);
 }
 
 /** The angle of (x, z) from the colossus, from its heading toward its right, in degrees −180 … 180. */
@@ -174,6 +180,8 @@ export function runEncounter(world: World): void {
   const state = world.encounter;
   const def = state.def;
   if (!def) return;
+  const walk = world.colossusDef.walkSpeed;
+  state.clock += walk > 0 ? Math.min(world.colossus.speed / walk, 1) : 1;
   const length = world.colossusPath.length;
   const share = length > 0 ? world.colossus.distance / length : 1;
   for (let p = state.phase + 1; p < def.phases.length && (def.phases[p]?.at ?? 2) <= share; p++) {
@@ -181,7 +189,7 @@ export function runEncounter(world: World): void {
     const phase = def.phases[p];
     if (!phase) break;
     state.next.fill(-1);
-    for (let g = 0; g < phase.groups.length; g++) state.next[g] = world.step;
+    for (let g = 0; g < phase.groups.length; g++) state.next[g] = state.clock;
     const c = world.colossus;
     emit(world, 'phase', c.x, c.z, { subject: p, ref: phase.kind });
   }
@@ -190,13 +198,13 @@ export function runEncounter(world: World): void {
   const t = world.hollow.table;
   for (let g = 0; g < phase.groups.length; g++) {
     const due = state.next[g] ?? -1;
-    if (due < 0 || due > world.step) continue;
+    if (due < 0 || due > state.clock) continue;
     const group = phase.groups[g];
     if (!group) continue;
     const rng = stream(world, `spawn:${state.phase}:${state.groups}`);
     state.groups++;
     const kind = t.defs.findIndex((d) => d.id === group.enemy);
     sendGroup(world, kind, group.count, group.edge, rng);
-    state.next[g] = group.every ? world.step + group.every : -1;
+    state.next[g] = group.every ? state.clock + group.every : -1;
   }
 }

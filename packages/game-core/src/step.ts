@@ -3,6 +3,7 @@
 // (docs/architecture/technical-design.md#the-simulation); an empty slot keeps the order visible until then.
 import { runAttacks } from './attack/system';
 import { runColossusCombat } from './colossus/combat/system';
+import { runWake } from './colossus/wake';
 import { walkColossus } from './colossus/walk';
 import { runDamage } from './damage';
 import { runEncounter } from './encounter/director';
@@ -64,7 +65,7 @@ export const SYSTEMS: readonly System[] = [
   { name: 'attacks', run: runAttacks }, // attacks: warn → strike → recover (M1.A1)
   { name: 'damage', run: runDamage }, // knockback (M1.A1)
   { name: 'pickups', run: empty }, // pickups, interaction, relics (M1, M2)
-  { name: 'wake', run: empty }, // the Wake and distance (M2)
+  { name: 'wake', run: runWake }, // the band, leaving and entering the Wake, its regeneration (M2.A1)
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)
   { name: 'objective', run: runObjective }, // the summary, the fall and the lift, the map's end (M1.A6)
 ];

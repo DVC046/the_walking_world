@@ -4,6 +4,7 @@
 // the walls). The colossus never hurts the Wayfarer: its blows only push (`pushWayfarer`).
 import { MAX_HIT_DAMAGE, STEPS_PER_SECOND, type Zone } from '@ww/shared/schemas';
 import { direction } from './attack/shape';
+import { vitalityFloor, wakeDamageTaken } from './colossus/wake';
 import { standingFeet } from './colossus/walk';
 import { moveBody, overlapsCircle } from './move/collide';
 import { dashShields } from './wayfarer/skills/state';
@@ -59,16 +60,18 @@ function shove(world: World, fromX: number, fromZ: number, distance: number): vo
 }
 
 /**
- * A Hollow's blow on the Wayfarer: refused while it is down or in its mercy; otherwise at most `MAX_HIT_DAMAGE`, the
+ * A Hollow's blow on the Wayfarer: refused while it is down or in its mercy; otherwise ×the Wake's `damageTaken` inside
+ * it (`colossus/wake.ts`), at most `MAX_HIT_DAMAGE`, the
  * mercy starts, the knockback starts, `wayfarer_hurt` (its place, the damage, the attack, the ref) and, at no health
  * left, `wayfarer_fell`. Returns the damage dealt.
  */
 export function hurtWayfarer(world: World, blow: Blow): number {
   if (!canHurtWayfarer(world)) return 0;
   const w = world.wayfarer;
-  const dealt = Math.min(dealtDamage(blow.amount), MAX_HIT_DAMAGE, w.health);
+  const dealt = Math.min(dealtDamage(blow.amount, 0, wakeDamageTaken(world)), MAX_HIT_DAMAGE, w.health);
   if (dealt <= 0) return 0;
   w.health -= dealt;
+  w.hurtAt = world.step;
   w.mercyUntil = world.step + world.wayfarerDef.mercy;
   const extra = { subject: blow.source, amount: dealt, ...(blow.ref === undefined ? {} : { ref: blow.ref }) };
   emit(world, 'wayfarer_hurt', w.x, w.z, extra);
@@ -87,7 +90,8 @@ export function pushWayfarer(world: World, fromX: number, fromZ: number, distanc
 }
 
 /**
- * A blow on the colossus: its armour takes its share, the rest comes off its vitality and, when given and the colossus
+ * A blow on the colossus: its armour takes its share, the rest comes off its vitality (down to `vitalityFloor`: it holds
+ * while the Wayfarer is far) and, when given and the colossus
  * has it, the zone's integrity (`zone_hit`: the zone's index and name, the damage); a zone at no integrity breaks once
  * (`zone_broken`; what breaking costs: colossus/combat). A blow's `stability` wears the colossus's stability; at 0 it
  * staggers for its `staggerSteps` (`staggered`, `amount` the steps), unless a stagger already runs. Returns the damage
@@ -95,7 +99,10 @@ export function pushWayfarer(world: World, fromX: number, fromZ: number, distanc
  */
 export function hitColossus(world: World, blow: Blow, zone?: Zone): number {
   const c = world.colossus;
-  const dealt = Math.min(dealtDamage(blow.amount, world.colossusDef.armour), c.vitality);
+  const dealt = Math.min(
+    dealtDamage(blow.amount, world.colossusDef.armour),
+    c.vitality - vitalityFloor(world),
+  );
   if (dealt <= 0) return 0;
   c.vitality -= dealt;
   c.hurtAt = world.step;

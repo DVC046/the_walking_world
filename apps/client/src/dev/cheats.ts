@@ -113,7 +113,7 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
       if (!phase) break;
       e.phase = cheat.phase;
       e.next.fill(-1);
-      for (let g = 0; g < phase.groups.length; g++) e.next[g] = world.step;
+      for (let g = 0; g < phase.groups.length; g++) e.next[g] = e.clock;
       break;
     }
     case 'energy':

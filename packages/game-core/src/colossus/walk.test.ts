@@ -158,7 +158,7 @@ describe('the colossus on the sample causeway', () => {
 
 describe('the colossus and the Wayfarer far behind', () => {
   // A short leash on the test strip, so the far rule shows within its 48 m.
-  const near = { ...TEST_COLOSSUS, wake: { ...TEST_COLOSSUS.wake, far: 12 } };
+  const near = { ...TEST_COLOSSUS, wake: { ...TEST_COLOSSUS.wake, radius: 8, far: 12 } };
   const options = (): WorldOptions => ({
     ...testOptions(),
     content: { ...TEST_CONTENT, colossi: { [near.id]: near } },

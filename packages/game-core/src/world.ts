@@ -23,6 +23,7 @@ import type { AttackState } from './attack/system';
 import { placeFeet } from './colossus/gait';
 import { buildPath, type Path, poseAt } from './colossus/path';
 import { createSupports, type SupportState } from './colossus/supports/state';
+import { bandAt, createWakeState, type WakeState } from './colossus/wake';
 import { createEncounterState, type EncounterState } from './encounter/director';
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
 import { createHollowState, type HollowState } from './hollow/state';
@@ -35,7 +36,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 7;
+export const RULES_VERSION = 8;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -125,6 +126,8 @@ export interface WayfarerState {
   maxHealth: number;
   /** The last step of its mercy after a hit (−1 before the first): no damage until the step after. */
   mercyUntil: number;
+  /** The step a blow last hurt it (−1: never): the Wake's regeneration waits for quiet. */
+  hurtAt: number;
   /** A knockback under way: its velocity in m/s and the steps it still runs (docs/systems/combat.md#knockback). */
   kx: number;
   kz: number;
@@ -196,6 +199,8 @@ export interface World {
   readonly weapon: WeaponState;
   /** The Wayfarer's three skills (`wayfarer/skills/`). */
   readonly skills: SkillsState;
+  /** The Wayfarer's distance band and the Wake's regeneration (`colossus/wake.ts`). */
+  readonly wake: WakeState;
   /** The colossus's supports, in its data's order (`colossus/supports/`). */
   readonly supports: SupportState[];
   /** The Hollow's table and its caches (`hollow/`). */
@@ -278,6 +283,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
       health: wayfarerDef.health,
       maxHealth: wayfarerDef.health,
       mercyUntil: -1,
+      hurtAt: -1,
       kx: 0,
       kz: 0,
       knockSteps: 0,
@@ -307,6 +313,9 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     },
     weapon: createWeaponState({ wayfarerDef, content }),
     skills: createSkillsState({ wayfarerDef, content }),
+    wake: createWakeState(
+      bandAt(colossusDef.wake, (map.start.x - pose.x) ** 2 + (map.start.z - pose.z) ** 2),
+    ),
     supports: createSupports({ colossusDef, content }),
     hollow: createHollowState(map, enemies, encounter?.cap ?? 0),
     encounter: createEncounterState(encounter),

@@ -103,7 +103,8 @@ export const TEST_COLOSSUS: Colossus = {
     { x: 2.4, z: 3, radius: 1.1 },
   ],
   footfall: { radius: 2.2, damage: 25, knockback: 2 },
-  wake: { radius: 14, damageTaken: 0.8, regen: 1, far: 45, waitSpeed: 0.5 },
+  // Whole blows inside the Wake, so the damage tests count the data's numbers; wake.test.ts tries the Wake's share.
+  wake: { radius: 14, damageTaken: 1, regen: 1, far: 45, waitSpeed: 0.5, lost: 70, holds: 0.25 },
   zones: [
     { zone: 'legs', integrity: 500, broken: { kind: 'slow', mul: 0.6 } },
     { zone: 'back', integrity: 350, broken: { kind: 'no_structures' } },

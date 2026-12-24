@@ -1,5 +1,5 @@
 // The colossus walks (docs/systems/colossus.md, ADR 0016): along its path at its walking speed, at its waiting speed
-// while the Wayfarer is beyond `far`, easing between them; its feet follow the gait and each landing is a `footfall`.
+// while the Wayfarer is far or lost (`wake.ts`), easing between them; its feet follow the gait and each landing is a `footfall`.
 // At the route's end it stops (`arrived`; the objective ends the map once the Wayfarer stands within the Wake). Its body
 // scales the speed (`walkScale`: broken legs slow it, a stagger stops it at once) and each footfall strikes.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
@@ -9,6 +9,7 @@ import { footfallStrike } from './combat/footfall';
 import { walkScale } from './combat/state';
 import { gaitOf, lastLanding, placeFeet } from './gait';
 import { type Pose, poseAt } from './path';
+import { isFar, wakeBand } from './wake';
 
 /** Steps to go from standing to walking speed, or back: the giant's weight. */
 export const SPEED_EASE_STEPS = 60;
@@ -19,13 +20,8 @@ export function walkColossus(world: World): void {
   const def = world.colossusDef;
   const c = world.colossus;
   if (c.arrived) return;
-  const w = world.wayfarer;
-  const dx = w.x - c.x;
-  const dz = w.z - c.z;
-  const apart2 = dx * dx + dz * dz;
-
   const path = world.colossusPath;
-  const far = apart2 > def.wake.far * def.wake.far;
+  const far = isFar(wakeBand(world));
   const scale = walkScale(world);
   const target = def.walkSpeed * (far ? def.wake.waitSpeed : 1) * scale;
   const most = def.walkSpeed / SPEED_EASE_STEPS;

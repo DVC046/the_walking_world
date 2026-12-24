@@ -7,6 +7,7 @@
 // `response.outside` beyond it, and only while the Wayfarer is within `reach` of its body; the cooldown is ×`nearCooldown`
 // inside the Wake. The answer itself (Groundbreaker, its energy) is the colossus's (M1.A5): it reads the state's mark.
 import { dcos, dsin } from '@ww/shared';
+import { wakeBand } from '../../colossus/wake';
 import { frameAim, type InputFrame } from '../../input';
 import { emit, type World } from '../../world';
 import { type SkillsState, startCooldown } from './state';
@@ -30,11 +31,9 @@ export function markGroupRadius(world: World): number {
 
 const dist2 = (ax: number, az: number, bx: number, bz: number) => (ax - bx) ** 2 + (az - bz) ** 2;
 
-/** Whether the Wayfarer stands inside the colossus's Wake (its `wake.radius` round its body). */
+/** Whether the Wayfarer stands inside the colossus's Wake (its band, `colossus/wake.ts`). */
 export function inWake(world: World): boolean {
-  const w = world.wayfarer;
-  const c = world.colossus;
-  return dist2(w.x, w.z, c.x, c.z) <= world.colossusDef.wake.radius ** 2;
+  return wakeBand(world) === 'wake';
 }
 
 /** Whether the colossus can answer a mark now: the Wayfarer within the skill's `reach` of its body (the button shows it). */

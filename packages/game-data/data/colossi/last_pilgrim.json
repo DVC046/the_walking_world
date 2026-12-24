@@ -48,7 +48,9 @@
     "damageTaken": 0.8,
     "regen": 1,
     "far": 45,
-    "waitSpeed": 0.5
+    "waitSpeed": 0.5,
+    "lost": 70,
+    "holds": 0.25
   },
   "zones": [
     {

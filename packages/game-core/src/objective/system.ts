@@ -4,6 +4,7 @@
 // colossus has no vitality left or the Wayfarer falls with no energy to be lifted. Ending sets `world.ended`, writes
 // the summary and emits `map_ended` (`ref` the outcome) once.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
+import { wakeBand } from '../colossus/wake';
 import { emit, type World } from '../world';
 import type { MapFall } from './state';
 
@@ -77,10 +78,5 @@ export function runObjective(world: World): void {
   }
   if (o.liftAt >= 0 && world.step >= o.liftAt) lift(world);
 
-  if (c.arrived && w.health > 0) {
-    const dx = w.x - c.x;
-    const dz = w.z - c.z;
-    const wake = world.colossusDef.wake.radius;
-    if (dx * dx + dz * dz <= wake * wake) endMap(world);
-  }
+  if (c.arrived && w.health > 0 && wakeBand(world) === 'wake') endMap(world);
 }

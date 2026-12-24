@@ -7,6 +7,7 @@ import type { Attack, Enemy } from '@ww/shared/schemas';
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { planAttack } from '../attack/plan';
 import { cancelAttacksOf, findAttack, startAttack } from '../attack/system';
+import { wakeBand } from '../colossus/wake';
 import { emit, type World } from '../world';
 import { aimFlow, createFlowField, type FlowField, flowAt, seesStraight } from './flow';
 import { bucketRange, fillSpatialHash } from './grid';
@@ -79,12 +80,8 @@ const legs: Goal = { x: 0, z: 0, radius: 0 };
  */
 function aimOf(world: World, t: HollowTable, i: number, def: Enemy): number {
   const w = world.wayfarer;
-  const c = world.colossus;
   if (w.health <= 0) return AIM.colossus;
-  const wx = w.x - c.x;
-  const wz = w.z - c.z;
-  const wake = world.colossusDef.wake.radius;
-  const allowed = !def.targets.outsideWakeOnly || wx * wx + wz * wz > wake * wake;
+  const allowed = !def.targets.outsideWakeOnly || wakeBand(world) !== 'wake';
   if (!allowed) return AIM.colossus;
   if (def.targets.prefer === 'wayfarer') return AIM.wayfarer;
   const x = t.x[i] ?? 0;

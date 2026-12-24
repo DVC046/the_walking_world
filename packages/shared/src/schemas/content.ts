@@ -257,8 +257,18 @@ export const Colossus = z
         /** Beyond `far` the colossus slows to `waitSpeed`; at a transition it waits. */
         far: metres,
         waitSpeed: multiplier,
+        /** Beyond `lost` the Wayfarer is lost: the recall is offered at once (05-exploration.md#distance-bands). */
+        lost: metres,
+        /**
+         * While the Wayfarer is far or lost the colossus holds: blows wear its vitality down to this share of the most
+         * and no lower (a journey never ends because the Wayfarer was far away; docs/systems/exploration.md).
+         */
+        holds: share,
       })
-      .strict(),
+      .strict()
+      .refine((w) => w.radius < w.far && w.far < w.lost, {
+        message: 'the bands grow outward: radius < far < lost',
+      }),
     zones: z
       .array(
         z.object({ zone: Zone, integrity: z.number().int().min(1).max(20_000), broken: BrokenZone }).strict(),

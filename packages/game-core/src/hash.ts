@@ -4,6 +4,7 @@
 // A card that adds state adds it to `hashWorld`, in a stable order (never over an object's keys).
 import { hashAttacks } from './attack/system';
 import { hashSupports } from './colossus/supports/state';
+import { hashWake } from './colossus/wake';
 import { hashEncounter } from './encounter/director';
 import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
@@ -88,7 +89,8 @@ export function hashWorld(world: World): string {
 
   const w = world.wayfarer;
   h.f64(w.x).f64(w.z).f64(w.vx).f64(w.vz).f64(w.facing).f64(w.health).f64(w.maxHealth);
-  h.int(w.mercyUntil).f64(w.kx).f64(w.kz).int(w.knockSteps);
+  h.int(w.mercyUntil).int(w.hurtAt).f64(w.kx).f64(w.kz).int(w.knockSteps);
+  hashWake(h, world.wake);
 
   const c = world.colossus;
   h.f64(c.x).f64(c.z).f64(c.heading).f64(c.distance).f64(c.speed).bool(c.arrived);
