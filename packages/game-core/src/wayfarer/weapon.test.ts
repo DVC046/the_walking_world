@@ -3,7 +3,7 @@
 import { datan2, Rng } from '@ww/shared';
 import type { Weapon } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
-import { TEST_CONTENT, TEST_WAYFARER, testOptions } from '../fixtures';
+import { TEST_CONTENT, TEST_WAYFARER, TEST_WEAPON, testOptions } from '../fixtures';
 import { Hasher, hashWorld } from '../hash';
 import { type InputFrame, NEUTRAL_FRAME } from '../input';
 import { step } from '../step';
@@ -16,17 +16,6 @@ import {
   type WeaponState,
   type WeaponTargets,
 } from './weapon';
-
-/** The blade's numbers (docs/game/03-wayfarer.md#the-weapon) under a test id. */
-const TEST_WEAPON: Weapon = {
-  id: 'test_weapon',
-  name: 'weapon.test.name',
-  hint: 'weapon.test.hint',
-  attack: { kind: 'arc', range: 2.2, arc: 120, damage: 12, every: 36, maxTargets: 4 },
-  critChance: 0.05,
-  critMul: 1.75,
-  asset: 'test_weapon',
-};
 
 const R = TEST_WAYFARER.radius;
 const RANGE = 2.2;

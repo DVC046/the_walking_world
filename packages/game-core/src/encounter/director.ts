@@ -1,0 +1,202 @@
+// The encounter runner and the director (docs/game/10-journey.md#encounters, #the-director; docs/systems/hollow.md#the-
+// director). The script is the data's: phases start by the share of the route the colossus has walked (`phase`), and a
+// phase's groups enter at once, then `every` n steps until the next phase, never above the cap alive. The director only
+// decides where: a spawn spot on the group's edge (relative to the colossus's way), at least `MIN_SPAWN_DISTANCE` from
+// the Wayfarer, off screen where it can, drawn from the stream `spawn:<phase>:<n>`; a map without such a spot gets a
+// place on a ring round the colossus on that edge. Every body is placed on open ground, clear of walls, the feet and
+// its kin, and as far from the Wayfarer.
+import { datan2, dcos, dsin, type Vec2 } from '@ww/shared';
+import { type Encounter, MIN_SPAWN_DISTANCE } from '@ww/shared/schemas';
+import type { Hasher } from '../hash';
+import { addHollow } from '../hollow/table';
+import { overlapsBlocked } from '../move/collide';
+import { emit, type Stream, stream, type World } from '../world';
+
+/** The side of the colossus's way a group enters from (`Edge` in the schemas). */
+export type Edge = Encounter['phases'][number]['groups'][number]['edge'];
+
+/** Beyond this distance from the Wayfarer a spot is taken to be off screen (the upright phone's Wake frame), in m. */
+export const OFF_SCREEN = 20;
+/** Spawn spots farther than this from the colossus are left out (a group should arrive), in m. */
+export const SPAWN_REACH = 48;
+/** The ring a spot is made on when the map has none on the edge: its radius round the colossus, in m. */
+export const RING = 24;
+/** Places tried on that ring. */
+const RING_TRIES = 24;
+/** Places tried round a spot for a group's bodies, per body. */
+const PLACE_TRIES = 6;
+
+export interface EncounterState {
+  readonly def: Encounter | null;
+  /** The phase under way, an index into the def's; −1 before the first. */
+  phase: number;
+  /** Per group of the phase: the step it enters next; −1 for no more. */
+  readonly next: Int32Array;
+  /** Groups sent so far (each names its stream). */
+  groups: number;
+}
+
+export function createEncounterState(def: Encounter | null): EncounterState {
+  const most = def ? Math.max(1, ...def.phases.map((p) => p.groups.length)) : 0;
+  return { def, phase: -1, next: new Int32Array(most).fill(-1), groups: 0 };
+}
+
+export function hashEncounter(h: Hasher, state: EncounterState): void {
+  h.str(state.def?.id ?? '')
+    .int(state.phase)
+    .int(state.groups);
+  h.u32(state.next.length);
+  for (const n of state.next) h.int(n);
+}
+
+/** The angle of (x, z) from the colossus, from its heading toward its right, in degrees −180 … 180. */
+function bearing(world: World, x: number, z: number): number {
+  const c = world.colossus;
+  const a = ((datan2(x - c.x, z - c.z) - c.heading) * 180) / Math.PI;
+  return ((((a + 180) % 360) + 360) % 360) - 180;
+}
+
+/** Whether a place at `bearing` degrees lies on the edge. */
+export function onEdge(edge: Edge, deg: number): boolean {
+  const abs = Math.abs(deg);
+  switch (edge) {
+    case 'ahead':
+      return abs <= 60;
+    case 'behind':
+      return abs >= 120;
+    case 'right':
+      return deg >= 30 && deg <= 150;
+    case 'left':
+      return deg <= -30 && deg >= -150;
+    case 'sides':
+      return abs >= 30 && abs <= 150;
+    case 'any':
+      return true;
+  }
+}
+
+/** Whether a body of radius `r` may enter at (x, z): on the map, on open ground, clear of the feet and its kin, far enough. */
+export function canEnter(world: World, x: number, z: number, r: number): boolean {
+  const map = world.map;
+  if (x - r < 0 || z - r < 0 || x + r > map.width || z + r > map.height) return false;
+  const w = world.wayfarer;
+  const wx = x - w.x;
+  const wz = z - w.z;
+  if (wx * wx + wz * wz < MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE) return false;
+  if (overlapsBlocked(map, x, z, r)) return false;
+  const c = world.colossus;
+  for (let k = 0; k < c.feet.length; k++) {
+    const f = c.feet[k];
+    const fr = (world.colossusDef.feet[k]?.radius ?? 0) + r;
+    if (f && (f.x - x) * (f.x - x) + (f.z - z) * (f.z - z) < fr * fr) return false;
+  }
+  const t = world.hollow.table;
+  for (let i = 0; i < t.count; i++) {
+    if (t.used[i] !== 1) continue;
+    const dx = (t.x[i] ?? 0) - x;
+    const dz = (t.z[i] ?? 0) - z;
+    const reach = (t.radius[i] ?? 0) + r;
+    if (dx * dx + dz * dz < reach * reach) return false;
+  }
+  return true;
+}
+
+const candidates: Vec2[] = [];
+const far: Vec2[] = [];
+
+/** Where a group on `edge` enters, or null when no place will do. */
+export function chooseSpot(world: World, edge: Edge, r: number, rng: Stream): Vec2 | null {
+  const c = world.colossus;
+  candidates.length = 0;
+  for (const spot of world.map.spawns ?? []) {
+    const { x, z } = spot.at;
+    const dx = x - c.x;
+    const dz = z - c.z;
+    if (dx * dx + dz * dz > SPAWN_REACH * SPAWN_REACH) continue;
+    if (!onEdge(edge, bearing(world, x, z)) || !canEnter(world, x, z, r)) continue;
+    candidates.push(spot.at);
+  }
+  if (candidates.length === 0) {
+    // No spot on that edge: a place on a ring round the colossus, the tries spread evenly from a random start.
+    const start = rng.range(0, 360);
+    for (let k = 0; k < RING_TRIES; k++) {
+      const deg = start + (360 * k) / RING_TRIES;
+      const rel = ((((deg + 180) % 360) + 360) % 360) - 180;
+      if (!onEdge(edge, rel)) continue;
+      const a = c.heading + (rel * Math.PI) / 180;
+      const x = c.x + dsin(a) * RING;
+      const z = c.z + dcos(a) * RING;
+      if (canEnter(world, x, z, r)) candidates.push({ x, z });
+    }
+  }
+  if (candidates.length === 0) return null;
+  const w = world.wayfarer;
+  far.length = 0;
+  for (const p of candidates) {
+    const dx = p.x - w.x;
+    const dz = p.z - w.z;
+    if (dx * dx + dz * dz >= OFF_SCREEN * OFF_SCREEN) far.push(p);
+  }
+  const pool = far.length > 0 ? far : candidates;
+  return pool[rng.int(0, pool.length - 1)] ?? null;
+}
+
+/** Sends one group: up to `count` bodies of kind `kind` round a spot on `edge`, as the cap allows. Returns how many. */
+export function sendGroup(world: World, kind: number, count: number, edge: Edge, rng: Stream): number {
+  const t = world.hollow.table;
+  const cap = Math.min(world.encounter.def?.cap ?? 0, t.capacity);
+  const n = Math.min(count, cap - t.alive);
+  const def = t.defs[kind];
+  if (n <= 0 || def === undefined) return 0;
+  const spot = chooseSpot(world, edge, def.radius, rng);
+  if (!spot) return 0;
+  const c = world.colossus;
+  const facing = datan2(c.x - spot.x, c.z - spot.z);
+  const step = def.radius * 2 + 0.2;
+  let sent = 0;
+  // A sunflower round the spot: the k-th place at √k steps out, the golden angle apart.
+  for (let k = 0; sent < n && k < n * PLACE_TRIES; k++) {
+    const rad = step * Math.sqrt(k);
+    const a = k * 2.399963229728653;
+    const x = spot.x + dsin(a) * rad;
+    const z = spot.z + dcos(a) * rad;
+    if (!canEnter(world, x, z, def.radius)) continue;
+    const i = addHollow(t, kind, x, z, facing);
+    if (i < 0) break;
+    emit(world, 'hollow_spawned', x, z, { subject: i, ref: def.id });
+    sent++;
+  }
+  return sent;
+}
+
+/** The director's part of a step: start the phases the colossus has walked into, send the groups that are due. */
+export function runEncounter(world: World): void {
+  const state = world.encounter;
+  const def = state.def;
+  if (!def) return;
+  const length = world.colossusPath.length;
+  const share = length > 0 ? world.colossus.distance / length : 1;
+  for (let p = state.phase + 1; p < def.phases.length && (def.phases[p]?.at ?? 2) <= share; p++) {
+    state.phase = p;
+    const phase = def.phases[p];
+    if (!phase) break;
+    state.next.fill(-1);
+    for (let g = 0; g < phase.groups.length; g++) state.next[g] = world.step;
+    const c = world.colossus;
+    emit(world, 'phase', c.x, c.z, { subject: p, ref: phase.kind });
+  }
+  const phase = def.phases[state.phase];
+  if (!phase) return;
+  const t = world.hollow.table;
+  for (let g = 0; g < phase.groups.length; g++) {
+    const due = state.next[g] ?? -1;
+    if (due < 0 || due > world.step) continue;
+    const group = phase.groups[g];
+    if (!group) continue;
+    const rng = stream(world, `spawn:${state.phase}:${state.groups}`);
+    state.groups++;
+    const kind = t.defs.findIndex((d) => d.id === group.enemy);
+    sendGroup(world, kind, group.count, group.edge, rng);
+    state.next[g] = group.every ? world.step + group.every : -1;
+  }
+}

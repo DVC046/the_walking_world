@@ -5,6 +5,7 @@
   "hint": "wayfarer.wayfarer.hint",
   "health": 100,
   "speed": 5.5,
+  "drift": 0.7,
   "accel": 8,
   "radius": 0.4,
   "pickupRadius": 2.5,

@@ -116,6 +116,8 @@ export const Wayfarer = z
     speed: z.number().min(1).max(15),
     /** Steps from rest to top speed (and back to rest without input). */
     accel: z.number().int().min(1).max(60),
+    /** Its speed on ash drift (`~` cells, docs/game/06-maps.md#the-legend), a share of its own. */
+    drift: share,
     radius: z.number().min(0.2).max(1),
     /** Pickups within this distance drift to the Wayfarer. */
     pickupRadius: metres,

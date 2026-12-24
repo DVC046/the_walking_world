@@ -37,7 +37,7 @@ export interface WeaponState {
 }
 
 /** The ready weapon of the world's Wayfarer. Throws when the content lacks it. */
-export function createWeaponState(world: World): WeaponState {
+export function createWeaponState(world: Pick<World, 'wayfarerDef' | 'content'>): WeaponState {
   const id = world.wayfarerDef.weapon;
   const def = Object.hasOwn(world.content.weapons, id) ? world.content.weapons[id] : undefined;
   if (def === undefined) throw new RangeError(`createWeaponState: no weapon "${id}" in the content`);

@@ -50,8 +50,8 @@ export const GAME_CONTENT: Content = {
   encounters: ENCOUNTERS_BY_ID,
 };
 
-/** The sample causeway for this start, with the game's content. */
-export function sampleOptions(seed: string, start: WorldStart): WorldOptions {
+/** The sample causeway for this start, with the game's content and, when named, an encounter's Hollow. */
+export function sampleOptions(seed: string, start: WorldStart, encounter?: string): WorldOptions {
   const wayfarer = WAYFARERS_BY_ID[start.wayfarer];
   const colossus = COLOSSI_BY_ID[start.colossus];
   const region = REGIONS[0]?.id;
@@ -59,7 +59,7 @@ export function sampleOptions(seed: string, start: WorldStart): WorldOptions {
     throw new Error(`the sample: no ${start.wayfarer}, ${start.colossus} or region`);
   const { map, problems } = causeway(region, MODULES, { wayfarer, colossus });
   if (!map || problems.length) throw new Error(`the sample: ${problems.join('; ')}`);
-  return { map, content: GAME_CONTENT, seed, start };
+  return { map: encounter === undefined ? map : { ...map, encounter }, content: GAME_CONTENT, seed, start };
 }
 
 /** A scripted player: this step's frame from the world as it stands. */
@@ -117,6 +117,8 @@ export interface GoldenRun {
   readonly map: 'sample_causeway';
   readonly seed: string;
   readonly start: WorldStart;
+  /** The encounter the map runs (its Hollow come); none when left out. */
+  readonly encounter?: string;
   readonly steps: number;
   readonly ended: boolean;
   readonly log: string;
@@ -133,8 +135,9 @@ export function recordRun(
   seed: string,
   start: WorldStart,
   limit: number,
+  encounter?: string,
 ): GoldenRun {
-  const world = createWorld(sampleOptions(seed, start));
+  const world = createWorld(sampleOptions(seed, start, encounter));
   const play = PLAYERS[player](seed);
   const log = createLog();
   while (world.step < limit && !world.ended) {
@@ -150,6 +153,7 @@ export function recordRun(
     map: 'sample_causeway',
     seed,
     start,
+    ...(encounter === undefined ? {} : { encounter }),
     steps: world.step,
     ended: world.ended,
     log: encodeLog(log),

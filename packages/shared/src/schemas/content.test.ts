@@ -9,6 +9,7 @@ const hollowling = {
   rank: 'common',
   health: 18,
   speed: 4.2,
+  drift: 0.7,
   radius: 0.35,
   mass: 0.1,
   targets: { prefer: 'colossus', aggro: 8, zone: 'legs' },

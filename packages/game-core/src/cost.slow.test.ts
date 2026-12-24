@@ -19,7 +19,7 @@ const BATCHES = 30;
 
 describe('the cost of a step', () => {
   it(`stays under ${AIM_MS} ms on the sample causeway`, () => {
-    const world = createWorld(sampleOptions('cost', wander.start));
+    const world = createWorld(sampleOptions('cost', wander.start, wander.encounter));
     const play = wanderer('cost');
     for (let i = 0; i < WARM_UP; i++) step(world, play(world));
     const perStep: number[] = [];

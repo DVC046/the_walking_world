@@ -117,6 +117,8 @@ export const Enemy = z
     health: z.number().int().min(1).max(50_000),
     /** Top speed in m per second. */
     speed: z.number().min(0).max(15),
+    /** Its speed on ash drift (`~` cells, docs/game/06-maps.md#the-legend), a share of its own. */
+    drift: share,
     radius: z.number().min(0.2).max(8),
     /** 0 is pushed the whole knockback, 1 never moves. */
     mass: share,

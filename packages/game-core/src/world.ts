@@ -22,14 +22,17 @@ import type { Shape } from './attack/shape';
 import type { AttackState } from './attack/system';
 import { placeFeet } from './colossus/gait';
 import { buildPath, type Path, poseAt } from './colossus/path';
+import { createEncounterState, type EncounterState } from './encounter/director';
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
+import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
+import { createWeaponState, type WeaponState } from './wayfarer/weapon';
 
 /**
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -66,6 +69,10 @@ export interface SimMap {
   readonly route: readonly Vec2[];
   /** A worldgen `FLOOR` per cell, row by row from the south (`floor(z) * width + floor(x)`); cliff and ruin block. */
   readonly cells: Uint8Array;
+  /** The places groups enter from (`e` cells; worldgen's `spawns`); none: the director makes a place on a ring. */
+  readonly spawns?: readonly { readonly at: Vec2 }[];
+  /** The map's script (an encounter's id); none: no Hollow come. */
+  readonly encounter?: string;
 }
 
 /** The state a map starts from: who walks it and what the journey carried in (docs/game/10-journey.md). */
@@ -175,6 +182,12 @@ export interface World {
   readonly input: InputState;
   readonly wayfarer: WayfarerState;
   readonly colossus: ColossusState;
+  /** The Wayfarer's weapon (`wayfarer/weapon.ts`). */
+  readonly weapon: WeaponState;
+  /** The Hollow's table and its caches (`hollow/`). */
+  readonly hollow: HollowState;
+  /** The map's script under way (`encounter/director.ts`). */
+  readonly encounter: EncounterState;
   /** The attacks warning, striking or resting, in the order they started (`attack/system.ts`). */
   readonly attacks: AttackState[];
   /** The id the next attack gets. */
@@ -223,6 +236,12 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
   placeFeet(colossusPath, colossusDef, 0, false, feet);
   const vitality = start.vitality ?? colossusDef.vitality;
   const eventBuffer = createEventBuffer();
+  const encounter = map.encounter === undefined ? null : need(content.encounters, map.encounter, 'encounter');
+  const enemies: Enemy[] = [];
+  for (const phase of encounter?.phases ?? [])
+    for (const group of phase.groups)
+      if (!enemies.some((e) => e.id === group.enemy))
+        enemies.push(need(content.enemies, group.enemy, 'enemy'));
   return {
     rulesVersion: RULES_VERSION,
     seed: String(seed),
@@ -266,6 +285,9 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
         broken: false,
       })),
     },
+    weapon: createWeaponState({ wayfarerDef, content }),
+    hollow: createHollowState(map, enemies, encounter?.cap ?? 0),
+    encounter: createEncounterState(encounter),
     attacks: [],
     nextAttackId: 0,
     boons: [...(start.boons ?? [])],

@@ -7,6 +7,7 @@
   "rank": "boss",
   "health": 2400,
   "speed": 2.4,
+  "drift": 0.7,
   "radius": 2.6,
   "mass": 1,
   "targets": {

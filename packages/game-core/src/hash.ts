@@ -3,7 +3,10 @@
 // and the map are not hashed here: they are fixed for a run and fingerprinted where the log names them.
 // A card that adds state adds it to `hashWorld`, in a stable order (never over an object's keys).
 import { hashAttacks } from './attack/system';
+import { hashEncounter } from './encounter/director';
+import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
+import { hashWeapon } from './wayfarer/weapon';
 import type { World } from './world';
 
 const scratch = new DataView(new ArrayBuffer(8));
@@ -92,6 +95,9 @@ export function hashWorld(world: World): string {
   h.u32(c.zones.length);
   for (const z of c.zones) h.str(z.zone).f64(z.integrity).f64(z.maxIntegrity).bool(z.broken);
 
+  hashWeapon(h, world.weapon);
+  hashHollowState(h, world.hollow);
+  hashEncounter(h, world.encounter);
   hashAttacks(h, world);
 
   h.u32(world.boons.length);

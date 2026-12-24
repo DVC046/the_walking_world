@@ -30,8 +30,8 @@ const GOLDEN: Record<string, GoldenRun> = {
 describe('run', () => {
   it('replays a log recorded step by step to the same hash and state', () => {
     for (const file of Object.values(GOLDEN)) {
-      const recorded = recordRun(file.about, file.player, file.seed, file.start, 1200);
-      const replayed = run({ ...sampleOptions(file.seed, file.start), log: recorded.log });
+      const recorded = recordRun(file.about, file.player, file.seed, file.start, 1200, file.encounter);
+      const replayed = run({ ...sampleOptions(file.seed, file.start, file.encounter), log: recorded.log });
       expect(replayed.hash).toBe(recorded.hash);
       expect(replayed.world.step).toBe(recorded.steps);
       expect(hashWorld(replayed.world)).toBe(replayed.hash);
@@ -57,7 +57,7 @@ describe('run', () => {
 
   describe.each(Object.entries(GOLDEN))('the golden run %s', (name, file) => {
     it('replays to its pinned hash', async () => {
-      const result = run({ ...sampleOptions(file.seed, file.start), log: file.log });
+      const result = run({ ...sampleOptions(file.seed, file.start, file.encounter), log: file.log });
       const pinned =
         file.rulesVersion === RULES_VERSION &&
         result.hash === file.hash &&
@@ -65,7 +65,7 @@ describe('run', () => {
         result.world.ended === file.ended;
       if (pinned && !PIN) return;
       if (PIN) {
-        const fresh = recordRun(file.about, file.player, file.seed, file.start, file.limit);
+        const fresh = recordRun(file.about, file.player, file.seed, file.start, file.limit, file.encounter);
         const { writeFileSync } = (await import(NODE_FS)) as NodeFs;
         writeFileSync(`src/golden/${name}.json`, `${JSON.stringify(fresh, null, 2)}\n`);
         return;

@@ -7,6 +7,7 @@
   "rank": "common",
   "health": 40,
   "speed": 2.5,
+  "drift": 0.7,
   "radius": 0.5,
   "mass": 0.3,
   "targets": {

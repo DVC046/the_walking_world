@@ -1,0 +1,30 @@
+// The Hollow on the world (docs/systems/hollow.md): their table and the caches their system keeps beside it (the
+// spatial hash, the flow fields). Only the table is state; the caches are made again from it at will.
+import type { Enemy } from '@ww/shared/schemas';
+import type { Hasher } from '../hash';
+import type { Grid } from '../move/collide';
+import type { FlowField } from './flow';
+import { createSpatialHash, type SpatialHash } from './grid';
+import { createHollowTable, type HollowTable, hashHollow } from './table';
+
+export interface HollowState {
+  readonly table: HollowTable;
+  readonly hash: SpatialHash;
+  /** Toward the Wayfarer and toward the colossus; made on first use. */
+  toWayfarer: FlowField | null;
+  toColossus: FlowField | null;
+}
+
+/** The Hollow of a map: `capacity` slots (the encounter's cap) for these kinds. */
+export function createHollowState(grid: Grid, defs: readonly Enemy[], capacity: number): HollowState {
+  return {
+    table: createHollowTable(defs, capacity),
+    hash: createSpatialHash(grid.width, grid.height, capacity),
+    toWayfarer: null,
+    toColossus: null,
+  };
+}
+
+export function hashHollowState(h: Hasher, state: HollowState): void {
+  hashHollow(h, state.table);
+}

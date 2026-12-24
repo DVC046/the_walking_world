@@ -1,6 +1,6 @@
 // Hand-written content and a map for the simulation's tests, until worldgen (M0.A2) builds maps. Not
 // exported from the package; ids are test ids, never the game's (ADR 0013).
-import type { Colossus, Wayfarer } from '@ww/shared/schemas';
+import type { Colossus, Wayfarer, Weapon } from '@ww/shared/schemas';
 import { FLOOR } from '@ww/worldgen';
 import type { Content, SimMap, WorldOptions } from './world';
 
@@ -11,12 +11,24 @@ export const TEST_WAYFARER: Wayfarer = {
   health: 100,
   speed: 5.5,
   accel: 8,
+  drift: 0.7,
   radius: 0.4,
   pickupRadius: 2.5,
   mercy: 40,
   weapon: 'test_weapon',
   skills: { dash: 'test_dash', burst: 'test_burst', mark: 'test_mark' },
   asset: 'test_wayfarer',
+};
+
+/** The blade's numbers (docs/game/03-wayfarer.md#the-weapon) under a test id. */
+export const TEST_WEAPON: Weapon = {
+  id: 'test_weapon',
+  name: 'weapon.test.name',
+  hint: 'weapon.test.hint',
+  attack: { kind: 'arc', range: 2.2, arc: 120, damage: 12, every: 36, maxTargets: 4 },
+  critChance: 0.05,
+  critMul: 1.75,
+  asset: 'test_weapon',
 };
 
 export const TEST_COLOSSUS: Colossus = {
@@ -52,7 +64,7 @@ export const TEST_COLOSSUS: Colossus = {
 
 export const TEST_CONTENT: Content = {
   wayfarers: { [TEST_WAYFARER.id]: TEST_WAYFARER },
-  weapons: {},
+  weapons: { [TEST_WEAPON.id]: TEST_WEAPON },
   skills: {},
   colossi: { [TEST_COLOSSUS.id]: TEST_COLOSSUS },
   supports: {},
