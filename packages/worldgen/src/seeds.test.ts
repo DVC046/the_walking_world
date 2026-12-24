@@ -1,12 +1,11 @@
-// Every map whose roles all have modules, assembled from 100 seeded choices of its modules (card M2.B3): any module of
-// a role in any slot, mirrored by a coin, sites on either side with any chain of canyons and any pocket or clearing,
-// must join with no problem, so the seeded assembly (M2.A6) never needs a retry for the modules themselves. The choice
-// here stands in for M2.A6's: when `assembleMap` takes a seed, this test calls it and expects no retry.
+// Maps by seed (M2.A6; the module set is M2.B3's): every map whose roles all have modules assembles from 100 seeds
+// with no problem and at the first try (the modules join whatever the choice, so a retry means a module is wrong), the
+// same seed gives the same map whatever order the modules come in, and three seeds print as in the snapshot. A
+// thousand seeds of each map: `seeds.slow.test.ts`.
 import { COLOSSI, MAPS, MODULES, WAYFARERS } from '@ww/game-data';
-import { Rng } from '@ww/shared';
 import type { MapDef, MapModule } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
-import { assembleLayout, doorsOf, type Layout, type Placement, type Side, type SideChain } from './index';
+import { assembleMap, MAP_TRIES, printMap } from './index';
 
 const bodies = {
   wayfarer: WAYFARERS[0] as (typeof WAYFARERS)[number],
@@ -15,51 +14,13 @@ const bodies = {
 const SEEDS = 100;
 const END_ROLES: readonly MapModule['role'][] = ['pocket', 'clearing'];
 
-const inRegion = (map: MapDef) => MODULES.filter((m) => m.region === map.region);
 const ofRole = (map: MapDef, roles: readonly MapModule['role'][]) =>
-  inRegion(map).filter((m) => roles.includes(m.role));
-const pick = (rng: Rng, from: readonly MapModule[]): MapModule =>
-  rng.weighted(
-    from,
-    from.map((m) => m.weight),
-  );
-
-/** One seeded choice of a map's modules, or why there is none. */
-function choose(map: MapDef, seed: number): Layout | string {
-  const rng = new Rng(`seeds/${map.id}/${seed}`);
-  const slots: Placement[] = map.slots.map((role, i) => {
-    const r = rng.fork(`slot:${i}`);
-    return { module: pick(r, ofRole(map, [role])), mirrored: r.chance(0.5) };
-  });
-  const sides: SideChain[] = [];
-  for (const [index, site] of map.sites.entries()) {
-    const r = rng.fork(`site:${index}`);
-    const doors = doorsOf(slots[site.slot] as Placement);
-    const wanted: Side = site.side === 'either' ? (r.chance(0.5) ? 'e' : 'w') : site.side;
-    const side: Side | undefined = [wanted, wanted === 'e' ? 'w' : 'e'].find(
-      (d): d is Side => doors.includes(d as Side) && (site.side === 'either' || d === site.side),
-    );
-    if (!side) return `site ${index}: slot ${site.slot}'s module opens no door to the ${site.side}`;
-    // Each side module faces the route: its door towards the route is the one opposite the side.
-    const facing = side === 'e' ? 'w' : 'e';
-    const face = (module: MapModule): Placement => {
-      const plain = { module, mirrored: false };
-      return doorsOf(plain).includes(facing) ? plain : { module, mirrored: true };
-    };
-    const chain = [
-      ...Array.from({ length: site.depth - 1 }, () => face(pick(r, ofRole(map, ['canyon'])))),
-      face(pick(r, ofRole(map, END_ROLES))),
-    ];
-    sides.push({ slot: site.slot, side, modules: chain, site: { index, discovery: site.discovery } });
-  }
-  return { id: `${map.id}/${seed}`, slots, sides };
-}
-
+  MODULES.filter((m) => m.region === map.region && roles.includes(m.role));
 const missing = (map: MapDef) =>
   [...new Set([...map.slots, 'canyon' as const, ...END_ROLES])].filter((r) => !ofRole(map, [r]).length);
 const complete = MAPS.filter((m) => missing(m).length === 0);
 
-describe('maps from seeded choices of their modules', () => {
+describe('maps by seed', () => {
   it('every available map has all its roles', () => {
     for (const map of MAPS.filter((m) => m.available)) expect(missing(map), map.id).toEqual([]);
     expect(complete.length).toBeGreaterThanOrEqual(2);
@@ -71,19 +32,66 @@ describe('maps from seeded choices of their modules', () => {
         expect(ofRole(map, [role]).length, role).toBeGreaterThanOrEqual(2);
     });
 
-    it(`${map.id}: ${SEEDS} seeds assemble with no problem`, () => {
+    it(`${map.id}: ${SEEDS} seeds assemble with no problem and no retry`, () => {
       const failed: string[] = [];
       for (let seed = 0; seed < SEEDS; seed++) {
-        const layout = choose(map, seed);
-        if (typeof layout === 'string') {
-          failed.push(`seed ${seed}: ${layout}`);
-          continue;
-        }
-        const { map: built, problems } = assembleLayout(layout, bodies);
-        if (!built || problems.length) failed.push(`seed ${seed}: ${problems.join('; ')}`);
-        else expect(built.sites).toHaveLength(map.sites.length);
+        const built = assembleMap({ map, modules: MODULES, seed, ...bodies });
+        if (!built.map || built.problems.length || built.tries !== 1)
+          failed.push(`seed ${seed}: ${[...built.retried, ...built.problems].join('; ')}`);
+        else expect(built.map.sites).toHaveLength(map.sites.length);
       }
       expect(failed).toEqual([]);
     });
   }
+
+  const causeway = complete.find((m) => m.id === 'broken_causeway') ?? (complete[0] as MapDef);
+
+  it('gives the same map for the same seed, whatever order the modules come in', () => {
+    const a = assembleMap({ map: causeway, modules: MODULES, seed: 'same', ...bodies });
+    const b = assembleMap({ map: causeway, modules: [...MODULES].reverse(), seed: 'same', ...bodies });
+    expect(a.map && printMap(a.map)).toBe(b.map && printMap(b.map));
+    expect(b.map?.modules).toEqual(a.map?.modules);
+    expect(b.map?.route).toEqual(a.map?.route);
+    expect(b.map?.id).toBe(causeway.id);
+  });
+
+  it('varies with the seed: modules, mirroring and the sides of the sites', () => {
+    const maps = Array.from({ length: 20 }, (_, seed) =>
+      assembleMap({ map: causeway, modules: MODULES, seed, ...bodies }),
+    );
+    const prints = new Set(maps.map((m) => m.map && printMap(m.map)));
+    expect(prints.size).toBeGreaterThan(10);
+    const placed = maps.flatMap((m) => m.map?.modules ?? []);
+    expect(new Set(placed.map((p) => p.mirrored)).size).toBe(2);
+    expect(new Set(maps.flatMap((m) => m.map?.sites.map((s) => s.side) ?? [])).size).toBe(2);
+  });
+
+  it('prints three seeds the same', () => {
+    for (const seed of ['one', 'two', 'three']) {
+      const { map } = assembleMap({ map: causeway, modules: MODULES, seed, ...bodies });
+      if (!map) throw new Error(`no map for seed ${seed}`);
+      expect(`\n${printMap(map)}\n`).toMatchSnapshot(seed);
+    }
+  });
+
+  it('retries a failing seed with the next fork, then falls back to the fixed layout, and reports it', () => {
+    // Every arena is walled off here, so no try can pass; the fixed layout is built and its problems kept.
+    const walled = MODULES.map((m) =>
+      m.role === 'arena' ? { ...m, cells: m.cells.map((r, i) => (i === 12 ? '#'.repeat(r.length) : r)) } : m,
+    );
+    const built = assembleMap({ map: causeway, modules: walled, seed: 1, ...bodies });
+    expect(built.tries).toBe(MAP_TRIES);
+    expect(built.fixed).toBe(true);
+    expect(built.retried).toHaveLength(MAP_TRIES);
+    expect(built.retried[0]).toMatch(/^try 0: /);
+    expect(built.problems.length).toBeGreaterThan(0);
+  });
+
+  it('builds the fixed layout without a seed', () => {
+    const built = assembleMap({ map: causeway, modules: MODULES, ...bodies });
+    expect(built.tries).toBe(0);
+    expect(built.fixed).toBe(true);
+    expect(built.problems).toEqual([]);
+    expect(built.map?.modules.filter((m) => m.kind === 'route').every((m) => !m.mirrored)).toBe(true);
+  });
 });

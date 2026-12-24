@@ -3,7 +3,8 @@
 import type { MapModule } from '@ww/shared/schemas';
 import type { Assembly } from './assemble';
 import type { Bodies } from './checks';
-import { assembleMap, type MapShape } from './layout';
+import type { MapShape } from './layout';
+import { assembleMap } from './seeded';
 
 /** The Broken Causeway's shape (docs/game/06-maps.md#maps): eight slots, a site one deep and one two deep. */
 const CAUSEWAY: Omit<MapShape, 'region'> = {

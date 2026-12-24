@@ -13,6 +13,7 @@ import {
   routeAt,
   routeXAt,
   type SideChain,
+  startProblems,
 } from './index';
 
 const bodies = {
@@ -112,6 +113,15 @@ describe('the sample causeway', () => {
     const spots = [...map.spawns.map((s) => s.at), ...map.sites.map((s) => s.at), ...map.landmarks];
     for (const p of spots) expect(blockedAt(map, p.x, p.z)).toBe(false);
     for (const s of map.spawns) expect(s.side === 'e').toBe(s.at.x > routeXAt(map.route, s.at.z));
+  });
+
+  it('starts safe, and names a guard or the boss within 14 m of the start', () => {
+    if (!map) throw new Error('no map');
+    expect(startProblems(map)).toEqual([]);
+    const near = { x: map.start.x + 3, z: map.start.z };
+    const site = map.sites[0] as (typeof map.sites)[number];
+    const unsafe = { ...map, boss: near, sites: [{ ...site, post: near }] };
+    expect(startProblems(unsafe).map((p) => p.split(' at ')[0])).toEqual(["site 0's guard", 'the boss']);
   });
 
   it('prints the same map', () => {

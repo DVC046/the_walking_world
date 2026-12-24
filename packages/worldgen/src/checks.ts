@@ -1,8 +1,8 @@
 // The checks an assembled map must pass (docs/systems/worldgen.md#checks), as problems, never throws: the route clear
-// for the colossus's stance, and everything the Wayfarer needs within reach of its radius. The fairness checks over
-// thousands of seeds (spawn distances, return times, the Wake at the start) come with M3.A6.
+// for the colossus's stance, everything the Wayfarer needs within reach of its radius, and a safe start. The fairness
+// checks over thousands of seeds (return times, the Wake at the start) come with M3.A6.
 import type { Vec2 } from '@ww/shared';
-import type { Colossus, Wayfarer } from '@ww/shared/schemas';
+import { type Colossus, MIN_SPAWN_DISTANCE, type Wayfarer } from '@ww/shared/schemas';
 import { blocks, FLOOR_NAMES, floorAt, moduleAt, routeAt, type WalkMap } from './map';
 import { reachFrom } from './reach';
 
@@ -100,7 +100,28 @@ export function wayfarerProblems(map: WalkMap, wayfarer: Bodies['wayfarer']): st
   return problems;
 }
 
+/**
+ * The start is safe (07-fairness.md): no guard's post and no boss arena within `MIN_SPAWN_DISTANCE` of where the
+ * Wayfarer starts. Spawn spots may lie nearer: the director never uses one within that distance of the Wayfarer.
+ */
+export function startProblems(map: WalkMap): string[] {
+  const dangers = [
+    ...map.sites.flatMap((s) => (s.post ? [{ at: s.post, what: `site ${s.index}'s guard` }] : [])),
+    ...(map.boss ? [{ at: map.boss, what: 'the boss' }] : []),
+  ];
+  return dangers
+    .filter((d) => Math.hypot(d.at.x - map.start.x, d.at.z - map.start.z) < MIN_SPAWN_DISTANCE)
+    .map(
+      (d) =>
+        `${d.what} at ${where(map, Math.floor(d.at.x), Math.floor(d.at.z))} is within ${MIN_SPAWN_DISTANCE} m of the start`,
+    );
+}
+
 /** Every check of an assembled map, in a fixed order. */
 export function mapProblems(map: WalkMap, bodies: Bodies): string[] {
-  return [...colossusProblems(map, bodies.colossus), ...wayfarerProblems(map, bodies.wayfarer)];
+  return [
+    ...colossusProblems(map, bodies.colossus),
+    ...wayfarerProblems(map, bodies.wayfarer),
+    ...startProblems(map),
+  ];
 }
