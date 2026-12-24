@@ -1,7 +1,8 @@
 // An asset spec (docs/systems/assets.md#the-spec): the contract as data (id, category, size, slots,
-// nodes, sockets) and a `build` that adds parts from the kernel, each on a slot. `defineAsset` checks the
-// data at once and refuses a wrong spec with one sentence per problem; what the build makes is checked
-// against it by `buildAsset` (build.ts). Ported from underkeep's kit; clips and motion come later.
+// nodes, sockets, clips, motion, variants) and a `build` that adds parts from the kernel, each on a slot.
+// `defineAsset` checks the data at once and refuses a wrong spec with one sentence per problem; what the
+// build makes is checked against it by `buildAsset` (build.ts). Clips and motion: clips.ts, motion.ts.
+// Ported from underkeep's kit; variants are ours.
 import type { Rng } from '@ww/shared';
 import {
   ASSET_CATEGORIES,
@@ -10,8 +11,10 @@ import {
   MATERIAL_SLOTS,
   type MaterialSlot,
 } from '@ww/shared/rules/assets';
+import { type ClipSpec, checkClips, clipChannels } from './clips';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
+import { checkMotion, type Motion, type MotionSpec, motionPath } from './motion';
 
 export interface PartOptions {
   /** The material slot from the library: never a colour, never a shader. */
@@ -29,7 +32,12 @@ export interface BuildContext {
   m: Parts;
   /** The asset's own stream (`asset/<id>`): fork it per feature, `rng.fork('cracks')`. */
   rng: Rng;
+  /** Which variant is being built: 0 to `variants` − 1 (always 0 for an asset of one). */
+  variant: number;
 }
+
+/** The most variants one asset may have: a few looks of one tile, not a family of models. */
+export const MAX_VARIANTS = 8;
 
 export interface AssetSpec {
   /** snake_case; the file's name and the id the game loads it by. Never renamed once published. */
@@ -50,6 +58,19 @@ export interface AssetSpec {
    */
   sockets?: Record<string, Vec3>;
   /**
+   * Named clips, keyframes on the nodes, of normalized length (clips.ts): the names the simulation's
+   * states use, as the Compendium's facts line writes them.
+   */
+  clips?: Record<string, ClipSpec>;
+  /** Nodes that move on their own, for ever: node → spin, pulse, bob, slide or sway (motion.ts). */
+  motion?: Record<string, MotionSpec>;
+  /**
+   * How many looks of the same contract it has (default 1): `build` runs once per variant with
+   * `variant` set, each on its own stream, and every variant is held to the same size, slots and nodes.
+   * The glb holds one scene per variant. A ground tile has several; an asset with clips or motion has one.
+   */
+  variants?: number;
+  /**
    * The detailed version (a rework, docs/game/compendium/README.md): held to `REWORK_BUDGET` instead
    * of the simple stage's `ASSET_BUDGET`.
    */
@@ -59,7 +80,10 @@ export interface AssetSpec {
 }
 
 /** A spec that passed its checks, its defaults filled in. */
-export type Asset = Required<AssetSpec>;
+export interface Asset extends Required<Omit<AssetSpec, 'motion'>> {
+  /** With its defaults filled in. */
+  motion: Record<string, Motion>;
+}
 
 /** A spec the contract refuses. */
 export class AssetSpecError extends Error {
@@ -104,6 +128,28 @@ export function defineAsset(spec: AssetSpec): Asset {
       if (!finite3(at)) problems.push(`the ${kind} '${name}' is not at a point [x, y, z]`);
     }
   }
+  const clips = spec.clips ?? {};
+  for (const name of Object.keys(clips))
+    if (!SNAKE_CASE.test(name)) problems.push(`the clip '${name}' is not a snake_case name`);
+  problems.push(...checkClips(nodes, clips));
+  const motion: Record<string, Motion> = {};
+  const moved = clipChannels(clips);
+  for (const [node, declared] of Object.entries(spec.motion ?? {})) {
+    if (!(node in nodes)) problems.push(`the motion of '${node}' moves no declared node`);
+    const checked = checkMotion(node, declared);
+    problems.push(...checked.problems);
+    if (!checked.motion) continue;
+    motion[node] = checked.motion;
+    if (moved.has(`${node}.${motionPath(checked.motion.kind)}`))
+      problems.push(
+        `'${node}' has the motion ${checked.motion.kind} and a clip moves its ${motionPath(checked.motion.kind)}: they would fight`,
+      );
+  }
+  const variants = spec.variants ?? 1;
+  if (!Number.isInteger(variants) || variants < 1 || variants > MAX_VARIANTS)
+    problems.push(`it has ${String(variants)} variants, not a whole number from 1 to ${MAX_VARIANTS}`);
+  else if (variants > 1 && (Object.keys(clips).length || Object.keys(motion).length))
+    problems.push(`it has ${variants} variants and clips or motion: an asset that moves has one look`);
   for (const name of Object.keys(sockets))
     if (name in nodes) problems.push(`'${name}' is both a node and a socket: one name, one thing`);
   if (Object.keys(nodes).includes(spec.id) || Object.keys(sockets).includes(spec.id))
@@ -125,6 +171,9 @@ export function defineAsset(spec: AssetSpec): Asset {
     slots: MATERIAL_SLOTS.filter((slot) => slots.includes(slot)),
     nodes,
     sockets,
+    clips,
+    motion,
+    variants,
     detailed: spec.detailed === true,
     build: spec.build,
   };

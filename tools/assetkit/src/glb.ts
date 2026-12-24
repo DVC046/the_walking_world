@@ -3,10 +3,13 @@
 // at its pivot with its own mesh; each socket an empty child at its point. One primitive per material
 // slot, the material named by the slot and nothing else (the client owns the look). Positions, flat
 // normals and indices; no textures, no compression. What the asset is rides in the root's extras under
-// `ww`. The bytes depend only on the built asset: a rebuild is byte-identical. Ported from underkeep's kit.
+// `ww`. Each clip and each motion is an animation of LINEAR keys on the moving nodes (clips.ts, motion.ts).
+// A second variant is a second scene, `<id>#1`, built the same way. The bytes depend only on the built
+// asset: a rebuild is byte-identical. Ported from underkeep's kit.
 import { Document, Logger, type Material, type Node, WebIO } from '@gltf-transform/core';
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
 import type { AssetInfo, BuiltAsset, BuiltNode } from './build';
+import type { BakedAnimation, Channel, ChannelPath } from './clips';
 import type { Vec3 } from './kernel/vec';
 
 const GENERATOR = 'the walking world assetkit';
@@ -31,6 +34,36 @@ function addMesh(doc: Document, name: string, node: BuiltNode, materials: Map<Ma
   return mesh;
 }
 
+/** One look as a scene: the root named `name` with the body's mesh, a child per node and per socket. */
+function addScene(
+  doc: Document,
+  name: string,
+  info: AssetInfo,
+  nodes: readonly BuiltNode[],
+  materials: Map<MaterialSlot, Material>,
+  extras: Record<string, unknown>,
+): Map<string, Node> {
+  const root = doc.createNode(name).setExtras({ ww: extras });
+  doc.createScene(name).addChild(root);
+  const moving = new Map<string, Node>();
+  for (const node of nodes) {
+    if (node.name === null) {
+      root.setMesh(addMesh(doc, name, node, materials));
+      continue;
+    }
+    const child = doc
+      .createNode(node.name)
+      .setTranslation(node.pivot)
+      .setMesh(addMesh(doc, `${name}/${node.name}`, node, materials))
+      .setExtras({ ww: { node: node.name } });
+    root.addChild(child);
+    moving.set(node.name, child);
+  }
+  for (const [socket, at] of Object.entries(info.sockets))
+    root.addChild(doc.createNode(socket).setTranslation(at).setExtras({ ww: { socket } }));
+  return moving;
+}
+
 /** The glb's bytes. */
 export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
   const { info } = built;
@@ -41,28 +74,43 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
   for (const slot of info.slots)
     materials.set(slot, doc.createMaterial(slot).setRoughnessFactor(1).setMetallicFactor(0));
 
-  const root = doc.createNode(info.id).setExtras({ ww: info });
-  doc.createScene(info.id).addChild(root);
-  for (const node of built.nodes) {
-    if (node.name === null) {
-      root.setMesh(addMesh(doc, info.id, node, materials));
-      continue;
+  const moving = addScene(
+    doc,
+    info.id,
+    info,
+    built.nodes,
+    materials,
+    info as unknown as Record<string, unknown>,
+  );
+  built.variants.slice(1).forEach((nodes, i) => {
+    addScene(doc, `${info.id}#${i + 1}`, info, nodes, materials, { variant: i + 1 });
+  });
+
+  const buffer = doc.getRoot().listBuffers()[0] ?? null;
+  for (const animation of built.animations) {
+    const out = doc.createAnimation(animation.name);
+    for (const channel of animation.channels) {
+      const target = moving.get(channel.node);
+      if (!target)
+        throw new Error(`the animation '${animation.name}' moves '${channel.node}', which has no mesh`);
+      const sampler = doc
+        .createAnimationSampler()
+        .setInput(doc.createAccessor().setType('SCALAR').setArray(channel.times).setBuffer(buffer))
+        .setOutput(
+          doc
+            .createAccessor()
+            .setType(channel.path === 'rotation' ? 'VEC4' : 'VEC3')
+            .setArray(channel.values)
+            .setBuffer(buffer),
+        )
+        .setInterpolation('LINEAR');
+      out
+        .addSampler(sampler)
+        .addChannel(
+          doc.createAnimationChannel().setTargetNode(target).setTargetPath(channel.path).setSampler(sampler),
+        );
     }
-    root.addChild(
-      doc
-        .createNode(node.name)
-        .setTranslation(node.pivot)
-        .setMesh(addMesh(doc, `${info.id}/${node.name}`, node, materials))
-        .setExtras({ ww: { node: node.name } }),
-    );
   }
-  for (const [name, at] of Object.entries(info.sockets))
-    root.addChild(
-      doc
-        .createNode(name)
-        .setTranslation(at)
-        .setExtras({ ww: { socket: name } }),
-    );
   return new WebIO().writeBinary(doc);
 }
 
@@ -83,6 +131,10 @@ export interface ReadAsset {
   slots: MaterialSlot[];
   triangles: number;
   bounds: { min: Vec3; max: Vec3 };
+  /** Its animations as the file holds them (LINEAR keys only: anything else is refused). */
+  animations: BakedAnimation[];
+  /** Its scenes: one per variant. */
+  variants: number;
 }
 
 const wwOf = (node: Node): Record<string, unknown> =>
@@ -129,6 +181,23 @@ export async function readGlb(bytes: Uint8Array): Promise<ReadAsset> {
     else sockets[child.getName()] = child.getTranslation();
   }
   const used = new Set(nodes.flatMap((node) => node.slots));
+  const animations = doc
+    .getRoot()
+    .listAnimations()
+    .map((animation) => ({
+      name: animation.getName(),
+      channels: animation.listChannels().map((channel): Channel => {
+        const sampler = channel.getSampler();
+        if (sampler?.getInterpolation() !== 'LINEAR')
+          throw new Error(`the animation '${animation.getName()}' is not LINEAR`);
+        return {
+          node: channel.getTargetNode()?.getName() ?? '',
+          path: channel.getTargetPath() as ChannelPath,
+          times: Float32Array.from(sampler.getInput()?.getArray() ?? []),
+          values: Float32Array.from(sampler.getOutput()?.getArray() ?? []),
+        };
+      }),
+    }));
   return {
     info,
     nodes,
@@ -136,5 +205,7 @@ export async function readGlb(bytes: Uint8Array): Promise<ReadAsset> {
     slots: MATERIAL_SLOTS.filter((slot) => used.has(slot)),
     triangles: nodes.reduce((n, node) => n + node.triangles, 0),
     bounds: { min, max },
+    animations,
+    variants: doc.getRoot().listScenes().length,
   };
 }

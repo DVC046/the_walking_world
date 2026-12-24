@@ -2,7 +2,9 @@ import { WebIO } from '@gltf-transform/core';
 import { describe, expect, it } from 'vitest';
 import { buildAsset } from './build';
 import { readGlb, toGlb } from './glb';
+import { plate } from './kernel/primitives';
 import { sample } from './sample';
+import { defineAsset } from './spec';
 
 describe('the glb', () => {
   it('is byte-identical for two builds of the same spec', async () => {
@@ -13,7 +15,7 @@ describe('the glb', () => {
     // asset's bytes.
     let hash = 0x811c9dc5;
     for (const byte of a) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
-    expect([a.byteLength, hash]).toEqual([10_764, 3237203086]);
+    expect([a.byteLength, hash]).toEqual([13_360, 3798616342]);
   });
 
   it('loads with gltf-transform: what it says of itself is what it holds', async () => {
@@ -48,5 +50,31 @@ describe('the glb', () => {
     for (const mesh of root.listMeshes())
       for (const primitive of mesh.listPrimitives())
         expect(primitive.listSemantics().sort()).toEqual(['NORMAL', 'POSITION']);
+  });
+});
+
+describe('variants in the glb', () => {
+  it('are one scene each, named <id>#<n>, the first carrying what the asset says of itself', async () => {
+    const spec = defineAsset({
+      id: 'test_tiles',
+      category: 'terrain',
+      size: [1, 0.2, 1],
+      slots: ['ash'],
+      variants: 3,
+      build: ({ m, variant }) => m.part(plate(1, 1, 0.1 + 0.05 * variant), { slot: 'ash' }),
+    });
+    const bytes = await toGlb(buildAsset(spec));
+    const doc = await new WebIO().readBinary(bytes);
+    const scenes = doc.getRoot().listScenes();
+    expect(scenes.map((s) => s.getName())).toEqual(['test_tiles', 'test_tiles#1', 'test_tiles#2']);
+    expect(scenes.map((s) => s.listChildren().map((n) => n.getName()))).toEqual([
+      ['test_tiles'],
+      ['test_tiles#1'],
+      ['test_tiles#2'],
+    ]);
+    const read = await readGlb(bytes);
+    expect(read.variants).toBe(3);
+    expect(read.info.variants).toBe(3);
+    expect(read.bounds.max[1]).toBeCloseTo(0.1, 5);
   });
 });

@@ -1,7 +1,8 @@
 // Building an asset from its spec (docs/systems/assets.md#the-checks): `build` adds parts, each on a
 // slot and, when it moves, on a declared node; the parts get flat normals and merge to one mesh per slot
 // per node. The result is checked against the spec's contract and the category's budget, and refused
-// with one sentence per problem. Ported from underkeep's kit.
+// with one sentence per problem. Its clips and motion are baked into the animations the glb carries;
+// each variant is built and checked the same way. Ported from underkeep's kit.
 import { Rng } from '@ww/shared';
 import {
   ASSET_BUDGET,
@@ -11,9 +12,11 @@ import {
   type MaterialSlot,
   REWORK_BUDGET,
 } from '@ww/shared/rules/assets';
+import { type BakedAnimation, bakeClips } from './clips';
 import { type Mesh, toMesh } from './kernel/mesh';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
+import { bakeMotion, type Motion } from './motion';
 import type { Asset, PartOptions, Parts } from './spec';
 
 export interface Part {
@@ -54,6 +57,13 @@ export interface AssetInfo {
   slots: MaterialSlot[];
   nodes: Record<string, Vec3>;
   sockets: Record<string, Vec3>;
+  /** The clips' names, in the spec's order. */
+  clips: string[];
+  /** Node → its motion. */
+  motion: Record<string, Motion>;
+  /** How many looks it has; the glb holds a scene for each. */
+  variants: number;
+  /** The first variant's; every variant is held to the same budget. */
   stats: AssetStats;
   /** Only on the detailed version (a rework): it is held to `REWORK_BUDGET`. */
   detailed?: true;
@@ -72,6 +82,10 @@ export interface BuiltAsset {
   info: AssetInfo;
   /** The body first (when it has parts), then the declared nodes in the spec's order. */
   nodes: BuiltNode[];
+  /** Every variant's nodes, the first being `nodes`. */
+  variants: BuiltNode[][];
+  /** The clips (0 to 1 s, stretched by the client), then each motion (`motion/<node>`, one period). */
+  animations: BakedAnimation[];
   /** Empty unless the build was asked not to be strict. */
   problems: string[];
 }
@@ -192,27 +206,30 @@ export interface BuildOptions {
   strict?: boolean;
 }
 
-/** Builds the asset. Throws an `AssetBuildError` when it breaks its contract or budget, unless `strict` is false. */
-export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset {
-  const b = new Builder();
-  asset.build({ m: b, rng: new Rng(`asset/${asset.id}`) });
-  if (b.parts.length === 0) throw new AssetBuildError(asset.id, ['build() added no parts']);
-  return assemble(
-    asset,
-    b.parts.map((part) => ({ slot: part.slot, node: part.node, mesh: toMesh(part.poly) })),
-    options,
-  );
-}
+/** The parts of one look, as `assemble` takes them. */
+export type MeshPart = UsedPart & { mesh: Mesh };
 
 /**
- * The parts' meshes merged per node and slot, measured and checked: the built asset. Separate from
- * `buildAsset` so that a rework's imported meshes can pass the same checks.
+ * Builds the asset, every variant on its own stream (`asset/<id>`, then `asset/<id>#<variant>`). Throws an
+ * `AssetBuildError` when it breaks its contract or budget, unless `strict` is false.
  */
-export function assemble(
-  asset: Asset,
-  parts: readonly (UsedPart & { mesh: Mesh })[],
-  options: BuildOptions = {},
-): BuiltAsset {
+export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset {
+  const looks: MeshPart[][] = [];
+  for (let variant = 0; variant < asset.variants; variant++) {
+    const b = new Builder();
+    const stream = variant === 0 ? `asset/${asset.id}` : `asset/${asset.id}#${variant}`;
+    asset.build({ m: b, rng: new Rng(stream), variant });
+    if (b.parts.length === 0)
+      throw new AssetBuildError(asset.id, [
+        `build() added no parts${asset.variants > 1 ? ` to variant ${variant}` : ''}`,
+      ]);
+    looks.push(b.parts.map((part) => ({ slot: part.slot, node: part.node, mesh: toMesh(part.poly) })));
+  }
+  return assemble(asset, looks[0] as MeshPart[], options, looks.slice(1));
+}
+
+/** One look's meshes merged per node and slot, and measured. */
+function merge(asset: Asset, parts: readonly MeshPart[]): { nodes: BuiltNode[]; stats: AssetStats } {
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
   let triangles = 0;
@@ -240,7 +257,28 @@ export function assemble(
         .map((group) => ({ slot: group.slot, mesh: mergeMeshes(group.list, pivot) })),
     }))
     .filter((node) => node.meshes.length > 0);
+  const stats: AssetStats = {
+    triangles,
+    vertices,
+    materials: new Set(parts.map((part) => part.slot)).size,
+    draws: nodes.reduce((n, node) => n + node.meshes.length, 0),
+    bounds: { min: tenthsOfMm(min), max: tenthsOfMm(max) },
+  };
+  return { nodes, stats };
+}
 
+/**
+ * The parts' meshes merged per node and slot, measured, checked and animated: the built asset. Separate
+ * from `buildAsset` so that a rework's imported meshes can pass the same checks. `more`: the other
+ * variants' parts, each checked as the first (their problems say which variant).
+ */
+export function assemble(
+  asset: Asset,
+  parts: readonly MeshPart[],
+  options: BuildOptions = {},
+  more: readonly (readonly MeshPart[])[] = [],
+): BuiltAsset {
+  const first = merge(asset, parts);
   const used = new Set(parts.map((part) => part.slot));
   const info: AssetInfo = {
     id: asset.id,
@@ -249,16 +287,26 @@ export function assemble(
     slots: MATERIAL_SLOTS.filter((slot) => used.has(slot)),
     nodes: asset.nodes,
     sockets: asset.sockets,
+    clips: Object.keys(asset.clips),
+    motion: asset.motion,
+    variants: 1 + more.length,
     ...(asset.detailed && { detailed: true as const }),
-    stats: {
-      triangles,
-      vertices,
-      materials: used.size,
-      draws: nodes.reduce((n, node) => n + node.meshes.length, 0),
-      bounds: { min: tenthsOfMm(min), max: tenthsOfMm(max) },
-    },
+    stats: first.stats,
   };
   const problems = checkAsset(asset, info, parts);
+  const variants = [first.nodes];
+  more.forEach((look, i) => {
+    const other = merge(asset, look);
+    variants.push(other.nodes);
+    for (const problem of checkAsset(asset, { ...info, stats: other.stats }, look))
+      problems.push(`variant ${i + 1}: ${problem}`);
+  });
   if (problems.length > 0 && options.strict !== false) throw new AssetBuildError(asset.id, problems);
-  return { info, nodes, problems };
+  const animations = [
+    ...bakeClips(asset.nodes, asset.clips),
+    ...Object.entries(asset.motion).map(([node, motion]) =>
+      bakeMotion(node, asset.nodes[node] as Vec3, motion),
+    ),
+  ];
+  return { info, nodes: first.nodes, variants, animations, problems };
 }

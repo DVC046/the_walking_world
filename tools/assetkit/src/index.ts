@@ -28,16 +28,33 @@ export {
   budgetOf,
   buildAsset,
   checkAsset,
+  type MeshPart,
   MIN_FILL,
 } from './build';
+export {
+  type BakedAnimation,
+  bakeClips,
+  type Channel,
+  type ChannelPath,
+  type ClipSpec,
+  checkClips,
+  EASINGS,
+  type Easing,
+  ease,
+  eulerToQuat,
+  type Key,
+  MIN_GAP,
+} from './clips';
 export { type ReadAsset, type ReadNode, readGlb, toGlb } from './glb';
 export * from './kernel';
+export { bakeMotion, checkMotion, MAX_PERIOD, type Motion, type MotionSpec } from './motion';
 export {
   type Asset,
   type AssetSpec,
   AssetSpecError,
   type BuildContext,
   defineAsset,
+  MAX_VARIANTS,
   type PartOptions,
   type Parts,
   SNAKE_CASE,

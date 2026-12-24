@@ -178,3 +178,53 @@ describe('the sample', () => {
     expect(built.info.sockets).toEqual({ relic: [0, 0.4, 0] });
   });
 });
+
+describe('variants', () => {
+  /** Three slabs of the same contract, each a little different: a ground tile's looks. */
+  const tiles = (over: Partial<AssetSpec> = {}) =>
+    slab({
+      variants: 3,
+      build: ({ m, rng, variant }) => {
+        m.part(plate(1, 1, 0.1).jitter(rng.fork('wear'), [0.02, 0, 0.02]), { slot: 'ruin' });
+        // A stone on top, taller with each variant.
+        const h = 0.05 * variant;
+        if (h > 0) m.part(box([0.2, h, 0.2]).translate([0, 0.1 + h / 2, 0]), { slot: 'ruin' });
+      },
+      ...over,
+    });
+
+  it('builds each on its own stream, the first as an asset of one would be', async () => {
+    const built = buildAsset(defineAsset(tiles({ size: [1.1, 0.4, 1.1] })), { strict: false });
+    expect(built.info.variants).toBe(3);
+    expect(built.variants.length).toBe(3);
+    expect(built.variants[0]).toBe(built.nodes);
+    const positions = built.variants.map((nodes) => nodes[0]?.meshes[0]?.mesh.positions);
+    expect(positions[1]).not.toEqual(positions[0]);
+    expect(positions[2]).not.toEqual(positions[1]);
+    const one = buildAsset(defineAsset(tiles({ size: [1.1, 0.4, 1.1], variants: 1 })), { strict: false });
+    expect(one.nodes[0]?.meshes[0]?.mesh.positions).toEqual(positions[0]);
+  });
+
+  it('holds every variant to the contract and says which one breaks it', () => {
+    expect(refusal(tiles({ size: [1.1, 0.15, 1.1] }))).toContain(
+      'variant 2: it reaches from 0 m to 0.2 m on y: outside its declared size',
+    );
+    expect(refusal(tiles({ size: [1.1, 0.15, 1.1] }))).not.toContain('variant 1:');
+  });
+
+  it('refuses a count out of range, and variants of an asset that moves', () => {
+    expect(() => defineAsset(slab({ variants: 0 }))).toThrow(
+      'it has 0 variants, not a whole number from 1 to 8',
+    );
+    expect(() => defineAsset(slab({ variants: 1.5 }))).toThrow('it has 1.5 variants');
+    expect(() =>
+      defineAsset(
+        slab({
+          variants: 2,
+          nodes: { top: [0, 0.1, 0] },
+          motion: { top: { kind: 'spin', period: 2 } },
+        }),
+      ),
+    ).toThrow('it has 2 variants and clips or motion: an asset that moves has one look');
+  });
+});
