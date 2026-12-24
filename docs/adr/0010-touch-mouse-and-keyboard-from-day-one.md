@@ -11,7 +11,7 @@ as good. A game that needs fingers on two controls of one hand, or a gesture of 
 
 Touch: a floating stick under the left thumb, three skill buttons and a contextual interact button under the right; attacks
 are automatic; Guardian's Mark is a tap (auto-aimed) or a drag from its button (aimed). Keyboard (WASD and arrows by key code;
-Space, Q, E, F) and mouse (aim at the cursor, right button for Arc Burst) are equal from the first card. No hover-only, no
+Space, Q, E, F) and mouse (aim at the cursor, right button for dash, as docs/game/14-controls.md has it) are equal from the first card. No hover-only, no
 two-finger gestures, nothing that needs both thumbs on one control.
 
 ## Consequences
