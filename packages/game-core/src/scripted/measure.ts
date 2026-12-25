@@ -33,6 +33,28 @@ export interface RunMeasure {
   readonly outside: number;
   /** Recalls used (`world.recall.count`). */
   readonly recalls: number;
+  /** The share of steps with no Hollow within `FIGHT_NEAR` of the Wayfarer or the colossus (0..1). */
+  readonly quiet: number;
+  /** Marks placed in a fight (a step that is not quiet). */
+  readonly fightMarks: number;
+}
+
+/** A Hollow this close to the Wayfarer or the colossus makes a step a fight, in world units (16-design-guidance.md). */
+export const FIGHT_NEAR = 20;
+
+/** Whether a living Hollow is within `FIGHT_NEAR` of the Wayfarer or the colossus. */
+function inFight(world: World): boolean {
+  const t = world.hollow.table;
+  const w = world.wayfarer;
+  const c = world.colossus;
+  const near2 = FIGHT_NEAR * FIGHT_NEAR;
+  for (let i = 0; i < t.count; i++) {
+    if (t.used[i] !== 1) continue;
+    const x = t.x[i] ?? 0;
+    const z = t.z[i] ?? 0;
+    if ((x - w.x) ** 2 + (z - w.z) ** 2 <= near2 || (x - c.x) ** 2 + (z - c.z) ** 2 <= near2) return true;
+  }
+  return false;
 }
 
 export interface PlayOut {
@@ -52,15 +74,21 @@ export function playOut(options: WorldOptions, player: Player, limit: number): P
   let marks = 0;
   let zonesBroken = 0;
   let outside = 0;
+  let quiet = 0;
+  let fightMarks = 0;
   let lowest = c.vitality;
   while (world.step < limit && !world.ended) {
     const frame = player(world);
     recordFrame(log, frame);
     step(world, frame);
+    const fight = inFight(world);
+    if (!fight) quiet++;
     for (const e of world.events) {
       if (e.type === 'wayfarer_hurt') damageTaken += e.amount ?? 0;
-      else if (e.type === 'mark_placed') marks++;
-      else if (e.type === 'zone_broken') zonesBroken++;
+      else if (e.type === 'mark_placed') {
+        marks++;
+        if (fight) fightMarks++;
+      } else if (e.type === 'zone_broken') zonesBroken++;
     }
     if (c.vitality < lowest) lowest = c.vitality;
     const w = world.wayfarer;
@@ -82,6 +110,8 @@ export function playOut(options: WorldOptions, player: Player, limit: number): P
     defeated: world.objective.defeated,
     outside: world.step > 0 ? outside / world.step : 0,
     recalls: world.recall.count,
+    quiet: world.step > 0 ? quiet / world.step : 0,
+    fightMarks,
   };
   return { measure, world, log: encodeLog(log) };
 }
@@ -107,6 +137,10 @@ export interface BalanceRow {
   readonly zonesBroken: number;
   readonly outside: number;
   readonly recalls: number;
+  /** The quiet share of the steps, the mean per run. */
+  readonly quiet: number;
+  /** Marks in a fight over all the minutes of fighting (the aim: ≥ 3). */
+  readonly fightMarksPerMinute: number;
 }
 
 function mean(values: readonly number[]): number {
@@ -124,6 +158,7 @@ export function balanceRow(runs: readonly RunMeasure[]): BalanceRow {
   const share = (test: (m: RunMeasure) => boolean) =>
     runs.length ? runs.filter(test).length / runs.length : 0;
   const minutes = runs.reduce((a, m) => a + m.steps, 0) / STEPS_PER_SECOND / 60;
+  const fightMinutes = runs.reduce((a, m) => a + m.steps * (1 - m.quiet), 0) / STEPS_PER_SECOND / 60;
   return {
     runs: runs.length,
     completed: share((m) => m.end === 'completed'),
@@ -138,5 +173,7 @@ export function balanceRow(runs: readonly RunMeasure[]): BalanceRow {
     zonesBroken: mean(runs.map((m) => m.zonesBroken)),
     outside: mean(runs.map((m) => m.outside)),
     recalls: mean(runs.map((m) => m.recalls)),
+    quiet: mean(runs.map((m) => m.quiet)),
+    fightMarksPerMinute: fightMinutes > 0 ? runs.reduce((a, m) => a + m.fightMarks, 0) / fightMinutes : 0,
   };
 }

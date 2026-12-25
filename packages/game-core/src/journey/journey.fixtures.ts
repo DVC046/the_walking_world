@@ -4,9 +4,9 @@ import { JOURNEYS_BY_ID, MAPS_BY_ID, MODULES } from '@ww/game-data';
 import { GAME_CONTENT, PLAYERS, SAMPLE_START } from '../golden/sample';
 import { hashWorld } from '../hash';
 import { run } from '../run';
-import { type PlayerName, playOut } from '../scripted';
+import { type PlayerName, playOut, type RunMeasure } from '../scripted';
 import { type JourneyWorld, mapOptions } from './build';
-import { finishMap, mapResult } from './play';
+import { finishMap, journeySummary, mapResult } from './play';
 import { hashJourney, type JourneyState, startJourney } from './state';
 
 /** The region's maps and modules, the Black Gate's gate module among them (M3.B2). */
@@ -59,4 +59,27 @@ export function playJourney(
     );
   }
   return { state: s, hashes, replayed, journeyHash: hashJourney(s) };
+}
+
+/** A journey played for `pnpm balance --expedition` (card M5.A2): each map's measure and what the journey kept. */
+export interface JourneyMeasure {
+  readonly seed: string;
+  readonly maps: readonly { readonly map: string; readonly measure: RunMeasure }[];
+  readonly end: JourneyState['end'];
+  readonly steps: number;
+  readonly materials: Readonly<Record<string, number>>;
+}
+
+/** The expedition on `seed` played by `player`, each map measured (no replay: the slow test holds that). */
+export function measureJourney(player: PlayerName, seed: string, limit: number): JourneyMeasure {
+  let s = expedition(seed);
+  const maps: { map: string; measure: RunMeasure }[] = [];
+  while (s.end === null) {
+    const options = nextOptions(s);
+    const played = playOut(options, PLAYERS[player](options.seed as string), limit);
+    maps.push({ map: s.maps[s.next] ?? '?', measure: played.measure });
+    s = finishMap(s, mapResult(played.world));
+  }
+  const sum = journeySummary(s);
+  return { seed, maps, end: s.end, steps: sum.steps, materials: sum.materials };
 }

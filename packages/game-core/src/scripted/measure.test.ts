@@ -58,6 +58,8 @@ function aRun(over: Partial<RunMeasure>): RunMeasure {
     defeated: 50,
     outside: 0,
     recalls: 0,
+    quiet: 0.5,
+    fightMarks: 2,
     ...over,
   };
 }
@@ -84,6 +86,9 @@ describe('a balance row', () => {
     expect(row.recalls).toBe(0.5);
     // 15 marks over 14,400 steps: 4 minutes.
     expect(row.marksPerMinute).toBeCloseTo(15 / 4);
+    // 8 marks in a fight over half of those 4 minutes.
+    expect(row.quiet).toBe(0.5);
+    expect(row.fightMarksPerMinute).toBeCloseTo(8 / 2);
   });
 
   it('is empty without runs', () => {
