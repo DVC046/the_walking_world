@@ -165,3 +165,9 @@ Open from the M0 log (archive/playtest-m0.md):
   screenshots (the ghost now a fine dither). Timing the first dash by rAF: its 373 ms frame (the ghost's pipelines) is
   gone, but the streak's first draw still stalls 160–220 ms, as does the first leaving of the Wake: card M3.C6. Three
   workers on one GPU add 27–53 ms frames: time a frame with `--workers=1`.
+- 2026-12-25 M3.C6: the first-dash stall (160–420 ms) was not three's: a Chrome trace showed the GPU process's raster of
+  the page (`RasterDecoderImpl::DoEndRasterCHROMIUM`) waiting on a Dawn pipeline build; the dash took the Wayfarer out
+  of the Wake, first painting the recall ring (a conic fill under a radial mask) and the compass. Hiding the HUD cured
+  it; the HUD now warms them (hud.md). Warmed at opacity 0.01 one 100 ms build stayed (a faded layer, other pipelines);
+  a full-opacity speck cures it: the first dash, the far band and the first Hollow 14–27 ms (`--workers=1`, phone).
+  `pnpm e2e skills combat --all` green (25), `wake sites skills hud` green.
