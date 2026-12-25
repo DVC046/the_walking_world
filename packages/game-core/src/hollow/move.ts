@@ -8,7 +8,7 @@ import { FLOOR } from '@ww/worldgen';
 import type { Circle } from '../move/collide';
 import { type Body, moveBody, overlapsCircle, pushOut } from '../move/collide';
 import type { World } from '../world';
-import { bucketRange, fillSpatialHash } from './grid';
+import { bucketRange, fillSpatialHash, rowFrom, rowTo } from './grid';
 import { widestOf } from './table';
 
 /** Partings per step: each takes most of what is left of an overlap. */
@@ -119,7 +119,7 @@ function partKin(world: World): void {
       const z = t.z[i] ?? 0;
       bucketRange(g, x, z, ri + widest, range);
       for (let row = range.r0; row <= range.r1; row++)
-        for (let col = range.c0; col <= range.c1; col++)
+        for (let col = rowFrom(g, row, range), last = rowTo(g, row, range); col <= last; col++)
           for (let j = g.head[row * g.cols + col] ?? -1; j >= 0; j = g.next[j] ?? -1) {
             if (j <= i) continue;
             const dx = (t.x[j] ?? 0) - x;

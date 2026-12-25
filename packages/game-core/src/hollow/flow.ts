@@ -1,6 +1,7 @@
 // Finding the way (docs/systems/hollow.md#chase): a Hollow that sees its target goes straight at it; one that does
-// not follows a flow field, the steps from every open cell to the target's cell (a breadth-first fill over the map,
-// eight ways, never cutting a blocked corner), made again only when the target stands in another cell. The field is a
+// not follows a flow field, the steps from every open cell to the target's cell (a fill over the map by cost, eight
+// ways, never cutting a blocked corner, settled only as far as its readers ask), made again only when the target
+// stands in another cell. The field is a
 // cache of the positions, not state: a replay that makes it afresh walks the same way.
 import { cellBlocks, type Grid } from '../move/collide';
 
@@ -12,23 +13,69 @@ const SIGHT_STEP = 0.5;
 export interface FlowField {
   /** The target's cell, −1 before the first fill. */
   cell: number;
-  /** Steps ×2 (a diagonal costs 3) from each cell to the target's; −1 where it cannot reach. */
+  /**
+   * Steps ×2 (a diagonal costs 3) from each cell to the target's; −1 where it cannot reach. Final only for the cells
+   * the fill has settled (below `at`): read it through `flowAt` and `flowAwayAt`, which settle what they read.
+   */
   readonly cost: Int32Array;
-  /** The fill's queue (reused). */
-  readonly queue: Int32Array;
+  /** The fill under way: four buckets of cells by cost (mod 4), grown as needed, and their sizes. */
+  buckets: Int32Array[];
+  readonly sizes: Int32Array;
+  /** The next cost to settle: every cell cheaper than this is final. */
+  at: number;
+  /** Cells waiting in the buckets; none: the field is whole. */
+  pending: number;
 }
 
 export function createFlowField(grid: Grid): FlowField {
-  const n = grid.width * grid.height;
-  return { cell: -1, cost: new Int32Array(n).fill(-1), queue: new Int32Array(n) };
+  return {
+    cell: -1,
+    cost: new Int32Array(grid.width * grid.height).fill(-1),
+    buckets: [0, 1, 2, 3].map(() => new Int32Array(64)),
+    sizes: new Int32Array(4),
+    at: 0,
+    pending: 0,
+  };
 }
 
 const DX = [1, -1, 0, 0, 1, 1, -1, -1];
 const DZ = [0, 0, 1, -1, 1, -1, 1, -1];
 
 /**
- * Fills the field toward the cell under (x, z), unless it already leads there: two costs (2 straight, 3 diagonal),
- * relaxed from a queue of cells whose cost dropped until none does, so equal maps and targets give equal fields.
+ * The ways out of each cell of a map, a bit per neighbour (bit k for `DX[k]`, `DZ[k]`): set when that neighbour lies on
+ * the map and is open and, for a diagonal, neither corner beside it is blocked. Made once per map and kept by its
+ * cells (a map's cells never change once built).
+ */
+const movesByCells = new WeakMap<Uint8Array, Uint8Array>();
+
+function movesOf(grid: Grid): Uint8Array {
+  const known = movesByCells.get(grid.cells);
+  if (known) return known;
+  const moves = new Uint8Array(grid.width * grid.height);
+  for (let z0 = 0; z0 < grid.height; z0++)
+    for (let x0 = 0; x0 < grid.width; x0++) {
+      let bits = 0;
+      for (let k = 0; k < 8; k++) {
+        const x1 = x0 + (DX[k] as number);
+        const z1 = z0 + (DZ[k] as number);
+        if (cellBlocks(grid, x1, z1)) continue;
+        if (k >= 4 && (cellBlocks(grid, x1, z0) || cellBlocks(grid, x0, z1))) continue;
+        bits |= 1 << k;
+      }
+      moves[z0 * grid.width + x0] = bits;
+    }
+  movesByCells.set(grid.cells, moves);
+  return moves;
+}
+
+/** A neighbour's offset in the cells, by bit (reused). */
+const offset = new Int32Array(8);
+
+/**
+ * Aims the field at the cell under (x, z), unless it already leads there: the cheapest way from each cell, two costs
+ * (2 straight, 3 diagonal). The fill is lazy: it settles cells in the order of their cost (a bucket per cost, four in
+ * turn: no move costs more than 3), each once, only as far as a reader needs (`settle`); a settled cost is the
+ * cheapest, so equal maps and targets give equal ways whatever the order inside a bucket and however far it went.
  */
 export function aimFlow(field: FlowField, grid: Grid, x: number, z: number): void {
   const cx = Math.min(Math.max(Math.floor(x), 0), grid.width - 1);
@@ -36,47 +83,71 @@ export function aimFlow(field: FlowField, grid: Grid, x: number, z: number): voi
   const target = cz * grid.width + cx;
   if (field.cell === target) return;
   field.cell = target;
-  const { cost, queue } = field;
-  cost.fill(-1);
+  field.cost.fill(-1);
+  field.sizes.fill(0);
+  field.at = 0;
+  field.pending = 0;
   if (cellBlocks(grid, cx, cz)) return;
-  cost[target] = 0;
-  let head = 0;
-  let tail = 0;
-  queue[tail++] = target;
-  const n = cost.length;
-  const inQueue = scratchFlags(n);
-  inQueue.fill(0);
-  inQueue[target] = 1;
-  while (head !== tail) {
-    const cell = queue[head] as number;
-    head = head + 1 === n ? 0 : head + 1;
-    inQueue[cell] = 0;
-    const x0 = cell % grid.width;
-    const z0 = (cell - x0) / grid.width;
-    const c0 = cost[cell] as number;
-    for (let k = 0; k < 8; k++) {
-      const x1 = x0 + (DX[k] as number);
-      const z1 = z0 + (DZ[k] as number);
-      if (cellBlocks(grid, x1, z1)) continue;
-      if (k >= 4 && (cellBlocks(grid, x1, z0) || cellBlocks(grid, x0, z1))) continue;
-      const next = z1 * grid.width + x1;
-      const c1 = c0 + (k >= 4 ? 3 : 2);
-      const was = cost[next] as number;
-      if (was >= 0 && was <= c1) continue;
-      cost[next] = c1;
-      if (inQueue[next] === 0) {
-        inQueue[next] = 1;
-        queue[tail] = next;
-        tail = tail + 1 === n ? 0 : tail + 1;
-      }
-    }
-  }
+  field.cost[target] = 0;
+  (field.buckets[0] as Int32Array)[0] = target;
+  field.sizes[0] = 1;
+  field.pending = 1;
 }
 
-let flags = new Uint8Array(0);
-function scratchFlags(n: number): Uint8Array {
-  if (flags.length < n) flags = new Uint8Array(n);
-  return flags.length === n ? flags : flags.subarray(0, n);
+/**
+ * Settles the field until the cost of `cell` is final and so is every cost up to it and `ahead` more (a neighbour's
+ * is at most 3 more), or the fill is whole. Returns the cell's final cost (−1: it cannot reach the target).
+ */
+function settle(field: FlowField, grid: Grid, cell: number, ahead: number): number {
+  const { cost, sizes } = field;
+  let pending = field.pending;
+  let c = field.at;
+  if (pending === 0 || ((cost[cell] as number) >= 0 && (cost[cell] as number) + ahead < c))
+    return cost[cell] as number;
+  const moves = movesOf(grid);
+  for (let k = 0; k < 8; k++) offset[k] = (DZ[k] as number) * grid.width + (DX[k] as number);
+  const buckets = field.buckets;
+  while (pending > 0) {
+    const here = cost[cell] as number;
+    if (here >= 0 && here + ahead < c) break;
+    // Settle the cells of cost c: each passes its cost on to its neighbours (+2 straight, +3 diagonal), so into the
+    // buckets of c + 2 and c + 3, never into this one.
+    const b = c & 3;
+    const bucket = buckets[b] as Int32Array;
+    const size = sizes[b] as number;
+    sizes[b] = 0;
+    pending -= size;
+    for (let q = 0; q < size; q++) {
+      const from = bucket[q] as number;
+      if (cost[from] !== c) continue;
+      const bits = moves[from] as number;
+      for (let k = 0; k < 8; k++) {
+        if ((bits & (1 << k)) === 0) continue;
+        const next = from + (offset[k] as number);
+        const c1 = k >= 4 ? c + 3 : c + 2;
+        const was = cost[next] as number;
+        if (was >= 0 && was <= c1) continue;
+        cost[next] = c1;
+        const nb = c1 & 3;
+        const at = sizes[nb] as number;
+        let into = buckets[nb] as Int32Array;
+        // A cell joins a bucket only when its cost drops, so a bucket never holds a cell twice: the cells are room enough.
+        if (at === into.length) {
+          const grown = new Int32Array(Math.min(into.length * 2, cost.length));
+          grown.set(into);
+          buckets[nb] = grown;
+          into = grown;
+        }
+        into[at] = next;
+        sizes[nb] = at + 1;
+        pending++;
+      }
+    }
+    c++;
+  }
+  field.at = c;
+  field.pending = pending;
+  return cost[cell] as number;
 }
 
 /**
@@ -93,7 +164,8 @@ export function flowAt(
   const x0 = Math.floor(x);
   const z0 = Math.floor(z);
   if (x0 < 0 || z0 < 0 || x0 >= grid.width || z0 >= grid.height) return false;
-  const here = field.cost[z0 * grid.width + x0] as number;
+  // The neighbours a body can step to cost at most 3 more than here; the rest are blocked (−1) or unsettled and dearer.
+  const here = settle(field, grid, z0 * grid.width + x0, 3);
   if (here < 0) return false;
   let best = here;
   let bx = 0;
@@ -137,7 +209,8 @@ export function flowAwayAt(
   const x0 = Math.floor(x);
   const z0 = Math.floor(z);
   if (x0 < 0 || z0 < 0 || x0 >= grid.width || z0 >= grid.height) return false;
-  const here = field.cost[z0 * grid.width + x0] as number;
+  // The neighbours a body can step to cost at most 3 more than here, all settled; a blocked one stays −1.
+  const here = settle(field, grid, z0 * grid.width + x0, 3);
   if (here < 0) return false;
   let best = Number.NEGATIVE_INFINITY;
   for (let k = 0; k < 8; k++) {

@@ -19,7 +19,7 @@ import { addSpit, hasRoom } from '../projectiles/system';
 import { emit, type World } from '../world';
 import { bossBegan, chooseBossAttack, runBosses } from './boss';
 import { aimFlow, createFlowField, type FlowField, flowAt, flowAwayAt, seesStraight } from './flow';
-import { bucketRange, fillSpatialHash } from './grid';
+import { bucketRange, fillSpatialHash, rowFrom, rowTo } from './grid';
 import { postAim, steerOutOfWake } from './guard';
 import { hasteOf, keepOf, keepPull, kinWithin, runScreams, screamOf, spitOf } from './ranged';
 import type { HollowState } from './state';
@@ -202,7 +202,7 @@ function crowding(state: HollowState, i: number, spacing: number): void {
   const reach = r + spacing + widestOf(t);
   bucketRange(g, x, z, reach, range);
   for (let row = range.r0; row <= range.r1; row++)
-    for (let col = range.c0; col <= range.c1; col++)
+    for (let col = rowFrom(g, row, range), last = rowTo(g, row, range); col <= last; col++)
       for (let j = g.head[row * g.cols + col] ?? -1; j >= 0; j = g.next[j] ?? -1) {
         if (j === i) continue;
         const dx = x - (t.x[j] ?? 0);
