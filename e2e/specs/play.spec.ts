@@ -184,12 +184,11 @@ const SLOW_MS = 20;
 /**
  * The three maps' starts under their skies, the landmark on its anchor beside the start (card M3.C4). The Black
  * Gate cannot be played until its modules are made: the ravine stands in under its sky (`&sky=`, development).
- * The ravine's script sends Screamers, whose model is not made yet (M3.B1): one Hollowling instead (`&crowd=1`).
  */
 const STARTS = [
   { name: 'broken_causeway', query: 'play=broken_causeway', sky: 'amber' },
-  { name: 'hollow_ravine', query: 'play=hollow_ravine&crowd=1', sky: 'dusk' },
-  { name: 'the_black_gate', query: 'play=hollow_ravine&crowd=1&sky=gate', sky: 'gate' },
+  { name: 'hollow_ravine', query: 'play=hollow_ravine', sky: 'dusk' },
+  { name: 'the_black_gate', query: 'play=hollow_ravine&sky=gate', sky: 'gate' },
 ] as const;
 
 test("the maps' starts: each under its sky, the landmark in view, within the frame budget", async ({
@@ -214,4 +213,22 @@ test("the maps' starts: each under its sky, the landmark in view, within the fra
     });
     console.log(`[frame] ${testInfo.annotations.at(-1)?.description}`);
   }
+});
+
+test("the Ravine's Screamers are drawn: spawned, closing in, spitting (card M3.B1)", async ({
+  page,
+  game,
+  shot,
+}) => {
+  test.setTimeout(120_000);
+  await game.play('hollow_ravine', 'e2e-screamer');
+  await game.god();
+  await game.spawn('screamer');
+  // They come within reach, hold off 10 to 14 m and wind up a spit: the fixture fails on a model not loaded.
+  await game.waitFor('warned', 1200);
+  await steps(page, 25);
+  await shot('play-screamers');
+  // Their spits land on the Wayfarer; on the upright phone they stand off the screen, its edge marking them.
+  await steps(page, 330);
+  await shot('play-screamers-spat');
 });

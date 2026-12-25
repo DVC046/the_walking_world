@@ -142,3 +142,10 @@ Open from the M0 log (archive/playtest-m0.md):
   six fairness shards, `arena.slow.test.ts` and `expedition.slow.test.ts` green (≈ 5 min) with the real gate module in
   place of the road that stood in. The sheet `.build/sheets/black_gate_arena.png`: from the arena, the colossus standing
   in it, the gate closes the ravine as a red-lit wall with violet cracks; not yet on screen (M3.C2).
+- 2026-12-25 M3.B1: the Screamer and the Ashen Maw on their sheets (`pnpm asset screamer`, `ashen_maw`) and the Maw
+  rendered beside the Last Pilgrim at the game's angle: as wide as its shoulders, the maul's fists over its head, the
+  ring's arms spread, kneeling staggered with its blisters open. e2e `play` green on the phone with the Ravine's own
+  script (no `&crowd=1`; the Ravine 17.4 ms, the gate sky 18.0 ms at ratio 1.75, under the 20 ms budget) and a new
+  Screamers test (spawned, winding up, spitting); `explore` green without its crowd of six (2.6 min). Seen: on the
+  upright phone the Screamers hold off 10 to 14 m beside the colossus, off the screen, only the edge marking and their
+  spits' warnings show them.

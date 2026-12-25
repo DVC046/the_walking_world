@@ -9,6 +9,7 @@ entry in this folder.
 | ----- | -------- | --------- | ----- | ----- | ------- | ----- | ------ | -------- |
 | `ancient_workshop` | structure | 394 / 1500 | `gold`, `ruin`, `ancient_metal`, `glow_ancient` | `door`, `glow` | — | `open`, `spent` | — | 1 |
 | `ash_ground` | terrain | 66 / 200 | `ash`, `dry_grass` | — | — | — | — | 3 |
+| `ashen_maw` | boss | 1266 / 2500 | `hollow_flesh`, `hollow_shell`, `ash`, `glow_hollow`, `glow_eye` | `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` | — | `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die` | — | 1 |
 | `ashstone` | pickup | 58 / 80 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
 | `black_gate` | structure | 636 / 1500 | `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` | `door_l`, `door_r` | — | `open` | — | 1 |
 | `broken_aqueduct` | prop | 204 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
@@ -27,6 +28,7 @@ entry in this folder.
 | `relic_parts` | pickup | 72 / 80 | `gold`, `ancient_metal` | `body` | — | `spin` | — | 1 |
 | `resonance_fragment` | pickup | 8 / 80 | `glow_energy` | `body` | — | `spin` | — | 1 |
 | `ruin_wall` | prop | 180 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
+| `screamer` | enemy | 214 / 500 | `hollow_flesh`, `glow_hollow`, `glow_eye` | `body`, `head`, `sac` | — | `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die` | — | 1 |
 | `stone_path` | terrain | 152 / 200 | `ash`, `road` | — | — | — | — | 3 |
 | `wayfarer` | character | 334 / 700 | `cloth`, `leather`, `skin`, `metal`, `glow_resonator` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r`, `cloak`, `resonator` | `hand_r`, `back`, `chest` | `idle`, `run`, `attack`, `dash`, `burst`, `mark`, `interact`, `hurt`, `fall`, `rise` | — | 1 |
 | `wayfarers_blade` | weapon | 84 / 120 | `metal`, `glow_energy` | `edge` | — | `swing` | — | 1 |

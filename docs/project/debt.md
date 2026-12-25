@@ -16,8 +16,6 @@ ship with it).
 - [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
   table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
   count `world.recall.count` in its measure.
-- [M3.B1] The Ravine's script sends Screamers, which have no model yet: `?play=hollow_ravine` logs "no asset 'screamer' in the
-  manifest" and draws none (the e2e of its start uses `&crowd=1`, `explore` `&crowd=6`, until then).
 - [M3.D3] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
   when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.

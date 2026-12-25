@@ -47,7 +47,8 @@ workshop's door opens); in reach an Interact button (a star, F) shows beside the
 channel (a hit restarts it), then a gold burst, the column sinks and a card names the site, what it gave and a line. The
 workshop's relic parts and ashstone spin on the ground and drift in with trailing motes; a relic carried is held before the
 Wayfarer's chest. The Hollow Stalker guarding the Ravine's hidden workshop lights its eyes when roused and crouches, then
-leaps.
+leaps. The Ravine's Screamers (its siege, or a group from the dev panel) stand on three stilts 10 to 14 m off,
+their throat sacs swelling before each spit. The Ashen Maw has its model (`pnpm asset ashen_maw`), not yet a map to fight on.
 In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
 a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus.
 

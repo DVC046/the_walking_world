@@ -37,8 +37,10 @@ The pursuer that goes for the colossus's legs.
 
 `screamer` · enemy · radius 0.5, 1.6 u high · slots: `hollow_flesh`, `glow_hollow`, `glow_eye` · nodes: `root`, `body`, `head`, `sac` · sockets: none · clips: `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die`
 
-- **Now:** a thin upright body on three legs, a long neck, a `glow_hollow` sac on the throat that swells. `spit_wind`:
-  the sac glows; `spit`: the head jerks forward. `scream`: the head throws back.
+- **Now:** a thin upright body on three stilt legs (knees above the hips), a long neck, an eyeless head with three
+  petal jaws round a `glow_eye` mouth, a `glow_hollow` sac on the throat that swells. `idle` sways (it moves with
+  it too). `spit_wind`: the sac swells and glows, the head draws back; `spit`: the head jerks forward. `scream_wind`: it
+  sinks on its stilts, the neck curled down; `scream`: the head throws back.
 - **Redesign:** a tall, thin, stilt-legged horror with a long neck and an eyeless head that opens like a flower,
   a glowing violet throat sac that swells before it spits.
 - **Image prompt:** A tall thin shadow creature on three stilt legs with a long neck, an eyeless head opening like a
@@ -70,8 +72,11 @@ The elite that hunts outside the Wake.
 The colossus breaker at the Black Gate. Two weak points (`weak_l`, `weak_r`) glow on its flanks.
 
 - **Now:** a huge hunched mass (`hollow_flesh`) with `hollow_shell` plates, a wide head with a lower jaw, two thick
-  arms, two `glow_hollow` blisters on the flanks. `maul_wind`: both arms rise; `ring_wind`: it rears and glows.
-  `stagger`: it falls to its knees, weak points open.
+  arms knuckled on club fists, two `glow_hollow` blisters on the flanks (`weak_l`, `weak_r`, nodes of their own that
+  swell), `ash` heaped on the hump and down its back, two `glow_eye` embers. As wide as the Last Pilgrim's shoulders.
+  `walk`: a knuckle-walk. `maul_wind`: both fists rise over its head; `maul`: slammed down before it. `ring_wind`: it
+  rears, arms spread, the blisters swell; `ring`: it drops, the arms slam down at its sides. `roar`: head up, jaw wide.
+  `stagger`: it falls to its knees, weak points swollen open.
 - **Redesign:** a mountain of ash and fused bone, an enormous lower jaw that drags a furrow, arms like collapsed
   towers, violet blisters pulsing on its sides; ash pours from its back.
 - **Image prompt:** A huge hunched monster of grey ash and fused bone with an enormous dragging lower jaw, arms like

@@ -11,8 +11,6 @@ import { expect, test } from '../fixtures/test';
 const MAP = 'hollow_ravine';
 const SEED = 'e2e-explore';
 const SITE = 'hidden_workshop';
-/** A crowd of Hollowlings in place of the Ravine's script, whose Screamers have no model yet (debt: M3.B1). */
-const CROWD = 6;
 
 /** How many of `event` the session has emitted (the dev panel's count). */
 const seen = (page: Page, event: string): Promise<number> =>
@@ -30,7 +28,7 @@ test('out and back: the Wake left, the hidden workshop found, its relic carried 
   shot,
 }) => {
   test.setTimeout(300_000);
-  await game.play(MAP, SEED, 'fixed', CROWD);
+  await game.play(MAP, SEED, 'fixed');
   await game.god();
   const hud = page.getByTestId('hud');
 
@@ -79,7 +77,7 @@ test('the guard outside: the Hollow Stalker comes out beyond the Wake, gives up 
   shot,
 }) => {
   test.setTimeout(300_000);
-  await game.play(MAP, SEED, 'fixed', CROWD);
+  await game.play(MAP, SEED, 'fixed');
   await game.god();
 
   // To the workshop: its guard came out and was roused on the way, far beyond the Wake (the post stands 3 m off it).

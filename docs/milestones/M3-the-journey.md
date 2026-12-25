@@ -155,6 +155,8 @@ seeds. Pressure, then recovery, from start to end.
   table's `haste`, `hasteUntil`);
   the siege's progress bar (its progress in the projection, M3.A3), the rocks at the projection's `siege.x`, `z` (M3.B2's
   `fallen_rocks` by its break stage, a stand-in before it; gone once broken) and the arms' blow at each `obstacle_struck`.
+  Seen at M3.B1: on the upright phone the Screamers hold off 10 to 14 m, off the screen beside the colossus; let each
+  spit be traced back to the one that spat it (its trail from the edge, the edge mark lit as it winds up).
 - done when: Screenshots show each landing ring before its projectile lands; frame time within budget with 30 in flight.
 
 ### M3.C4 · The map's sky and landmark on screen
