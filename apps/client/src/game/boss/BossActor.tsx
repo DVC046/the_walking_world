@@ -4,7 +4,8 @@
 // the stagger while stunned, and the burrow: it sinks into the ash over the warning, moves under it and erupts where it
 // strikes. Its weak points (the model's `weak…` nodes, each with a light of its own) glow dull while shut, pulse
 // bright while open and flash then go dark when one breaks. Fallen, it crumbles where it fell and sinks. Reads the
-// session; never writes the world. The models load once; nothing is allocated per frame.
+// session; never writes the world. The models load once, drawn one mesh a material slot (merge.ts) but for the weak
+// points; nothing is allocated per frame.
 import { useFrame } from '@react-three/fiber';
 import { type World, weakPointsOf } from '@ww/game-core';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
@@ -15,6 +16,7 @@ import { actorModel } from '../../rendering/map/models';
 import { slotMaterial } from '../../rendering/materials/library';
 import { isGlow } from '../../rendering/materials/looks';
 import { IDLE_RATE, STRIDE_RADII } from '../hollow/pose';
+import { type SkinnedBody, skinBySlot } from '../merge';
 import type { Session } from '../session';
 import { STEP } from '../session';
 import {
@@ -52,6 +54,8 @@ interface Model {
   /** Its weak points' lights, in the order of the simulation's weak points (the nodes by name): each node's levels. */
   readonly weak: { value: number }[][];
   readonly own: THREE.Material[];
+  /** Its parts drawn one mesh a slot (merge.ts), the weak points' left apart to light alone. */
+  readonly body: SkinnedBody;
   current: number;
   /** Frames left to draw it out of sight (`WARM_FRAMES`). */
   warm: number;
@@ -127,6 +131,7 @@ export function BossActor({ session }: { session: Session }) {
         m.mixer.stopAllAction();
         m.mixer.uncacheRoot(m.root);
         m.root.removeFromParent();
+        m.body.dispose();
         for (const own of m.own) own.dispose();
       }
       models.current = [];
@@ -285,6 +290,8 @@ function dress(root: THREE.Object3D, all: readonly THREE.AnimationClip[], def: E
       if (!material) {
         const made = slotMaterial(slot);
         material = made.material;
+        // Named apart from its slot, so the merge by slot leaves it to be drawn (and lit) alone.
+        material.name = `${slot}#${node.name}`;
         bySlot.set(slot, material);
         own.push(material);
         if (made.level) levels.push(made.level);
@@ -293,6 +300,7 @@ function dress(root: THREE.Object3D, all: readonly THREE.AnimationClip[], def: E
     });
     return levels;
   });
+  const body = skinBySlot(root);
   return {
     root,
     mixer,
@@ -301,6 +309,7 @@ function dress(root: THREE.Object3D, all: readonly THREE.AnimationClip[], def: E
     clips: bossClips(def, names),
     weak,
     own,
+    body,
     current: -1,
     warm: WARM_FRAMES,
   };

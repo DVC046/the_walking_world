@@ -8,6 +8,7 @@ import { bossBeaten } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
+import { type SkinnedBody, skinBySlot } from '../merge';
 import type { Session } from '../session';
 import { STEP } from '../session';
 import { gatePlace, slabOpacity } from './look';
@@ -21,7 +22,9 @@ interface Gate {
   readonly mixer: THREE.AnimationMixer;
   readonly open: THREE.AnimationAction | null;
   /** The slabs' own materials (faded), and the session time they began to open (−1: shut). */
-  readonly slabs: THREE.Material[];
+  readonly slabs: readonly THREE.Material[];
+  /** Drawn one mesh a slot (merge.ts): the towers, and each slab apart. */
+  readonly bodies: readonly SkinnedBody[];
   openAt: number;
 }
 
@@ -50,22 +53,31 @@ export function BossGate({
         const mixer = new THREE.AnimationMixer(root);
         const clip = clips.find((c) => c.name === 'open');
         const open = clip ? mixer.clipAction(clip) : null;
-        // The slabs (the parts under the hinge nodes `door…`) get materials of their own to fade alone.
-        const slabs: THREE.Material[] = [];
+        // One mesh a slot (merge.ts): the towers and the threshold together, each slab (the parts under a hinge node
+        // `door…`) apart with materials of its own, faded by a hash of their opacity (the same pipelines faded or not).
+        // The merged meshes are never culled: drawn from the first frame, their pipelines are built as the map opens.
+        root.updateMatrixWorld(true);
+        const doors: THREE.Object3D[] = [];
         root.traverse((o) => {
-          // Never culled: drawn from the first frame, its pipelines are built as the map opens, not as it comes in view.
-          o.frustumCulled = false;
-          if (!o.name.startsWith('door')) return;
-          o.traverse((part) => {
-            const mesh = part as THREE.Mesh;
-            if (!mesh.isMesh) return;
-            const own = (mesh.material as THREE.Material).clone();
-            own.alphaHash = true;
-            mesh.material = own;
-            slabs.push(own);
-          });
+          if (o.name.startsWith('door')) doors.push(o);
         });
-        made.current = { root, mixer, open, slabs, openAt: -1 };
+        const parents = doors.map((d) => d.parent);
+        for (const d of doors) d.removeFromParent();
+        const bodies = [skinBySlot(root)];
+        doors.forEach((d, k) => {
+          parents[k]?.add(d);
+        });
+        root.updateMatrixWorld(true);
+        const slabs: THREE.Material[] = [];
+        for (const d of doors) {
+          const body = skinBySlot(d);
+          bodies.push(body);
+          for (const m of body.materials) {
+            m.alphaHash = true;
+            slabs.push(m);
+          }
+        }
+        made.current = { root, mixer, open, slabs, bodies, openAt: -1 };
         group.current.add(root);
         const drawn = bossDrawn();
         drawn.gate.placed = true;
@@ -78,7 +90,7 @@ export function BossGate({
         g.mixer.stopAllAction();
         g.mixer.uncacheRoot(g.root);
         g.root.removeFromParent();
-        for (const m of g.slabs) m.dispose();
+        for (const b of g.bodies) b.dispose();
       }
       made.current = null;
     };
