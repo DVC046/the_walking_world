@@ -180,9 +180,9 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ### M5.D6 · Fast on mid phones: the frame
 - lane: D · size: M · needs: M5.D2
 - touches: apps/client/src/**
-- read: docs/systems/client.md#frame-time
+- read: docs/systems/performance.md
 - do: The frame on the reference phone's stand-in (M5.D2's `profile` build at 4× CPU, `pnpm e2e perf`): three's
-  work per drawn object leads, the shadow pass about a fifth, transparent objects a third (client.md#frame-time).
+  work per drawn object leads, the shadow pass about a fifth, transparent objects a third (performance.md).
   Fewer objects (merge the still, instance the many), the shadow at a lower rate or off when the governor runs out
   of pixel ratio, the transparents counted. Open (debt [M5.D6]): the browser's step 6× Node's at the Maw's fight;
   `combat.spec`'s 160 ms frame at the crowd's first contact; `growth.spec`'s draw calls on the desktop at its bound;

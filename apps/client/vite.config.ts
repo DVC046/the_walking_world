@@ -91,7 +91,7 @@ export default defineConfig(({ command, mode }) => {
   // build is a production build unless the shell asks: Vite applies .env's NODE_ENV only while this
   // marker is unset, and an empty one asks for nothing.
   // `--mode profile` (card M5.D2): React and three as a release ships them, with the dev handle and the dev panel the
-  // perf specs drive (`import.meta.env.DEV`); never released (docs/systems/client.md#frame-time).
+  // perf specs drive (`import.meta.env.DEV`); never released (docs/systems/performance.md).
   const profile = command === 'build' && mode === 'profile';
   if (command === 'build') process.env.VITE_USER_NODE_ENV = profile ? 'development' : '';
   const slot = Number(env.DEV_SLOT ?? 0) || 0;

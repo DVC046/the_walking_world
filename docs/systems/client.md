@@ -50,7 +50,8 @@ globals), `host.ts` and `storage.ts` (the host of the visit and its stores: docs
 `platform/sw.ts` (M5.D1), the service worker: `vite build`'s `ww-offline` (vite.config.ts) writes it to `/sw.js` after the
 models, headed by the build's files (no sourcemaps) and their hash, `VERSION`. At install it caches them all in
 `ww-<VERSION>`, then answers from it first (a page address: `/index.html`), the rest from the network.
-`platform/offline.ts` registers it in a production build on the web only; a new version installs and waits for the title
+`platform/offline.ts` registers it in a production build on the web only, once the title has drawn (or after 10 s: its
+install fetches the whole build and must not share the line with the first load); a new version installs and waits for the title
 (`safeToUpdate`), takes over and the page reloads: never in a map. Installing: the manifest's PNG and maskable icons, the
 browser's own prompt. e2e `offline` runs on a build (testing.md).
 
@@ -100,11 +101,8 @@ colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it
 
 ### Frame time
 
-The stage, `pnpm e2e stage` (Chrome with the GPU, dev desktop), 2026-12-24: 65 draws, 8k triangles, 13.3–13.5 ms (the
-display's 75 Hz). The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the shadow pass too), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); 60 Hollow: effects.md. A real phone's: M0.G1 (playable.md).
-`perf()` also gives the step's second mean and slowest (`stepMs`, `stepWorstMs`). **The boss**, `pnpm e2e perf` (M3.D2,
-phone, WebGPU, dev server): the Maw and up to 19 Hollow, 20 s: **13.3 ms a frame**, worst 211–214 ms (the first
-contact, fixed: M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's (debt.md).
+`perf()` also gives the step's second mean and slowest (`stepMs`, `stepWorstMs`). What a frame costs, on the desk and on the
+reference phone's stand-in (the `profile` build at 4× CPU), and the first load: performance.md.
 
 ## The session
 
@@ -158,4 +156,4 @@ Development builds set `window.__game` (`main.tsx`, each member described there)
 
 ## Ports
 
-`vite.config.ts`: client `5530 + 10 × DEV_SLOT` (`CLIENT_PORT` overrides); e2e uses `5535 + 10 × DEV_SLOT`, its build's preview `5537`.
+`vite.config.ts`: client `5530 + 10 × DEV_SLOT` (`CLIENT_PORT` overrides); e2e uses `5535 + 10 × DEV_SLOT`, its builds' previews 5537–5539 (testing.md#e2e-by-area).

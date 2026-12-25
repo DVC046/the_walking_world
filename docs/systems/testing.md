@@ -67,8 +67,8 @@ by side on one dev server; a spec that measures time runs with `-j 1`.
 | `webgl2` | the phone with `gl: 'webgl2'`: every page gets `?gl=webgl2` | `column` |
 
 `playwright.config.ts` starts its own client on a dedicated port (`5535 + 10 × DEV_SLOT`), so a run never meets
-`pnpm dev`; `offline` builds the client and previews it on 5537 + 10 × slot (client.md#offline); `teardown.ts`
-frees those ports. Locally: the installed Chrome with its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium
+`pnpm dev`; `offline`, `load`, `perf` preview a build (`fixtures/build.ts`; performance.md);
+`teardown.ts` frees the ports. Locally: the installed Chrome with its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium
 on SwiftShader.
 
 `fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed.

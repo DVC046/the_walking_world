@@ -1,4 +1,4 @@
-// The first load on the reference phone (card M5.D2, docs/systems/client.md#the-first-load): a production build
+// The first load on the reference phone (card M5.D2, docs/systems/performance.md#the-first-load): a production build
 // (fixtures/build.ts, gzipped as a static host serves it), a fresh visit through Chrome's phone emulation with the CPU
 // 4× slower and a 4G line. What the page fetches until the title's diorama has drawn stays under its budget, and the
 // title answers (Begin can be pressed) and draws in time. The service worker's caching after it is not counted: the

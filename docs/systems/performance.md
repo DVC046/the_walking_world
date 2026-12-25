@@ -1,0 +1,32 @@
+# Performance
+
+What the client costs, measured, and the budgets that hold it (cards M3.D2, M5.D2). The probe, the draw-call budget and the
+pixel-ratio governor: client.md#the-game-canvas. The simulation's own cost: simulation.md#the-cost.
+
+## The desk
+
+The stage, `pnpm e2e stage` (Chrome with the GPU, dev desktop), 2026-12-24: 65 draws, 8k triangles, 13.3–13.5 ms (the
+display's 75 Hz). The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the shadow pass too),
+113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); 60 Hollow: effects.md. A real
+phone's: M0.G1 (playable.md). **The boss**, `pnpm e2e perf` on the dev server before M5.D2 (M3.D2, phone, WebGPU): the Maw and up to 19 Hollow, 20 s: **13.3 ms a frame**, worst 211–214 ms (the first
+contact, fixed: M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's (debt.md).
+
+## The reference phone's stand-in
+
+Until M0.G1 names a phone (M5.D2): Chrome's phone emulation with the CPU 4× slower on a
+`profile` build (`vite build --mode profile`: React and three minified as released, `import.meta.env.DEV` kept for the dev
+handle and the dev panel; never released). `pnpm e2e perf` builds and previews it (e2e/fixtures/build.ts) and holds the
+budgets: the causeway's median frame at 60 fps, the boss's worst under 33 ms. 2026-12-25: the causeway **28.7–29 ms**, the
+boss **38–40 ms** (worst 133–172), the step 485–490 µs: red, card M5.D6. A profile of the causeway's frames (CDP, 4×):
+three's renderer is ~88 % of the frame, its work per drawn object leading (`_renderObjectDirect`, uniform `writeBuffer`),
+the shadow pass ~22 %, the transparent objects ~33 %; the session's step ~1 %.
+
+## The first load
+
+`pnpm e2e load` (M5.D2, the upright phone only): a production build that `vite preview` gzips as a static host would
+(vite.config.ts `ww-preview-gzip`), a fresh visit at CPU 4× on a 4G line (9 Mbps, 60 ms). Budgets: **under 800 kB** over
+the wire until the title's diorama has drawn, Begin answering a press **under 3.5 s**, the diorama drawn under 8 s (the
+times read by the desk's load, fixtures/desk.ts). 2026-12-25: 27 requests, 636–680 kB (three's chunk 437 kB; the entry
+and its preloads ~190 kB: the shell, Zod and the content, game-core), Begin at 2.3–2.8 s, drawn at 3.2–4.5 s. The title's
+diorama (`TitleCanvas`, three) starts when the page is first idle, after the words: its shaders take the main thread
+for ~2 s at 4× (debt.md), and Begin answers first. The service worker registers after it (client.md#offline).

@@ -13,7 +13,7 @@ const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
 
 /**
  * The diorama starts once the words are up and the page is idle (card M5.D2): three and its shaders take the main
- * thread for a while on a mid phone, and Begin answers first (e2e `load`, docs/systems/client.md#the-first-load).
+ * thread for a while on a mid phone, and Begin answers first (e2e `load`, docs/systems/performance.md#the-first-load).
  */
 function useIdle(): boolean {
   const [idle, setIdle] = useState(false);

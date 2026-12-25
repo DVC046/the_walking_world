@@ -1,4 +1,4 @@
-// The cost of a full fight in the browser (cards M3.D2, M5.D2, docs/systems/client.md#frame-time), on the reference
+// The cost of a full fight in the browser (cards M3.D2, M5.D2, docs/systems/performance.md), on the reference
 // phone's stand-in: a `profile` build (React and three as released, the dev handle kept; fixtures/build.ts) with the
 // CPU 4× slower. The Black Gate's boss phase started by the dev panel, the Ashen Maw with the Hollowlings it brings and
 // a group each of Ravagers and Hollowlings for its adds, god mode on, the boss frame held: each second's frame time and

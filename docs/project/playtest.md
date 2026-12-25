@@ -330,3 +330,8 @@ Open from the M0 log (archive/playtest-m0.md):
   act; the sideways dash shot caught the line without its arrow once (unexplained; the phone's shows it). `ui-gallery`,
   `settings`, `journey` green on the phone. CHECK on a phone: whether the line reads at a glance mid-fight, and the
   desktop's "Move with the stick" (the text says the stick on a keyboard too).
+- 2026-12-25 M5.D2 the reference phone's stand-in (Chrome's phone emulation, CPU 4×, 9 Mbps / 60 ms, a production build
+  gzipped by `vite preview`): `pnpm e2e load` green: 27 requests, 636–680 kB until the title has drawn (three 437 kB),
+  Begin shown at 1.7–2.2 s and answering at 2.3–2.8 s (3.9 s before the diorama waited for idle), drawn at 3.2–4.5 s.
+  `pnpm e2e perf` on the profile build: the causeway 28.7–29.0 ms a frame, the boss 38–40 ms (worst 133–172 ms), the step
+  485–490 µs: red, M5.D6. `offline`, `boss`, `smoke` green. CHECK on a real phone: the same numbers (M0.G1).
