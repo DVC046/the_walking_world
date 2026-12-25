@@ -1,13 +1,19 @@
 // The map's ground on the game canvas (docs/systems/client.md#the-map): the pieces `layGround` places, drawn by
-// instances, one batch per piece, variant and material slot (some twenty draws whatever the map's size). A module
-// is tens of thousands of triangles and a map many modules, so each batch holds only the pieces in view: when the
+// instances, one batch a family of the kit's roles (four draws whatever the map's size, card M5.D6). A family's looks
+// (each role's variants, every slot) are one geometry, each vertex tagged with its look and its slot's colour, and an
+// instance keeps only the vertices of the look it picks (the rest fold to a point and draw nothing): on a mid phone
+// three's cost is per object, so a few more vertices cost less than more batches. A module is tens of thousands of
+// triangles and a map many modules, so each batch holds only the pieces in view: when the
 // camera has moved, the cells under its view (and a margin for the shadows of what stands just outside) are
 // gathered again. Under it all a wide plain of ash, so the map's edge never shows the void.
 import { useFrame, useThree } from '@react-three/fiber';
-import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
+import { ASSET_CONTRACT, type MaterialSlot } from '@ww/shared/rules/assets';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { attribute, positionLocal, select } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { mergePieces } from '../../game/merge';
 import { materials } from '../materials/library';
+import { SLOT_LOOKS } from '../materials/looks';
 import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
 import { cellRect, type GroundMap, type KitRole, layGround, MARCHES_KIT, type Placement } from './pieces';
@@ -19,11 +25,90 @@ const SHADOW_REACH = 5;
 /** The ground the view can reach at most, beyond which the fog is whole (rendering/materials/sky.ts). */
 const FAR = 110;
 const ROLES = Object.keys(MARCHES_KIT) as KitRole[];
+/**
+ * The roles drawn as one batch. The tiles (most of the view) keep to their role, so an instance carries only its
+ * role's three small looks; the cliffs cast and are many; the ruins and trees are few, so one batch holds all theirs.
+ */
+const FAMILIES: readonly (readonly KitRole[])[] = [
+  ['ground'],
+  ['road'],
+  ['cliff'],
+  ['wall', 'pillar', 'tree'],
+];
 
 interface Batch {
   readonly mesh: THREE.InstancedMesh;
-  readonly role: KitRole;
-  readonly variant: number;
+  /** Each instance's look among its family's. */
+  readonly pick: THREE.InstancedBufferAttribute;
+}
+
+/** A role's batch, and where the role's variants start among the family's looks. */
+interface RoleBatch {
+  readonly batch: Batch;
+  readonly first: number;
+}
+
+let kit: THREE.MeshStandardNodeMaterial | undefined;
+
+/** The ground's one material: a vertex's colour, roughness and metalness are its slot's; only its instance's look shows. */
+function kitMaterial(): THREE.MeshStandardNodeMaterial {
+  if (kit) return kit;
+  kit = new THREE.MeshStandardNodeMaterial({ name: 'ground_kit', flatShading: true });
+  const look = attribute('kit', 'vec4');
+  kit.colorNode = look.xyz;
+  kit.roughnessNode = look.w;
+  kit.metalnessNode = attribute('metal', 'float');
+  const shown = attribute('look', 'float').sub(attribute('pick', 'float')).abs().lessThan(0.5);
+  kit.positionNode = positionLocal.mul(select(shown, 1, 0));
+  return kit;
+}
+
+const linear = new THREE.Color();
+/** A slot's look as the kit's tags: its colour in the working space with its roughness, and its metalness. */
+function slotTags(slot: MaterialSlot): { kit: number[]; metal: number[] } {
+  const look = SLOT_LOOKS[slot];
+  linear.setHex(look.color);
+  return { kit: [linear.r, linear.g, linear.b, look.roughness], metal: [look.metalness] };
+}
+
+/** A family's looks (each of its roles' variants, in order) as one batch with room for `n` instances. */
+function familyBatch(
+  family: readonly KitRole[],
+  looksOf: (role: KitRole) => readonly SlotGeometry[][],
+  n: number,
+  roles: Map<KitRole, RoleBatch>,
+): Batch {
+  const pieces: { geometry: THREE.BufferGeometry }[] = [];
+  const tags: { look: number; kit: number[]; metal: number[] }[] = [];
+  const firsts: [KitRole, number][] = [];
+  let look = 0;
+  for (const role of family) {
+    firsts.push([role, look]);
+    for (const variant of looksOf(role)) {
+      for (const { slot, geometry } of variant) {
+        pieces.push({ geometry });
+        tags.push({ look, ...slotTags(slot) });
+      }
+      look++;
+    }
+  }
+  const geometry = mergePieces(pieces, [
+    { name: 'look', itemSize: 1, type: 'float', of: (i) => [tags[i]?.look ?? 0] },
+    { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
+    { name: 'metal', itemSize: 1, type: 'float', of: (i) => tags[i]?.metal ?? [] },
+  ]);
+  const pick = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+  pick.setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('pick', pick);
+  const mesh = new THREE.InstancedMesh(geometry, kitMaterial(), n);
+  mesh.name = family.map((role) => MARCHES_KIT[role]).join('+');
+  mesh.count = 0;
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  mesh.castShadow = family.some((role) => role !== 'ground' && role !== 'road');
+  const batch = { mesh, pick };
+  for (const [role, first] of firsts) roles.set(role, { batch, first });
+  return batch;
 }
 
 const ray = new THREE.Raycaster();
@@ -60,6 +145,7 @@ export function Ground({ map }: { map: GroundMap }) {
   const [batches, setBatches] = useState<Batch[] | null>(null);
   const seen = useRef({ x: Number.NaN, y: 0, z: 0, projection: '' });
   const layoutRef = useRef<readonly (readonly Placement[])[]>([]);
+  const rolesRef = useRef(new Map<KitRole, RoleBatch>());
 
   useEffect(() => {
     let live = true;
@@ -69,26 +155,13 @@ export function Ground({ map }: { map: GroundMap }) {
         if (!live) return;
         const byRole = new Map<KitRole, SlotGeometry[][]>(ROLES.map((role, i) => [role, all[i] ?? []]));
         const layout = layGround(map, (role) => byRole.get(role)?.length ?? 1);
-        const capacity = new Map<string, number>();
-        for (const cell of layout.byCell)
-          for (const p of cell)
-            capacity.set(`${p.role}/${p.variant}`, (capacity.get(`${p.role}/${p.variant}`) ?? 0) + 1);
-        const library = materials();
+        const roles = new Map<KitRole, RoleBatch>();
         made = [];
-        for (const role of ROLES)
-          (byRole.get(role) ?? []).forEach((variant, k) => {
-            const n = capacity.get(`${role}/${k}`) ?? 0;
-            if (n === 0) return;
-            for (const { slot, geometry } of variant) {
-              const mesh = new THREE.InstancedMesh(geometry, library.get(slot), n);
-              mesh.name = `${MARCHES_KIT[role]}#${k}/${slot}`;
-              mesh.count = 0;
-              mesh.frustumCulled = false;
-              mesh.receiveShadow = true;
-              mesh.castShadow = role !== 'ground' && role !== 'road';
-              made.push({ mesh, role, variant: k });
-            }
-          });
+        for (const family of FAMILIES) {
+          const n = family.reduce((sum, role) => sum + layout.counts[role], 0);
+          if (n > 0) made.push(familyBatch(family, (role) => byRole.get(role) ?? [], n, roles));
+        }
+        rolesRef.current = roles;
         layoutRef.current = layout.byCell;
         seen.current.x = Number.NaN;
         setBatches(made);
@@ -96,21 +169,14 @@ export function Ground({ map }: { map: GroundMap }) {
       .catch((e) => console.error('the ground could not be loaded', e));
     return () => {
       live = false;
-      // The geometries and materials are the cache's; each batch's instance buffers are its own.
-      for (const b of made) b.mesh.dispose();
+      // The material is shared; each batch's merged geometry and instance buffers are its own.
+      for (const b of made) {
+        b.mesh.geometry.dispose();
+        b.mesh.dispose();
+      }
       setBatches(null);
     };
   }, [map]);
-
-  const lists = useMemo(() => {
-    // For each role and variant, the batches (one per slot) its placements go into.
-    const by = new Map<string, THREE.InstancedMesh[]>();
-    for (const b of batches ?? []) {
-      const key = `${b.role}/${b.variant}`;
-      by.set(key, [...(by.get(key) ?? []), b.mesh]);
-    }
-    return by;
-  }, [batches]);
 
   useFrame(() => {
     if (!batches) return;
@@ -127,6 +193,7 @@ export function Ground({ map }: { map: GroundMap }) {
     for (const b of batches) b.mesh.count = 0;
     if (rect) {
       const byCell = layoutRef.current;
+      const roles = rolesRef.current;
       for (let z = rect.z0; z <= rect.z1; z++)
         for (let x = rect.x0; x <= rect.x1; x++)
           for (const piece of byCell[z * map.width + x] ?? []) {
@@ -134,14 +201,23 @@ export function Ground({ map }: { map: GroundMap }) {
             sphere.center.set(piece.x, piece.tall ? 1.5 : 0, piece.z);
             sphere.radius = (piece.tall ? 1.7 + SHADOW_REACH : 0.8) + REFRESH;
             if (!frustum.intersectsSphere(sphere)) continue;
+            const into = roles.get(piece.role);
+            if (!into) continue;
+            const { mesh, pick } = into.batch;
             matrix.makeRotationY(piece.yaw).setPosition(piece.x, piece.y, piece.z);
-            for (const mesh of lists.get(`${piece.role}/${piece.variant}`) ?? [])
-              mesh.setMatrixAt(mesh.count++, matrix);
+            pick.setX(mesh.count, into.first + piece.variant);
+            mesh.setMatrixAt(mesh.count++, matrix);
           }
     }
-    for (const b of batches) {
-      b.mesh.instanceMatrix.needsUpdate = true;
-      showInstances(b.mesh, b.mesh.count);
+    for (const { mesh, pick } of batches) {
+      // Only the instances drawn go up.
+      mesh.instanceMatrix.clearUpdateRanges();
+      mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+      mesh.instanceMatrix.needsUpdate = true;
+      pick.clearUpdateRanges();
+      pick.addUpdateRange(0, mesh.count);
+      pick.needsUpdate = true;
+      showInstances(mesh, mesh.count);
     }
   }, 0);
 
