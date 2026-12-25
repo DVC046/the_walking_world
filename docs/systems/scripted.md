@@ -14,8 +14,8 @@ first card at once (progression.md#the-resonator).
 
 | Player | Plays |
 | ------ | ----- |
-| `guardian` | keeps 3 m behind the colossus's centre along its way; goes for the pursuer nearest the colossus within the Wake (3 m inside its edge); steps out of any warning it stands in (on the colossus's side near the edge); bursts when three Hollow are within 3 m; marks when five are within 8 m and the core holds the lift's energy and 25 more. Decides every 6 steps. |
-| `careless` | the guardian without the hunt or the Mark: it keeps 4 m from any pursuer, so the legs are left to them |
+| `guardian` | keeps 3 m behind the colossus's centre along its way; goes for the pursuer nearest the colossus within the Wake (3 m inside its edge) that it can walk straight to (`openWay`: no wall across the line); where a wall stands across its way it walks round by a flow field over the cells (`hollow/flow.ts`, filled toward where it goes, a cache of the map: M5.A4); steps out of any warning it stands in (on the colossus's side near the edge); bursts when three Hollow are within 3 m; marks when five are within 8 m and the core holds the lift's energy and 25 more. Decides every 6 steps. |
+| `careless` | the guardian without the hunt or the Mark: it keeps 4 m from any pursuer, so the legs are left to them; it walks straight, never round a wall (pinned in a corner now and then: 2 % of its causeways on the expedition end unfinished) |
 | `random` | a new random frame now and then (15 % a step): any stick, aim and buttons, a boon choice at times; lost (beyond the Wake's lost band) it stands and holds `recall` until it is pulled back (M5.A3) |
 | `follower` | walks the colossus's way 8 m behind it, a random button now and then (the golden follow run) |
 | `learner` | (`lessons/learner.ts`, not in `PLAYERS`) does what the lesson on screen says, else plays the guardian; it explores to a site and recalls (lessons.md#the-scripted-first-journey) |
@@ -59,20 +59,23 @@ The expedition (the guardian's rows; the careless player completes 28 % of exped
 | Map | Cleared | Time | Least vitality (worst) | Zones broken | Quiet | Fight marks/min |
 | --- | ------: | ---: | ---------------------: | -----------: | ----: | --------------: |
 | Broken Causeway | 100 % | 195 s | 95 % (89 %) | 0.00 | 39 % | 4.4 |
-| Hollow Ravine | 92 % | 257 s | 78 % (56 %) | 0.08 | 29 % | 4.0 |
-| The Black Gate | 86 % | 214 s | 80 % (30 %) | 0.14 | 27 % | 3.5 |
+| Hollow Ravine | 93 % | 257 s | 78 % (59 %) | 0.07 | 31 % | 4.2 |
+| The Black Gate | 88 % | 214 s | 80 % (45 %) | 0.13 | 27 % | 3.5 |
 
-The guardian completes the expedition in 11.2 min (10.5 at the shortest) and keeps 49 ashstone and 4 relic parts: Stone
+The expedition's rows as measured again after M5.A4 (the guardian walking round walls); the causeway's did not move. The
+guardian completes every expedition (200 of 200) in 11.2 min (10.6 at the shortest) and keeps 49 ashstone and 4 relic
+parts: Stone
 Knuckles (15 and 3) every time. What it says: ignoring the legs costs the causeway half the colossus's vitality and ten
-seconds, and costs the expedition: the careless player falls on the Ravine 42 % and at the Gate 50 %, and completes 28 %
-of them. The random player, recalled about twice a run, falls on the causeway 91 %. On seed `balance-185` the guardian
-stands stuck on the Ravine from step 14,400 (the map unfinished at 36,000; debt [M5.A4]).
+seconds, and costs the expedition: the careless player falls on the Ravine 45 % and at the Gate 49 %, and completes 27 %
+of them. The random player, recalled about twice a run, falls on the causeway 90 %. The guardian is never outside the
+Wake on any map.
 
 ## Tests
 
 `scripted/measure.test.ts`: a measured run is its golden run (the same log and hash, replayed by `run`), its numbers
 agree with the world it ends in (recalls included), the guardian crosses whole and marks, the careless player breaks a
 zone; a row's shares, median and marks per minute. `scripted/players.test.ts`: a still Wayfarer is hit by a spitter, the
-guardian and the careless player never in 1,800 steps; the random player, lost, holds the recall and lands in the Wake.
+guardian and the careless player never in 1,800 steps; `openWay` sees the test strip's ruin wall and its one-cell gap; the random player, lost, holds the recall and lands in the Wake.
 `scripted/balance.slow.test.ts` (slow tier, ~25 s): the aims on the first 8 seeds, one process.
-`objective/causeway.slow.test.ts` (journey.md) plays the guardian and the careless player to the end on two more seeds.
+`objective/causeway.slow.test.ts` (journey.md) plays the guardian and the careless player to the end on two more seeds;
+the guardian never leaves the Wake.

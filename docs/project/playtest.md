@@ -295,3 +295,13 @@ Open from the M0 log (archive/playtest-m0.md):
   seen: the mix's volumes and mute, the root's text at 20 px and motion reduced, the buttons left with the stick right, a
   mark's Groundbreaker winding up in a grid, `e2e-settings-grid-warning.png`; export, import, reset by its word; the
   notice with `?fresh`). `smoke journey input ui-gallery sound combat` green on the phone.
+- 2026-12-25 M5.A4: the guardian pinned. On today's main `balance-185` already completed (M5.A2's last commit moved it);
+  `cross-1`'s 82 steps outside the Wake were a Ravager across a ruin wall, the guardian pressing into the corner. It now
+  goes only for a pursuer it can walk straight to: that freed cross-1 but pinned `balance-152`, `-163`, `-198` in a concave
+  corner of the Ravine on the way back to its place, so where a wall stands across its way it walks round by a flow field.
+  Now `pnpm balance --expedition --seeds 200`: the guardian completes 200 of 200, 0 % outside on every map, every aim met
+  (Ravine cleared 93 %, Gate 88 %); the causeway's rows unchanged (careless clears 14 %). The full flow field (the whole
+  radius) zigzagged along walls and pushed two Black Gate runs past 5 min (`arena.slow`): the half radius fixed it.
+  game-core's slow tier 60 of 60. `pnpm e2e walk` was green on the phone before any change (it is a flake: twice red at
+  M5.A2); the spec now goes round by the way finder when 6 m behind: green 3 of 3 on the phone alone; `--all` (six
+  browsers) red on the phone and the desktop, pinned 6.5 m from a point of the way for 3,600 steps with the detours (M5.A5).

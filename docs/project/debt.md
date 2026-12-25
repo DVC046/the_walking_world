@@ -4,6 +4,8 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
+- [M5.A5] `e2e walk --all` red on the phone and the desktop under six browsers: the GameDriver pinned 6.5 m from a point
+  of the colossus's way for 3,600 steps, the way finder's detours no help (alone on the phone: green 3 of 3).
 - [M5.D2] `combat.spec`'s crowd first contact (`?play&crowd=60&boons=first`) shows one 160 ms frame at step 349 on the
   phone (the desk 26 % busy), on main as well (M4.C6 found it): likely the first boon offer taken mid-fight (its card's
   flight, a stat fold) or a pipeline built then. Trace it as M3.D3 did; the spec stays red until then.
@@ -20,6 +22,8 @@ ship with it).
   (`causeway.slow.test.ts` allows 1 % of the steps outside until then). It measures the balance, so it skews a row a little.
 - [M5.A4] `e2e walk` is red since the colossus walks 1 m/s (M5.A2): the GameDriver fell 38 m, then 14 m behind it (under
   12 asked; green at 1.2 m/s); a like player in Node keeps within 4.5 m, so the browser's driver or a foot pins it.
+- [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
+  them yet: the settings' data section adds them there with the file picker and the download.
 - [M5.D2] The browser's step measures 274–320 µs at the Maw's fight with 11–19 Hollow (`pnpm e2e perf`, client.md#frame-time),
   some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
   production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a

@@ -469,7 +469,10 @@ export class GameDriver {
       if (now.step - from >= budget) {
         if (options.steps !== undefined) return now;
         await this.release();
-        throw new Error(`moveTo(${x}, ${z}): still ${d.toFixed(1)} m away after ${budget} steps`);
+        const { x: wx, z: wz } = now.wayfarer;
+        throw new Error(
+          `moveTo(${x}, ${z}): still ${d.toFixed(1)} m away after ${budget} steps, at (${wx.toFixed(2)}, ${wz.toFixed(2)})`,
+        );
       }
       if (d < best.d - 0.5) best = { d, step: now.step };
       if (

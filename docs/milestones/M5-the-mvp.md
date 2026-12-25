@@ -69,6 +69,18 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   `objective/causeway.slow.test.ts` asks the guardian never outside the Wake again; `pnpm e2e walk` green; golden runs
   re-pinned if moved.
 
+### M5.A5 · The GameDriver pinned beside the walk
+- lane: A · size: S · needs: M5.A4
+- touches: e2e/specs/walk.spec.ts, e2e/fixtures/driver.ts, e2e/fixtures/path.ts
+- read: docs/systems/testing.md#the-gamedriver · docs/project/debt.md
+- do: `pnpm e2e walk --all` (six browsers at once) went red on the phone and the desktop (debt [M5.A5]): the driver, 6 m
+  behind and walking to where the colossus stood (M5.A4's detour), stayed 6.3–6.5 m from that point for 3,600 steps, the
+  way finder's detours included, while the colossus walked 56 m on. Alone on the phone it passed 3 of 3. So something
+  the cell map does not hold pins it: a crowd of Hollow, a site's block, a standing foot. `moveTo`'s error now says
+  where the Wayfarer stood: reproduce under load, read the world there (`window.__game`), and make the driver walk
+  round it as a player would (or the spec keep closer). Fix the cause in the game if it is one.
+- done when: `pnpm e2e walk --all` green twice in a row; the cause written in testing.md or debt.md.
+
 ## Lane B
 
 ### M5.B1 · Sound recipes and the colossus's theme

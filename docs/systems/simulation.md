@@ -131,12 +131,12 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
 the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends | Hash (rules 17) |
+| File | Player | Steps | Ends | Hash (rules 18) |
 | ---- | ------ | ----- | ---- | -------------- |
-| `causeway_follow.json` | follower | 9,639 | yes | `0005f2da8c792283` |
-| `causeway_wander.json` | random | 3,600 | no | `32adce465dec2c9a` |
-| `causeway_guardian.json` | guardian | 9,639 | yes | `72c17e1261799056` |
-| `causeway_careless.json` | careless | 11,246 | yes | `3beeb1cb17ffde1e` |
+| `causeway_follow.json` | follower | 11,574 | yes | `7f8c199e68c77e6e` |
+| `causeway_wander.json` | random | 3,600 | no | `cfa17db0a16a1e3d` |
+| `causeway_guardian.json` | guardian | 11,567 | yes | `be7af6c7af9b68e9` |
+| `causeway_careless.json` | careless | 12,628 | yes | `19834c746611e2a9` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with
