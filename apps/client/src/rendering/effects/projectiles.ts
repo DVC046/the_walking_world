@@ -9,8 +9,8 @@ export const MOUTH_Y = 1.1;
 export const ARC = 2.2;
 export const LAND_Y = 0.2;
 /** Ghosts in its trail, and the steps between them (the trail reaches back `TRAIL × TRAIL_GAP` steps). */
-export const TRAIL = 6;
-export const TRAIL_GAP = 1.5;
+export const TRAIL = 5;
+export const TRAIL_GAP = 1.8;
 /** Steps an end shows (the splash, the sparks, the cut's flash). */
 export const END_STEPS = 20;
 

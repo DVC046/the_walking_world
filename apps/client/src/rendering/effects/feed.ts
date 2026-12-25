@@ -44,6 +44,9 @@ export interface EffectStats {
   projectiles: number;
   landings: number;
   screams: number;
+  /** The world's spits not yet landed (in a mouth or flying) and those flying: each should have its landing ring. */
+  underWay: number;
+  flying: number;
 }
 
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
@@ -66,6 +69,8 @@ export const drawn: EffectStats = {
   projectiles: 0,
   landings: 0,
   screams: 0,
+  underWay: 0,
+  flying: 0,
 };
 
 export function effectStats(): EffectStats {

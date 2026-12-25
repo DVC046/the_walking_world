@@ -28,7 +28,7 @@ const BALLS = 96;
 const ENDS = 32;
 const WAVES = 12;
 /** The ball's radius (m) and a ghost's at the trail's head. */
-const BALL = 0.26;
+const BALL = 0.3;
 /** Steps a scream's wave runs out. */
 const WAVE_STEPS = 30;
 /** Heights over the ground (m): over the warnings' fill (telegraphs at 0.04 and 0.06). */
@@ -37,7 +37,7 @@ const RING_Y = 0.08;
 const violet = new THREE.Color(SCENE.hollow);
 const ember = new THREE.Color(SCENE.ember);
 const teal = new THREE.Color(SCENE.energy);
-const pale = new THREE.Color(SCENE.hollow).lerp(new THREE.Color(0xffffff), 0.45);
+const pale = new THREE.Color(SCENE.hollow).lerp(new THREE.Color(0xffffff), 0.2);
 const m = new THREE.Matrix4();
 const point: Point = { x: 0, y: 0, z: 0 };
 
@@ -64,7 +64,7 @@ export function SpitEffects({ feed }: { feed: CombatFeed }) {
     return {
       pieces: {
         balls: makePiece('spit/ball', sphere, BALLS, { glow: true }),
-        trail: makePiece('spit/trail', sphere, BALLS * TRAIL, { glow: true }),
+        trail: makePiece('spit/trail', new THREE.IcosahedronGeometry(1, 0), BALLS * TRAIL, { glow: true }),
         rings: makePiece('spit/ring', flat(new THREE.RingGeometry(0.88, 1, 48)), BALLS, {
           glow: true,
           order: 3,
@@ -99,6 +99,8 @@ export function SpitEffects({ feed }: { feed: CombatFeed }) {
 
     // Each spit: its landing ring, the ball, its trail.
     const t = world.projectiles;
+    let underWay = 0;
+    let flying = 0;
     for (let i = 0; i < t.count; i++) {
       if (t.used[i] !== 1) continue;
       const a = attackOf(world.attacks, t.attack[i] ?? -1);
@@ -108,11 +110,13 @@ export function SpitEffects({ feed }: { feed: CombatFeed }) {
         if (glow > 0) put(rings, ring(t.toX[i] ?? 0, t.toZ[i] ?? 0, a.shape.radius), ember, glow);
       }
       if (now >= land || !shotAt(t, i, now, 0, point)) continue;
-      put(balls, ball(point.x, point.y, point.z, BALL), pale);
+      underWay++;
+      if (now >= (t.launchAt[i] ?? 0)) flying++;
+      put(balls, ball(point.x, point.y, point.z, BALL), pale, 0.75);
       for (let k = 1; k <= TRAIL; k++) {
         if (!shotAt(t, i, now, k * TRAIL_GAP, point)) break;
         const f = 1 - k / (TRAIL + 1);
-        put(trail, ball(point.x, point.y, point.z, BALL * (0.35 + 0.55 * f)), violet, 0.8 * f);
+        put(trail, ball(point.x, point.y, point.z, BALL * (0.35 + 0.55 * f)), violet, 0.55 * f);
       }
     }
 
@@ -142,6 +146,8 @@ export function SpitEffects({ feed }: { feed: CombatFeed }) {
     drawn.landings = show(rings);
     show(ends);
     drawn.screams = show(waves);
+    drawn.underWay = underWay;
+    drawn.flying = flying;
   });
 
   return <group ref={group} name="projectiles" />;
