@@ -101,3 +101,9 @@ Open from the M0 log (archive/playtest-m0.md):
   (76 m); the Stalker roused out there, quiet for 3 s in the Wake, roused again outside (four times in a run: wounded by
   the blade it rouses at every leaving of the Wake). Once the guard's rouse was waited on alongside the walk and missed a
   2,400-step budget on webgl2: now read after the walk.
+- 2026-12-25 M3.G0 (the machine half of M2.G1): `pnpm check` green (210 s); `pnpm e2e --all` 170 passed, 6 failed, 4
+  skipped (41 min) on a desk loaded by other work (63 % CPU after the run). All six are the 20 ms frame checks (the crowd
+  of 60 and the maps' starts on phone, desktop and webgl2: 20.6–30.4 ms; debt [M3.D3], now its own card); every
+  functional check passed, the explore, sites, wake and camera areas among them. Shots looked at (the guard outside and
+  the relic home on the phone): the Stalker reads beside the workshop under the gold column; the Dev button sits over
+  the discovery card (dev builds only). M3's cards corrected with it.
