@@ -230,3 +230,9 @@ Open from the M0 log (archive/playtest-m0.md):
   shared `e2e/fixtures/profile.ts`). The screenshots: the six tabs in two rows on phones and one on the desktop, the
   words beside the tiles sideways and on tablet and desktop, below them upright; the unknown entries dim silhouettes
   (the elite's crown and the boss's horns still read); the memory's lines over the warm backdrop.
+- 2026-12-25 M4.C4: `pnpm e2e story --all` green (12): the awakening on the first Begin plays its four beats and
+  ends by itself on the causeway (webgl2 stores the profile slowly under load: the poll waits 20 s), none after Again
+  or a new visit; the expedition crossed by arrive, the Maw called and felled, the ending, Skip, the completed result.
+  `journey` and `sanctuary` green on the phone (the first Begin and Again on a fresh profile pass the awakening). The
+  screenshots: the colossus lying with the core lit and the Wayfarer small at its flank; the gate open behind the
+  colossus in red light, the line in a panel above the beat marks and Skip; the Wayfarer reads small on the phone.

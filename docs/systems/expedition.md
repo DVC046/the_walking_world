@@ -71,7 +71,7 @@ and the **rest** (`rest`) fades in: the colossus lying at rest (`rest` clip) wit
 sky (`rendering/rest/RestCanvas.tsx`, lazy), the journey's maps as three stones (crossed, next, ahead: shape, not hue
 alone), the map crossed with its Hollow defeated, time and sites found, what it gathered (chips), the vitality the next
 map starts with (30 % rested), the next map's name, **Continue** (focused) and Leave the journey (`leaveJourney`).
-Otherwise the result screen shows the journey: how it ended, the counts summed over its maps (`journeyResult`). A saved
+Otherwise the result screen shows the journey (an expedition completed: after its ending, story.md): how it ended, the counts summed over its maps (`journeyResult`). A saved
 replay (development) is offered on a journey's first map only: the later ones start with what the first carried.
 `pnpm e2e journey --all` crosses the causeway (the dev panel's arrive) to the rest and the Ravine, and leaves from
 the second rest, on every screen (`screenshots/e2e-journey-rest*.png`); `game/journey.test.ts` the default, the seeds, the

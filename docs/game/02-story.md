@@ -55,4 +55,4 @@ stone. You know the keeper's face. You have never seen it before.
 The first launch opens on the ash valley. The colossus lies like a hill. The Wayfarer walks up (the first input:
 move), the Resonator glows near the structure in its flank (the first interact), the core lights, the colossus
 rises (about 12 seconds, skippable) and starts walking: the first map begins. Later journeys start with it already
-walking. Built in M4.C4.
+walking. Built in M4.C4 as a scene (docs/systems/story.md); the first move is taught by the lessons (M5.A1).

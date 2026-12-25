@@ -6,7 +6,8 @@ boon, site, upgrade, screen or dev parameter).
 `pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
 diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
 pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** begins the
-Ashen Marches expedition (each journey on a new seed): the Broken Causeway, the Hollow Ravine, the Black Gate built from
+Ashen Marches expedition (each journey on a new seed; the first on a device opens on the **awakening**: the colossus
+lying in the ash, the Wayfarer at its flank, the core lit, it rises and walks, about 12 s, Skip): the Broken Causeway, the Hollow Ravine, the Black Gate built from
 their modules; a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
 counted and gathered, the vitality rested, the next map's name, Continue, the sanctuary or Leave); the **Sanctuary** (from
 the title and the rest) shows the colossus at rest with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
@@ -15,7 +16,8 @@ the **Living Archive** (from the title) shows its six sections with their counts
 and words, the rest as silhouettes with a hint, and replays a memory known line by line. Fragments fill the Resonator's bar under the health; full (or a shrine found), it glows and the game waits on the
 boon choice: three cards (a tap selects, a second tap or Choose takes it; keys 1–3 and Enter), the chosen one flying to
 the Wayfarer's or the colossus's side of the HUD (the dev panel's **Fill the Resonator** opens one; `&boons=first` takes
-the first card at once). A journey ends on the result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
+the first card at once). A journey ends on the result screen (an expedition completed after the Black Gate's **ending**: the colossus
+stops at the gate, the Resonator hums, the gate opens unasked and it walks through, Skip; completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
 the colossus's vitality and zones), then Walk again or the title. **Settings** sets the language, kept on the device across reloads
 (`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,
 meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
@@ -61,6 +63,7 @@ their throat sacs swelling before each spit; each spit flies as a violet ball wi
 chevron at the edge marking a Screamer off screen as it winds up; a scream warms the Hollow it hastens. At the Ravine's
 rocks the colossus slams each strike while a bar under the HUD fills; a boulder falls at each blow. The Ashen Maw has its model (`pnpm asset ashen_maw`), not yet a map to fight on.
 In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
-a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus.
+a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus, Arrive, Fill the Resonator, Fell every Hollow (the Maw's map won
+without its fight).
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

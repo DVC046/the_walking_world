@@ -45,7 +45,8 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: packages/game-data/data/sounds/**, packages/shared/src/schemas/sound.ts, tools/validation/src/kinds.ts
 - read: docs/game/12-audio.md · docs/game/compendium/ui-and-audio.md#sounds
 - do: Sound recipes as data (oscillators, noise, envelopes, filters) for every cue in 12-audio.md; the colossus's
-  theme as a short sequence; music layers per moment. Write `docs/systems/audio.md`.
+  theme as a short sequence; music layers per moment (the awakening and the ending, docs/systems/story.md: the theme
+  under their beats). Write `docs/systems/audio.md`.
 - done when: Every cue has a recipe that validates; a listening page in the gallery plays each.
 
 ### M5.B2 · Visual polish

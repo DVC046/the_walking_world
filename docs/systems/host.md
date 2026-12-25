@@ -11,7 +11,7 @@ holds for the visit even when it could not be stored, and the answer says so.
 
 `finishMap(journey)` (M3.D1): the journey after a map (game-core's `JourneyState`, its last `played` the map's summary)
 is kept as `profile.journey` when it stands between two maps (`resumable`: not ended, a map played and one to come),
-else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it.
+else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it. `sawAwakening()` (M4.C4) keeps that the awakening has played (story.md).
 
 ### What a map gives
 
