@@ -150,7 +150,8 @@ seeds. Pressure, then recovery, from start to end.
 - do: Projectiles by instances with their trail and landing ring (`world.projectiles`, `projectile_launched` and
   `projectile_ended` with how it ended: combat.md#projectiles); the scream's warned ring and the Hollow it hastens (the
   table's `haste`, `hasteUntil`);
-  the siege's progress bar (its progress in the projection, M3.A3).
+  the siege's progress bar (its progress in the projection, M3.A3), the rocks at the projection's `siege.x`, `z` (M3.B2's
+  `fallen_rocks` by its break stage, a stand-in before it; gone once broken) and the arms' blow at each `obstacle_struck`.
 - done when: Screenshots show each landing ring before its projectile lands; frame time within budget with 30 in flight.
 
 ### M3.C4 · The map's sky and landmark on screen

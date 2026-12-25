@@ -1,4 +1,4 @@
-// The siege's obstacle (card M3.A3, docs/systems/colossus.md#the-siege): on the Hollow Ravine the colossus brakes to a
+// The siege's obstacle (card M3.A3, docs/systems/journey.md#the-siege): on the Hollow Ravine the colossus brakes to a
 // stand short of the rocks with all four feet down, opens the objective, strikes every `every` steps (none in a
 // stagger) and walks on after the last; a map without an obstacle slot has no siege. The Ravine's own script played
 // out: obstacle.slow.test.ts.

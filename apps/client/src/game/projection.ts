@@ -135,7 +135,7 @@ export interface Projection {
   /** The last site found: its discovery, name and hint (text keys), the step, what it gave; null before any. */
   discovery: { id: string; name: string; hint: string; at: number; rewards: RewardLine[] } | null;
   /**
-   * The siege's obstacle (docs/systems/colossus.md#the-siege), null on a map without one: where the rocks lie, whether
+   * The siege's obstacle (docs/systems/journey.md#the-siege), null on a map without one: where the rocks lie, whether
    * the colossus works at them or has broken through, and the work done 0 to 1 (the HUD's bar, M3.C3).
    */
   siege: { x: number; z: number; working: boolean; broken: boolean; progress: number } | null;

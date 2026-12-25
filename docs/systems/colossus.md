@@ -43,14 +43,15 @@ on the rounded path are M3.A6's.
    from its centre: the band, exploration.md); × `walkScale` (its body: each broken zone's `slow`, the legs' 0.6; 0 in a stagger, which stops it at once).
    It never stops in the open but for a stagger. The speed eases by walking speed ÷ `SPEED_EASE_STEPS` (60) a step. A
    world starts at walking speed (it walks in from the last map).
-2. **Distance.** `distance += speed / 60`, at most the path's length; the pose follows.
+2. **Distance.** `distance += speed / 60`, at most the path's length (or a siege's stand while its obstacle lies
+   ahead: journey.md#the-siege); the pose follows.
 3. **Feet.** `placeFeet`; each foot that landed this step emits a **`footfall`** (`x`, `z`: the foot; `subject`: its
    index in the data), and strikes (`footfallStrike`, below).
 4. **The end.** At the path's end it stops (`arrived`, speed 0); a foot still in the air lands where it was going (with
    its footfall), and walks no more. The objective ends the map once the Wayfarer stands within the Wake
    (journey.md#the-end-of-a-map).
 
-Waiting at a gate and stopping for a siege's obstacle come with their encounters (M3.A3, the Black Gate).
+Waiting at a gate comes with its encounter (the Black Gate); stopping for a siege's obstacle: journey.md#the-siege.
 
 ## The feet as obstacles
 
@@ -109,7 +110,8 @@ there; one at a time each.
 `world.colossus`: `x`, `z`, `heading`, `distance` (along the path), `speed`, `arrived`, `feet` (in the data's order),
 `vitality`, `energy`, `zones` (integrity and `broken`, hit through the damage path: combat.md), `stability`,
 `staggerUntil` (−1: none), `hurtAt` (−1: never). `world.supports` (per support: `cooldown`, `windup`, `shape`, its shove,
-the `mark` it answers, `fired`). `world.ended`. All in the hash; `RULES_VERSION` 7.
+the `mark` it answers, `fired`). `world.siege` (`stopAt`, −1: none; `stage`, `struck`, `work`). `world.ended`. All in
+the hash; `RULES_VERSION` 15.
 
 ## Tests
 

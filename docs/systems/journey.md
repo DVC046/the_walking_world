@@ -1,7 +1,6 @@
 # The journey
 
-A map's play from its script to its end: encounters and their phases (below), the end of a map. Still to come: the
-siege (M3.A3), expeditions and what carries between maps (M3.A5). The design: docs/game/10-journey.md.
+A map's play from its script to its end: encounters and their phases (below), the end of a map. The siege: below. Still to come: expeditions and what carries between maps (M3.A5). The design: docs/game/10-journey.md.
 
 ## Encounters
 
@@ -19,12 +18,41 @@ the edges, the cap): hollow.md#the-director. What each **kind** of phase adds (`
 - **elite** and **boss** mark the body of their rank their groups send: `elite_entered` at it (`subject` its slot, `ref`
   its enemy; the HUD can show it) and `encounter.marked` its slot until it falls (−1 for none). Such a group that
   cannot enter (the cap full, no place on its edge) is not skipped: it tries again `RETRY` (60) steps of the clock later.
+- **A siege** (`obstacle` on the encounter: `every`, `strikes`) stops the colossus at the map's `obstacle` slot and
+  opens and meets its objective phase's objective: below.
 - **State and hash:** `world.encounter` (`phase`, `clock`, `next`, `groups`, `objective`, `marked`), all hashed.
 
 **The scripts** (checked against 10-journey.md#a-maps-play): a quiet phase opens each and follows each `wave`. By the
 colossus's walking time (the encounter's clock, the Hollow left out, a follower beside it), the causeway's
 `causeway_crossing` is quiet 36 % of its walk and the Ravine's `ravine_siege` 41 %; the Black Gate's quiet phases
 come after its waves and after the Maw.
+
+## The siege
+
+`colossus/obstacle.ts` (M3.A3; the design: docs/game/10-journey.md#the-siege). A map whose encounter has an `obstacle`
+(`every`, `strikes`: the Ravine's `ravine_siege` 180 and 13, 39 s) and whose layout has a slot of role `obstacle`
+(`SimMap.slots`, worldgen's) has a siege: its rocks lie on the route at the slot's middle (`world.siege.x`, `z`).
+
+1. **Ahead** (`SIEGE_AHEAD`): the walk goes no farther than the stand (`stopAhead`): the last footfall at least
+   `STAND_OFF` (6 m) short of the rocks, a hair before it so that foot is still in the air. It brakes at its ease
+   (the speed it can still shed over the way left, never below `CRAWL`, 0.05 m/s), and the stand sets every foot down.
+2. **Working** (`SIEGE_WORKING`): on reaching it, `siege_began` at the rocks (`amount` the strikes) and
+   `openObjective` (above). It stands (speed 0); each step of work but in a stagger counts, and every
+   `every` steps it strikes (`obstacle_struck`, `amount` the strikes landed). The encounter's clock runs one a step
+   while it works (a stagger stops it), so the phase's waves keep coming; the Hollow go for the zones their data
+   names (Hollowlings and Ravagers the legs, Screamers the back). Broken arms do not stop the work.
+3. **Broken** (`SIEGE_BROKEN`): the last strike meets the objective; from the next step it walks on (the foot it stood
+   on does not land twice).
+
+`siegeProgress` (0 to 1: strikes and the swing toward the next) and the rocks go to the client's projection
+(`siege`, null without one) for the HUD's bar and the rocks' break stages (M3.C3, M3.B2).
+
+**Tests.** `obstacle.test.ts` (on the Ravine built from the game's modules, with a script that sends nobody): the rocks at the
+slot's middle, the stand a stand-off short on a footfall and within the objective phase's share; none without the slot
+or the encounter's `obstacle`; it brakes to the stand with all four feet down, strikes every `every` steps, breaks
+through on the last (objective met) and walks on, the foot it stood on not landing twice; the objective open while it
+works; a stagger pauses the work by its length; equal hashes. `obstacle.slow.test.ts`: the Ravine's own script on two
+seeds: a guardian sees it through with the legs whole, a careless Wayfarer loses a zone; each replays to its hash.
 
 ## The end of a map
 

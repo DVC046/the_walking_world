@@ -116,3 +116,7 @@ Open from the M0 log (archive/playtest-m0.md):
   hurt ≥ 30 steps after its circle was warned and inside it, no projectile in a wall, spits landing and hurting; the
   wall, the foot, the swing, Arc Burst and a fallen owner each stop one and its circle never strikes. Not seen on
   screen yet (M3.C3 draws them).
+- 2026-12-25 M3.A3: the siege (rules 15; the golden runs keep their steps and ends, only the hash moves, the siege's
+  state now hashed). `obstacle.test.ts` and the slow `obstacle.slow.test.ts` (8 s) green: on the Ravine the colossus
+  stands short of the rocks, strikes 13 times 180 steps apart and walks on; on seeds siege-1 and siege-2 the guardian
+  keeps the legs whole, the careless player loses a zone. Not on screen yet (M3.C3 draws the rocks and the bar).

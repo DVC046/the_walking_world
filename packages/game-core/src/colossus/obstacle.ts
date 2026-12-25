@@ -1,4 +1,4 @@
-// The siege's obstacle (docs/game/10-journey.md#the-siege, docs/systems/colossus.md#the-siege): fallen rocks across the
+// The siege's obstacle (docs/game/10-journey.md#the-siege, docs/systems/journey.md#the-siege): fallen rocks across the
 // route at the middle of the map's `obstacle` slot. The colossus brakes to a stand `STAND_OFF` short of them, on a
 // footfall (all four feet down), opens the encounter's objective and works: a strike every `every` steps of work (none
 // in a stagger), and the last of its `strikes` breaks them; the objective is met and it walks on. A map without such a
