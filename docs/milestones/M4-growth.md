@@ -145,16 +145,18 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - lane: C · size: S · needs: M4.A3, M4.A4, M4.B1
 - touches: apps/client/src/game/colossus/**, apps/client/src/rendering/effects/shots.ts,
   apps/client/src/game/skills/look.ts, apps/client/src/game/actors.tsx
-- read: docs/systems/colossus.md#structures · docs/systems/colossus.md#supports · docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md
+- read: docs/systems/colossus.md#structures · docs/systems/colossus.md#supports · docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md · docs/systems/progression.md#the-effects
 - do: The walking colossus wears the attachments of the upgrades held (each `shows` on its sockets), as the sanctuary
   does; a turret's shot (`world.structures.shots`) a teal bolt from its socket to its body, `structure_fired` a flash
   on the socket, the turret dim while the back is broken. M4.A3 left the turret firing unseen. The Resonance Pulse
   (M4.A4) fires unseen too: its own wind-up plays the colossus's `pulse` clip (`MOMENT_CLIPS` has only the slam and
   the sweep; the lift's override stays), its `support_fired` a teal ring spreading to its radius and the Wayfarer's
   heal shown; a lifted Wayfarer is now set down beside the colossus (`landingSpot`), not on its back: the set-down
-  reads from there.
+  reads from there. Trail of Light (M4.A2) burns unseen as well: each line in `world.skills.trail` a thin glowing
+  line on the ground from its start to its end while it lasts, flaring at each burn (its `hit`s carry the boon's id).
 - done when: e2e with the turret held (a development start) sees `structure_fired` and the bolt, and a pulse (the
-  Wayfarer brought low through the dev handle); screenshots; the frame checks hold.
+  Wayfarer brought low through the dev handle), and a dash's trail with Trail of Light held; screenshots; the frame
+  checks hold.
 
 ## Lane D
 
