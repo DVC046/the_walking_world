@@ -16,12 +16,6 @@ ship with it).
 - [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
   table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
   count `world.recall.count` in its measure.
-- [M3.A6] `marches_start_a`'s spawn spot at row 14, column 21 lies 13.4 m from the route's start (the GDD's floor is 14 m,
-  06-maps.md#assembly); worldgen does not check spawn distances yet. Move the spot or let the check allow the director's
-  runtime 14 m from the Wayfarer.
-- [M3.A6] A landmark (`fallen_statue` 3.4 × 3.4 m, `broken_aqueduct` 7 × 2 m) stands on its `L` anchor, an open cell: the
-  Wayfarer and the Hollow walk through it. Block its footprint in worldgen (cells round the anchor as ruin), or mark it
-  in the modules; the aqueduct's arch (2 m wide between its piers) may stay open.
 - [M3.B1] The Ravine's script sends Screamers, which have no model yet: `?play=hollow_ravine` logs "no asset 'screamer' in the
   manifest" and draws none (the e2e of its start uses `&crowd=1`, `explore` `&crowd=6`, until then).
 - [M3.D3] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again

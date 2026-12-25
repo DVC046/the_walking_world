@@ -29,7 +29,7 @@ The route never crosses a blocked cell (checked by walking it); the colossus's f
 | `S` | A site's place (side modules) |
 | `e` | A spawn spot: where groups enter from |
 | `g` | A guard's post (the site's guard waits here) |
-| `L` | A landmark's anchor (a statue, a tower) |
+| `L` | A landmark's anchor (a statue, a tower): its footprint (the map's `landmarkSize`) blocks; keep it clear of the colossus's feet |
 | `B` | The boss's arena centre |
 | `X` | The gate (gate modules) |
 
@@ -59,8 +59,8 @@ stands on every `L` anchor of its modules (01-world.md#landmarks).
 3. Join the route's polylines into one; seal unmatched side doors with cliff.
 4. **Check** (problems, not throws): every site reachable by the Wayfarer's radius from the route; the walk from the
    route to each site and back takes at most 45 s at the Wayfarer's speed; no guard's post and no boss arena within
-   14 m of the Wayfarer's start (spawn spots may be nearer: the director never uses one within 14 m of the Wayfarer);
-   the route open for its length. A failed map retries with the next sub-seed (up to 32), then a fixed
+   14 m of the Wayfarer's start, which lies in the colossus's Wake (spawn spots may be nearer: the director never uses
+   one within 14 m of the Wayfarer; each side has one farther in the first two slots); the route open for its length. A failed map retries with the next sub-seed (up to 32), then a fixed
    layout. Thousands of seeds are tested (M3.A6).
 
 The result is a `WalkMap` (docs/systems/worldgen.md): the cell grid (24 m wide plus side modules, ≈ 200 m long), the route, spawn spots by

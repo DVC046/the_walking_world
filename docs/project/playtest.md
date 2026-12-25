@@ -129,3 +129,11 @@ Open from the M0 log (archive/playtest-m0.md):
   (~45 s) green: on seeds exp-1 and exp-2 the guardian completes the three maps in a row in 11.4 and 12.0 minutes
   (484 and 499 Hollow, no lift, 2 zones broken, 2114 and 2028 vitality left), each map replaying to its hash. A road
   stands in for the missing gate module (M3.B2). Not on screen yet (M3.C1).
+- 2026-12-25 M3.A6: fairness over seeds. Worldgen's `fairness.slow.test.ts` green (≈ 4 min): 5,000 seeds of the
+  Causeway and the Ravine pass every check with no retry, the new ones too (each site out and back in 45 s, the
+  Ravine's far workshop ≈ 80 m out; the start in the Wake; spawn spots for the first groups on both sides). Game-core's
+  six `fairness*.slow.test.ts` shards green (≈ 6 min): no foot on a blocked cell on the walked path over 15,000 maps,
+  and 500 scripted runs with no unwarned hit, no Hollow entering within 14 m, nobody stuck, the colossus always
+  reaching its end. On the way: the landmark footprint first met the colossus's feet on `marches_bend_a`, whose
+  anchor stood beside the road (moved four cells off it); a careless player far away keeps the colossus waiting at
+  its end, by design.

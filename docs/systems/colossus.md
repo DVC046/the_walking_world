@@ -17,8 +17,9 @@ towards east); before the start and past the end it goes on straight. `placeAt(p
 (x right, z front) in the world. Lines move by exact unit vectors; headings carry `datan2`'s error (≈ 1e-5 rad), arcs a
 few hundredths of a millimetre at their ends. `distanceToRoute(route, x, z)` measures how far a point is from the route.
 
-Worldgen's check (worldgen.md#checks) places the feet on each segment's heading, not on the arcs; on every seed the feet
-on the rounded path are M3.A6's.
+Worldgen's check (worldgen.md#checks) places the feet on each segment's heading, not on the arcs; `pathFor(route, def)`
+builds the path a colossus walks, and game-core's `fairness.slow.test.ts` plants every foot on it over 5,000 seeds of
+each map: none on a blocked cell.
 
 ## The gait
 

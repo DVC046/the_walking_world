@@ -11,7 +11,7 @@ never by id (ADR 0013).
 `SimMap` as it is (`id`, `width`, `height`, `start`, `route`; game-core's `walkmap.test.ts` checks the type and
 starts a world on one), plus:
 
-- `cells`: a `FLOOR` per cell (`ash`, `road`, `drift` open; `cliff`, `ruin`, `tree` block), row by row from the south:
+- `cells`: a `FLOOR` per cell (`ash`, `road`, `drift` open; `cliff`, `ruin`, `tree` and `prop`, a landmark's footprint, block), row by row from the south:
   `floor(z) * width + floor(x)`. `floorAt` and `blockedAt` read it (cliff off the map). A spot's letter stands on ash.
 - `route` from the south edge to the north edge, `routeLengths` (distance to each point), `length`, `end`;
   `routeAt(map, d)` gives the point `d` m along it, `routeXAt(route, z)` where it crosses a row.
@@ -37,7 +37,7 @@ or not; `orient.ts` reads cells, doors and route through it).
    cell of a module is a **mismatched door**, reported with the module's rows (from the north) or columns, and sealed.
    The map's south and north edges stay open where the route enters and leaves.
 3. The modules' routes (flipped with their module) join into one polyline; a gap between two slots is reported.
-4. Spots, sites and the start are collected; then the checks run.
+4. Spots, sites and the start are collected, the landmark's footprint blocks (below); then the checks run.
 
 **By seed** (`seeded.ts`): `assembleMap({ map, modules, seed, wayfarer, colossus })` draws from
 `new Rng(seed).fork('map:<id>').fork('try:<t>')`, over the region's modules of weight above 0 sorted by id (the same
@@ -61,6 +61,15 @@ by site), mirrored on the west.
 **Problems, never throws.** `{ map, problems }`: the map is null only when nothing could be built (no slots, a role
 without a module); everything else comes with the map.
 
+## Landmarks
+
+The map's landmark (`MapDef.landmark`, a prop) stands on every `L` anchor, its length along the route as the client
+lays it. `MapDef.landmarkSize` is its footprint, along the route and across (its model's size along x and z;
+`assets/module.test.ts` holds them equal): the open cells whose centres it covers become `prop` (drawn as ash under
+the model, blocking like a wall). The aqueduct (7 × 2 m) blocks a line of 7 cells, the fallen statue (3.4 m) 3 × 3. A
+layout without a size (the samples) blocks nothing. Anchors stand clear of the colossus's feet: `marches_bend_a`'s is
+four cells off the road.
+
 ## Checks
 
 `checks.ts`, for the `Bodies` passed in (the Wayfarer's `radius`, the colossus's `feet`):
@@ -71,11 +80,18 @@ without a module); everything else comes with the map.
 - **Reachability** (`reach.ts`, after evobloom's): a circle of the Wayfarer's radius flooded from its start over
   points a quarter of a cell apart. It must fit at the start, cover every site, cover the whole route, and cover every
   open cell (no open ground cut off).
+- **Every site can be left** (`returnProblems`, `siteWalks`): the shortest walk from the route to each site, over the
+  cells the Wayfarer stands on (diagonals at 1.5 m), out and back in at most `MAX_SITE_RETURN` (45 s) at its speed.
+  The Ravine's far workshop is the longest, ≈ 80 m out.
 - **The start is safe** (`startProblems`): no guard's post (`g`) and no boss arena (`B`) within
-  `MIN_SPAWN_DISTANCE` (14 m) of the Wayfarer's start. Spawn spots may be nearer (the start module has some): the
-  director never uses one within 14 m of the Wayfarer (docs/systems/hollow.md).
+  `MIN_SPAWN_DISTANCE` (14 m) of the Wayfarer's start; the Wayfarer starts inside the colossus's Wake
+  (`wakeProblems`, 12 m from where it enters).
+- **The first groups can come** (`spawnProblems`, a whole map with spawn spots): on each side of the route a spawn
+  spot in the first two slots lies 14 m or more from the start. The start module's own spots lie nearer (all of a
+  24 m module is within 17 m of its middle): the director never uses one within 14 m of the Wayfarer
+  (docs/systems/hollow.md), and the scripted runs prove it (M3.A6).
 
-The walk out and back in 45 s, the Wake at the start and the sweep over 5,000 seeds with the walked path are M3.A6's.
+The feet on the path the colossus really walks (bends rounded) are game-core's `fairness.slow.test.ts`.
 
 ## Samples and printing
 
@@ -95,5 +111,5 @@ have modules assembles from 100 seeds with no problem **at the first try** (a re
 join); every role it uses has two modules or more; the same seed gives the same map whatever the modules' order; 20
 seeds vary the modules, the mirroring and the sites' sides; three seeds of the Causeway print as in
 `__snapshots__/seeds.test.ts.snap`; a seed whose every try fails falls back to the fixed layout and reports the 32
-tries; no seed builds the fixed layout. `seeds.slow.test.ts`: 1,000 seeds of each such map pass every check without
-the fallback, at most 1 % of them after a retry (≈ 50 s for the two maps).
+tries; no seed builds the fixed layout. `fairness.slow.test.ts` (M3.A6): 5,000 seeds of each such map pass every check
+without the fallback, at most 1 % of them after a retry (docs/systems/testing.md#the-slow-tier).

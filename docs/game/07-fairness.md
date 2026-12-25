@@ -17,10 +17,12 @@ Combat must stay readable with a tiny Wayfarer, an enormous colossus and many Ho
 | The colossus's blows are shown before they land | windup ≥ 30 steps | the `Support` schema |
 | A breaker's blow at the colossus can be interrupted | Groundbreaker, stuns, weak points | 08-enemies.md |
 | The way back is always open | the recall, the colossus waits | 05-exploration.md |
-| Every site can be reached and left | reachability by radius, return ≤ 45 s | worldgen checks |
+| Every site can be reached and left | reachability by radius, return ≤ 45 s | worldgen checks, `MAX_SITE_RETURN` |
 
 A property test (M1.A1) plays thousands of steps of random input and finds no damage without a warning of the right
-length before it, and no hit outside the area that was shown.
+length before it, and no hit outside the area that was shown. Over seeds (M3.A6): 5,000 maps of each pass every map
+check and the colossus's feet on its walked path, and 500 scripted runs on them find no hit without its warning, no
+Hollow entering within 14 m, nobody stuck and the colossus never blocked (docs/systems/testing.md#the-slow-tier).
 
 ## How danger shows
 
