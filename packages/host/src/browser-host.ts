@@ -6,7 +6,7 @@
 // - a journey to resume that cannot be read is dropped from the profile, its copy set aside first
 import { newProfile, PROFILE_VERSION, type Profile } from '@ww/shared/schemas';
 import { BaseHost, type Stored } from './base';
-import type { Loaded, SaveProblem } from './host';
+import type { ContentSource, Loaded, SaveProblem } from './host';
 import { migrate } from './migrate';
 
 /** Text by key, on the device. Any op may reject: storage can be missing, blocked or full. */
@@ -47,9 +47,9 @@ export class BrowserHost extends BaseHost {
   private save = '';
   private rev = 0;
 
-  /** `stores` in order of trust: of two different saves, the first store's is played. */
-  constructor(stores: readonly KeyStore[], newSaveId: () => string) {
-    super();
+  /** `stores` in order of trust: of two different saves, the first store's is played. `content`: BaseHost's. */
+  constructor(stores: readonly KeyStore[], newSaveId: () => string, content?: ContentSource) {
+    super(content);
     this.stores = stores;
     this.newSaveId = newSaveId;
   }

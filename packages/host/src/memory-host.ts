@@ -1,11 +1,12 @@
 // A profile that lives as long as the page: tests and `?fresh`.
 import { newProfile, type Profile } from '@ww/shared/schemas';
 import { BaseHost, type Stored } from './base';
-import type { Loaded } from './host';
+import type { ContentSource, Loaded } from './host';
 
 export class MemoryHost extends BaseHost {
-  constructor(profile: Profile = newProfile()) {
-    super();
+  /** `content`: BaseHost's. */
+  constructor(profile: Profile = newProfile(), content?: ContentSource) {
+    super(content);
     this.profile = profile;
   }
 

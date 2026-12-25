@@ -1,7 +1,8 @@
 // The Host interface (docs/systems/host.md): everything the client may ask of what lasts between
-// journeys. Every answer is data; no op rejects. `buyUpgrade` is typed now and answers `not_yet` until its card
-// (M4.D3).
-import type { Profile, SavedJourney, Settings } from '@ww/shared/schemas';
+// journeys. Every answer is data; no op rejects.
+import type { ArchiveContent, ArchiveEntry } from '@ww/shared/rules/archive';
+import type { UpgradeRefusal } from '@ww/shared/rules/upgrades';
+import type { Profile, SavedJourney, Settings, Upgrade } from '@ww/shared/schemas';
 
 /**
  * What went wrong with the saved profile:
@@ -21,9 +22,10 @@ export interface Loaded {
   problems: SaveProblem[];
 }
 
-export type NotYet = { ok: false; reason: 'not_yet' };
+export type Changed = { ok: true; profile: Profile; saved: boolean; problem: SaveProblem | null };
 
-export type Changed = { ok: true; profile: Profile; saved: boolean; problem: SaveProblem | null } | NotYet;
+/** A map's end: the profile, what the map added to the Archive (in order) and the memories it triggers (M4.C5). */
+export type Kept = Changed & { added: readonly ArchiveEntry[]; memories: readonly string[] };
 
 /** How a journey ended (or was set down for a new one): the save is cleared either way. */
 export interface JourneyOutcome {
@@ -31,7 +33,8 @@ export interface JourneyOutcome {
   outcome: 'completed' | 'lost' | 'abandoned';
 }
 
-export type Bought = Changed | { ok: false; reason: 'unknown' | 'owned' | 'too_costly' };
+/** An upgrade bought, or the shared rule's refusal (`owned`, `rank`, `relic`, `materials`); `unknown`: no such one. */
+export type Bought = Changed | { ok: false; reason: 'unknown' } | ({ ok: false } & UpgradeRefusal);
 
 /** The profile as a file's text (`PROFILE_FILE`). */
 export type Exported = { ok: true; text: string };
@@ -43,16 +46,26 @@ export type Exported = { ok: true; text: string };
  */
 export type Imported = Changed | { ok: false; reason: 'unreadable' | 'newer' };
 
+/** What the host's rules read of the content (the registry's `ENEMIES_BY_ID`, `RESOURCES_BY_ID`, `UPGRADES_BY_ID`). */
+export interface HostContent extends ArchiveContent {
+  readonly upgrades: Readonly<Record<string, Upgrade>>;
+}
+
+/** The content, or its promise: the client downloads the registry only when a map ends or an upgrade is bought. */
+export type ContentSource = () => HostContent | Promise<HostContent>;
+
 export interface Host {
   /** The profile, migrated; problems reported, never a silent reset. */
   load(): Promise<Loaded>;
   saveSettings(settings: Settings): Promise<Changed>;
   /**
-   * A map has ended: `journey` is the journey after it (game-core's `JourneyState`; the map's summary is its last
-   * `played`). Standing between two maps, it is saved to resume (ADR 0025); ended, the save is cleared.
+   * A map has ended, however (completed, fallen, left): `journey` is the journey after it (game-core's `JourneyState`;
+   * the map's summary is its last `played`). Its materials, Archive entries and the map reached join the profile, once;
+   * standing between two maps, the journey is saved to resume (ADR 0025); ended, the save is cleared.
    */
-  finishMap(journey: SavedJourney): Promise<Changed>;
+  finishMap(journey: SavedJourney): Promise<Kept>;
   finishJourney(outcome: JourneyOutcome): Promise<Changed>;
+  /** An upgrade bought with the profile's materials, by the shared rule (M4.A3). */
   buyUpgrade(upgrade: string): Promise<Bought>;
   exportProfile(): Promise<Exported>;
   importProfile(text: string): Promise<Imported>;

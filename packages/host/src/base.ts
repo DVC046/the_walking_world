@@ -1,15 +1,20 @@
-// What every host shares: the ops as changes to the profile, one at a time, in the order asked. A host
-// says only how a profile is opened and stored.
-import { newProfile, Profile, type SavedJourney, Settings } from '@ww/shared/schemas';
+// What every host shares: the ops as changes to the profile, one at a time, in the order asked, and what a map and a
+// purchase give it by the shared rules (@ww/shared/rules/archive, upgrades). A host says only how a profile is opened
+// and stored.
+import { type ArchiveBook, archiveAll } from '@ww/shared/rules/archive';
+import { buyUpgrade, canBuyUpgrade } from '@ww/shared/rules/upgrades';
+import { type Archive, newProfile, Profile, SavedJourney, Settings } from '@ww/shared/schemas';
 import type {
   Bought,
   Changed,
+  ContentSource,
   Exported,
   Host,
+  HostContent,
   Imported,
   JourneyOutcome,
+  Kept,
   Loaded,
-  NotYet,
   SaveProblem,
 } from './host';
 import { type Migrated, migrate } from './migrate';
@@ -36,11 +41,35 @@ export function readProfileFile(text: string): Migrated {
   return migrate(file.profile);
 }
 
-const NOT_YET: NotYet = { ok: false, reason: 'not_yet' };
+/** No content: what a host is given by default (tests that buy nothing). Nothing can be bought; every Hollow is a creature. */
+export const NO_CONTENT: HostContent = { enemies: {}, resources: {}, upgrades: {} };
+
+const toArchive = (book: ArchiveBook): Archive => ({
+  colossus: [...book.colossus],
+  creatures: [...book.creatures],
+  bosses: [...book.bosses],
+  sites: [...book.sites],
+  resources: [...book.resources],
+  memories: [...book.memories],
+});
+
+/** The maps of `journey` this profile has not yet been given: those played since the save it holds of that journey. */
+function unkept(profile: Profile, journey: SavedJourney): SavedJourney['played'] {
+  const saved = profile.journey;
+  const same = saved !== null && saved.journey === journey.journey && saved.seed === journey.seed;
+  return journey.played.slice(same ? saved.played.length : Math.max(0, journey.played.length - 1));
+}
 
 export abstract class BaseHost implements Host {
   protected profile: Profile = newProfile();
   private queue: Promise<unknown> = Promise.resolve();
+  private readonly source: ContentSource;
+  private loaded: HostContent | null = null;
+
+  /** `content`: what the rules read of the data, asked for the first time a map ends or an upgrade is bought. */
+  constructor(content: ContentSource = () => NO_CONTENT) {
+    this.source = content;
+  }
 
   protected abstract open(): Promise<Loaded>;
   protected abstract store(profile: Profile): Promise<Stored>;
@@ -58,20 +87,76 @@ export abstract class BaseHost implements Host {
   }
 
   /**
-   * The journey saved when it stands between two maps, else the save cleared (ADR 0025): one in progress at most. The
-   * materials and finds a map gives the profile: card M4.D3, by the shared rules, from `journey.played`.
+   * A map has ended. What the maps played since the profile's save of this journey gave (the last one alone when it
+   * holds none) joins the profile, however the map ended: its materials, its Archive entries (memories among them) and
+   * the map reached. A map is given once: the journey saved between two maps marks what was. The journey is then saved
+   * when it stands between two maps, else the save cleared (ADR 0025): one in progress at most.
    */
-  finishMap(journey: SavedJourney): Promise<Changed> {
-    const saved = Profile.shape.journey.safeParse(journey);
-    return this.change((profile) => ({ ...profile, journey: saved.success ? saved.data : null }));
+  finishMap(journey: SavedJourney): Promise<Kept> {
+    return this.inTurn(async () => {
+      const content = await this.content();
+      const read = SavedJourney.safeParse(journey);
+      const played = read.success ? unkept(this.profile, read.data) : [];
+      const materials = { ...this.profile.materials };
+      const maps = [...this.profile.maps];
+      for (const { map, summary } of played) {
+        for (const [id, n] of Object.entries(summary.materials))
+          if (n > 0) materials[id] = (Object.hasOwn(materials, id) ? (materials[id] ?? 0) : 0) + n;
+        if (!maps.includes(map)) maps.push(map);
+      }
+      const gain = archiveAll(
+        this.profile.archive,
+        played.map((p) => p.summary),
+        content,
+      );
+      const saved = Profile.shape.journey.safeParse(journey);
+      this.profile = {
+        ...this.profile,
+        materials,
+        maps,
+        archive: toArchive(gain.book),
+        journey: saved.success ? saved.data : null,
+      };
+      return {
+        ok: true as const,
+        profile: this.profile,
+        ...(await this.store(this.profile)),
+        added: gain.added,
+        memories: gain.memories,
+      };
+    });
   }
   /** The save cleared, however the journey ended. */
   finishJourney(_outcome: JourneyOutcome): Promise<Changed> {
     return this.change((profile) => ({ ...profile, journey: null }));
   }
-  /** M4: an upgrade bought with materials. */
-  async buyUpgrade(_upgrade: string): Promise<Bought> {
-    return NOT_YET;
+  /**
+   * An upgrade bought by the shared rule (rank order, materials, a relic carried home): its cost spent, the upgrade held
+   * and in the Archive's `colossus`, and the journey saved between two maps carries it to its next map.
+   */
+  buyUpgrade(id: string): Promise<Bought> {
+    return this.inTurn(async () => {
+      const content = await this.content();
+      const upgrade = Object.hasOwn(content.upgrades, id) ? content.upgrades[id] : undefined;
+      if (!upgrade) return { ok: false as const, reason: 'unknown' as const };
+      const { profile } = this;
+      const verdict = canBuyUpgrade(upgrade, profile.upgrades, profile.materials, content.resources);
+      if (!verdict.ok) return verdict;
+      const bought = buyUpgrade(upgrade, profile.upgrades, profile.materials, content.resources);
+      const archive = archiveAll(profile.archive, [{ upgrades: [id] }], content).book;
+      const journey = profile.journey && {
+        ...profile.journey,
+        carry: { ...profile.journey.carry, upgrades: [...profile.journey.carry.upgrades, id] },
+      };
+      this.profile = {
+        ...profile,
+        materials: bought.materials,
+        upgrades: bought.owned,
+        archive: toArchive(archive),
+        journey,
+      };
+      return { ok: true as const, profile: this.profile, ...(await this.store(this.profile)) };
+    });
   }
   /** The profile as a file: `{ game: PROFILE_FILE, profile }`, the JSON a later `importProfile` reads. */
   exportProfile(): Promise<Exported> {
@@ -92,11 +177,25 @@ export abstract class BaseHost implements Host {
     });
   }
 
+  /**
+   * The content, asked for once: one that cannot be had (its download failed) is asked for again next time, and this
+   * time the rules read none (materials and maps still count; nothing can be bought).
+   */
+  private async content(): Promise<HostContent> {
+    if (this.loaded) return this.loaded;
+    try {
+      this.loaded = await this.source();
+      return this.loaded;
+    } catch {
+      return NO_CONTENT;
+    }
+  }
+
   /** The change holds for this visit even when it could not be stored; the answer says which. */
   private change(make: (profile: Profile) => Profile): Promise<Changed> {
     return this.inTurn(async () => {
       this.profile = make(this.profile);
-      return { ok: true, profile: this.profile, ...(await this.store(this.profile)) };
+      return { ok: true as const, profile: this.profile, ...(await this.store(this.profile)) };
     });
   }
 

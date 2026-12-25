@@ -280,11 +280,6 @@ describe('the memory host', () => {
     await host.saveSettings({ language: 'hu' });
     expect((await host.load()).profile.settings.language).toBe('hu');
   });
-
-  it('answers the ops of later cards with `not_yet`', async () => {
-    const host = new MemoryHost();
-    expect(await host.buyUpgrade('stone_knuckles')).toEqual({ ok: false, reason: 'not_yet' });
-  });
 });
 
 describe('the profile as a file', () => {
