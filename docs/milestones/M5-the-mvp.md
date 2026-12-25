@@ -156,6 +156,19 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   phone in the pseudo-locale the panel scrolls.
 - done when: e2e screenshots of every screen at every size and large text are looked at; no target under 44 px.
 
+### M5.C6 · The lessons by device
+- lane: C · size: S · needs: M5.C5
+- touches: packages/shared/src/schemas/lesson.ts, packages/game-data/data/lessons/**, packages/game-data/locales/en/**,
+  apps/client/src/game/lessons/**, apps/client/src/ui/kit/LessonLine.tsx, apps/client/src/ui/kit/lesson.css,
+  e2e/specs/lessons.spec.ts
+- read: docs/systems/lessons.md · docs/project/debt.md
+- do: Debt [M5.C6], found by M5.C5, outside M5.C3's touches: `lesson.move.text` says "the stick" on the desktop too: a
+  line per device (a field in the lesson schema or a key per device, the device the input boundary last heard). The
+  arrow above a button on every layout: `e2e-lessons-dash-sideways.png` once showed the dash line without its arrow (the
+  phone's has it); `lessons.spec` asserts the arrow only for the move: assert it for the dash too.
+- done when: `pnpm e2e lessons --all` green with the arrow asserted for the move and the dash; the desktop shows its keys'
+  line.
+
 ## Lane D
 
 ### M5.D1 · Offline: an installable web app
@@ -217,7 +230,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6
+- lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a

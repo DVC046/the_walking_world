@@ -4,7 +4,7 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
-- [M5.C3] The lessons (M5.C5): `lesson.move.text` says "the stick" on the desktop too (a line per device needs a
+- [M5.C6] The lessons (M5.C5): `lesson.move.text` says "the stick" on the desktop too (a line per device needs a
   field in the lesson schema or a key per device); the sideways run's `e2e-lessons-dash-sideways.png` caught the dash line
   without its arrow once (the phone's has it): check the arrow above a button on every layout (`lessons.spec` asserts it
   only for the move). `lessons.spec` plays the move, the blade and the dash in the browser; the mark, the answer, the

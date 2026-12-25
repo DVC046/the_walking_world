@@ -335,3 +335,9 @@ Open from the M0 log (archive/playtest-m0.md):
   Begin shown at 1.7–2.2 s and answering at 2.3–2.8 s (3.9 s before the diorama waited for idle), drawn at 3.2–4.5 s.
   `pnpm e2e perf` on the profile build: the causeway 28.7–29.0 ms a frame, the boss 38–40 ms (worst 133–172 ms), the step
   485–490 µs: red, M5.D6. `offline`, `boss`, `smoke` green. CHECK on a real phone: the same numbers (M0.G1).
+- 2026-12-25 M5.C3: `pnpm e2e readability --all` (new): every menu screen, the HUD and the pause panel at the normal and
+  larger text on all six projects. Found and fixed: text at 13 px (the archive's tabs, the sanctuary's zones, the title's
+  footer, the boon card's family and rarity) and the Mark's cost at 12 px; the archive's Back squeezed to 38–41 px wide at
+  the larger text; no focus ring on the settings' sliders; the boon card's rank wrapping under its head in a row of cards.
+  Green after; `boons --all`, `ui-gallery` green. Screenshots `e2e-read-*` looked at: nothing over a control but the
+  pause panel over the paused skill buttons. CHECK on a real phone in sunlight: contrast of the dim text (M0.G1).

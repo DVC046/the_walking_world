@@ -73,9 +73,9 @@ on SwiftShader.
 
 `fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed.
 
-`fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
-spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` off the phone). Specs: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
-pseudo-locale), `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `stage` (the game canvas's
+`fixtures/test.ts`: every spec imports its `test`, which fails on a page or console error, gives each
+spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` elsewhere). Specs: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
+pseudo-locale), `ui-gallery` (every kit piece within the screen, targets ≥ 44 px), `readability` (13-ui-ux.md#rules) and `stage` (the game canvas's
 showcase in each frame, within the draw-call budget; it logs the frame time) and `input` (a marker on `/?input` walked by
 keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
 walks beside the colossus to the causeway's end and the log replays in Node to the browser's hash) and
