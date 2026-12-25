@@ -248,6 +248,16 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   content checks still parsing it.
 - done when: no Zod parse of content on a page load (a test says so); `pnpm e2e load` green with Begin answering sooner.
 
+### M5.D8 · Firefox and Safari: every spec
+- lane: D · size: S · needs: M5.D5
+- touches: e2e/specs/**, e2e/fixtures/**, apps/client/src/**
+- read: docs/systems/testing.md#e2e-by-area · docs/project/debt.md (its [M5.D8] line)
+- do: `pnpm e2e --browsers` on every spec (113 of 136 green at M5.D5, the hud since): keep Chrome's own checks to
+  Chrome (`perf`'s CPU throttling by its protocol, `play`'s touch walk), make the specs that wait on time wait on steps,
+  and find what really differs: WebKit's sound not running after a click, the shrine's card text, a menu's settings
+  left after `readability` on Firefox, the memory's skip, the draw calls after a re-entry.
+- done when: `pnpm e2e --browsers` green or each spec left out on an engine with its reason in the spec.
+
 ## Gate
 
 ### M5.G1 · Gate: the MVP
