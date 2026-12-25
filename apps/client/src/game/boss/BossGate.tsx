@@ -26,7 +26,12 @@ interface Gate {
   /** Drawn one mesh a slot (merge.ts): the towers, and each slab apart. */
   readonly bodies: readonly SkinnedBody[];
   openAt: number;
+  /** Frames left before it is culled like the rest (drawn whole until then, so its pipelines are built as the map opens). */
+  warm: number;
 }
+
+/** Frames the gate is drawn whatever the view before it is culled by it. */
+const WARM_FRAMES = 30;
 
 export function BossGate({
   session,
@@ -55,7 +60,6 @@ export function BossGate({
         const open = clip ? mixer.clipAction(clip) : null;
         // One mesh a slot (merge.ts): the towers and the threshold together, each slab (the parts under a hinge node
         // `door…`) apart with materials of its own, faded by a hash of their opacity (the same pipelines faded or not).
-        // The merged meshes are never culled: drawn from the first frame, their pipelines are built as the map opens.
         root.updateMatrixWorld(true);
         const doors: THREE.Object3D[] = [];
         root.traverse((o) => {
@@ -77,7 +81,7 @@ export function BossGate({
             slabs.push(m);
           }
         }
-        made.current = { root, mixer, open, slabs, bodies, openAt: -1 };
+        made.current = { root, mixer, open, slabs, bodies, openAt: -1, warm: WARM_FRAMES };
         group.current.add(root);
         const drawn = bossDrawn();
         drawn.gate.placed = true;
@@ -110,6 +114,12 @@ export function BossGate({
       g.open.time = Math.min(open, 0.9999) * g.open.getClip().duration;
       g.mixer.update(0);
     }
+    // Warmed, it is culled by the view; the slabs' bounds follow them while they swing.
+    if (g.warm > 0 && --g.warm === 0)
+      for (const b of g.bodies) for (const m of b.meshes) m.frustumCulled = true;
+    if (g.warm === 0 && open > 0 && open < 1)
+      for (let k = 1; k < g.bodies.length; k++)
+        for (const m of g.bodies[k]?.meshes ?? []) m.computeBoundingSphere();
     const v = session.view().wayfarer;
     const slabs = open > 0 ? 1 : slabOpacity(Math.hypot(v.x - g.root.position.x, v.z - g.root.position.z));
     for (const m of g.slabs) m.opacity = slabs;
