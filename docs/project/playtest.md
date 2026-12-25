@@ -215,3 +215,6 @@ Open from the M0 log (archive/playtest-m0.md):
   fitted at the game's angle: the knuckles show as a gold-banded block on the right fist's outer side (the left one
   faces away from the camera), the two turrets stand on the back behind the shrine, crystals forward. Not yet worn in
   the game (M4.C6).
+- 2026-12-25 M4.B2: `pnpm e2e ui-gallery` green; the screenshot shows the 44 icons at 24 and 48 px, the new ones
+  (zones, upgrades, hollow, boss, site kinds, the memory) legible at both. Not yet used on a screen: the sanctuary (M4.C2)
+  and the Archive (M4.C3) take them.

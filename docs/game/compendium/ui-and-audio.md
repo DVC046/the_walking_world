@@ -2,12 +2,15 @@
 
 ## Icons
 
-Icons are simple line drawings in `apps/client/src/ui/kit/icons.tsx` (24 × 24, a 2 px stroke, `currentColor`), so the
-kit's tokens colour them. Every boon, skill, resource and screen has one (`icons.test.ts` checks the boons).
+Icons are simple line drawings in `apps/client/src/ui/kit/icons.tsx` (24 × 24, a 1.75 px stroke, `currentColor`), so the
+kit's tokens colour them. Every boon, skill, resource, upgrade, zone, site kind, Archive section, memory and screen has
+one (`icons.test.ts` checks them against the content; the gallery shows them at 24 and 48 px).
 
 - **Now:** blade, dash, burst, mark, colossus, slam, pulse, armour, recover, wake, health, gather, elite, fragment,
-  ashstone, relic, discovery, memory, compass, warning, objective, archive, expedition; play, pause, settings, back,
-  info.
+  ashstone, relic, discovery, memory, compass, warning, objective, archive, expedition; the zones (zone_head, zone_chest,
+  zone_arms, zone_back, zone_legs, zone_core); the upgrades by id (stone_knuckles, quake_fists, turret_mount,
+  twin_turrets); hollow and boss (the Archive's creatures and bosses); the site kinds shrine, workshop, settlement; the
+  memory the_keepers_hands; play, pause, settings, back, info.
 - **Later:** carved-stone icons with a gold rim and a teal glow inside, drawn as a set by one hand, still readable at 24
   px. **Image prompt:** A set of game UI icons carved into dark basalt with pale-gold rims and teal glowing symbols: a
   sword, a dash streak, a burst ring, a target sigil, a giant's fist, a shield, a crystal shard, a cog, a scroll; flat
