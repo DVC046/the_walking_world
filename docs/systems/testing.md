@@ -101,7 +101,7 @@ cheats at their steps when given) and gives the hash; `replayFileInNode(text)` p
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
 panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel; `cheat(kind)` fills or empties the core,
-fells the Wayfarer or has the colossus arrive. The boon choice comes with its card.
+fells the Wayfarer or has the colossus arrive; `phase(n)` starts the encounter's phase `n` by the panel. The boon choice comes with its card.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 

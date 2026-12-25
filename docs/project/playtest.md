@@ -175,3 +175,6 @@ Open from the M0 log (archive/playtest-m0.md):
   plays the Ravine from its start; Leave clears the save; a saved journey that cannot be read is set aside in IndexedDB
   and the profile kept. On the phone the title's Continue and New journey sit side by side, the line below says map 2
   of 3 (`screenshots/e2e-journey-resume*.png`).
+- 2026-12-25 M3.D2: `pnpm e2e perf` green (1): the Maw with up to 19 Hollow on the phone, 13.3 ms a frame, the worst
+  211–214 ms (the first contact), 132–134 draws, the step 274–320 µs in the browser (`screenshots/e2e-perf-boss.png`);
+  `cost.slow.test.ts` green: the boss fight 45–58 µs a step in Node, worst batch 260–330 µs.

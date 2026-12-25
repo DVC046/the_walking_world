@@ -21,8 +21,10 @@ ship with it).
 - [M3.D3] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
   when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
   flow fields' first build in `hollow/behave.ts` is likely; or the DOM's raster: M3.C6's stall was a HUD paint's first GPU pipeline, so look at the ember chevrons first, hud.md). `combat.spec.ts` measures before it.
-- [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the
-  whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
+- [M3.D3] The browser's step measures 274–320 µs at the Maw's fight with 11–19 Hollow (`pnpm e2e perf`, client.md#frame-time),
+  some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
+  production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a
+  phone (M0.G1); if it holds, the parting and the crowding (`hollow/move.ts`, `behave.ts`) first.
 - [M5.B2] The Wayfarer walks through a site's model (M2.C3): the `S` cell and its neighbours are open floor, so it stands
   sunk in the shrine's platform or inside the workshop. Block the model's footprint in the side modules (the reach of
   2.5 m leaves 0.5 m outside a 4 m platform) or lift the Wayfarer onto it.
@@ -39,7 +41,7 @@ ship with it).
 - [M3.D3] `spits.spec.ts`'s 30 spits under way depend on how many Screamers live in real time (25 to 30 seen before
   the crowd was topped up while it polls): spawning by steps (a cheat at a fixed step) would make the count certain. Its
   frame check is `combat.spec`'s (above).
-- [M3.D2] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
+- [M3.C2] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
   debris shows past its side, `e2e-siege-working.png`). A siege frame (the camera's `boss`-like hold, M2.C2) or the
   body faded while it works would show the boulders falling.
 - [M5.A2] The blade swings at the Hollow only (M3.A2): it cuts a spit its arc happens to cover, never turns to one, so
