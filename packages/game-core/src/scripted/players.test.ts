@@ -9,7 +9,7 @@ import { HOLLOW_CONTENT, place, TEST_HOLLOWLING, TEST_QUIET } from '../hollow/fi
 import { Button, NEUTRAL_FRAME } from '../input';
 import { step } from '../step';
 import { createWorld, type World } from '../world';
-import { careless, guardian, type Player, random } from './players';
+import { careless, guardian, openWay, type Player, random } from './players';
 
 /** A spitter that never falls: the Screamer's spit and distance, nothing else. */
 const SPITTER: Enemy = {
@@ -118,5 +118,17 @@ describe('the random player', () => {
     for (let s = 0; s < 120 && world.recall.count === 0; s++) step(world, play(world));
     expect(world.recall.count).toBe(1);
     expect(wakeBand(world)).toBe('wake');
+  });
+});
+
+describe('the guardian, its way to a pursuer', () => {
+  it('is open only where no wall stands across it (M5.A4: a pursuer across a wall pinned it in a corner)', () => {
+    const world = createWorld(testOptions('way'));
+    // The strip's ruin wall at z 16 from x 4 to 8, a one-cell gap at x 9, a ruin at x 10.
+    expect(openWay(world, 6.5, 12, 6.5, 20, 0.2)).toBe(false);
+    expect(openWay(world, 10.5, 12, 10.5, 20, 0.2)).toBe(false);
+    expect(openWay(world, 9.5, 12, 9.5, 20, 0.2)).toBe(true);
+    expect(openWay(world, 12, 12, 12, 20, 0.2)).toBe(true);
+    expect(openWay(world, 12, 12, 6.5, 20, 0.2)).toBe(false);
   });
 });

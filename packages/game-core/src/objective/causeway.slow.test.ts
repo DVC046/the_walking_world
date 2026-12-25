@@ -38,8 +38,8 @@ describe('the causeway to its end', () => {
   it.each(SEEDS)('a guardian crosses it to success, inside the Wake, the legs whole (%s)', (seed) => {
     const { world, outside, legsBroken, replayed } = play('guardian', seed);
     expect(world.objective.summary).toMatchObject({ outcome: 'completed', lifted: 0, zonesBroken: 0 });
-    // At the Wake's edge at worst: on cross-1 at the slower pace (M5.A2) it stands pinned 82 steps just past it.
-    expect(outside).toBeLessThan(world.step / 100);
+    // Never outside the Wake: it goes only for a pursuer it can walk straight to (M5.A4).
+    expect(outside).toBe(0);
     expect(legsBroken).toBe(false);
     expect(world.objective.summary?.defeated).toBeGreaterThan(50);
     expect(replayed).toBe(hashWorld(world));

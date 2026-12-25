@@ -9,6 +9,7 @@ import { poseAt } from '../colossus/path';
 import { wakeBand } from '../colossus/wake';
 import { defOf } from '../hollow/table';
 import { Button, type InputFrame, NEUTRAL_FRAME, quantizeMove } from '../input';
+import { overlapsBlocked } from '../move/collide';
 import type { World } from '../world';
 
 /** A scripted player: this step's frame from the world as it stands (read, never written). */
@@ -68,6 +69,24 @@ const GUARD_INSIDE = 3;
 const GUARD_RESERVE = 25;
 /** The careless player keeps this far from a pursuer, in m, beyond its blade's reach. */
 const SHY = 4;
+
+/** How far apart the guardian looks along a straight way for a wall, in m. */
+const SIGHT_STEP = 0.25;
+
+/**
+ * Whether the straight way from (x0, z0) to (x1, z1) is open for a body of radius `r`: no wall stands across it, as the
+ * player sees on screen. The guardian goes only for a pursuer it can walk straight to (M5.A4: one across a wall pinned
+ * it pressing into a corner while the colossus walked on).
+ */
+export function openWay(world: World, x0: number, z0: number, x1: number, z1: number, r: number): boolean {
+  const dx = x1 - x0;
+  const dz = z1 - z0;
+  const n = Math.ceil(Math.sqrt(dx * dx + dz * dz) / SIGHT_STEP);
+  for (let k = 1; k <= n; k++) {
+    if (overlapsBlocked(world.map, x0 + (dx * k) / n, z0 + (dz * k) / n, r)) return false;
+  }
+  return true;
+}
 
 /** Where the guardian steps to out of a warning it stands in: away from a circle's centre, across a line. */
 function dodge(shape: Shape, x: number, z: number): { x: number; z: number } {
@@ -158,7 +177,7 @@ function guard(hunts: boolean): Player {
         continue;
       }
       const dc2 = (x - c.x) ** 2 + (z - c.z) ** 2;
-      if (dc2 <= (wake - GUARD_INSIDE) ** 2 && dc2 < best) {
+      if (dc2 <= (wake - GUARD_INSIDE) ** 2 && dc2 < best && openWay(world, w.x, w.z, x, z, r / 2)) {
         best = dc2;
         tx = x;
         tz = z;
