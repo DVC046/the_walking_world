@@ -43,8 +43,9 @@ export const SLOT_LOOKS: Record<MaterialSlot, SlotLook> = {
   leather: solid(SCENE.leather, 0.8),
   skin: solid(mix(SCENE.cloth, SCENE.tissue, 0.35), 0.75),
   metal: solid(mix(SCENE.road, SCENE.ground, 0.25), 0.45, 0.6),
-  hollow_flesh: solid(mix(SCENE.hollow, SCENE.ground, 0.6), 0.65),
-  hollow_shell: solid(mix(SCENE.hollow, SCENE.ground, 0.8), 0.5),
+  // Darker than the ash by a contrast of 1.4 or more, read without the hue in sunlight on a phone (M5.B2).
+  hollow_flesh: solid(mix(SCENE.hollow, SCENE.ground, 0.78), 0.65),
+  hollow_shell: solid(mix(SCENE.hollow, SCENE.ground, 0.88), 0.5),
   ash: solid(SCENE.ash, 1),
   road: solid(SCENE.road, 0.95),
   cliff: solid(mix(SCENE.stoneDark, SCENE.ash, 0.5), 1),
