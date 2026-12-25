@@ -37,6 +37,10 @@ export interface PlayState {
   step: number;
   wayfarer: MapPoint & { facing: number };
   colossus: MapPoint & { heading: number; distance: number; arrived: boolean };
+  /** The Wayfarer's distance band (card M2.C1): `wake`, `exploring`, `far` or `lost`. */
+  band: string;
+  /** The recall: offered, the hold 0 to 1, the steps of rest left, the recalls this map. */
+  recall: { offered: boolean; hold: number; cooldown: number; count: number };
   ended: boolean;
   paused: boolean;
   logged: number;

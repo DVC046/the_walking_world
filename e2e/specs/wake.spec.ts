@@ -109,12 +109,16 @@ test('the Wake and the way back: the bands, the ring, the route, the recall by h
   // Out ahead of the colossus along its road: the recall offered, the compass exploring, the route ahead drawn.
   const here = await game.state();
   // The route shows for a few seconds from the crossing: watched while walking.
-  const route = expect
-    .poll(async () => (await drawn(page)).route, { timeout: 30_000, intervals: [100] })
-    .toBeGreaterThan(0);
+  const route = (async () => {
+    await expect
+      .poll(async () => (await drawn(page)).route, { timeout: 30_000, intervals: [100] })
+      .toBeGreaterThan(0);
+  })();
   await Promise.all([game.moveTo(start.colossus.x, here.colossus.z + 40, { within: 1.5 }), route]);
-  const there = (await game.state()) as Awaited<ReturnType<typeof game.state>> & { band: string };
-  expect(there.band, JSON.stringify({ wayfarer: there.wayfarer, colossus: there.colossus })).toBe('exploring');
+  const there = await game.state();
+  expect(there.band, JSON.stringify({ wayfarer: there.wayfarer, colossus: there.colossus })).toBe(
+    'exploring',
+  );
   await expect(hud).toHaveAttribute('data-band', 'exploring');
   await expect(recall).toBeVisible();
   await expect(compass).toHaveAttribute('data-band', 'exploring');
@@ -158,9 +162,7 @@ test('the Wake and the way back: the bands, the ring, the route, the recall by h
     await page.keyboard.up('KeyR');
   }
   await expect(hud).toHaveAttribute('data-band', 'wake');
-  expect((await game.state()) as unknown as { recall: { count: number } }).toMatchObject({
-    recall: { count: 2 },
-  });
+  expect((await game.state()).recall.count).toBe(2);
 
   // The run, cheats and all, replays in Node to the same hash.
   const played = await game.log();
