@@ -1,6 +1,6 @@
 import type { JourneyState } from '@ww/game-core';
 import { describe, expect, it } from 'vitest';
-import { initialScreen, useFlow } from './flow';
+import { initialScreen, type JourneyResult, useFlow } from './flow';
 
 describe('the flow', () => {
   it('opens on the title, and on the gallery only in development', () => {
@@ -20,5 +20,20 @@ describe('the flow', () => {
     useFlow.getState().carryUpgrade('stone_knuckles');
     expect(useFlow.getState().journey?.carry).toEqual({ ...carry, upgrades: ['u1', 'stone_knuckles'] });
     expect(carry.upgrades).toEqual(['u1']);
+  });
+
+  it('opens the first journey on the awakening, once; an expedition completed on its ending (card M4.C4)', () => {
+    useFlow.setState({ screen: 'title', awakened: false });
+    useFlow.getState().begin();
+    expect(useFlow.getState().screen).toBe('awakening');
+    useFlow.getState().awake();
+    expect(useFlow.getState()).toMatchObject({ screen: 'play', awakened: true, journeyed: true });
+    useFlow.getState().begin();
+    expect(useFlow.getState().screen).toBe('play');
+    const result = { outcome: 'completed' } as JourneyResult;
+    useFlow.getState().finish(result, true);
+    expect(useFlow.getState()).toMatchObject({ screen: 'ending', result });
+    useFlow.getState().finish(result);
+    expect(useFlow.getState().screen).toBe('result');
   });
 });

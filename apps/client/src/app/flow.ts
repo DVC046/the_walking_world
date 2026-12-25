@@ -3,7 +3,9 @@
 // title's Begin the journey → `play` (the journey's first map) → a map completed with more to come → `rest` (the safe
 // transition) → Continue → `play` (the next map) …; the last map, a fall or the pause's Leave → `result` → Again (a new
 // journey) or the title. The rest and the title open the `sanctuary` (card M4.C2), which goes back where it came
-// from (to the rest while one is held). The title opens the Living Archive, `archive` (card M4.C3). The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
+// from (to the rest while one is held). The title opens the Living Archive, `archive` (card M4.C3). The story's beats
+// (card M4.C4): the first journey ever begun opens on the `awakening` before its first map; an expedition completed
+// plays its `ending` before the result. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
 // the game chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
@@ -11,6 +13,7 @@ import { create } from 'zustand';
 
 export type Screen =
   | 'title'
+  | 'awakening'
   | 'settings'
   | 'gallery'
   | 'stage'
@@ -19,6 +22,7 @@ export type Screen =
   | 'rest'
   | 'sanctuary'
   | 'archive'
+  | 'ending'
   | 'result';
 
 /** How a journey ended: the map's own end (game-core's `MapSummary`), or the player left it from the pause. */
@@ -83,17 +87,21 @@ interface FlowState {
   rest: RestView | null;
   /** The last journey's end, shown by `result`. */
   result: JourneyResult | null;
+  /** Whether the awakening has played on this device (the profile's `awakening`, set by main.tsx): else Begin opens on it. */
+  awakened: boolean;
   go(screen: Screen): void;
   /** Begin the journey (the title) or Again (the result): a fresh journey on the next seed. */
   begin(): void;
+  /** The awakening has played or was skipped: the journey begun before it starts its first map. */
+  awake(): void;
   /** The journey as it stands at a map's start (the play screen started it or moved it on). */
   hold(journey: JourneyState): void;
   /** A map completed with more to come: the rest between maps. */
   toRest(journey: JourneyState, view: RestView): void;
   /** Continue from the rest: the journey's next map. */
   carryOn(): void;
-  /** The journey has ended: the result screen shows it. */
-  finish(result: JourneyResult): void;
+  /** The journey has ended: the result screen shows it, after the ending (`ending`: an expedition completed). */
+  finish(result: JourneyResult, ending?: boolean): void;
   /** An upgrade bought at the sanctuary between maps: the journey under way carries it to its next map. */
   carryUpgrade(upgrade: string): void;
 }
@@ -127,20 +135,23 @@ export const useFlow = create<FlowState>((set) => ({
   journeyed: false,
   rest: null,
   result: null,
+  awakened: true,
   go: (screen) => set({ screen }),
   begin: () =>
     set((s) => ({
-      screen: 'play',
+      screen: s.awakened ? 'play' : 'awakening',
       journeys: s.journeys + 1,
       journey: null,
       journeyed: true,
       rest: null,
       result: null,
     })),
+  awake: () => set({ screen: 'play', awakened: true }),
   hold: (journey) => set({ journey }),
   toRest: (journey, rest) => set({ screen: 'rest', journey, rest }),
   carryOn: () => set({ screen: 'play', rest: null, journeyed: true }),
-  finish: (result) => set({ screen: 'result', result, journey: null, rest: null }),
+  finish: (result, ending = false) =>
+    set({ screen: ending ? 'ending' : 'result', result, journey: null, rest: null }),
   carryUpgrade: (upgrade) =>
     set((s) =>
       s.journey && !s.journey.carry.upgrades.includes(upgrade)

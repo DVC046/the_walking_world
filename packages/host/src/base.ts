@@ -130,6 +130,9 @@ export abstract class BaseHost implements Host {
   finishJourney(_outcome: JourneyOutcome): Promise<Changed> {
     return this.change((profile) => ({ ...profile, journey: null }));
   }
+  sawAwakening(): Promise<Changed> {
+    return this.change((profile) => ({ ...profile, awakening: true }));
+  }
   /**
    * An upgrade bought by the shared rule (rank order, materials, a relic carried home): its cost spent, the upgrade held
    * and in the Archive's `colossus`, and the journey saved between two maps carries it to its next map.

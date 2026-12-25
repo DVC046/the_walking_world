@@ -58,8 +58,11 @@ if (import.meta.env.DEV) {
   };
 }
 
-// The profile (and with it the settings) before the first render: the language is known from the first word.
-adoptSettings((await openProfile()).settings);
+// The profile (and with it the settings) before the first render: the language is known from the first word, and
+// whether the first journey begun opens on the awakening (card M4.C4).
+const profile = await openProfile();
+adoptSettings(profile.settings);
+useFlow.setState({ awakened: profile.awakening });
 // The journey saved at the rest between maps, cleared at its end (ADR 0025).
 keepJourney();
 

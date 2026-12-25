@@ -121,7 +121,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       if (!journeyState) return finish(resultOf(world, title));
       const after = afterMap(journeyState, world);
       if ('rest' in after) toRest(after.journey, after.rest);
-      else finish(after.result);
+      else finish(after.result, after.ending);
     },
     [sample, journeyState, finish, toRest],
   );

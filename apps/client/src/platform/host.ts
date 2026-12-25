@@ -96,6 +96,11 @@ export async function finishJourney(outcome: JourneyOutcome): Promise<void> {
   apply(await host.finishJourney(outcome));
 }
 
+/** The awakening has played, to its end or skipped (card M4.C4): later journeys begin without it. */
+export async function sawAwakening(): Promise<void> {
+  apply(await host.sawAwakening());
+}
+
 /** What an op changed. A profile or journey set aside stays on show for the visit; a failure to save while it lasts. */
 function apply(answer: Changed): void {
   if (!answer.ok) return;

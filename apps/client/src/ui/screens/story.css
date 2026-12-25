@@ -1,0 +1,125 @@
+/* The story's frame (Story.tsx): the scene filling the window under a letterbox, one line at a time and Skip below it,
+   within reach of one thumb. */
+.ww-story {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--ww-basalt-950);
+}
+
+.ww-story-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-story-stage canvas {
+  display: block;
+}
+
+/* The letterbox, and the fade in from the dark. */
+.ww-story::before,
+.ww-story::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: 9%;
+  background: var(--ww-basalt-950);
+  pointer-events: none;
+}
+
+.ww-story::before {
+  inset-block-start: 0;
+}
+
+.ww-story::after {
+  inset-block-end: 0;
+}
+
+.ww-story-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ww-basalt-950);
+  pointer-events: none;
+  animation: ww-story-fade 1200ms ease-out both;
+}
+
+@keyframes ww-story-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.ww-story-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ww-gap-3);
+  padding: var(--ww-gap-4);
+  padding-block-end: calc(var(--ww-gap-4) + env(safe-area-inset-bottom));
+}
+
+.ww-story-line {
+  margin: 0;
+  max-inline-size: var(--ww-measure);
+  padding: var(--ww-gap-2) var(--ww-gap-4);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ww-text);
+  overflow-wrap: anywhere;
+  animation: ww-story-line 700ms var(--ww-ease) both;
+}
+
+@keyframes ww-story-line {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ww-story-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-gap-3);
+  inline-size: min(100%, 560px);
+}
+
+.ww-story-beats {
+  display: flex;
+  gap: var(--ww-gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ww-story-beats li {
+  inline-size: 18px;
+  block-size: 4px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+}
+
+.ww-story-beats li[data-done] {
+  background: var(--ww-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-story-stage::after,
+  .ww-story-line {
+    animation: none;
+  }
+}

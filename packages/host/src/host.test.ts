@@ -67,6 +67,14 @@ describe('a new profile', () => {
     expect((await open().load()).profile.settings.language).toBe('hu');
   });
 
+  it('remembers that the awakening has played (M4.C4)', async () => {
+    const { open } = setup();
+    const host = open();
+    expect((await host.load()).profile.awakening).toBe(false);
+    expect(await host.sawAwakening()).toMatchObject({ ok: true, saved: true, profile: { awakening: true } });
+    expect((await open().load()).profile.awakening).toBe(true);
+  });
+
   it('stores changes in the order they were made', async () => {
     const { open } = setup();
     const host = open();

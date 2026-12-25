@@ -2,6 +2,8 @@
 // Screens are presentational; which one shows is the flow store's.
 import { lazy, Suspense, useEffect } from 'react';
 import { I18nProvider } from '../i18n/i18n';
+import { Awakening } from '../ui/screens/Awakening';
+import { Ending } from '../ui/screens/Ending';
 import { Rest } from '../ui/screens/Rest';
 import { Result } from '../ui/screens/Result';
 import { Settings } from '../ui/screens/Settings';
@@ -28,8 +30,10 @@ export function App() {
     <I18nProvider>
       <main className="ww-app" data-screen={screen} data-class={cls} data-layout={layout}>
         {screen === 'title' ? <Title /> : null}
+        {screen === 'awakening' ? <Awakening /> : null}
         {screen === 'settings' ? <Settings /> : null}
         {screen === 'rest' ? <Rest /> : null}
+        {screen === 'ending' ? <Ending /> : null}
         {screen === 'result' ? <Result /> : null}
         {screen === 'sanctuary' ? (
           <Suspense fallback={null}>

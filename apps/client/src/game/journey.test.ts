@@ -2,7 +2,7 @@ import { createWorld, type JourneyState, NEUTRAL_FRAME, step, type World } from 
 import { emptyArchive } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import { applyCheat, createCheatState } from '../dev/cheats';
-import { afterMap, beginJourney, defaultJourney, journeySample, stonesOf } from './journey';
+import { afterMap, beginJourney, defaultJourney, endsStory, journeySample, stonesOf } from './journey';
 
 function begun(search = '', n = 1): JourneyState {
   const j = beginJourney(search, n);
@@ -81,6 +81,7 @@ describe('a journey on screen', () => {
     step(fallen, NEUTRAL_FRAME);
     const a = afterMap(j, fallen);
     expect('result' in a && a.result).toMatchObject({ outcome: 'fallen', fell: 'colossus' });
+    expect('ending' in a && a.ending).toBe(false);
 
     const b = afterMap(j, played(j, 125));
     expect('result' in b && b.result).toMatchObject({ outcome: 'left', seconds: 2 });
@@ -91,6 +92,10 @@ describe('a journey on screen', () => {
       outcome: 'completed',
       map: 'map.broken_causeway.name',
     });
+    // A quick journey has no ending; an expedition completed plays it before its result (card M4.C4).
+    expect('ending' in c && c.ending).toBe(false);
+    expect(endsStory({ kind: 'expedition', end: 'completed' })).toBe(true);
+    expect(endsStory({ kind: 'expedition', end: 'fallen' })).toBe(false);
   });
 
   it('lays the maps out as stones', () => {

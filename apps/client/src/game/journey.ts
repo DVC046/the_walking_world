@@ -110,22 +110,29 @@ export function journeyResult(state: JourneyState, world: World): JourneyResult 
   };
 }
 
+/** Whether a journey ended plays the ending before its result: an expedition completed. */
+export function endsStory(journey: Pick<JourneyState, 'kind' | 'end'>): boolean {
+  return journey.kind === 'expedition' && journey.end === 'completed';
+}
+
 /** After a map: the journey moved on, and the rest before its next map or, ended, its result. */
 export type AfterMap =
   | { readonly journey: JourneyState; readonly rest: RestView }
-  | { readonly journey: JourneyState; readonly result: JourneyResult };
+  | { readonly journey: JourneyState; readonly result: JourneyResult; readonly ending: boolean };
 
 /**
  * The journey after the map `world` played: ended (the map's end) or not (left from the pause), handed to the host
  * (app/resume.ts `keepMap`); completed with a map still to come, the rest's view of what it counted and what comes
- * next; else the journey's result.
+ * next; else the journey's result, after the ending when an expedition was completed (card M4.C4: the Black Gate's,
+ * the MVP's one expedition; docs/game/02-story.md#chapters).
  */
 export function afterMap(state: JourneyState, world: World): AfterMap {
   const map = state.maps[state.next] ?? '';
   const journey = finishMap(state, mapResult(world));
   void keepMap(journey);
   const upcoming = nextMap(journey);
-  if (journey.end !== null || !upcoming) return { journey, result: journeyResult(journey, world) };
+  if (journey.end !== null || !upcoming)
+    return { journey, result: journeyResult(journey, world), ending: endsStory(journey) };
   const s = journey.played.at(-1)?.summary;
   return {
     journey,

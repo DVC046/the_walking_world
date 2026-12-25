@@ -65,6 +65,8 @@ export interface Host {
    */
   finishMap(journey: SavedJourney): Promise<Kept>;
   finishJourney(outcome: JourneyOutcome): Promise<Changed>;
+  /** The awakening's scene has played (M4.C4), to its end or skipped: only the first journey begun shows it. */
+  sawAwakening(): Promise<Changed>;
   /** An upgrade bought with the profile's materials, by the shared rule (M4.A3). */
   buyUpgrade(upgrade: string): Promise<Bought>;
   exportProfile(): Promise<Exported>;
