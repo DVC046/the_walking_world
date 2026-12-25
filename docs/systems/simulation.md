@@ -32,7 +32,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → recall → pickups → wake → director →
 objective. `input`, `wayfarer` (steering, the weapon: combat.md#the-weapon, the skills:
-skills.md), `colossus` (its walk, footfalls, body, supports: colossus.md), `hollow` (hollow.md), `movement` (below), `attacks` and `damage` (combat.md), `recall`, `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
+skills.md), `colossus` (its walk, footfalls, body, supports: colossus.md), `hollow` (hollow.md), `movement` (below), `projectiles`, `attacks` and `damage` (combat.md), `recall`, `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests).
 
@@ -88,21 +88,20 @@ amount?, ref?, shape? }` — `subject` an index into its table, `amount` a numbe
 the area a `warned` attack will strike (combat.md). `emit(world, …)`
 stamps the current step. `world.events` after `step` holds that step's events only; past `MAX_EVENTS_PER_STEP` (512)
 events are dropped and counted in `world.eventBuffer.dropped` (a bug, never a rule). Rendering, sound and the HUD read
-them; nothing outside `game-core` writes the world. The Hollow's (`hollow_*`, `phase`): hollow.md; `elite_entered`, `objective`: journey.md.
+them; nothing outside `game-core` writes the world. The Hollow's (`hollow_*`, `phase`): hollow.md; `elite_entered`, `objective`: journey.md; `projectile_*`: combat.md#projectiles.
 The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
 
 ## The hash
 
 `hashWorld(world)` (`hash.ts`) is a 64-bit fingerprint (16 hex characters) of everything a run can change: the rules'
-version, the seed, the map's id, the step, the input state, the Wayfarer, the colossus and its supports, the weapon, the
-skills, the recall, the Hollow's table, the encounter, the attacks, the sites, the pickups, boons, upgrades and the streams
+version, the seed, the map's id, the step, then every system's state in `hashWorld`'s fixed order, the streams last
 (sorted by name). Floats are hashed by their exact bits (little-endian; −0 as 0; every NaN alike), so any drift shows;
 content and map are fixed for a run and are not hashed here. A card that adds state adds it to `hashWorld` in a stable
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 13
-(M3.A1). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 14
+(M3.A2). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -131,12 +130,12 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
 the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends | Hash (rules 13) |
+| File | Player | Steps | Ends | Hash (rules 14) |
 | ---- | ------ | ----- | ---- | -------------- |
-| `causeway_follow.json` | follower | 9,775 | yes | `b3305666e8e6c7c0` |
-| `causeway_wander.json` | random | 3,600 | no | `4dacdfb7cf4b8ffd` |
-| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `4a94145c174648b3` |
-| `causeway_careless.json` | careless | 11,246 | yes, the legs broken | `09c5198bb0026584` |
+| `causeway_follow.json` | follower | 9,775 | yes | `ae3efe21958a9c31` |
+| `causeway_wander.json` | random | 3,600 | no | `16c2c660f139bc09` |
+| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `9a42ca3fed8b967c` |
+| `causeway_careless.json` | careless | 11,246 | yes, the legs broken | `b01f384b52c59365` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with

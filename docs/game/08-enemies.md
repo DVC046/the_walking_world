@@ -37,7 +37,7 @@ Every attack is a phase machine: **warn** (the pose and the ground marking), **a
 | ------ | ------------ |
 | `bite` | A lunge to `reach`; hits the Wayfarer (`damage`) or the colossus's zone (`colossusDamage`) |
 | `charge` | A run along a line fixed at the warning's start (`length` × `width`) |
-| `spit` | A slow projectile to the place the target stood when the warning started |
+| `spit` | A slow projectile to the place the target stood when the warning started; a wall stops it, the colossus's legs take it, the blade and Arc Burst cut it |
 | `leap` | A jump to a place within `range`; hurts in `radius` where it lands |
 | `ring` | A circle round the attacker |
 | `scream` | Nearby Hollow move faster for a while; hurts nobody |

@@ -46,3 +46,9 @@ ship with it).
   annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
   load a few functional checks miss their window too (`skills.spec` polls past the Mark's wind-up, `fight.spec`'s
   `support_fired` beyond 240 steps on webgl2 (counted from before the press since M2.C2), `combat.spec` sees 10 of 12 attacks sideways): all pass alone.
+- [M5.A2] The blade swings at the Hollow only (M3.A2): it cuts a spit its arc happens to cover, never turns to one, so
+  against Screamers alone the Wayfarer's answer is to step out of the circle or Arc Burst. Decide in play whether the
+  blade should take an incoming projectile within its range as a target (`wayfarer/weapon.ts`, combat.md#projectiles);
+  no scripted player dodges a spit either, so `pnpm balance` overstates their damage once the Ravine has them.
+- [M5.A2] A Screamer that is too near backs straight off (hollow/ranged.ts, `keep_distance`): against a wall it stays
+  there and spits from too near. Back off down the flow field away from the target, or sideways, if play shows it.

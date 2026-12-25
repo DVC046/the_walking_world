@@ -77,11 +77,34 @@ State: `world.attacks` (in the order they started) and `world.nextAttackId`; bot
 | `spit` | a circle of `SPIT_RADIUS` (0.8 m) at the target, at most `range` away; the warning grows by its flight | `damage`, `colossusDamage` |
 | `leap` | a circle of `radius` at the target, at most `range` away | `damage` |
 | `ring` | a circle of `radius` round the attacker | `damage` |
-| `scream` | a circle of `radius` round the attacker | nobody (the haste is the Hollow's, M3) |
+| `scream` | a circle of `radius` round the attacker | nobody (the haste is the Hollow's: hollow.md#the-step) |
 | `maul` | a circle of `MAUL_RADIUS` (1.5 m) at the target on the colossus | `colossusDamage` on its `zone` |
 
 The attacker's own movement (a lunge, a charge's run, a leap's flight) is the Hollow's (M1.A4): the shape does not move.
 Rings with a hole and cones come from code for now (the Ashen Maw, M3).
+
+## Projectiles
+
+`projectiles/` (M3.A2). A spit is an attack (its landing circle warned at once, the warning its wind-up plus its flight)
+and a **projectile** that carries it there; the attack system strikes the circle, the projectile decides whether it gets
+there. The table (`table.ts`, typed arrays, the Hollow's capacity): `attack`, `owner`, `fromX`/`fromZ`, `toX`/`toZ`,
+`launchAt`, `landAt` (the strike), `x`/`z`; `hashProjectiles` in the world's hash. `addSpit(world, attack, flight, owner,
+x, z)` adds one as the attack starts (none free: the attack is cancelled; `hasRoom` asks first).
+
+`runProjectiles` (the `projectiles` system, after movement, before the attacks), each in slot order:
+
+- **In the mouth** until `launchAt` (`landAt` − the flight): it follows its owner. Its attack gone (the owner fell):
+  `lost`.
+- **The launch**: it leaves from where its owner stands (`projectile_launched`, `amount` the flight in steps) and moves on
+  its straight line so that it reaches the circle's middle on `landAt`, checked in pieces of 0.1 m.
+- **Stopped**: a blocked cell (`wall`) or a foot of the colossus (`colossus`: its `colossusDamage` hits the legs) under a
+  piece; a `swung` shape of this step (the blade, Arc Burst) reaching within `PROJECTILE_RADIUS` (0.25 m) of where it was
+  in flight (`cut`). Its attack is cancelled: the warned circle never strikes.
+- **Landed** on `landAt`: the attack strikes this step.
+
+Each end is a `projectile_ended` at its place (`subject` the slot, `amount` its `PROJECTILE_END`: landed 0, wall 1,
+colossus 2, cut 3, lost 4, `ref` the attacker). The blade swings at the Hollow, not at projectiles: it cuts the ones its
+arc happens to cover.
 
 ## The weapon
 
@@ -114,6 +137,8 @@ Dash, Arc Burst and the Guardian's Mark (M1.A3): docs/systems/skills.md.
 the cap and the mercy step by step, falling once, a knockback's length and a wall stopping it, the colossus pushing
 without hurting, zones breaking once, `hit` on a Hollow. `system.test.ts`: the phases step by step, floors raised, a
 miss after stepping out, a cancelled warning, hits on the colossus's feet and zones, every kind's shape from the data;
+`projectiles.test.ts`: a wall and a foot stop a projectile (none past the wall, the legs hit), a swing cuts it in flight
+and not in the mouth, Arc Burst cuts it, an owner's fall loses it; the circle never strikes after any of them;
 **the warning rule**: 3 × 4,000 steps of random input under random attacks (every kind, cones, rings, warnings from 0 to
 90 steps) find no hit without a warning of its floor before it, none outside the shape the `warned` event showed, none
 over 35 or inside the mercy, with dozens of hits and misses each; equal runs give equal hashes. `weapon.test.ts`: range

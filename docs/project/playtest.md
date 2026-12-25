@@ -111,3 +111,8 @@ Open from the M0 log (archive/playtest-m0.md):
   Ravine 41 %. `pnpm balance` (25 s): the guardian clears 100 % in 161 s (least vitality 94 %), the careless player
   completes 100 % with the legs broken (44 %, 194 s), the random player completes 3 and loses the colossus in 4 of 50
   (scripted.md#pnpm-balance). Causeway slow tests green.
+- 2026-12-25 M3.A2: Screamers and projectiles (rules 14; the golden runs keep their steps and ends, only the hash
+  layout changed). `hollow/screamer.test.ts` over 4,000 steps of a restless player among three Screamers: every spit's
+  hurt ≥ 30 steps after its circle was warned and inside it, no projectile in a wall, spits landing and hurting; the
+  wall, the foot, the swing, Arc Burst and a fallen owner each stop one and its circle never strikes. Not seen on
+  screen yet (M3.C3 draws them).

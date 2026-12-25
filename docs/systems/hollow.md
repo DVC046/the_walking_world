@@ -16,9 +16,9 @@ way; `world.weapon` the blade (combat.md#the-weapon). The golden runs play the c
 ## The table
 
 `hollow/table.ts`: one slot per body in typed arrays (`x`, `z`, `vx`, `vz`, `facing`, `radius`, `health`, `armour`,
-`mass`, `priority`, `aim`, `sees`, `attack` with its `motion` (bite, charge, leap) and `nextSpecial`, `stunUntil` (the last
-step of a stun, −1: none), a shove's `kx`, `kz`, `knockSteps`, the post `postX`, `postZ` (where it spawned), `rousedAt`,
-the `kind` index into `defs` and a `serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
+`mass`, `priority`, `aim`, `sees`, `attack` with its `motion` (bite, charge, leap, spit, scream) and `nextSpecial`,
+`stunUntil` (the last step of a stun, −1: none), a shove's `kx`, `kz`, `knockSteps`, the post `postX`, `postZ` (where it
+spawned), `rousedAt`, a scream's `haste` through `hasteUntil`, the `kind` index into `defs` and a `serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
 by it, the weapon its target); a body that falls frees it, and `addHollow` takes the lowest free slot, so nothing moves.
 `count` is one past the highest slot in use: the weapon and the skills read the columns up to it and skip health 0. The
 table is a `SkillTargets` (and so a `WeaponTargets`): `priority` is 1 for an elite or a boss, `shove(i, dx, dz)` spreads a
@@ -53,7 +53,14 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
 - **The leap** (the first `leap`), at the Wayfarer only: when nothing of its own runs, `nextSpecial` has come, they
   stand beyond its bite (and `LEAP_MIN`, 3 m) and within `LEAP_START` (90 %) of its `range`, seen straight: a circle of
   its `radius` where they stand. It rests like the charge.
-- **The bite** (the first `bite` of its attacks; spit and maul come with their cards): when nothing of its own runs and
+- **The scream** (the first `scream`, `hollow/ranged.ts`): when nothing of its own runs, `nextSpecial` has come, its goal
+  is within its `aggro` and another body stands within its `radius`: its ring round itself, warned (hurting nobody). It
+  rests like the charge. On the strike step, before any body steers (`runScreams`), every body whose centre the ring
+  holds moves at `speed` × its own for `lasts` steps (`haste`, `hasteUntil`; the stronger haste wins, none is shortened).
+- **The spit** (the first `spit`): when nothing of its own runs, the goal is within its `range`, seen straight and the
+  projectiles' table has room: the landing circle where the goal stands (on the colossus its zone), and the projectile
+  that carries it (combat.md#projectiles). It stands until the strike and rests its full `cooldown`.
+- **The bite** (the first `bite` of its attacks; the maul comes with its card): when nothing of its own runs and
   the goal is within 90 % of `lunge + reach` (the Wayfarer's centre, a foot's edge), `planAttack` from where it stands
   at the goal; on the colossus the zone it attacks (the legs by the foot in the shape). It keeps its `aim` (the sweep
   counts the legs' attackers by it).
@@ -64,10 +71,12 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   cell; one toward the Wayfarer, one toward the colossus, one per withdrawing body toward its post), else straight.
 - **Swarm**: the chase, and kin keep `spacing` apart: the push from every kin closer than both radii and the spacing
   (`SEPARATION` 1.6 against a pull of 1) turns the crowd round its goal, so a swarm surrounds. Any behaviour keeps at
-  least `MIN_SPACING` (0.15 m). `keep_distance` and `burrow` are chased until their cards; `flank` is in the schema
-  only (dropped from the Ravager: nothing read it).
+  least `MIN_SPACING` (0.15 m). `burrow` is chased until its card; `flank` is in the schema only (dropped from the
+  Ravager: nothing read it).
+- **Keep distance** (`keep_distance`, `hollow/ranged.ts`): hunting, it goes in beyond `max` (the chase's way), backs
+  straight off nearer than `min` and stands between, easing over the last 0.5 m (`keepPull`); it always faces its goal.
 - It slows within 0.5 m of its goal's edge (its post: the post itself) and stops at `ARRIVE` (0.05 m); it faces the way
-  it moves.
+  it moves. A haste multiplies its speed.
 
 ## Guards
 
@@ -118,6 +127,10 @@ its way does not turn it, one in its way is charged; it starts only within its s
 `hollow/stalker.test.ts`: the post kept until the Wayfarer comes within its radius or it is hurt, one growl and its
 still 30 steps, never inside the Wake over 2,400 steps round a walking colossus, withdrawn within 3 s of the Wayfarer's
 return (no new attack, back on its post), every leap warned for its whole warning and landing at the Wayfarer, the
-reward dropped, equal hashes. `encounter/director.test.ts`: on the causeway with its
+reward dropped, equal hashes. `hollow/screamer.test.ts`: kept between 10 and 14 m from 4 and 20 m, facing the
+Wayfarer; the spit's circle warned at once for its wind-up and flight, the projectile held, launched and landing on the
+strike step; a Wayfarer who steps out is missed; the scream's ring warned and its haste on kin and itself for its time,
+none without kin; over 4,000 steps of a restless player among three Screamers, every spit's hurt ≥ 30 steps after its
+warning and inside its circle, no projectile in a wall; equal hashes. `encounter/director.test.ts`: on the causeway with its
 encounter (three seeds, a busy player, 12,000 steps) and on `TEST_MAP` (no spawn spots: the ring), every spawn at least
 14 m from the Wayfarer and out of the walls, the cap held, phases once and in order; the edges.
