@@ -88,7 +88,7 @@ amount?, ref?, shape? }` — `subject` an index into its table, `amount` a numbe
 the area a `warned` attack will strike (combat.md). `emit(world, …)`
 stamps the current step. `world.events` after `step` holds that step's events only; past `MAX_EVENTS_PER_STEP` (512)
 events are dropped and counted in `world.eventBuffer.dropped` (a bug, never a rule). Rendering, sound and the HUD read
-them; nothing outside `game-core` writes the world. The Hollow's (`hollow_*`, `phase`): hollow.md; `weak_point_*`: boss.md; `elite_entered`, `objective`: journey.md; `projectile_*`: combat.md#projectiles.
+them; nothing outside `game-core` writes the world. The Hollow's (`hollow_*`, `phase`): hollow.md; `weak_point_*`, `boss_roared`: boss.md; `elite_entered`, `objective`: journey.md; `projectile_*`: combat.md#projectiles.
 The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
 
 ## The hash

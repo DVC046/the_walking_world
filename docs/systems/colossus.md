@@ -44,14 +44,15 @@ on the rounded path are M3.A6's.
    It never stops in the open but for a stagger. The speed eases by walking speed ÷ `SPEED_EASE_STEPS` (60) a step. A
    world starts at walking speed (it walks in from the last map).
 2. **Distance.** `distance += speed / 60`, at most the path's length (or a siege's stand while its obstacle lies
-   ahead: journey.md#the-siege); the pose follows.
+   ahead: journey.md#the-siege, or a boss's arena while the boss lives: journey.md#the-boss); the pose follows.
 3. **Feet.** `placeFeet`; each foot that landed this step emits a **`footfall`** (`x`, `z`: the foot; `subject`: its
    index in the data), and strikes (`footfallStrike`, below).
 4. **The end.** At the path's end it stops (`arrived`, speed 0); a foot still in the air lands where it was going (with
    its footfall), and walks no more. The objective ends the map once the Wayfarer stands within the Wake
    (journey.md#the-end-of-a-map).
 
-Waiting at a gate comes with its encounter (the Black Gate); stopping for a siege's obstacle: journey.md#the-siege.
+Standing at the Black Gate's arena until the Maw falls: journey.md#the-boss; stopping for a siege's obstacle:
+journey.md#the-siege.
 
 ## The feet as obstacles
 

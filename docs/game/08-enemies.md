@@ -65,7 +65,9 @@ fighting, the colossus's support and the place.
    for 2 s; harder mauls.
 3. **Below 30 %:** it burrows and erupts under the Wayfarer's place (leap 30 in 4 m, warn 90), then mauls faster.
 
-Hollowlings keep coming in small groups. The colossus's sweep and footfalls matter here; the arena (`B`) is open.
+Between phases it **roars** for 2 s, attacking nothing, and calls Hollow: five Hollowlings into the second, two
+Ravagers and four Hollowlings into the third. It surfaces as the colossus enters the arena, and the colossus stands
+there until it falls, then walks on to the gate. Hollowlings keep coming in small groups. The colossus's sweep and footfalls matter here; the arena (`B`) is open.
 
 ## After the MVP
 

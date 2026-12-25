@@ -120,3 +120,8 @@ Open from the M0 log (archive/playtest-m0.md):
   state now hashed). `obstacle.test.ts` and the slow `obstacle.slow.test.ts` (8 s) green: on the Ravine the colossus
   stands short of the rocks, strikes 13 times 180 steps apart and walks on; on seeds siege-1 and siege-2 the guardian
   keeps the legs whole, the careless player loses a zone. Not on screen yet (M3.C3 draws the rocks and the bar).
+- 2026-12-25 M3.A4b: the Maw's phases and the Black Gate (rules 15, the golden runs unchanged). `phases.test.ts`,
+  `arena.test.ts` and the slow `arena.slow.test.ts` (45 s) green: over seeds gate-1…20 (a road standing in for the
+  missing gate module, M3.B2) the guardian, now hunting a breaker as it hunts pursuers, beats the Maw and completes the
+  map in 3.5–4.3 min (the Maw enters at ~80 s, falls at ~180–210 s; the colossus held at the arena from ~92 s); before
+  it hunted the breaker it lost the colossus on 2 seeds of 4. Not on screen yet (M3.C2).

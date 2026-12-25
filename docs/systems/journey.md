@@ -14,7 +14,8 @@ the edges, the cap): hollow.md#the-director. What each **kind** of phase adds (`
   'objective') and the next phase starts on the next step if the colossus has walked to its share. An objective nobody
   opens holds nothing: the phase moves on by the share alone. A new objective phase starts with no objective.
 - **boss** holds the next phase until its boss (a group's body of rank `boss`) has entered and fallen; its fall emits
-  `objective` (`ref` 'boss'). The map's end at the Maw's defeat: M3.A4b.
+  `objective` (`ref` 'boss'); `bossBeaten(world)` holds once the script's last boss phase is past or holds nothing
+  (a script without one: always). A boss's arena and the map's end at its defeat: below.
 - **elite** and **boss** mark the body of their rank their groups send: `elite_entered` at it (`subject` its slot, `ref`
   its enemy; the HUD can show it) and `encounter.marked` its slot until it falls (−1 for none). Such a group that
   cannot enter (the cap full, no place on its edge) is not skipped: it tries again `RETRY` (60) steps of the clock later.
@@ -25,7 +26,8 @@ the edges, the cap): hollow.md#the-director. What each **kind** of phase adds (`
 **The scripts** (checked against 10-journey.md#a-maps-play): a quiet phase opens each and follows each `wave`. By the
 colossus's walking time (the encounter's clock, the Hollow left out, a follower beside it), the causeway's
 `causeway_crossing` is quiet 36 % of its walk and the Ravine's `ravine_siege` 41 %; the Black Gate's quiet phases
-come after its waves and after the Maw.
+come after its waves and after the Maw. The Black Gate's boss phase starts at 0.66 of the walk, as the colossus enters
+the arena, before its stand there (0.745–0.758 over 20 seeds).
 
 ## The siege
 
@@ -54,6 +56,25 @@ through on the last (objective met) and walks on, the foot it stood on not landi
 works; a stagger pauses the work by its length; equal hashes. `obstacle.slow.test.ts`: the Ravine's own script on two
 seeds: a guardian sees it through with the legs whole, a careless Wayfarer loses a zone; each replays to its hash.
 
+## The boss
+
+`colossus/arena.ts` (M3.A4b; the Maw itself: boss.md). A map whose encounter has a `boss` phase and whose layout has a
+slot of role `arena` has an arena: the colossus walks no farther than the last footfall short of the slot's middle
+(`world.arena.stopAt`, `x`, `z`; `stopAhead` after a siege's stand) while `bossBeaten` does not hold, braking at its
+ease as for a siege, and stands there with every foot down and speed 0. While it stands held (`heldAtArena`) the
+encounter's clock runs one a step, so the boss phase's groups keep their time. The boss's fall releases it: it walks on
+to the gate, and the map is completed there as any other. **The objective is the boss's defeat:** a map whose script
+has a boss is completed only once `bossBeaten` holds, so on a map without an arena the colossus arrives and the map
+waits for the fall. Fixed by the map and its script: not hashed. Until the region has a gate module (M3.B2) the tests
+build the Black Gate with a road in its last slot.
+
+**Tests.** `arena.test.ts`: on the Black Gate with the Maw alone, the stand on a footfall; held there with the feet
+down, speed 0 and the clock running; the Maw's fall releases it to the gate and the map is completed; no arena for a
+script without a boss or a map without the slot; a map without an arena not completed while its boss lives, completed
+at its fall; equal hashes. `arena.slow.test.ts` (~45 s): over 20 seeds the guardian beats the Maw and the map in 3–5
+minutes (3.5–4.3 measured), the colossus held while the Maw lived, its roars never in an attack of its own; each run
+replays to its hash.
+
 ## The end of a map
 
 `packages/game-core/src/objective/` (M1.A6), the step's last system. The design: docs/game/10-journey.md#ending-a-journey,
@@ -70,7 +91,7 @@ seeds: a guardian sees it through with the legs whole, a careless Wayfarer loses
   without the energy (`fell: 'wayfarer'`). It sets `world.ended`, writes `objective.summary` (`outcome`, `fell`, the
   step, defeated, lifted, zones broken, the vitality left, whole, the fragments taken and the `materials` kept by id:
   exploration.md#pickups) and emits `map_ended` at the colossus (`ref` the
-  outcome). After it the system does nothing. A boss's objective (M3.A4) ends a map the same way.
+  outcome). After it the system does nothing. A map whose script has a boss is completed only once it has fallen (`bossBeaten`: the boss, above).
 - **State and hash:** `world.objective` (`fellAt`, `liftAt`, the counts, `summary`), all hashed.
 
 ### On screen
