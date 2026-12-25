@@ -40,6 +40,10 @@ export interface EffectStats {
   /** Pickups drawn lying or drifting, and the relic in hand (1) or not (0). */
   pickups: number;
   relic: number;
+  /** The spits (card M3.C3): balls drawn (in a mouth or in flight), landing rings glowing, screams' waves running. */
+  projectiles: number;
+  landings: number;
+  screams: number;
 }
 
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
@@ -59,6 +63,9 @@ export const drawn: EffectStats = {
   sites: 0,
   pickups: 0,
   relic: 0,
+  projectiles: 0,
+  landings: 0,
+  screams: 0,
 };
 
 export function effectStats(): EffectStats {

@@ -32,6 +32,8 @@ const SLAM_SHAKE = { amp: 0.42, seconds: 0.55, hz: 11 };
 const SWEEP_SHAKE = { amp: 0.14, seconds: 0.35, hz: 13 };
 const SHAKE_RANGE = 36;
 
+/** The radius of the arms' blow at a siege's rocks (m): the prop's width, its boulders under it. */
+const ROCK_BLOW = 3.5;
 const white = new THREE.Color(SCENE.core).lerp(new THREE.Color(0xffffff), 0.5);
 const teal = new THREE.Color(SCENE.energy);
 const dark = new THREE.Color(SCENE.ashDark);
@@ -115,6 +117,28 @@ export function BlowEffects({ session }: { session: Session }) {
     if (amp >= left) made.shake = { age: 0, amp, seconds: kind.seconds, hz: kind.hz };
   };
 
+  /** A slam's blow at (x, z): the flash, the shock ring and crater to radius `r`, debris thrown out, the shake. */
+  const slamAt = (at: number, x: number, z: number, r: number, seed: number) => {
+    made.blows.push({ at, x, z, radius: r });
+    if (made.blows.length > IMPACTS) made.blows.shift();
+    for (let k = 0; k < CHUNKS; k++) {
+      const a = scatter(seed + k) * Math.PI * 2;
+      const out = 2 + scatter(seed + k + 13) * 4;
+      const from = r * 0.6 * scatter(seed + k + 29);
+      made.debris.spawn(
+        x + Math.sin(a) * from,
+        0.2,
+        z + Math.cos(a) * from,
+        Math.sin(a) * out,
+        4 + scatter(seed + k + 41) * 5,
+        Math.cos(a) * out,
+        0.9 + 0.5 * scatter(seed + k + 53),
+        0.18 + 0.3 * scatter(seed + k + 67),
+      );
+    }
+    shakeFrom(x, z, SLAM_SHAKE);
+  };
+
   useFrame((_, delta) => {
     const { world, now } = session;
     const { flash, shock, crater, streak, fist, debris, dust } = made.pieces;
@@ -130,25 +154,7 @@ export function BlowEffects({ session }: { session: Session }) {
         if (e.type === 'support_failed' || !sup || !e.shape) continue;
         const seed = e.step * 31 + i;
         if (sup.def.action.kind === 'slam' && (e.shape.kind === 'circle' || e.shape.kind === 'ring')) {
-          const r = e.shape.radius;
-          made.blows.push({ at: e.step, x: e.x, z: e.z, radius: r });
-          if (made.blows.length > IMPACTS) made.blows.shift();
-          for (let k = 0; k < CHUNKS; k++) {
-            const a = scatter(seed + k) * Math.PI * 2;
-            const out = 2 + scatter(seed + k + 13) * 4;
-            const from = r * 0.6 * scatter(seed + k + 29);
-            made.debris.spawn(
-              e.x + Math.sin(a) * from,
-              0.2,
-              e.z + Math.cos(a) * from,
-              Math.sin(a) * out,
-              4 + scatter(seed + k + 41) * 5,
-              Math.cos(a) * out,
-              0.9 + 0.5 * scatter(seed + k + 53),
-              0.18 + 0.3 * scatter(seed + k + 67),
-            );
-          }
-          shakeFrom(e.x, e.z, SLAM_SHAKE);
+          slamAt(e.step, e.x, e.z, e.shape.radius, seed);
         } else if (sup.def.action.kind === 'sweep' && e.shape.kind === 'line') {
           const sh = e.shape;
           const ox = sup.pushX;
@@ -170,6 +176,9 @@ export function BlowEffects({ session }: { session: Session }) {
           }
           shakeFrom(e.x, e.z, SWEEP_SHAKE);
         }
+      } else if (e.type === 'obstacle_struck') {
+        // The arms' blow at the rocks of a siege (card M3.C3): the slam's look where the fists land.
+        slamAt(e.step, e.x, e.z, ROCK_BLOW, e.step * 31 + 7);
       } else if (e.type === 'skill_used' && e.ref === world.skills.dash.id) {
         const d = world.skills.dash.action;
         made.streaks.push({

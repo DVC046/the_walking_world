@@ -1,7 +1,8 @@
 // The Hollow on screen (card M1.C1, docs/systems/effects.md): every kind of the map's encounter by
 // instances, one draw per part of its model (bake.ts), read from the Hollow's table each frame by reference. Each
 // body plays the clip its state calls for (pose.ts): moving, winding up over exactly its warning, striking, hurt.
-// A hit flashes the body white; a warning tints it violet as it winds up (the tell); the shove is the simulation's.
+// A hit flashes the body white; a warning tints it violet as it winds up (the tell); a scream's haste warms it
+// (screamer.ts); the shove is the simulation's.
 // A body that falls stays a moment where it fell, crumbling (`die`), then sinks into the ash (the ash and the wisp
 // are the effects'). A guard roused (card M2.C3) lights its eyes and growls (growl.ts, the audio's hook); a leap
 // crouches over its warning and flies over the last steps (pose.ts). Nothing is allocated per frame: the columns, the
@@ -27,6 +28,7 @@ import {
   rousedGlow,
   STRIDE_RADII,
 } from './pose';
+import { HASTE_TINT, hasteGlow } from './screamer';
 
 /** Fallen bodies shown at once per kind (more fall: the oldest goes first). */
 const FALLEN = 24;
@@ -183,7 +185,11 @@ export function HollowCrowd({ session }: { session: Session }) {
         } else if (pose.tell > 0) {
           const p = pose.tell * (0.75 + 0.25 * Math.sin(now * 0.5));
           tint.setRGB(1 + (TELL[0] - 1) * p, 1 + (TELL[1] - 1) * p, 1 + (TELL[2] - 1) * p);
-        } else tint.setRGB(1, 1, 1);
+        } else {
+          // A scream's haste (card M3.C3): the body burns warm while it runs.
+          const h = hasteGlow(t, i, now);
+          tint.setRGB(1 + (HASTE_TINT[0] - 1) * h, 1 + (HASTE_TINT[1] - 1) * h, 1 + (HASTE_TINT[2] - 1) * h);
+        }
         const eyes = 1 + (EYES - 1) * rousedGlow(now, t.rousedAt[i] ?? -1);
         eyeTint.copy(tint).multiplyScalar(eyes);
         draw(meshes, baked, pose.clip, frameAt(pose.phase, FRAMES, pose.clip === clips.move), n++, eyeTint);

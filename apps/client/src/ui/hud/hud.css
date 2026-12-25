@@ -190,6 +190,39 @@
   transition: transform var(--ww-medium) linear;
 }
 
+/* ── The siege's bar (card M3.C3): under the top while the colossus breaks the rocks ──────────────────────────── */
+
+.ww-hud-siege {
+  position: absolute;
+  inset: 17% var(--ww-gap-4) auto;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--ww-gap-1);
+  max-inline-size: min(260px, 100% - 2 * var(--ww-gap-4));
+  padding: var(--ww-gap-1) var(--ww-gap-3) var(--ww-gap-2);
+  border-radius: var(--ww-radius-md);
+  background: color-mix(in srgb, var(--ww-basalt-900) 70%, transparent);
+  font-size: var(--ww-text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ww-hud-siege-track {
+  position: relative;
+  block-size: 6px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  overflow: hidden;
+}
+
+.ww-hud-siege-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--ww-vitality);
+  transition: transform var(--ww-medium) linear;
+}
+
 /* ── The encounter's line: briefly, at the centre, above the Wayfarer ─────────────────────────────────────────── */
 
 .ww-hud-line {
@@ -313,6 +346,23 @@
 
 .ww-hud-chevron::after {
   margin-inline-start: -2px;
+}
+
+/* A spit winding up off the screen (card M3.C3): the mark toward the one about to spit, in its violet, beating. */
+.ww-hud-chevron[data-kind="spit"]::before,
+.ww-hud-chevron[data-kind="spit"]::after {
+  border-color: var(--ww-hollow);
+  filter: drop-shadow(0 0 4px var(--ww-hollow));
+}
+
+.ww-hud-chevron[data-kind="spit"] {
+  animation: ww-hud-beat 0.35s var(--ww-ease) infinite alternate;
+}
+
+@keyframes ww-hud-beat {
+  from {
+    opacity: 0.55;
+  }
 }
 
 /* ── The recall: above the skill buttons outside the Wake (placed by the HUD); a ring fills while it is held ───────── */
@@ -490,7 +540,8 @@
   .ww-hud-zone[data-hit],
   .ww-hud-compass[data-band="far"],
   .ww-hud-compass[data-band="lost"],
-  .ww-hud-recall[data-lost] {
+  .ww-hud-recall[data-lost],
+  .ww-hud-chevron[data-kind="spit"] {
     animation: none;
   }
 

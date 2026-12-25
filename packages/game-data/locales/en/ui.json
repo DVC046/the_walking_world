@@ -62,6 +62,7 @@
   "ui.hud.zone_worn": "{zone}: worn",
   "ui.hud.zone_broken": "{zone}: broken",
   "ui.hud.progress": "The way walked",
+  "ui.hud.siege": "The colossus breaks the rocks",
   "ui.hud.metres": "{metres} m",
   "ui.hud.compass": "The colossus, {metres} m away",
   "ui.hud.recall": "Hold to return to the colossus",

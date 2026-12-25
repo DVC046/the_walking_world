@@ -34,6 +34,7 @@ import { Button } from '../ui/kit/kit';
 import { LiftLight, SessionClock, WayfarerActor } from './actors';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
+import { SiegeRocks } from './colossus/SiegeRocks';
 import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
 import { afterMap, beginJourney, journeySample } from './journey';
@@ -265,6 +266,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
             <SiteActors session={session} />
+            <SiegeRocks session={session} />
             <Pickups session={session} />
             <Outlines wayfarer={wayfarerAt} hollow={session.world.hollow.table} />
             <WakeEffects session={session} />

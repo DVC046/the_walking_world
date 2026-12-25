@@ -2,7 +2,8 @@
 // screen. The top: the Wayfarer's health at the left; the colossus's vitality, core energy and three zone icons at the
 // right; pause in the corner; the route's progress as a thin line under them. The encounter's line briefly at the centre.
 // The compass at the edge toward the colossus when it is off screen or the Wayfarer has left its Wake, and an ember
-// chevron for a warning off screen near the Wayfarer. The meters read the projection (game/projection.ts), taken ten
+// chevron for a warning off screen near the Wayfarer, a violet one toward a spit winding up off screen (M3.C3); the siege's
+// bar under the progress while the colossus breaks the rocks (SiegeBar.tsx). The meters read the projection (game/projection.ts), taken ten
 // times a second and at once after an event they show; the compass and the chevrons follow the camera every animation
 // frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css). The band is the
 // simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
@@ -10,6 +11,7 @@
 // beside the recall, its ring filling over the channel; a find, the discovery's card (Interact.tsx).
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
+import { spitters } from '../../game/hollow/screamer';
 import type { Projection } from '../../game/projection';
 import type { Session } from '../../game/session';
 import { interactPaint, makeInteractPaint } from '../../game/sites/look';
@@ -39,12 +41,15 @@ import {
 } from './look';
 import { PausePanel } from './PausePanel';
 import { paintRecall, RECALL_SIZE, RecallButton, type RecallHold } from './RecallButton';
+import { SiegeBar } from './SiegeBar';
 import { type ScreenPoint, screenOf } from './screen';
 import { ZoneIcon } from './ZoneIcon';
 import './hud.css';
 
 /** Ember chevrons drawn at most at once. */
-const CHEVRONS = 3;
+const CHEVRONS = 4;
+/** The bodies winding up a spit, found each frame (screamer.ts). */
+const spitting: number[] = new Array(CHEVRONS).fill(-1);
 /** A warning this near the Wayfarer (m) is aimed at it. */
 const NEAR_WAYFARER = 18;
 /** Half a marker's size at the edge (px), and the room kept from the HUD's top and the controls. */
@@ -273,6 +278,13 @@ export function Hud({
       }
     };
 
+    const mark = (el: HTMLDivElement | null | undefined, kind: 'warning' | 'spit') => {
+      if (!el) return;
+      el.hidden = false;
+      if (el.dataset.kind !== kind) el.dataset.kind = kind;
+      el.style.transform = `translate(${place.x - CHEVRON_HALF}px, ${place.y - CHEVRON_HALF}px) rotate(${place.angle}rad)`;
+    };
+
     const drawChevrons = (cam: THREE.Camera | null) => {
       let n = 0;
       if (cam) {
@@ -285,10 +297,18 @@ export function Hud({
           if (onScreen(at.x, at.y, at.ahead)) continue;
           const px = toPixels(at.x, at.y, width, height);
           edgePlace(px.x, px.y, rect, CHEVRON_HALF, place);
-          const el = chevrons.current[n++];
-          if (!el) continue;
-          el.hidden = false;
-          el.style.transform = `translate(${place.x - CHEVRON_HALF}px, ${place.y - CHEVRON_HALF}px) rotate(${place.angle}rad)`;
+          mark(chevrons.current[n++], 'warning');
+        }
+        // A spit winding up off the screen (card M3.C3): the mark toward the one about to spit, lit in its violet.
+        const t = world.hollow.table;
+        const k = spitters(world.projectiles, t, world.step, spitting);
+        for (let j = 0; j < k && n < CHEVRONS; j++) {
+          const o = spitting[j] ?? -1;
+          screenOf(cam, t.x[o] ?? 0, 0, t.z[o] ?? 0, at);
+          if (onScreen(at.x, at.y, at.ahead)) continue;
+          const px = toPixels(at.x, at.y, width, height);
+          edgePlace(px.x, px.y, rect, CHEVRON_HALF, place);
+          mark(chevrons.current[n++], 'spit');
         }
       }
       for (let i = n; i < CHEVRONS; i++) {
@@ -399,6 +419,7 @@ export function Hud({
           <span className="ww-hud-progress-fill" style={{ transform: `scaleX(${p.progress})` }} />
         </div>
       </div>
+      <SiegeBar siege={p.siege} />
       {line ? (
         <p key={line.at} className="ww-hud-line" role="status" data-testid="hud-line">
           {t(line.key)}

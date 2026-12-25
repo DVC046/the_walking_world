@@ -17,6 +17,7 @@ import { reducedMotion } from '../GameCanvas';
 import type { Session } from '../session';
 import { MOMENT_CLIPS, type Moment, momentFrom, momentPhase, momentWeight } from '../skills/look';
 import { aimLimb, footAt, segmentHitsBox, toBody, type V3 } from './pose';
+import { siegeMoment } from './siege';
 import { COLOSSUS_MOTION as M } from './tuning';
 
 /** The limbs of the contract (docs/game/compendium/colossus.md): each stands on the data's foot nearest it. */
@@ -277,6 +278,9 @@ export function ColossusActor({ session }: { session: Session }) {
       const next = momentFrom(e, session.world);
       if (next) scratch.moment = next;
     }
+    // At the siege (card M3.C3): a slam whose blow lands on each strike at the rocks.
+    const sieged = siegeMoment(session.world, scratch.moment, session.now);
+    if (sieged) scratch.moment = sieged;
     // The lift: from the fall it pays for to the step the Wayfarer is on its back, the core flares.
     const o = session.world.objective;
     if (o.liftAt >= 0 && scratch.lifting !== o.fellAt) {
