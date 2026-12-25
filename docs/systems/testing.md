@@ -88,26 +88,24 @@ beyond the Wake, giving up in it and roused again out there; both replayed in No
 
 ## The GameDriver
 
-`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames);
-`play(sample, seed, layout = 'fixed', crowd?, offers = 'first')` opens `/?play=<sample>&seed=<seed>&layout=<layout>` (`&crowd=<n>` with one; `&boons=first` unless `offers` is `shown`) once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session (`steps` returns at once at the map's end),
-`moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
-events on touch projects, WASD on the desktop), holding the line from its start 1.5 m ahead (eight key ways drift),
-round a wall by the way finder after a 120-step stall (with `steps` it returns still holding, to steer on, never
-going round), pressing afresh after a boon offer or when, held, it stood still (M5.A5: the HUD lets go of the
-input when an offer opens, even one `&boons=first` takes at once, and a steer that has not turned sends nothing: the
-Wayfarer stood a minute on neutral frames under six browsers); `moveTo(site)` (a discovery's id
-or a site of `state()`) walks the corners of a way round the map's walls (`fixtures/path.ts`: a breadth-first search over
-the cells of the map the same query builds in Node, a cell of clearance kept) until the Interact button offers it, finding
-the way again from where it stands when a leg does not arrive in twice its time; `interact(until = 'site_found')` and
-`recall()` hold the button as the project does (a thumb on it on touch, F or R on the desktop) until the event (`pickup`
+`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the canvas's numbers after n more frames);
+`play(sample, seed, layout = 'fixed', crowd?, offers = 'first')` opens `/?play=<sample>&seed=<seed>&layout=<layout>` (`&crowd=<n>` with one; `&boons=first` unless `offers` is `shown`) once it has stepped (a map's fixed layout unless `seeded` is asked), `state()` and `steps(n)` read the session (`steps` stops at the map's end),
+`moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the stick by CDP touch events, WASD on the
+desktop), holding the line from its start 1.5 m ahead (keys drift),
+round a wall by the way finder after a 120-step stall (with `steps` it returns still holding, never going
+round), pressed afresh after a boon offer (the HUD lets go then) or when, held, it stood still (M5.A5); `moveTo(site)` (a discovery's id
+or a site of `state()`) walks the corners of a way round the map's walls (`fixtures/path.ts`: breadth-first over the cells
+of the map the same query builds in Node, a cell of clearance kept) until the Interact button offers it, finding
+the way again when a leg does not arrive in twice its time; `interact(until = 'site_found')` and
+`recall()` hold the button as the project does (a thumb on touch, F or R on the desktop) until the event (`pickup`
 for a relic, `recalled`); `god(on)` flips the dev panel's god mode (recorded as a cheat). `release()`, `log()` (the
 input log, the hash and the dev panel's `cheats`, read at one step) and `replayInNode(text, cheats?)`: `fixtures/replay.ts`,
 loaded through tsx (the game's JSON content), replays the log with `run` on the client's own `playSample` (with the
 cheats at their steps when given) and gives the hash; `replayFileInNode(text)` plays a saved replay file there. `mark()` presses the Mark as the project does (a tap; by mouse, arm then the button) until `mark_placed`;
 `waitFor(event, steps = 600)` waits for that event or throws. The dev panel, recorded as cheats, each once in effect:
-`spawn(kind)` (a group of that enemy id), `away(50 | 75)` (the Wayfarer that far from the colossus), `cheat(kind)`
+`spawn(kind)` (a group of that enemy), `away(50 | 75)` (the Wayfarer that far from the colossus), `cheat(kind)`
 (`energy`, `drain`, `fall`, `low`, `arrive`, `resonate`, `slay`: dev/cheats.ts), `phase(n)`, `visit(discovery)` (within its reach).
-It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
+It acts only by its project's real pointer and key events and reads only the dev handle, never calling the game.
 Wait on steps or states, never on time.
 
 ## The dev handle
