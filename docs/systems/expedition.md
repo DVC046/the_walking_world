@@ -50,6 +50,15 @@ that the book did not hold: the forgotten shrine's plays once, however often it 
 journey's played summaries. A save from before carries none of the three (read as empty). `rules/archive.test.ts`:
 sections and order, once only, a replayed summary adds nothing, the memory once, bosses by rank, an old save.
 
+On screen (M4.C3, `ui/screens/Archive.tsx`, a lazy chunk; the title's Living Archive, Escape or Back home): the
+sections as tabs with `known/total`, a section's entries from the data in its order (`archive-entries.ts`: the colossus
+itself always known and its upgrades, Hollow split by `rank`, the discoveries, resources, memories), each known when
+the profile's `archive` holds it. A known tile shows its icon and name (the kit's `enemyIcon`, `resourceIcon` …; a model
+view waits for the assets' rework), an unknown one a dark silhouette of its icon with the section's how-to-find hint;
+the chosen entry's words stand below the tiles on an upright phone, beside them elsewhere. A known memory's **Remember
+again** shows its lines one by one (the memory's scene, M4.C5, takes it over). `pnpm e2e archive --all` opens every
+section on every screen and replays the memory (`screenshots/e2e-archive*.png`); `archive-entries.test.ts`.
+
 ### On screen
 
 The client (M3.C1, `apps/client/src/game/journey.ts`, `ui/screens/Rest.tsx`). The title's Begin the journey (and Again)

@@ -14,7 +14,7 @@ phone, the reference), **sideways** (a phone on its side), **docked** (tablet, s
 | Play | The map, the HUD, the boon choice, pause | M0.C3, M1 |
 | Sanctuary | Between maps: summary, upgrades on the colossus's zones, next map | M4.C2 |
 | Results | Completed or fallen, materials, entries, the colossus's state | M1.C4 |
-| Living Archive | Colossus, creatures, sites, resources, memories | M4.C3 |
+| Living Archive | Colossus, creatures, bosses, sites, resources, memories | M4.C3 |
 | Memory | A short scene: stills, words, the colossus's theme | M4.C5 |
 | Settings | Sound, controls, accessibility, language, data | M5.C2 |
 

@@ -226,3 +226,7 @@ Open from the M0 log (archive/playtest-m0.md):
   takes it, 3 then Enter the next; the card flies to its side, the run replays in Node. Sideways the panel covers the HUD's
   top; the rank chip wraps to its own line in a row of cards; the pseudo-locale scrolls the panel on the small phone.
   `hud`, `sites` and `journey` (phone) green with the driver's `&boons=first`.
+- 2026-12-25 M4.C3: `pnpm e2e archive --all` green (12), `sanctuary` green on the phone (its profile seeding now the
+  shared `e2e/fixtures/profile.ts`). The screenshots: the six tabs in two rows on phones and one on the desktop, the
+  words beside the tiles sideways and on tablet and desktop, below them upright; the unknown entries dim silhouettes
+  (the elite's crown and the boss's horns still read); the memory's lines over the warm backdrop.

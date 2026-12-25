@@ -134,12 +134,14 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 
 ### M4.C5 · The memory
 - lane: C · size: S · needs: M4.A5, M4.C4
-- touches: apps/client/src/ui/screens/Memory.tsx
+- touches: apps/client/src/ui/screens/Memory.tsx, apps/client/src/ui/screens/Archive.tsx
 - read: docs/game/02-story.md#memories · docs/game/compendium/ui-and-audio.md#memory-stills
 - do: The memory scene (three stills, words, the theme hook) after the map whose summary triggers it (a memory a
   shrine gave that the Archive did not hold: M4.A5's `memories`; the GDD and the data give it to the forgotten
-  shrine), in the awakening's frame; seen once.
-- done when: e2e sees the memory after the forgotten shrine is woken, and not the second time, skippable; every screen.
+  shrine), in the awakening's frame; seen once. The Archive's Remember again (`ui/screens/Archive.tsx`, M4.C3: its lines
+  one by one, a stand-in) opens the same scene.
+- done when: e2e sees the memory after the forgotten shrine is woken, and not the second time, skippable; replayed
+  from the Archive; every screen.
 
 ### M4.C6 · The upgrades, the turret and the pulse in the run
 - lane: C · size: S · needs: M4.A3, M4.A4, M4.B1
