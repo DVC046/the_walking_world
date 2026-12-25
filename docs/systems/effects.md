@@ -16,11 +16,11 @@ map's); `&crowd=<n>` replaces it with one group of n swarm Hollow sent at once (
 
 `src/game/hollow/`: `bake.ts` samples each clip of a Hollow's model once at 25 keys into every part's matrix
 (the parts are rigid on their nodes), so `HollowCrowd.tsx` draws each kind of the encounter by instances from the
-Hollow's table each frame (positions eased back by the velocity between steps), **one draw a material slot** (card
-M3.C5, `crowd.ts`): a slot's parts are one geometry, each vertex tagged with its part, and every clip's keys one float
+Hollow's table each frame (positions eased back by the velocity between steps), **one draw for its solid slots and one a
+glow slot** (cards M3.C5, M5.D6, `crowd.ts`; the eyes tinted alone): a batch's parts are one geometry, each vertex tagged with its part, and every clip's keys one float
 texture (a row a key, four texels a part); a body is an instance (where it stands and its squash, its facing and the row
 of its key), so the vertex reads its part's matrix and stands it in the world. The slot that holds the biggest part casts
-the kind's shadow (the shadow pass draws the same position). The Wayfarer is drawn the same way, one skinned mesh a slot,
+the kind's shadow (the shadow pass draws the same position). The Wayfarer is drawn as one skinned mesh on the lit kit (client.md#materials),
 each part a bone of itself (`game/merge.ts`), its clips as before; its dash ghost fades by a hash of its opacity
 (`alphaHash`), never transparent, so the dash builds no pipeline. `pose.ts` (no three) picks each body's clip from the state: its move clip looped by the distance walked,
 `<attack>_wind` stretched over exactly the warning (the attack's kind found by the shape it shows: no content id),

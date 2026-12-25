@@ -7,9 +7,8 @@ ship with it).
 - [M5.D2] `combat.spec`'s crowd first contact (`?play&crowd=60&boons=first`) shows one 160 ms frame at step 349 on the
 - [M5.D6] `combat.spec`'s crowd first contact (`?play&crowd=60&boons=first`) shows one 160 ms frame at step 349 on the
   phone (the desk 26 % busy), on main as well (M4.C6 found it): likely the first boon offer taken mid-fight (its card's
-  flight, a stat fold) or a pipeline built then. Trace it as M3.D3 did; the spec stays red until then.
-- [M5.D6] `growth.spec`'s Trail of Light (M4.C6) counts 110 draw calls on the desktop against its bound of under 110
-  (M5.G0, alone as well; the phone passes): the wide view draws more of the map. Trim the draws or set the bound by layout.
+  flight, a stat fold) or a pipeline built then. Green on 2026-12-25 (M5.D6's run, 4 passed): trace it as M3.D3 did if it
+  comes back.
 - [M5.A4] The scripted guardian stands still while the colossus walks on: `balance-185`'s expedition stops on the Ravine
   at step 14,400 (one in 200, the map unfinished at 36,000), `cross-1`'s causeway 82 steps just past the Wake's edge
   (`causeway.slow.test.ts` allows 1 % of the steps outside until then). It measures the balance, so it skews a row a little.
@@ -18,20 +17,21 @@ ship with it).
 - [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
   them yet: the settings' data section adds them there with the file picker and the download.
 - [M5.D6] The browser's step at the Maw's fight: 274–320 µs on the dev server (M3.D2), 485–490 µs on the profile build at
-  4× CPU (M5.D2), so some 120 µs at full speed: under the 0.5 ms aim on the stand-in; read it again on a phone (M0.G1)
-  and a cross-origin-isolated page (Chrome clamps the clock to 100 µs) before touching `hollow/move.ts`, `behave.ts`.
+  4× CPU (M5.D2), 590–630 µs on a busy desk (M5.D6, the fight's second half or the whole): over the 0.5 ms aim on the
+  stand-in. The same run replayed in Node: 166 µs a step cold, 45 µs warm, so the browser is 1.5–3× Node's warm code (the
+  frame's three work between steps, the JIT). A cut is game-core's (lane A: `hollow/move.ts`, `behave.ts`); read it
+  again on a phone (M0.G1) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs) first.
 - [M5.D6] The perf spec is red on the stand-in (M5.D2): the causeway 28.7–29.0 ms a frame (60 fps wants 16.7), the boss
   38–40 ms with 133–172 ms worst (33 wanted). CPU-bound in three's renderer: per drawn object (`_renderObjectDirect`,
-  `writeBuffer`), the shadow pass a fifth, transparents a third (performance.md).
+  `writeBuffer`), the shadow pass a fifth, transparents a third (performance.md). M5.D6 so far: 46 → 20 draws at the
+  causeway, 68 → 32 at the boss; 2026-12-25 read only on a desk 70–80 % busy (other sessions' browsers): the causeway
+  22–24 ms, the boss 27–29 ms with 100–120 ms worst, not counted. Read it on a quiet desk.
 - [M5.D6] The title's diorama builds its shaders in one task of ~2 s at 4× CPU (TSL's node builder, ~0.5 s on the
   desk): a press on Begin then waits. Stage the scene's materials over frames with its lights in place first (a new
   light rebuilds every program), or warm them before it shows.
 - [M5.D6] Every page load parses all content with Zod (game-data's generated registry, `Wayfarer.parse(…)`…): ~550 ms
   at 4× CPU before the title, about a sixth of its first second. Validated at build already: a registry that trusts
   its checked data (tools/validation gen) or one loaded after the title.
-- [M5.D6] `pnpm e2e perf` slows the CPU only once the boss is set up, so its first seconds measure the governor
-  climbing down from the top rung (40–80 ms frames); on a phone the CPU is slow from the title and the governor has
-  settled by the boss (it carries its rung from map to map now). Slow it from the start, or warm the fight first.
 - [M5.D5] `hud.spec`'s compass never shows on main (2026-12-25, before M5.D6's steps too): standing still for 20 s,
   the colossus stays 12 m away in the Wake (M5.A2 slowed it to 1 m/s; or it waits). Walk the Wayfarer out or wait on
   the band, not the clock.

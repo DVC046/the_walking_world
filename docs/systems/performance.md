@@ -31,8 +31,16 @@ runs every look of its family, so three counts 377k triangles at the causeway fo
 M0.G1). The boss's long frames (40–80 ms, traced with JS samples): the ground refilling its view (its matrices now
 worked out once a map), the sound's noises made at the first hit (made when idle after the first touch), the compass
 laying the page out to measure itself (read at the next frame's start), and the governor's first seconds at the
-top rungs (it falls faster now). Left (M5.D6): the page's style, paint and commit (~2.4 ms a frame at 4×; React ~2 %),
-the step at the fight, three's work per object (~0.2 ms each at 4×). Each run on the desk varies by a fifth, and a
+top rungs (it falls faster now). Then every body one mesh on the kit material, its slots' looks and lights per vertex
+(client.md#materials): the colossus, the Wayfarer and the Maw 8, 6 and 6 objects → 1 each, a landmark 2 → 1, a Hollow
+kind's solid slots one batch; a glow part casts no shadow of its own. The causeway **46 draws → 20** (26 objects → 13,
+5 casting), the boss's **68 → 32** (39 → 23, 8 casting). The HUD's beats (a zone hit, the compass and the recall far or
+lost, the boss's roar) animated a background or a shadow, styled and painted each frame (~3.5 ms a frame at 4×, traced):
+now a pseudo-element's opacity, the compositor's. `perf.spec` slows the CPU from the first page (the governor has
+settled by the fight) and holds the step's aim over the fight's second half: a fresh page compiles the fight's code
+through its first seconds (the same run replayed in Node: 166 µs a step over its first 1,200 steps, 45 warm). Left
+(M5.D6): three's work per object (~0.2 ms each at 4×, still ~55 % of the frame), the step at the fight (590–630 µs at
+4×, its second half little warmer than the whole), the boss's worst frames, React's HUD (~3 % of the frame). Each run on the desk varies by a fifth, and a
 desk busy with other work (60–80 %) makes the stand-in's numbers useless: `pnpm e2e perf` says so.
 
 ## The frame governor

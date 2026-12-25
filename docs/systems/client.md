@@ -69,7 +69,8 @@ roughness and metalness, and for a glow slot its light and how dark it goes when
 (`tools/pipeline/src/looks.ts`), so a sheet shows what the game draws. `library.ts`: `materials()` builds one flat-shaded
 `MeshStandardNodeMaterial` per slot once, shared by every canvas; `glow(slot).value` (a TSL uniform: 0 out, 1 full, above 1 a
 flare) lights a glow slot; `dress(root)` gives a loaded glb's meshes the library's material named by their slot. The title's
-diorama draws in it too.
+diorama draws in it too. `kitMaterial(name, lit)` (M5.D6): many slots one draw, each vertex its slot's
+look and (lit) light.
 
 `sky.ts` (no three) and `Atmosphere.tsx`: the light and air of the sky a map names (`MapDef.sky`; `&sky=` in development):
 `amber`, `dusk`, `gate` (darker, redder). A warm low sun from the left whose shadow follows where the camera looks,
@@ -134,7 +135,7 @@ nearest its joint) is aimed at its foot as the simulation places it (`pose.ts`):
 from where it left to where it lands and lifted at mid-swing; the limb is rigid, its joint rises or sinks so it reaches.
 The feet never slide (pose.test.ts). A foot that lands (air → standing)
 raises a dust ring (a pool of 8) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
-motion. The body is drawn one skinned mesh a material slot (`merge.ts`, M5.D6); each moving node fades, by a hash of its
+motion. The body is drawn one skinned mesh on the lit kit (`merge.ts`, M5.D6); each moving node fades, by a hash of its
 bones' opacity (never transparent: no pipeline built mid-run), when the line from the camera to the Wayfarer crosses
 its box, or the line to a boss on the field or to the siege's rocks (`sight.ts`, M5.C4). Every number is in `tuning.ts`.
 
@@ -145,12 +146,11 @@ a ground tile under every open cell (ash and drift: `ash_ground`, the road: `sto
 `ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a `dead_tree` on `t`; variants and quarter turns from a stream named by the map. Tiles stand `SURFACE` (0.04 m, the kit's,
 held by a test) low. The roles name the Marches' pieces (`MARCHES_KIT`).
 `models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the cache in development) and bakes a
-piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch a family of roles (tiles, road,
-cliffs, ruins and trees: four, M5.D6) over a wide plain of ash: a family's looks are one geometry, each vertex tagged
-with its look and its slot's look (one `ground_kit` material); an instance's `pick` keeps its look's vertices. A
-module is ~58k triangles, so when the camera has moved 0.75 m each batch is refilled with only the pieces whose cell
-meets the view (its corners at ground and cliff height, then the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the map's landmark (`Sample.look`) on its
-anchors (`layLandmarks`), its length along the route, never culled: only the fog takes it.
+piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch a family of roles (four,
+M5.D6) over a wide plain of ash: a family's looks one geometry on the kit, each vertex
+tagged with its look; an instance's `pick` keeps its look's vertices. A module is ~58k triangles, so when the camera
+has moved 0.75 m each batch is refilled with the pieces whose cell meets the view (its corners at ground and cliff height, then the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the map's landmark (`Sample.look`) on its
+anchors (`layLandmarks`) along the route, on the kit, never culled: only the fog takes it.
 
 ## The dev handle
 

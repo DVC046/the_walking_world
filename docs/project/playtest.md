@@ -359,3 +359,9 @@ Open from the M0 log (archive/playtest-m0.md):
   the boss 21–32 ms, worst 108–212: not counted. The ground's objects 24 → 5 (`window.__game.scene('ground')`);
   `pnpm e2e play walk` green (6), the ground as before (`e2e-play-sky-*`). `pnpm e2e hud` red on main before this
   card's steps too: the compass never shows (the colossus 12 m away, still in the Wake, after 20 s): debt [M5.D5].
+- 2026-12-25 M5.D6 (continued): every body one mesh on the kit (`window.__game.scene('*')`): the causeway 46 → 20 draws,
+  the boss 68 → 32; `pnpm e2e camera boss wake fight combat` green, the bodies' colours and lights as before
+  (`e2e-camera-boss`, the crystals and the Resonator lit), the compass and recall's pulse drawn by the compositor
+  (`e2e-wake-lost`). `pnpm e2e growth --project desktop` green (3): the Trail's draws under their bound now.
+  `pnpm e2e perf` passed only as its misses on a desk 70–80 % busy (other sessions' browsers) are not counted: the causeway 22–24 ms, the boss
+  27–29 ms, worst 100–120, the step 590–630 µs; not counted. `hud.spec`'s compass: still debt [M5.D5].

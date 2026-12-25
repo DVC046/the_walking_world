@@ -97,8 +97,8 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   const worst = Math.max(...seconds.map((s) => s.worstMs));
   const step = median(seconds.map((s) => s.stepMs));
   // The step's aim is the warm code's: a player meets the Maw after a whole map of the same systems, while a fresh page
-  // still compiles them through the fight's first seconds (this run replayed in Node: 186 µs a step over its first
-  // 1,200 steps, 54 µs warm; M5.D6). Held over the fight's second half.
+  // still compiles them through the fight's first seconds (this run replayed in Node, M5.D6: 166 µs a step over its
+  // first 1,200 steps, 102 µs over their second half, 45 µs warm). Held over the fight's second half, the warmer.
   const stepWarm = median(seconds.slice(SECONDS >> 1).map((s) => s.stepMs));
   const stepWorst = Math.max(...seconds.map((s) => s.stepWorstMs));
   const most = Math.max(...seconds.map((s) => s.hollow));
