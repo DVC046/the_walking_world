@@ -145,15 +145,10 @@ which records each run again with its player and rewrites its file; say why in t
 
 ## The cost
 
-`cost.slow.test.ts` (slow tier): the sample causeway with the game's content, its encounter and the random player, 1,200 steps of warm-up,
-then 30 batches of 1,000 steps; the median batch is the cost of a step, held under the aim of **0.5 ms on a mid phone**
-(docs/architecture/technical-design.md#the-simulation). Measured 2026-12-24 on the dev desktop (Node, Windows), with the
-causeway's Hollow (60 alive, the cap, from about step 6,000): **120–140 µs a step** on a quiet machine (the Hollow about
-40 µs, their moving about 65 µs), up to 3× that while the desk is busy; a mid phone is some 4–6× slower, so 60 Hollow
-already fill the aim. Before the Hollow: 4–7 µs. With the colossus's blows (M1.A5), fewer stand: 58 µs; 2026-12-25,
-46–50 µs. **The boss fight** (card M3.D2), its second test: the Black Gate (`gate-1`) played by the guardian to the
-Ashen Maw's entrance, then every step to its fall timed in batches of 250 (133 s, two roars, at most 15 Hollow alive
-at once with its adds): **median 45–58 µs a step, worst batch 260–330 µs** (the first 750 steps after its entrance,
-9 alive: likely the JIT and the collector under vitest, a plain Node run of them measures 82 µs), the slowest step
-3.4 ms. Held under the aim on the desk; on a mid phone (4–6×) the median fits, the first seconds after the entrance
-do not. In the browser: client.md#frame-time.
+`cost.slow.test.ts` (slow tier): the sample causeway, its encounter and the random player, 1,200 steps of warm-up, then
+30 batches of 1,000; the median batch is the cost of a step, under the aim of **0.5 ms on a mid phone**
+(docs/architecture/technical-design.md#the-simulation). The dev desktop (Node), 2026-12-24, 60 Hollow alive: **120–140 µs**,
+up to 3× on a busy desk; a mid phone is 4–6× slower: the whole aim. Before the Hollow: 4–7 µs. With the colossus's blows, fewer stand: 46–58 µs. **The boss
+fight** (M3.D2): the guardian on the Black Gate (`gate-1`) to the Maw's entrance, then each step to its fall (133 s, at
+most 15 Hollow): **median 45–58 µs, worst batch of 250 260–330 µs** (after the entrance), slowest step 3.4 ms.
+The browser: client.md#frame-time.

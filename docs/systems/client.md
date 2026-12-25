@@ -98,14 +98,9 @@ The stage, `pnpm e2e stage` (headless Chrome with the GPU, dev desktop), 2026-12
 triangles, 13.3–13.5 ms a frame on every project (the display's 75 Hz: not the GPU's limit); phone and
 sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the ground's 21 batches, the Wayfarer, the colossus by node
 and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); with 60 Hollow, effects.md. A real phone's number comes with M0.G1 (playable.md).
-The session times each `step` and `perf()` gives the second's mean and slowest (`stepMs`, `stepWorstMs`). **The
-boss fight**, `pnpm e2e perf` (card M3.D2), 2026-12-25 on the phone (WebGPU, dev server): the Black Gate's boss phase
-started by the dev panel, god mode, the boss frame, a group each of Ravagers and Hollowlings for the Maw's adds; up to 19
-Hollow over 20 s: **13.3 ms a frame** (the median of the seconds' means; the display's rate), the worst frame 211–214 ms
-(the first contact's hitch, M3.D3), 132–134 draws (the Maw's parts over the crowd's 110; under the 150 budget);
-**the step 274–320 µs** (the slowest 1.1–1.3 ms), some 6× Node's for a like fight (simulation.md#the-cost): over the
-0.5 ms aim on a mid phone if it holds there. Chrome clamps `performance.now` to 100 µs off a cross-origin-isolated
-page and the dev server serves the code unbundled: the reading and the gap go to M3.D3 (debt.md).
+`perf()` also gives the step's second mean and slowest (`stepMs`, `stepWorstMs`). **The boss**, `pnpm e2e perf` (M3.D2,
+phone, WebGPU, dev server): the Maw and up to 19 Hollow, 20 s: **13.3 ms a frame**, worst 211–214 ms (the first
+contact, M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's (debt.md, M3.D3).
 
 ## The session
 
