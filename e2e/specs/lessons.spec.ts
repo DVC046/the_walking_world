@@ -2,7 +2,8 @@
 // shows its lines in order, each once, under the HUD and clear of the controls, with an arrow; each lesson over is kept
 // in the profile, so after a reload the journey teaches none of them again; Skip all records every lesson; the settings'
 // Show the lessons again brings them back. Every screen: `pnpm e2e lessons --all`. Screenshots:
-// `screenshots/e2e-lessons-*.png`. Played here: the move, the blade and the dash; the later lessons (the mark, the answer,
+// `screenshots/e2e-lessons-*.png`. A touch screen's line names the stick, a mouse and keyboard's the keys (card M5.C6); the dash's
+// arrow stands above its button on every screen. Played here: the move, the blade and the dash; the later lessons (the mark, the answer,
 // the Resonator, leaving the Wake, a site, the recall) are played by the scripted first journey
 // (packages/game-core/src/lessons/first-journey.slow.test.ts).
 import type { Page } from '@playwright/test';
@@ -131,6 +132,28 @@ async function lineShows(page: Page, id: string): Promise<void> {
   expect((await page.getByTestId('lesson-skip').boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
 }
 
+/** The lesson's arrow stands above the control `testid`, pointing down at it, inside the window. */
+async function arrowAbove(page: Page, testid: string): Promise<void> {
+  const arrow = page.getByTestId('lesson-arrow');
+  await expect(arrow).toBeVisible();
+  const a = await arrow.boundingBox();
+  const c = await page.getByTestId(testid).boundingBox();
+  if (!a || !c) throw new Error(`no arrow or no ${testid}`);
+  const mid = a.x + a.width / 2;
+  expect(mid, `the arrow over ${testid}`).toBeGreaterThanOrEqual(c.x);
+  expect(mid, `the arrow over ${testid}`).toBeLessThanOrEqual(c.x + c.width);
+  expect(a.y + a.height, `the arrow above ${testid}`).toBeLessThanOrEqual(c.y);
+  expect(a.y, 'the arrow inside the window').toBeGreaterThanOrEqual(0);
+}
+
+/** The line names the stick or the button on a touch screen, the keys by mouse and keyboard. */
+async function saysFor(page: Page, hasTouch: boolean, touch: RegExp, keys: RegExp): Promise<void> {
+  const line = page.locator('[data-lesson]');
+  await expect(line).toHaveAttribute('data-device', hasTouch ? 'touch' : /^(mouse|keyboard)$/);
+  await expect(line).toContainText(hasTouch ? touch : keys);
+  await expect(line).not.toContainText(hasTouch ? keys : touch);
+}
+
 test('a fresh profile’s first journey teaches each lesson once, and none again after a reload', async ({
   page,
   game,
@@ -145,6 +168,7 @@ test('a fresh profile’s first journey teaches each lesson once, and none again
 
   // Move: the arrow to the colossus; walking ends it.
   await lineShows(page, 'move');
+  await saysFor(page, hasTouch, /the stick/, /WASD/);
   await shot('lessons-move');
   const at = await game.state();
   await game.moveTo(at.colossus.x + 3, at.colossus.z, { within: 2, steps: 240 });
@@ -167,6 +191,9 @@ test('a fresh profile’s first journey teaches each lesson once, and none again
   // The dash at its button.
   await game.spawn('hollowling');
   await besideUntil(page, game, 'dash');
+  await lineShows(page, 'dash');
+  await arrowAbove(page, 'skill-dash');
+  await saysFor(page, hasTouch, /Dash out/, /Space/);
   await shot('lessons-dash');
   const dash = page.getByTestId('skill-dash');
   if (hasTouch) await dash.tap();

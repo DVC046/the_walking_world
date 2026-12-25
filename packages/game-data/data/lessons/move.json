@@ -2,6 +2,7 @@
   "$schema": "../../schemas/lesson.json",
   "id": "move",
   "text": "lesson.move.text",
+  "keys": "lesson.move.keys",
   "order": 1,
   "when": {
     "signal": "start"

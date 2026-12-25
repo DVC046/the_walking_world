@@ -72,8 +72,10 @@ export const Lesson = z
   .object({
     $schema: z.string().optional(),
     id: ContentId,
-    /** The one short line. */
+    /** The one short line (on a touch screen, and on every device when there is no `keys`). */
     text: TextKey,
+    /** The line for a mouse and keyboard, when `text` names a touch control (the stick) or teaches by its button. */
+    keys: TextKey.optional(),
     /** Its place in the first journey: lessons waiting are shown lowest first, ties by id. */
     order: z.number().int().min(1).max(999),
     /** A lesson that must be over (this run or before) before this one may begin. */

@@ -4,6 +4,7 @@
 import type { WorldOptions } from '@ww/game-core';
 import { LESSONS_BY_ID } from '@ww/game-data';
 import type { Lesson } from '@ww/shared/schemas';
+import type { Device } from '../../input/state';
 
 /** `options` teaching the lessons the profile has not `seen` (the simulation leaves those out). */
 export function withLessons<T extends WorldOptions>(options: T, seen: readonly string[]): T {
@@ -17,6 +18,11 @@ export function withLessons<T extends WorldOptions>(options: T, seen: readonly s
 /** Every lesson there is: Skip all records them all as seen. */
 export function allLessons(): string[] {
   return Object.keys(LESSONS_BY_ID);
+}
+
+/** The line's text key for the device the input boundary last heard: a touch screen's, or a mouse and keyboard's. */
+export function lessonText(lesson: Lesson, device: Device): string {
+  return device === 'touch' ? lesson.text : (lesson.keys ?? lesson.text);
 }
 
 /**

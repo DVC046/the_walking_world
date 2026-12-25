@@ -5,15 +5,16 @@
 // animation frame by reference, outside React; the line changes through React only when another lesson shows.
 import { shownLesson } from '@ww/game-core';
 import type { Lesson } from '@ww/shared/schemas';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type * as THREE from 'three/webgpu';
 import { useT } from '../../i18n/i18n';
+import type { Device } from '../../input/state';
 import { sawLessons } from '../../platform/host';
 import { type EdgePlace, edgePlace, onScreen, toPixels } from '../../ui/hud/look';
 import { type ScreenPoint, screenOf } from '../../ui/hud/screen';
 import { LessonArrow, LessonLine } from '../../ui/kit/LessonLine';
 import type { Session } from '../session';
-import { ARROW_GAP, type ArrowAt, allLessons, arrowAim, besideBox } from './teach';
+import { ARROW_GAP, type ArrowAt, allLessons, arrowAim, besideBox, lessonText } from './teach';
 import './lessons.css';
 
 /** Px kept between an arrow at the screen's edge and the edge. */
@@ -29,8 +30,23 @@ function measureTop(el: HTMLElement): void {
   el.style.setProperty('--ww-lessons-top', `${y}px`);
 }
 
-export function Lessons({ session, camera }: { session: Session; camera: () => THREE.Camera | null }) {
+/** The device the input boundary last heard (the InputState): the line names the stick or the keys by it. */
+export interface DeviceSource {
+  readonly lastDevice: Device;
+  subscribe(listener: () => void): () => void;
+}
+
+export function Lessons({
+  session,
+  camera,
+  input,
+}: {
+  session: Session;
+  camera: () => THREE.Camera | null;
+  input: DeviceSource;
+}) {
   const t = useT();
+  const device = useSyncExternalStore(input.subscribe, () => input.lastDevice);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [skipped, setSkipped] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -117,9 +133,9 @@ export function Lessons({ session, camera }: { session: Session; camera: () => T
   return (
     <div ref={root} className="ww-lessons" data-testid="lessons">
       {lesson ? (
-        <div className="ww-lessons-line" data-lesson={lesson.id}>
+        <div className="ww-lessons-line" data-lesson={lesson.id} data-device={device}>
           <LessonLine
-            text={t(lesson.text)}
+            text={t(lessonText(lesson, device))}
             skipLabel={t('ui.lessons.skip')}
             testid="lesson"
             onSkip={() => {

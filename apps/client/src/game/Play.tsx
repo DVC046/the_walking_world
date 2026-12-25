@@ -338,7 +338,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
           </Suspense>
         ) : null}
       </div>
-      {session && !replayed ? <Lessons session={session} camera={hud.camera} /> : null}
+      {session && !replayed ? <Lessons session={session} camera={hud.camera} input={input} /> : null}
       {session ? (
         <Hud session={session} {...hud} />
       ) : (

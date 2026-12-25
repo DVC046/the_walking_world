@@ -2,6 +2,7 @@
   "$schema": "../../schemas/lesson.json",
   "id": "mark",
   "text": "lesson.mark.text",
+  "keys": "lesson.mark.keys",
   "order": 4,
   "after": "dash",
   "when": {

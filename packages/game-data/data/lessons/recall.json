@@ -2,6 +2,7 @@
   "$schema": "../../schemas/lesson.json",
   "id": "recall",
   "text": "lesson.recall.text",
+  "keys": "lesson.recall.keys",
   "order": 9,
   "after": "channel",
   "when": {

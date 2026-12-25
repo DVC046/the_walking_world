@@ -2,7 +2,7 @@ import { createWorld } from '@ww/game-core';
 import { LESSONS, LESSONS_BY_ID } from '@ww/game-data';
 import { describe, expect, it } from 'vitest';
 import { playSample } from '../sample';
-import { ARROW_GAP, allLessons, arrowAim, besideBox, withLessons } from './teach';
+import { ARROW_GAP, allLessons, arrowAim, besideBox, lessonText, withLessons } from './teach';
 
 const lesson = (id: string) => {
   const l = LESSONS_BY_ID[id];
@@ -31,6 +31,14 @@ describe('the lessons on screen', () => {
     expect(arrowAim(lesson('resonator'))).toEqual({ to: 'element', testid: 'hud-resonator', side: 'below' });
     // Every lesson's arrow is one of these.
     for (const l of LESSONS) expect(l.arrow === undefined || arrowAim(l) !== null).toBe(true);
+  });
+
+  it('say the stick on a touch screen and the keys by mouse and keyboard', () => {
+    expect(lessonText(lesson('move'), 'touch')).toBe('lesson.move.text');
+    expect(lessonText(lesson('move'), 'keyboard')).toBe('lesson.move.keys');
+    expect(lessonText(lesson('move'), 'mouse')).toBe('lesson.move.keys');
+    // A line that names no control serves every device.
+    expect(lessonText(lesson('blade'), 'keyboard')).toBe('lesson.blade.text');
   });
 
   it('stand an arrow above a control pointing down, below the Resonator pointing up', () => {

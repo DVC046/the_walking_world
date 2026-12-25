@@ -2,6 +2,7 @@
   "$schema": "../../schemas/lesson.json",
   "id": "channel",
   "text": "lesson.channel.text",
+  "keys": "lesson.channel.keys",
   "order": 8,
   "after": "leave",
   "when": {
