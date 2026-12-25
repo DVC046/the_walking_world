@@ -28,6 +28,8 @@ export const TEST_MAW: Enemy = {
   phases: [
     {
       below: 0.6,
+      roar: 120,
+      adds: [{ enemy: 'test_hollowling', count: 3, edge: 'any' }],
       attacks: [
         { kind: 'maul', zone: 'legs', colossusDamage: 70, stability: 35, warn: 75, cooldown: 270 },
         { kind: 'ring', damage: 22, warn: 60, radius: 5, cooldown: 360 },
@@ -36,6 +38,8 @@ export const TEST_MAW: Enemy = {
     },
     {
       below: 0.3,
+      roar: 120,
+      adds: [],
       attacks: [
         { kind: 'maul', zone: 'legs', colossusDamage: 80, stability: 40, warn: 70, cooldown: 240 },
         { kind: 'leap', damage: 30, warn: 90, range: 20, radius: 4, cooldown: 480 },

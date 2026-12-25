@@ -137,7 +137,9 @@ function guard(hunts: boolean): Player {
       const dw2 = (x - w.x) ** 2 + (z - w.z) ** 2;
       if (dw2 <= 9) near++;
       if (dw2 <= 64) around++;
-      if (defOf(t, i).role !== 'pursuer') continue;
+      // The legs' foes: the pursuers and a breaker (the Ashen Maw).
+      const role = defOf(t, i).role;
+      if (role !== 'pursuer' && role !== 'breaker') continue;
       if (!hunts) {
         if (dw2 <= SHY * SHY) {
           shy = true;

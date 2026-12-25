@@ -72,8 +72,10 @@ export function referenceProblems(): Problem[] {
     need(file, 'structure', entry.needsStructure);
     for (const rank of entry.ranks ?? []) effects(file, rank);
   }
-  for (const { file, entry } of load<Enemy>('enemies'))
+  for (const { file, entry } of load<Enemy>('enemies')) {
     for (const d of entry.drops?.table ?? []) need(file, 'resource', d.resource);
+    for (const p of entry.phases ?? []) for (const a of p.adds ?? []) need(file, 'enemy', a.enemy);
+  }
   for (const { file, entry } of load<Discovery>('discoveries'))
     for (const r of entry.rewards ?? []) {
       if (r.kind === 'resource') need(file, 'resource', r.resource);

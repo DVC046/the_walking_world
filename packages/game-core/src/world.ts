@@ -20,6 +20,7 @@ import type {
 } from '@ww/shared/schemas';
 import type { Shape } from './attack/shape';
 import type { AttackState } from './attack/system';
+import { type ArenaState, createArena } from './colossus/arena';
 import { placeFeet } from './colossus/gait';
 import { createSiege, type SiegeState } from './colossus/obstacle';
 import { buildPath, type Path, poseAt } from './colossus/path';
@@ -222,6 +223,8 @@ export interface World {
   readonly encounter: EncounterState;
   /** The siege's obstacle on the route, if the map has one (`colossus/obstacle.ts`). */
   readonly siege: SiegeState;
+  /** Where the colossus stands while a boss lives, if the map has an arena and its script a boss (`colossus/arena.ts`). */
+  readonly arena: ArenaState;
   /** The attacks warning, striking or resting, in the order they started (`attack/system.ts`). */
   readonly attacks: AttackState[];
   /** The id the next attack gets. */
@@ -284,6 +287,11 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     for (const group of phase.groups)
       if (!enemies.some((e) => e.id === group.enemy))
         enemies.push(need(content.enemies, group.enemy, 'enemy'));
+  // A boss's adds (hollow/boss/phases.ts) join the table after the script's own kinds.
+  for (let k = 0; k < enemies.length; k++)
+    for (const phase of enemies[k]?.phases ?? [])
+      for (const add of phase.adds)
+        if (!enemies.some((e) => e.id === add.enemy)) enemies.push(need(content.enemies, add.enemy, 'enemy'));
   const sites = buildSites(map.sites ?? [], content, start.discovered ?? [], enemies);
   return {
     rulesVersion: RULES_VERSION,
@@ -343,6 +351,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     hollow: createHollowState(map, enemies, (encounter?.cap ?? 0) + sites.guards),
     encounter: createEncounterState(encounter),
     siege: createSiege(map, colossusPath, encounter, colossusDef),
+    arena: createArena(map, colossusPath, encounter, colossusDef),
     attacks: [],
     nextAttackId: 0,
     projectiles: createProjectiles((encounter?.cap ?? 0) + sites.guards),

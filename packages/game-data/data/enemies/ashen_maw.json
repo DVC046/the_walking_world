@@ -40,6 +40,8 @@
   "phases": [
     {
       "below": 0.6,
+      "roar": 120,
+      "adds": [{ "enemy": "hollowling", "count": 5, "edge": "any" }],
       "attacks": [
         {
           "kind": "maul",
@@ -65,6 +67,11 @@
     },
     {
       "below": 0.3,
+      "roar": 120,
+      "adds": [
+        { "enemy": "ravager", "count": 2, "edge": "sides" },
+        { "enemy": "hollowling", "count": 4, "edge": "any" }
+      ],
       "attacks": [
         {
           "kind": "maul",

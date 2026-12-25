@@ -15,6 +15,7 @@ import {
   share,
   steps,
 } from './units';
+import { Edge } from './world';
 
 // ── The Hollow ──────────────────────────────────────────────────────────────────────────────────
 
@@ -142,6 +143,14 @@ export const Enemy = z
           .object({
             /** The phase starts when health falls below this share. */
             below: share,
+            /** Steps it stands and roars as the phase begins, starting nothing (docs/systems/boss.md#phases). */
+            roar: steps.min(1),
+            /** Hollow it calls as it roars: each group round a spot on its edge of the colossus's way. */
+            adds: z
+              .array(
+                z.object({ enemy: ContentId, count: z.number().int().min(1).max(20), edge: Edge }).strict(),
+              )
+              .default([]),
             attacks: z.array(Attack).min(1),
             /** Weak points that open while it rears; hitting them stuns it. */
             weakPoints: z

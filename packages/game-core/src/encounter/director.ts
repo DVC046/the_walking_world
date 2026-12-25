@@ -15,6 +15,7 @@
 // (`elite_entered`, `marked`), and such a body that cannot enter tries again `RETRY` steps later.
 import { datan2, dcos, dsin, type Vec2 } from '@ww/shared';
 import { type Encounter, MIN_SPAWN_DISTANCE } from '@ww/shared/schemas';
+import { heldAtArena } from '../colossus/arena';
 import { besieging } from '../colossus/obstacle';
 import type { Hasher } from '../hash';
 import { addHollow } from '../hollow/table';
@@ -244,6 +245,15 @@ export function holds(world: World): boolean {
   );
 }
 
+/** Whether the script's last boss has fallen (none in it: true): its phase passed, or under way and holding nothing. */
+export function bossBeaten(world: World): boolean {
+  const state = world.encounter;
+  const phases = state.def?.phases ?? [];
+  let last = -1;
+  for (let p = 0; p < phases.length; p++) if (phases[p]?.kind === 'boss') last = p;
+  return last < 0 || state.phase > last || (state.phase === last && !holds(world));
+}
+
 /** Forgets the marked body once it has fallen; a boss's fall releases its phase (`objective`, `ref` 'boss'). */
 function watchMarked(world: World): void {
   const state = world.encounter;
@@ -273,8 +283,9 @@ export function runEncounter(world: World): void {
   const def = state.def;
   if (!def) return;
   const walk = world.colossusDef.walkSpeed;
-  // At work on a siege's obstacle the colossus stands, but the siege's waves keep their time.
-  state.clock += besieging(world) ? 1 : walk > 0 ? Math.min(world.colossus.speed / walk, 1) : 1;
+  // At work on a siege's obstacle, or held at a boss's arena, the colossus stands, but the waves keep their time.
+  state.clock +=
+    besieging(world) || heldAtArena(world) ? 1 : walk > 0 ? Math.min(world.colossus.speed / walk, 1) : 1;
   watchMarked(world);
   const length = world.colossusPath.length;
   const share = length > 0 ? world.colossus.distance / length : 1;

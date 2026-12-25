@@ -1,8 +1,9 @@
 // The bosses' part of the Hollow's step (docs/systems/boss.md), before any body steers: each boss's row is
-// made for it, what it lost wears its open weak points (`weak.ts`), and it moves into the deepest phase its health has
-// fallen below, never back and never while an attack of its own runs. (The roar between phases and the adds: M3.A4b.)
+// made for it, what it lost wears its open weak points (`weak.ts`), and it moves into its next phase when its health
+// has fallen below it, roaring and calling its adds (`phases.ts`).
 import type { World } from '../../world';
 import { defOf } from '../table';
+import { enterPhase } from './phases';
 import { bossRow, isBoss } from './state';
 import { wearWeakPoints } from './weak';
 
@@ -15,10 +16,6 @@ export function runBosses(world: World): void {
     bossRow(b, t, i);
     wearWeakPoints(world, i, def);
     b.seen[i] = t.health[i] ?? 0;
-    if ((t.attack[i] ?? -1) >= 0 || !def.phases) continue;
-    const share = (t.health[i] ?? 0) / def.health;
-    let phase = b.phase[i] ?? -1;
-    for (let p = phase + 1; p < def.phases.length; p++) if (share < (def.phases[p]?.below ?? 0)) phase = p;
-    b.phase[i] = phase;
+    enterPhase(world, i, def);
   }
 }

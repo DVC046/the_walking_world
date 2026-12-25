@@ -17,6 +17,7 @@ export const EVENT_TYPES = [
   'hollow_roused',
   'weak_point_opened',
   'weak_point_broken',
+  'boss_roared',
   'wayfarer_hurt',
   'wayfarer_fell',
   'wayfarer_lifted',

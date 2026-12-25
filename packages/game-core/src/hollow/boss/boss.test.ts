@@ -17,6 +17,7 @@ import { place } from '../fixtures';
 import { AIM, MOTION } from '../table';
 import { BURROW_MIN, MAUL_START } from './attacks';
 import { bossWorld, eastFoot, type Leap, type Maul, type Ring, still, TEST_MAW } from './fixtures';
+import { bossRow } from './state';
 import { WEAK_STUN, WEAK_TAKEN, weakPointsOf } from './weak';
 
 const MAUL = TEST_MAW.attacks[0] as Maul;
@@ -30,6 +31,16 @@ function atFoot(world: World, gap = MAUL_START / 2): { i: number; foot: ReturnTy
   const foot = eastFoot(world);
   const i = place(world, TEST_MAW.id, foot.x + foot.radius + TEST_MAW.radius + gap, foot.z);
   return { i, foot };
+}
+
+/** Puts the Maw in slot `i` at `share` of its health straight into phase `p`, its roar behind it (phases.test.ts). */
+function inPhase(world: World, i: number, p: number, share: number): void {
+  const t = world.hollow.table;
+  const b = world.hollow.boss;
+  bossRow(b, t, i);
+  t.health[i] = TEST_MAW.health * share;
+  b.seen[i] = t.health[i] ?? 0;
+  b.phase[i] = p;
 }
 
 function warnedOf(world: World) {
@@ -117,7 +128,7 @@ describe('the Ashen Maw', () => {
     const world = bossWorld('sacs');
     const { i } = atFoot(world);
     const t = world.hollow.table;
-    t.health[i] = TEST_MAW.health * 0.5;
+    inPhase(world, i, 0, 0.5);
     step(world, still());
     expect(world.hollow.boss.phase[i]).toBe(0);
     const warned = warnedOf(world);
@@ -149,7 +160,7 @@ describe('the Ashen Maw', () => {
     const world = bossWorld('shut');
     const { i } = atFoot(world);
     const t = world.hollow.table;
-    t.health[i] = TEST_MAW.health * 0.5;
+    inPhase(world, i, 0, 0.5);
     step(world, still());
     t.health[i] = (t.health[i] ?? 0) - 60;
     const hits = collect(world, REAR + 1, ['zone_hit', 'weak_point_broken']);
@@ -162,7 +173,7 @@ describe('the Ashen Maw', () => {
     const world = bossWorld('groundbreaker');
     const { i } = atFoot(world);
     const t = world.hollow.table;
-    t.health[i] = TEST_MAW.health * 0.5;
+    inPhase(world, i, 0, 0.5);
     step(world, still());
     const warned = warnedOf(world);
     runSteps(world, 20, still);
@@ -194,7 +205,7 @@ describe('the Ashen Maw', () => {
     // North up the road, clear of the feet and the walls.
     const i = place(world, TEST_MAW.id, world.colossus.x, world.colossus.z + 10);
     const t = world.hollow.table;
-    t.health[i] = TEST_MAW.health * 0.25;
+    inPhase(world, i, 1, 0.25);
     const w = world.wayfarer;
     w.x = t.x[i] ?? 0;
     w.z = (t.z[i] ?? 0) + BURROW_MIN + 4;

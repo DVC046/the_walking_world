@@ -2,10 +2,12 @@
 // while the Wayfarer is far or lost (`wake.ts`), easing between them; its feet follow the gait and each landing is a `footfall`.
 // At the route's end it stops (`arrived`; the objective ends the map once the Wayfarer stands within the Wake). Its body
 // scales the speed (`walkScale`: broken legs slow it, a stagger stops it at once) and each footfall strikes. A siege's
-// obstacle ahead (`obstacle.ts`) brakes it to a stand on a footfall; while it works there it does not walk.
+// obstacle ahead (`obstacle.ts`) brakes it to a stand on a footfall; while it works there it does not walk. A boss's
+// arena (`arena.ts`) holds it the same way until the boss falls.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import type { Circle } from '../move/collide';
 import { emit, type World } from '../world';
+import { heldAtArena, standsAtArena } from './arena';
 import { footfallStrike } from './combat/footfall';
 import { walkScale } from './combat/state';
 import { gaitOf, lastLanding, placeFeet } from './gait';
@@ -43,7 +45,7 @@ export function walkColossus(world: World): void {
   const d1 = Math.min(stop, d0 + c.speed / STEPS_PER_SECOND);
   c.distance = d1;
   c.arrived = d1 >= path.length;
-  if (c.arrived) c.speed = 0;
+  if (c.arrived || heldAtArena(world)) c.speed = 0;
   reachObstacle(world);
   poseAt(path, d1, pose);
   c.x = pose.x;
@@ -55,7 +57,7 @@ export function walkColossus(world: World): void {
   c.feet.forEach((foot, i) => {
     if (foot.air) wasAir |= 1 << i;
   });
-  placeFeet(path, def, d1, c.arrived || standsAtObstacle(world, d1), c.feet);
+  placeFeet(path, def, d1, c.arrived || standsAtObstacle(world, d1) || standsAtArena(world, d1), c.feet);
   c.feet.forEach((foot, i) => {
     // Only a foot that was in the air lands (one set down at a stand does not land again as the walk goes on).
     const landed =

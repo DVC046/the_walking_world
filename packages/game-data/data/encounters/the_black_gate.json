@@ -12,7 +12,7 @@
       "message": "encounter.the_black_gate.enter"
     },
     {
-      "at": 0.15,
+      "at": 0.12,
       "kind": "wave",
       "groups": [
         {
@@ -29,11 +29,11 @@
       ]
     },
     {
-      "at": 0.4,
+      "at": 0.32,
       "kind": "quiet"
     },
     {
-      "at": 0.5,
+      "at": 0.4,
       "kind": "wave",
       "groups": [
         {
@@ -51,11 +51,11 @@
       ]
     },
     {
-      "at": 0.72,
+      "at": 0.56,
       "kind": "quiet"
     },
     {
-      "at": 0.8,
+      "at": 0.66,
       "kind": "boss",
       "groups": [
         {

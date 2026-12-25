@@ -38,7 +38,7 @@ describe('the fairness floors in the enemy schema', () => {
   });
 
   it('gives phases to bosses only', () => {
-    const phases = [{ below: 0.5, attacks: hollowling.attacks }];
+    const phases = [{ below: 0.5, roar: 60, attacks: hollowling.attacks }];
     expect(Enemy.safeParse({ ...hollowling, phases }).success).toBe(false);
     expect(Enemy.safeParse({ ...hollowling, rank: 'boss' }).success).toBe(false);
     expect(Enemy.safeParse({ ...hollowling, rank: 'boss', phases }).success).toBe(true);

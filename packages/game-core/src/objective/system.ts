@@ -1,10 +1,12 @@
 // The objective system (docs/systems/journey.md#the-end-of-a-map), last in the step: it counts what the map's summary
 // holds, lifts a fallen Wayfarer with the colossus's core energy (docs/game/03-wayfarer.md#falling) and ends the map:
-// completed when the colossus has reached its route's end with the Wayfarer standing in the Wake, fallen when the
+// completed when the colossus has reached its route's end with the Wayfarer standing in the Wake (and the script's boss
+// fallen), fallen when the
 // colossus has no vitality left or the Wayfarer falls with no energy to be lifted. Ending sets `world.ended`, writes
 // the summary and emits `map_ended` (`ref` the outcome) once.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { wakeBand } from '../colossus/wake';
+import { bossBeaten } from '../encounter/director';
 import { fragmentsTaken, keptTaken } from '../pickups/state';
 import { emit, type World } from '../world';
 import type { MapFall } from './state';
@@ -81,5 +83,6 @@ export function runObjective(world: World): void {
   }
   if (o.liftAt >= 0 && world.step >= o.liftAt) lift(world);
 
-  if (c.arrived && w.health > 0 && wakeBand(world) === 'wake') endMap(world);
+  // A boss's map is won by its defeat: arrived with it alive (no arena held it), the map waits for its fall.
+  if (c.arrived && w.health > 0 && wakeBand(world) === 'wake' && bossBeaten(world)) endMap(world);
 }

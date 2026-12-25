@@ -7,6 +7,7 @@ import { type Encounter, MODULE_SIZE } from '@ww/shared/schemas';
 import { meetObjective, openObjective } from '../encounter/director';
 import type { Hasher } from '../hash';
 import { emit, type SimMap, type World } from '../world';
+import { arenaHolds } from './arena';
 import { isStaggered } from './combat/state';
 import { gaitOf } from './gait';
 import { type Path, type Pose, poseAt } from './path';
@@ -16,7 +17,7 @@ export const STAND_OFF = 6;
 /** It brakes no slower than this, in m/s, so it reaches its stand. */
 export const CRAWL = 0.05;
 /** Short of the footfall it stands on, in m: that foot is still in the air there and the stand sets it down. */
-const SHORT = 1e-4;
+export const SHORT = 1e-4;
 
 /** No siege ahead or under way (none on the map, or broken through). */
 export const SIEGE_NONE = 0;
@@ -47,7 +48,7 @@ export interface SiegeState {
 const pose: Pose = { x: 0, z: 0, heading: 0 };
 
 /** The distance along `path` where it first comes level with `z` (bisection: the way runs south to north). */
-function distanceAtZ(path: Path, z: number): number {
+export function distanceAtZ(path: Path, z: number): number {
   let lo = 0;
   let hi = path.length;
   for (let k = 0; k < 48; k++) {
@@ -100,10 +101,14 @@ export function hashSiege(h: Hasher, s: SiegeState): void {
   h.f64(s.stopAt).int(s.stage).int(s.struck).int(s.work);
 }
 
-/** How far along its path the colossus may walk: its stand while the obstacle lies ahead, else the path's end. */
+/**
+ * How far along its path the colossus may walk: its stand while the obstacle lies ahead, its arena's while the boss
+ * lives (`arena.ts`), else the path's end.
+ */
 export function stopAhead(world: World): number {
   const s = world.siege;
-  return s.stage === SIEGE_AHEAD ? s.stopAt : world.colossusPath.length;
+  if (s.stage === SIEGE_AHEAD) return s.stopAt;
+  return arenaHolds(world) ? world.arena.stopAt : world.colossusPath.length;
 }
 
 /** Whether the colossus stands at the obstacle, or has just broken it and not yet stepped on (its feet stay down). */

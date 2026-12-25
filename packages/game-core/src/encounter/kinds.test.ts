@@ -20,7 +20,7 @@ const TEST_BOSS: Enemy = {
   ...TEST_HUNTER,
   id: 'test_boss',
   rank: 'boss',
-  phases: [{ below: 0.5, attacks: TEST_HUNTER.attacks }],
+  phases: [{ below: 0.5, roar: 60, adds: [], attacks: TEST_HUNTER.attacks }],
 };
 
 /** One phase of each kind that holds or marks, a quiet one after each. */
