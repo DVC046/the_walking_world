@@ -148,7 +148,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   reference phone; fix the worst; budgets as tests. Until the director names the reference phone (M0.G1), a mid
   Android stands in: Chrome's phone emulation with a 4× CPU slowdown on a production build (`vite preview`). Open
   (debt [M5.D2]): the browser's step 6× Node's at the Maw's fight; `combat.spec`'s 160 ms frame at the crowd's first
-  contact.
+  contact; `growth.spec`'s draw calls on the desktop at its bound.
 - done when: First load under its budget, 60 fps at the causeway, 33 ms worst at the boss on the reference phone.
 
 ### M5.D3 · Playtest metrics, opt-in

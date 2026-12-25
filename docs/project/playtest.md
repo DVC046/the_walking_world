@@ -256,3 +256,9 @@ Open from the M0 log (archive/playtest-m0.md):
   stall: the keys' straight walk east along the joint's row started 1 m south of it and pressed into a ruin cell (eight
   ways cannot turn 1° back); the first dash's miss: the colossus closes on the Wayfarer 1.2 m/s, so a late tap fell
   short of 14 m. The mouse's 0 m on `small` did not come back in 11 runs alone; a repeat now prints where it stood.
+- 2026-12-25 M5.G0 (the machine half of M4.G1): `pnpm check` green (395 s); `pnpm e2e --all` 307 passed, 3 failed, 14
+  skipped (55 min, dev2's run beside it). Rerun alone (`--workers=1`): `combat.spec`'s first contact fails on every
+  screen, 147–160 ms on a desk 21 % busy (debt [M5.D2], red since M4.C6); `growth.spec`'s Trail of Light counts 110
+  draw calls on the desktop, its bound under 110 (new debt [M5.D2]); `sites.spec`'s workshop on the desktop 44.9 m
+  short again (M4.D4, in progress). The MVP list walked: what is missing is in 15-scope.md; M5's cards corrected (M5.A3,
+  M5.C4, M5.C5 added), nothing cut.

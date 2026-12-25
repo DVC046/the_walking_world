@@ -23,13 +23,13 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M3 is built but for its gate. M4 is open in every lane: boons (A1), the turret (A3), the pulse (A4), the Archive
-(A5), attachments (B1), icons (B2), the awakening (C4), profile v3 (D1).
+M4 is built but for its gate and M4.D4. M5 (the last before the MVP) is open in every lane; what the MVP still lacks:
+15-scope.md.
 
 ## Waits on the director
 
 Nothing blocks a card. Open on the gates: M0.G1 a phone walk, M1.G1 is it fun, M2.G1 do players leave the Wake,
-M3.G1 is the expedition fair (playtest.md). Later: a static host and a domain (M5.G1).
+M3.G1 is the expedition fair, M4.G1 a reason to come back (playtest.md). Later: a static host and a domain (M5.G1).
 
 ## Top risks
 
