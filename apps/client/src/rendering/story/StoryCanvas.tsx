@@ -16,6 +16,7 @@ import { materials } from '../materials/library';
 import type { Sky } from '../materials/sky';
 import { SCENE } from '../palette';
 import { CanvasBoundary, makeRenderer } from '../probe/canvas';
+import { noteFrame } from '../probe/probe-store';
 import { BEATS, type StoryScene } from './beats';
 
 /** A place on the ash, in m; `turn` about the up axis (the models face +Z). */
@@ -58,7 +59,7 @@ interface Shot {
 const towards = (a: Place, b: Place) => Math.atan2(b.x - a.x, b.z - a.z);
 
 const LYING: Place = { x: 0, z: 0 };
-const FLANK: Place = { x: 4.6, z: 2.2, turn: -Math.PI / 2 };
+const FLANK: Place = { x: 6, z: 6, turn: towards({ x: 6, z: 6 }, { x: 0, z: 3 }) };
 const APPROACH: Place = { x: 11, z: 11 };
 const RISEN_WALK: Place = { x: 0, z: 5 };
 
@@ -73,8 +74,8 @@ const SHOTS: Record<StoryScene, Shot> = {
   awakening: {
     sky: 'dusk',
     direction: [1, 0.5, 0.75],
-    target: [0, 5, 2],
-    extent: { width: 30, height: 20 },
+    target: [0, 4.5, 3],
+    extent: { width: 24, height: 18 },
     beats: [
       {
         colossus: { clip: 'rest', at: LYING },
@@ -88,21 +89,21 @@ const SHOTS: Record<StoryScene, Shot> = {
       },
       {
         colossus: { clip: 'rise', once: true, seconds: 3.5, at: LYING },
-        wayfarer: { clip: 'idle', at: { ...FLANK, x: 6.5 } },
+        wayfarer: { clip: 'idle', at: { ...FLANK, x: 8 } },
         core: 1,
       },
       {
         colossus: { clip: 'walk', at: LYING, to: RISEN_WALK },
-        wayfarer: { clip: 'run', at: { ...FLANK, x: 6.5 }, to: { x: 6.5, z: 7 } },
+        wayfarer: { clip: 'run', at: { ...FLANK, x: 8 }, to: { x: 8, z: 10 } },
         core: 0.7,
       },
     ],
   },
   ending: {
     sky: 'gate',
-    direction: [1, 0.42, 0.9],
-    target: [0, 6, 9],
-    extent: { width: 38, height: 22 },
+    direction: [0.65, 0.5, 1],
+    target: [0, 6, 8],
+    extent: { width: 26, height: 22 },
     beats: [
       {
         colossus: { clip: 'walk', at: FAR, to: HALT },
@@ -134,9 +135,9 @@ const SHOTS: Record<StoryScene, Shot> = {
 
 /** Where the scene stands: its centre a little above the window's, clear of the caption below. */
 const FRAMING = {
-  column: { y: -0.1, width: 1.05, height: 0.62 },
-  wide: { y: -0.06, width: 0.8, height: 0.72 },
-  docked: { y: -0.06, width: 0.8, height: 0.72 },
+  column: { y: -0.04, width: 1.05, height: 0.66 },
+  wide: { y: -0.05, width: 0.8, height: 0.72 },
+  docked: { y: -0.05, width: 0.8, height: 0.72 },
   sideways: { y: -0.04, width: 0.8, height: 0.74 },
 } as const;
 const FOV = 30;
@@ -256,6 +257,12 @@ function place(g: THREE.Group | null, cue: Cue, p: number): void {
   g.rotation.y = moving ? towards(cue.at, to) : (cue.at.turn ?? 0);
 }
 
+/** Each frame drawn, for the renderer's probe (the dev handle's `renderer()`). */
+function Frames() {
+  useFrame(noteFrame);
+  return null;
+}
+
 /** The core's light: a teal glow on the colossus's `core` node, as bright as the beat asks, eased. */
 function Core({ root, level, still }: { root: THREE.Object3D; level: number; still: boolean }) {
   const light = useMemo(() => new THREE.PointLight(SCENE.core, 0, 14, 1.6), []);
@@ -302,6 +309,7 @@ export default function StoryCanvas({ scene, beat }: { scene: StoryScene; beat: 
         gl={(props) => makeRenderer(props, { alpha: false })}
       >
         <Frame shot={shot} />
+        <Frames />
         <Atmosphere sky={shot.sky} still={still} />
         <mesh position={[0, -0.2, 0]} receiveShadow>
           <cylinderGeometry args={[80, 80, 0.4, 48]} />

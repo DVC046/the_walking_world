@@ -28,6 +28,7 @@
   block-size: 9%;
   background: var(--ww-basalt-950);
   pointer-events: none;
+  z-index: 1;
 }
 
 .ww-story::before {
@@ -58,7 +59,7 @@
 
 .ww-story-foot {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;

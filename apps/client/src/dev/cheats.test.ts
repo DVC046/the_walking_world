@@ -22,10 +22,11 @@ describe('the dev panel’s cheats', () => {
       { step: 50, cheat: { kind: 'away', metres: 75 } },
       { step: 60, cheat: { kind: 'arrive' } },
       { step: 61, cheat: { kind: 'resonate' } },
+      { step: 62, cheat: { kind: 'slay' } },
     ] as const;
     const text = encodeCheats(entries);
     expect(text).toBe(
-      'c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75,60:arrive,61:resonate',
+      'c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75,60:arrive,61:resonate,62:slay',
     );
     expect(decodeCheats(text)).toEqual(entries);
     expect(decodeCheats('c1')).toEqual([]);
@@ -109,6 +110,26 @@ describe('the dev panel’s cheats', () => {
     const { wayfarer: w, colossus: c } = s.world;
     expect(Math.hypot(w.x - c.x, w.z - c.z)).toBeGreaterThan(70);
     expect(s.world.wake.band).toBe('lost');
+    const world = createWorld(options());
+    playWithCheats(world, decodeLog(s.logText()), decodeCheats(cheats.text()));
+    expect(hashWorld(world)).toBe(s.hash());
+  });
+
+  it('fells every Hollow on the field, as if struck down, and replays', () => {
+    const cheats = new Cheats();
+    const s = new Session(
+      options(),
+      cheats.wrap(() => NEUTRAL_FRAME),
+    );
+    s.tick();
+    cheats.ask({ kind: 'spawn', enemy: 0, count: 6 });
+    s.tick();
+    const alive = () => Array.from(s.world.hollow.table.used).filter((u) => u === 1).length;
+    expect(alive()).toBeGreaterThan(0);
+    cheats.ask({ kind: 'slay' });
+    s.tick();
+    s.tick();
+    expect(alive()).toBe(0);
     const world = createWorld(options());
     playWithCheats(world, decodeLog(s.logText()), decodeCheats(cheats.text()));
     expect(hashWorld(world)).toBe(s.hash());

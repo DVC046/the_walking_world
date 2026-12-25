@@ -31,10 +31,15 @@ async function stepped(page: Page, n: number): Promise<void> {
 
 const screen = (page: Page) => page.locator('[data-screen]');
 
-/** Begin the journey from the title, once the session has stepped. */
+/**
+ * Begin the journey from the title, once the session has stepped. The first one begun on a device opens on the
+ * awakening (card M4.C4): skipped here, played in story.spec.ts.
+ */
 async function begin(page: Page): Promise<void> {
   await expect(screen(page)).toHaveAttribute('data-screen', 'title');
   await page.getByTestId('begin').click();
+  if ((await screen(page).getAttribute('data-screen')) === 'awakening')
+    await page.getByTestId('story-skip').click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
   await stepped(page, 10);
 }
@@ -118,8 +123,10 @@ test('the fall: the core lifts the Wayfarer, then an empty core loses the map; A
   await expect(page.getByTestId('result-heading')).toHaveText('Your light went out');
   await shot('journey-result-fallen');
 
-  // Again: a fresh session.
+  // Again: a fresh session (the first journey begun on this device: past its awakening).
   await page.getByTestId('again').click();
+  if ((await screen(page).getAttribute('data-screen')) === 'awakening')
+    await page.getByTestId('story-skip').click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
   await stepped(page, 10);
   expect((await sessions(page)).live).toBe(1);

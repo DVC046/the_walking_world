@@ -23,9 +23,12 @@ const carried = (page: Page) =>
 
 const screen = (page: Page) => page.locator('[data-screen]');
 
-/** The profile on this device with `materials`, the page opened afresh on it. */
+/**
+ * The profile on this device with `materials`, the page opened afresh on it; the awakening seen, so Begin goes straight
+ * to the first map (card M4.C4).
+ */
 const withMaterials = (page: Page, open: () => Promise<void>, materials: Record<string, number>) =>
-  withProfile(page, open, { materials });
+  withProfile(page, open, { materials, awakening: true });
 
 /** The hotspot of `zone` on screen and not under anything (the panel): what is at its centre is itself. */
 async function onTop(page: Page, zone: string): Promise<boolean> {

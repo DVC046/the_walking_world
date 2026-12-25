@@ -43,7 +43,12 @@ export type Cheat =
    */
   | { readonly kind: 'arrive' }
   /** The Resonator's bar filled (card M4.C1): the fragments it lacks counted taken, so the next step opens an offer. */
-  | { readonly kind: 'resonate' };
+  | { readonly kind: 'resonate' }
+  /**
+   * Every Hollow on the field falls, as if struck down (card M4.C4: a boss's map won without its fight; with `phase`
+   * calling the boss first, then `arrive`, the expedition completed to its ending).
+   */
+  | { readonly kind: 'slay' };
 
 /** A cheat and the step it took effect before. */
 export interface CheatEntry {
@@ -71,6 +76,7 @@ function encodeCheat(c: Cheat): string {
     case 'drain':
     case 'arrive':
     case 'resonate':
+    case 'slay':
       return c.kind;
   }
 }
@@ -105,7 +111,14 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
     if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
     if (kind === 'away') return done({ kind, metres: whole(a) }, 1);
-    if (kind === 'energy' || kind === 'fall' || kind === 'drain' || kind === 'arrive' || kind === 'resonate')
+    if (
+      kind === 'energy' ||
+      kind === 'fall' ||
+      kind === 'drain' ||
+      kind === 'arrive' ||
+      kind === 'resonate' ||
+      kind === 'slay'
+    )
       return done({ kind }, 0);
     throw new RangeError(`cheat script: no cheat "${kind}"`);
   });
@@ -155,6 +168,11 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
     case 'arrive':
       arrive(world);
       break;
+    case 'slay': {
+      const t = world.hollow.table;
+      for (let i = 0; i < t.count; i++) if (t.used[i] === 1) t.health[i] = 0;
+      break;
+    }
     case 'resonate': {
       const p = world.pickups;
       if (p.fragment < 0) break;
