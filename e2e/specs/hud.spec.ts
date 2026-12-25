@@ -70,7 +70,16 @@ test('the HUD: meters, zones, progress, the line, the compass and pause, clear o
   await shot('hud');
 
   // Standing still while the giant walks on north: past the Wake the compass shows the way back with the distance.
-  await expect(page.getByTestId('hud-compass')).toBeVisible({ timeout: 20_000 });
+  // By steps, not by time: Firefox's and WebKit's software WebGL step the session slower.
+  await expect
+    .poll(
+      async () => {
+        await game.steps(30);
+        return page.getByTestId('hud-compass').isVisible();
+      },
+      { timeout: 90_000 },
+    )
+    .toBe(true);
   await expect(page.getByTestId('hud-compass')).toHaveAttribute('aria-label', /\d/);
   expect(Number(await page.getByTestId('hud-progress').getAttribute('aria-valuenow'))).toBeGreaterThan(0);
   await clearOfControls(page);
