@@ -8,6 +8,9 @@ ship with it).
   phone (the desk 26 % busy), on main as well (M4.C6 found it): likely the first boon offer taken mid-fight (its card's
   flight, a stat fold) or a pipeline built then. Green on 2026-12-25 (M5.D6's run, 4 passed): trace it as M3.D3 did if it
   comes back.
+- [M5.A7] A Hollow wedged where the flow field leads through a corridor as wide as its diameter: screamer slot 11 of
+  the Black Gate's boss fight (`gate-1`) at (43.5, 40.0), the corridor x 43 between blocked cells at x 42 and 44, all
+  128 s of the fight (M5.A6 found it). It cannot reach the fight, and its field reads 75 m off at every refill.
 - [M5.A4] The scripted guardian stands still while the colossus walks on: `balance-185`'s expedition stops on the Ravine
   at step 14,400 (one in 200, the map unfinished at 36,000), `cross-1`'s causeway 82 steps just past the Wake's edge
   (`causeway.slow.test.ts` allows 1 % of the steps outside until then). It measures the balance, so it skews a row a little.
@@ -15,11 +18,10 @@ ship with it).
   12 asked; green at 1.2 m/s); a like player in Node keeps within 4.5 m, so the browser's driver or a foot pins it.
 - [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
   them yet: the settings' data section adds them there with the file picker and the download.
-- [M5.A6] The browser's step at the Maw's fight: 274–320 µs on the dev server (M3.D2), 485–490 µs on the profile build at
-  4× CPU (M5.D2), 567–734 µs warm on a desk 58 % busy (M5.D6's last runs, 2026-12-25): over the 0.5 ms aim on the
-  stand-in. The same run replayed in Node: 166 µs a step cold, 45 µs warm, so the browser is 1.5–3× Node's warm code (the
-  frame's three work between steps, the JIT). A cut is game-core's (`hollow/move.ts`, `behave.ts`); read it again on a
-  phone (M0.G1) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs).
+- [M5.G1] The browser's step at the Maw's fight, never read on a quiet desk or a phone: 567–734 µs warm on the stand-in
+  with the desk 58 % busy (M5.D6), 518 µs with it 76 % busy after M5.A6 cut the step in Node by over a third (34–41 →
+  21–25 µs replayed; 2026-12-25, not counted). The browser runs 1.5–3× Node's warm code (the frame's three work between
+  steps, the JIT); read it on a phone (M0.G1) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs).
 - [M5.G1] mvp: The frame targets are read only on the stand-in (`pnpm e2e perf`), never on a phone, and the boss's never
   green. M5.D6's last runs (2026-12-25, the desk 58 % busy): the causeway 16.2–19.5 ms (60 fps wants 16.7;
   15.5 once on a quiet desk), the boss 23–31 ms median, worst 76–242 ms (33 wanted). Traced: the boss's long frames hold

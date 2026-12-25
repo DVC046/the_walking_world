@@ -377,3 +377,7 @@ Open from the M0 log (archive/playtest-m0.md):
   is left (Chrome stops it first): the driver now settles first.
 - 2026-12-25 M5.D7: `pnpm e2e load` green three times on the stand-in with the registry trusting its content: 26 requests,
   681 kB until drawn, Begin shown at 0.94–1.15 s and answering at 1.28–2.12 s (2.3–2.8 s at M5.D2), drawn at 2.4–2.9 s.
+- 2026-12-25 M5.A6: the boss fight replayed in Node from its recorded frames (`gate-1`, the step alone, ten runs a
+  side): 34–41 µs a step before, 21–25 after, every hash the same; game-core's tests and its colossus, lessons and cost
+  slow tests green. `pnpm e2e perf` with the desk 73–76 % busy (not counted): the step 650 µs median, 518 µs over the
+  fight's second half, the boss 48 ms a frame, the causeway 31 ms. Found: a screamer wedged the whole fight (M5.A7).

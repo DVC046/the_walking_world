@@ -44,7 +44,8 @@ desk, and that work an ordinary frame's (three ~0.2 ms an object at 4× and its 
 its own. The effects' batches are hidden while empty, so merging them (a blow's debris and sparks) would save a
 batch or two only while they show: left as they are. M5.D6 closed with the last runs on a desk 58 % busy (not
 counted): the causeway **16.2–19.5 ms**, the boss **23–31 ms** (worst 76–242), the step 567–734 µs warm. Left: the
-frame read on the reference phone (M0.G1, M5.G1; debt.md), the step's cut (M5.A6), React's HUD (~3 % of the frame).
+frame read on the reference phone (M0.G1, M5.G1; debt.md), React's HUD (~3 % of the frame). M5.A6 cut the step in Node by
+over a third (simulation.md#the-cost).
 Each run on the desk varies by a fifth, and a desk busy with other work (60–80 %) makes the stand-in's numbers
 useless: `pnpm e2e perf` says so.
 
