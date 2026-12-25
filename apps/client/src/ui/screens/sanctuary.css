@@ -1,0 +1,258 @@
+/* The sanctuary (Sanctuary.tsx): the colossus resting behind with its zone hotspots, the panel below it on an upright
+   phone and a wide window (no taller than the lower part: the body stays in view above it), at the start side when
+   docked or sideways. */
+.ww-sanctuary {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ww-backdrop);
+}
+
+.ww-sanctuary-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-sanctuary-stage canvas {
+  display: block;
+}
+
+/* A zone on the body: a ringed stone of light, its icon inside, standing just above its place (what is built there
+   stays in sight); the chosen one lit, a locked one dim and dashed. */
+.ww-spot {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: var(--ww-target);
+  block-size: var(--ww-target);
+  padding: 0;
+  translate: -50% calc(-100% - 4px);
+  border: 2px solid var(--ww-accent);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  box-shadow: var(--ww-glow);
+  cursor: pointer;
+  transition: background var(--ww-fast) var(--ww-ease);
+}
+
+.ww-spot[aria-pressed="true"] {
+  background: var(--ww-accent);
+  color: var(--ww-text-on-accent);
+}
+
+.ww-spot[data-locked] {
+  border-style: dashed;
+  border-color: var(--ww-line-strong);
+  box-shadow: none;
+  color: var(--ww-text-dim);
+}
+
+.ww-spot[data-locked][aria-pressed="true"] {
+  background: var(--ww-basalt-700);
+  color: var(--ww-text);
+}
+
+.ww-spot:focus-visible {
+  outline: 3px solid var(--ww-focus);
+  outline-offset: 2px;
+}
+
+.ww-sanctuary-scroll {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--ww-gap-3);
+  padding-block-end: calc(var(--ww-gap-3) + env(safe-area-inset-bottom));
+  /* The stage's hotspots stay tappable through the empty part above the panel. */
+  pointer-events: none;
+}
+
+.ww-sanctuary-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+  inline-size: min(100%, 460px);
+  /* The lower part only: the colossus stays in view above; the panel scrolls within. */
+  max-block-size: 60%;
+  overflow-y: auto;
+  margin: auto auto 0;
+  background: var(--ww-panel-strong);
+  box-shadow: var(--ww-shadow);
+  pointer-events: auto;
+}
+
+.ww-sanctuary-panel p {
+  margin: 0;
+}
+
+.ww-sanctuary-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-gap-2);
+}
+
+.ww-sanctuary-top h2 {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  font-weight: 700;
+  color: var(--ww-accent);
+  overflow-wrap: anywhere;
+}
+
+.ww-sanctuary-top .ww-row {
+  gap: var(--ww-gap-2);
+}
+
+.ww-sanctuary-line,
+.ww-upgrade-hint,
+.ww-sanctuary-locked {
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The zones as a row: each its icon and name; the chosen one lit, a locked one dashed. */
+.ww-zones {
+  display: flex;
+  gap: var(--ww-gap-1);
+}
+
+.ww-zone {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: var(--ww-target);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--ww-gap-1);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-basalt-800);
+  color: var(--ww-text);
+  font: inherit;
+  font-size: var(--ww-text-xs);
+  cursor: pointer;
+}
+
+.ww-zone span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ww-zone[aria-pressed="true"] {
+  border-color: var(--ww-accent);
+  background: var(--ww-accent-deep);
+}
+
+.ww-zone[data-locked] {
+  border-style: dashed;
+  color: var(--ww-text-dim);
+}
+
+.ww-zone:focus-visible {
+  outline: 3px solid var(--ww-focus);
+  outline-offset: 2px;
+}
+
+.ww-upgrades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ww-upgrade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-1);
+  padding: var(--ww-gap-2) var(--ww-gap-3);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-basalt-900);
+}
+
+.ww-upgrade[data-owned] {
+  border-color: var(--ww-accent);
+}
+
+.ww-upgrade-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  color: var(--ww-accent);
+}
+
+.ww-upgrade-name {
+  color: var(--ww-text);
+  overflow-wrap: anywhere;
+}
+
+.ww-upgrade-cost {
+  gap: var(--ww-gap-2);
+}
+
+.ww-upgrade-why {
+  color: var(--ww-warning);
+  font-size: var(--ww-text-sm);
+  font-weight: 700;
+}
+
+.ww-upgrade-why--owned {
+  color: var(--ww-valid);
+}
+
+.ww-sanctuary-said:empty {
+  display: none;
+}
+
+/* Docked and sideways: the panel at the start side, as tall as the window lets it; the colossus in the rest. */
+:is([data-layout="docked"], [data-layout="sideways"]) .ww-sanctuary-panel {
+  max-block-size: 100%;
+}
+
+[data-layout="docked"] .ww-sanctuary-panel {
+  inline-size: min(40%, 420px);
+  margin: auto 0 auto clamp(var(--ww-gap-5), 4vw, 72px);
+}
+
+[data-layout="sideways"] .ww-sanctuary-panel {
+  inline-size: min(46%, 380px);
+  margin: auto 0 auto var(--ww-gap-2);
+}
+
+/* Sideways the window is short: the zones and their upgrades say enough without the line. */
+[data-layout="sideways"] .ww-sanctuary-line {
+  display: none;
+}
+
+/* The zones' fieldset: its own box gone, its legend heard and not seen (the row says it). */
+fieldset.ww-zones {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.ww-zones-legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

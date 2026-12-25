@@ -51,6 +51,9 @@ export function Title() {
           >
             {t(saved ? 'ui.title.again' : 'ui.title.play')}
           </Button>
+          <Button icon="colossus" data-testid="open-sanctuary" onClick={() => go('sanctuary')}>
+            {t('ui.title.sanctuary')}
+          </Button>
           <Button icon="archive" disabled>
             {t('ui.title.archive')}
           </Button>

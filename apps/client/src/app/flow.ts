@@ -2,13 +2,23 @@
 // game itself is a lazy chunk behind its own screen, `play` (game/Play.tsx). The round trip (cards M1.C4, M3.C1): the
 // title's Begin the journey → `play` (the journey's first map) → a map completed with more to come → `rest` (the safe
 // transition) → Continue → `play` (the next map) …; the last map, a fall or the pause's Leave → `result` → Again (a new
-// journey) or the title. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md): the game
-// chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
+// journey) or the title. The rest and the title open the `sanctuary` (card M4.C2), which goes back where it came
+// from (to the rest while one is held). The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
+// the game chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
 import { create } from 'zustand';
 
-export type Screen = 'title' | 'settings' | 'gallery' | 'stage' | 'input' | 'play' | 'rest' | 'result';
+export type Screen =
+  | 'title'
+  | 'settings'
+  | 'gallery'
+  | 'stage'
+  | 'input'
+  | 'play'
+  | 'rest'
+  | 'sanctuary'
+  | 'result';
 
 /** How a journey ended: the map's own end (game-core's `MapSummary`), or the player left it from the pause. */
 export type JourneyOutcome = 'completed' | 'fallen' | 'left';
@@ -83,6 +93,8 @@ interface FlowState {
   carryOn(): void;
   /** The journey has ended: the result screen shows it. */
   finish(result: JourneyResult): void;
+  /** An upgrade bought at the sanctuary between maps: the journey under way carries it to its next map. */
+  carryUpgrade(upgrade: string): void;
 }
 
 /**
@@ -128,4 +140,15 @@ export const useFlow = create<FlowState>((set) => ({
   toRest: (journey, rest) => set({ screen: 'rest', journey, rest }),
   carryOn: () => set({ screen: 'play', rest: null, journeyed: true }),
   finish: (result) => set({ screen: 'result', result, journey: null, rest: null }),
+  carryUpgrade: (upgrade) =>
+    set((s) =>
+      s.journey && !s.journey.carry.upgrades.includes(upgrade)
+        ? {
+            journey: {
+              ...s.journey,
+              carry: { ...s.journey.carry, upgrades: [...s.journey.carry.upgrades, upgrade] },
+            },
+          }
+        : {},
+    ),
 }));

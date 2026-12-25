@@ -15,6 +15,8 @@ const Stage = import.meta.env.DEV ? lazy(() => import('../ui/screens/Stage')) : 
 const InputPad = import.meta.env.DEV ? lazy(() => import('../input/InputPad')) : null;
 // The game: three.js and the session in their own chunk.
 const Play = lazy(() => import('../game/Play'));
+// The sanctuary: the data's upgrades and the rest's scene in their own chunk.
+const Sanctuary = lazy(() => import('../ui/screens/Sanctuary'));
 
 export function App() {
   const screen = useFlow((s) => s.screen);
@@ -27,6 +29,11 @@ export function App() {
         {screen === 'settings' ? <Settings /> : null}
         {screen === 'rest' ? <Rest /> : null}
         {screen === 'result' ? <Result /> : null}
+        {screen === 'sanctuary' ? (
+          <Suspense fallback={null}>
+            <Sanctuary />
+          </Suspense>
+        ) : null}
         {screen === 'gallery' && Gallery ? (
           <Suspense fallback={null}>
             <Gallery />

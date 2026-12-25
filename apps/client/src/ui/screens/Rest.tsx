@@ -2,7 +2,7 @@
 // transition. It fades in from the map's end on the colossus resting (rendering/rest/, a lazy chunk), with the journey's
 // maps as stones, the map just crossed and what it counted (Hollow defeated, the time, the sites found, what was
 // gathered), the colossus's vitality as it will start the next map, the next map's name, Continue, and Leave. The
-// upgrades join it with the sanctuary (card M4.C2). Presentational: the flow store holds the view (game/journey.ts).
+// sanctuary (card M4.C2) opens from it. Presentational: the flow store holds the view (game/journey.ts).
 import { lazy, Suspense } from 'react';
 import { type Stone, useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
@@ -36,6 +36,7 @@ export function Rest() {
   const r = useFlow((s) => s.rest);
   const carryOn = useFlow((s) => s.carryOn);
   const finish = useFlow((s) => s.finish);
+  const go = useFlow((s) => s.go);
   const at = r ? r.stones.indexOf('next') + 1 : 0;
 
   return (
@@ -89,6 +90,9 @@ export function Rest() {
             <div ref={focusFirst} className="ww-result-actions">
               <Button variant="primary" icon="play" wide data-testid="continue" onClick={carryOn}>
                 {t('ui.rest.continue')}
+              </Button>
+              <Button icon="colossus" wide data-testid="open-sanctuary" onClick={() => go('sanctuary')}>
+                {t('ui.rest.sanctuary')}
               </Button>
               <Button
                 variant="quiet"
