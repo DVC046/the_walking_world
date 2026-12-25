@@ -285,4 +285,5 @@ Open from the M0 log (archive/playtest-m0.md):
   marked 2.9 a minute in the Gate's fights: energy-bound; now 3.5–4.5 in a fight). Quiet 39 · 29 · 27 %. Costs kept: a
   first expedition keeps 49 ashstone and 4 relic parts, Stone Knuckles (15, 3) every time. Ignoring the legs: half the
   vitality on the causeway, and the careless player completes 28 % of expeditions. Slow tests green after the siege's and
-  the causeway's were fitted; the guardian stuck once in 200 (M5.A4).
+  the causeway's were fitted; the guardian stuck once in 200 (M5.A4). `pnpm e2e walk` red at 1 m/s: the driver fell 38 m
+  (6.5 min) then 14 m (3.5 min) behind the colossus, under 12 asked; at 1.2 m/s that part passed (M5.A4).
