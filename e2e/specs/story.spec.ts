@@ -150,6 +150,7 @@ test('the memory plays after the map whose shrine was woken, once, skippable; ag
   // The second time: the shrine woken again on a new journey, the map ends on its rest alone.
   await game.open({ query: 'boons=first' });
   await page.getByTestId('begin').click();
+  await page.getByTestId('journey-ashen_expedition').click();
   await wakeTheShrine(page, game);
   await expect(screen(page)).toHaveAttribute('data-screen', 'rest', { timeout: 20_000 });
   await page.waitForTimeout(1500);
