@@ -55,6 +55,17 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - done when: `pnpm balance` shows recalls and the random player completing some causeway seeds; no combat constant left
   in code; the golden runs re-pinned if their hashes moved; the fairness tests green.
 
+### M5.A4 · The guardian pinned in place
+- lane: A · size: S · needs: M5.A2
+- touches: packages/game-core/src/scripted/**, packages/game-core/src/golden/**
+- read: docs/systems/scripted.md · docs/project/debt.md
+- do: The scripted guardian sometimes stands still while the colossus walks on (debt [M5.A4]): on the expedition's
+  `balance-185` it stops on the Hollow Ravine at step 14,400 and never moves again (the map unfinished at 36,000), and
+  on the causeway's `cross-1` it stands 82 steps just past the Wake's edge. Find why (a wall, a crowd pressing it, its
+  target unreachable) and make it walk on or round, as a player would.
+- done when: `pnpm balance --expedition --seeds 200 --players guardian` completes every expedition;
+  `objective/causeway.slow.test.ts` asks the guardian never outside the Wake again; golden runs re-pinned if moved.
+
 ## Lane B
 
 ### M5.B1 · Sound recipes and the colossus's theme
