@@ -107,12 +107,24 @@ there; one at a time each.
 - **A crowd** (`crowd`): at least `count` Hollow within `radius` of its centre (no MVP support uses it).
 - `wayfarer_low` (the Resonance Pulse) never starts here: M4.A4. A slam not from the mark falls on its centre.
 
+## Structures
+
+`structures/` (M4.A3), after the supports: each `structure` effect of the upgrades held (`world.upgrades`, in order)
+stands on the next of its `structureSockets` (none past them); a turret on socket k of n waits ⌊k·every/n⌋ steps first,
+so two alternate. A turret rested (`every`) fires at a live Hollow within its `range` of the colossus's centre (to the
+body's edge): the nearest going for the colossus (`aim`), else the nearest; a tie, the lower slot (`structure_fired` at
+the centre: `subject` the turret, `amount` the body's slot, `ref`). Its shot flies from the centre at `speed` after the
+body (its slot and `serial`) and hits on arrival through the damage path (`hit`, `ref` the structure); a shot whose
+body fell, or after `MAX_FLIGHT` (180) steps, is gone. A broken zone saying `no_structures` (the back) silences them;
+shots in flight still land.
+
 ## State and hash
 
 `world.colossus`: `x`, `z`, `heading`, `distance` (along the path), `speed`, `arrived`, `feet` (in the data's order),
 `vitality`, `energy`, `zones` (integrity and `broken`, hit through the damage path: combat.md), `stability`,
 `staggerUntil` (−1: none), `hurtAt` (−1: never). `world.supports` (per support: `cooldown`, `windup`, `shape`, its shove,
-the `mark` it answers, `fired`). `world.siege` (`stopAt`, −1: none; `stage`, `struck`, `work`). `world.ended`. All in
+the `mark` it answers, `fired`). `world.structures` (`list`: `def`, `socket`, `cooldown`, `fired`; `shots`; hashed only
+while one stands). `world.siege` (`stopAt`, −1: none; `stage`, `struck`, `work`). `world.ended`. All in
 the hash; `RULES_VERSION` 15.
 
 ## Tests
@@ -132,4 +144,5 @@ back. `supports/supports.test.ts`: Groundbreaker's energy at the mark, its strik
 (damage, stun, shove, the Wayfarer pushed not hurt), a stunned body held, a maul under way interrupted, the failure
 without energy (half the rest back), a broken arm forbidding it before and during the wind-up; the sweep on the side with
 three at the legs (shape, energy, wind-up, the three hit, its rest), none for two, waiting for its energy; equal hashes
-for a run of marks against waves.
+for a run of marks against waves. `structures/structures.test.ts`: the sockets, the target rule, the rate
+(the twin alternating), a shot's hit or loss, the broken back, equal hashes.

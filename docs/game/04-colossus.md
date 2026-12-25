@@ -67,7 +67,8 @@ supports to equip.
 ## Structures
 
 Built on the back's sockets (`structures/*.json`, through upgrades). The MVP has the **Crystal Turret**: fires at the
-nearest Hollow within 16 m of the colossus every 75 steps, 12 damage. Two sockets. After the MVP: Root Launcher
+nearest Hollow attacking the colossus within 16 m of it (else the nearest within 16 m) every 75 steps, a shot
+at 24 m/s, 12 damage; a broken back silences it. Two sockets. After the MVP: Root Launcher
 (barriers), Pulse Beacon, Ember Spire, Guardian Totem, Resonance Lens.
 
 ## The sanctuary

@@ -28,6 +28,15 @@ played (900 steps each) to equal hashes, each replaying to its own. `journey/exp
 ~45 s): on seeds exp-1 and exp-2 the guardian completes the Ashen Marches expedition (a road standing in for the Black
 Gate's missing gate module until M3.B2) in about 12 minutes, each map replaying to its hash.
 
+### Buying an upgrade
+
+`@ww/shared/rules/upgrades` (M4.A3), for the host's `buyUpgrade` (M4.D3) and the sanctuary (M4.C2):
+`canBuyUpgrade(upgrade, owned, materials, resources)` asks in order: held already (`owned`), the rank before missing
+(`rank`, `needs`), something short (`relic` when a relic, the Crystal Lens, is among it, else `materials`; `missing`
+counts each short resource). `buyUpgrade` returns the upgrades held with it last and the materials less its whole cost
+(the relic spent too; no zero counts), and throws on a refusal. `rules/upgrades.test.ts`: each refusal, their order, a
+purchase. What a held upgrade does in a run: colossus.md#structures, the stats (M4.A2).
+
 ### On screen
 
 The client (M3.C1, `apps/client/src/game/journey.ts`, `ui/screens/Rest.tsx`). The title's Begin the journey (and Again)
