@@ -3,7 +3,9 @@
 // body plays the clip its state calls for (pose.ts): moving, winding up over exactly its warning, striking, hurt.
 // A hit flashes the body white; a warning tints it violet as it winds up (the tell); the shove is the simulation's.
 // A body that falls stays a moment where it fell, crumbling (`die`), then sinks into the ash (the ash and the wisp
-// are the effects'). Nothing is allocated per frame: the columns, the fallen and the matrices are made once.
+// are the effects'). A guard roused (card M2.C3) lights its eyes and growls (growl.ts, the audio's hook); a leap
+// crouches over its warning and flies over the last steps (pose.ts). Nothing is allocated per frame: the columns, the
+// fallen and the matrices are made once.
 import { useFrame } from '@react-three/fiber';
 import type { HollowTable } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
@@ -12,6 +14,7 @@ import { materials } from '../../rendering/materials/library';
 import type { Session } from '../session';
 import { STEP } from '../session';
 import { type BakedKind, bakeKind, FRAMES } from './bake';
+import { cueGrowls, resetGrowls } from './growl';
 import {
   createPose,
   DIE_STEPS,
@@ -21,6 +24,7 @@ import {
   IDLE_RATE,
   type KindClips,
   kindClips,
+  rousedGlow,
   STRIDE_RADII,
 } from './pose';
 
@@ -29,6 +33,8 @@ const FALLEN = 24;
 /** The tell's tint at its height, and a hit's flash: multipliers of the body's colour. */
 const TELL = [1.35, 0.75, 2.1] as const;
 const FLASH = 4;
+/** A roused guard's eyes at their brightest: a multiplier of the eyes' colour over the body's tint. */
+const EYES = 3.2;
 /** How far a fallen body sinks into the ash (m), squashing as it goes. */
 const SINK = 0.5;
 
@@ -63,6 +69,7 @@ const part = new THREE.Matrix4();
 const placed = new THREE.Matrix4();
 const squash = new THREE.Matrix4();
 const tint = new THREE.Color();
+const eyeTint = new THREE.Color();
 const pose = createPose();
 const shown = { phase: 0, sunk: 0 };
 
@@ -81,6 +88,7 @@ export function HollowCrowd({ session }: { session: Session }) {
 
   useEffect(() => {
     let live = true;
+    resetGrowls();
     const made: THREE.InstancedMesh[] = [];
     const library = materials();
     batches.current = table.defs.map(() => null);
@@ -120,7 +128,8 @@ export function HollowCrowd({ session }: { session: Session }) {
     const back = (1 - session.alpha) * STEP;
     const t = table;
 
-    // This frame's hits and falls.
+    // This frame's hits and falls, and the growls of the guards roused.
+    cueGrowls(session.events);
     for (const e of session.events) {
       const i = e.subject ?? -1;
       if (e.type === 'hit' && i >= 0 && i < cap) s.hurtAt[i] = e.step;
@@ -175,7 +184,9 @@ export function HollowCrowd({ session }: { session: Session }) {
           const p = pose.tell * (0.75 + 0.25 * Math.sin(now * 0.5));
           tint.setRGB(1 + (TELL[0] - 1) * p, 1 + (TELL[1] - 1) * p, 1 + (TELL[2] - 1) * p);
         } else tint.setRGB(1, 1, 1);
-        draw(meshes, baked, pose.clip, frameAt(pose.phase, FRAMES, pose.clip === clips.move), n++);
+        const eyes = 1 + (EYES - 1) * rousedGlow(now, t.rousedAt[i] ?? -1);
+        eyeTint.copy(tint).multiplyScalar(eyes);
+        draw(meshes, baked, pose.clip, frameAt(pose.phase, FRAMES, pose.clip === clips.move), n++, eyeTint);
       }
       const f = s.fallen[k];
       if (f && clips.die >= 0)
@@ -187,7 +198,7 @@ export function HollowCrowd({ session }: { session: Session }) {
           // The ash dims it as it crumbles.
           const d = 1 - 0.5 * Math.min(1, (now - (f.at[j] ?? 0)) / DIE_STEPS);
           tint.setRGB(d, d, d);
-          draw(meshes, baked, clips.die, frameAt(shown.phase, FRAMES, false), n++);
+          draw(meshes, baked, clips.die, frameAt(shown.phase, FRAMES, false), n++, tint);
         }
       for (const mesh of meshes) {
         mesh.count = n;
@@ -200,8 +211,15 @@ export function HollowCrowd({ session }: { session: Session }) {
   return <group ref={group} name="hollow" />;
 }
 
-/** Writes instance `n` of every part: `root` times the part at `clip`'s key `frame`, in `tint`. */
-function draw(meshes: THREE.InstancedMesh[], baked: BakedKind, clip: number, frame: number, n: number): void {
+/** Writes instance `n` of every part: `root` times the part at `clip`'s key `frame`, in `tint` (the eyes in `eyes`). */
+function draw(
+  meshes: THREE.InstancedMesh[],
+  baked: BakedKind,
+  clip: number,
+  frame: number,
+  n: number,
+  eyes: THREE.Color,
+): void {
   for (let p = 0; p < meshes.length; p++) {
     const mesh = meshes[p] as THREE.InstancedMesh;
     if (n >= mesh.instanceMatrix.count) return;
@@ -209,6 +227,6 @@ function draw(meshes: THREE.InstancedMesh[], baked: BakedKind, clip: number, fra
     if (keys) part.fromArray(keys, frame * 16);
     else part.identity();
     mesh.setMatrixAt(n, placed.multiplyMatrices(root, part));
-    mesh.setColorAt(n, tint);
+    mesh.setColorAt(n, baked.parts[p]?.slot === 'glow_eye' ? eyes : tint);
   }
 }

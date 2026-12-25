@@ -1,4 +1,4 @@
-import { line } from '@ww/game-core';
+import { LEAP_STEPS, line } from '@ww/game-core';
 import { ENEMIES_BY_ID } from '@ww/game-data';
 import { describe, expect, it } from 'vitest';
 import { warningFill } from '../../rendering/effects/telegraph';
@@ -10,6 +10,10 @@ import {
   HURT_STEPS,
   hollowPose,
   kindClips,
+  LAND_AT,
+  LAND_STEPS,
+  ROUSE_GLOW_STEPS,
+  rousedGlow,
   SINK_STEPS,
   STRIKE_STEPS,
 } from './pose';
@@ -82,6 +86,43 @@ describe('the clip a Hollow plays', () => {
     hollowPose(clips, { kind: undefined, warned: 0, strikeAt: 40 }, 10, -100, 0, pose);
     expect(pose.clip).toBe(0);
     expect(pose.tell).toBe(0);
+  });
+
+  it("crouches a Stalker's leap over its warning, flies over the simulation's last steps and lands on the strike", () => {
+    const stalker = ENEMIES_BY_ID.hollow_stalker;
+    if (!stalker) throw new Error('no hollow_stalker in the content');
+    // The model's clips (docs/game/compendium/hollow.md#hollow-stalker).
+    const clips = kindClips(stalker, ['stalk', 'leap_wind', 'leap', 'bite', 'hurt', 'die']);
+    expect(clips.attacks.leap).toEqual({ wind: 1, strike: 2 });
+    const attack = { kind: 'leap', warned: 100, strikeAt: 160 } as const;
+    const lift = 160 - LEAP_STEPS;
+    const pose = createPose();
+    // The crouch: the wind clip over the warning until the flight, the tell rising with the warning.
+    hollowPose(clips, attack, 100, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose).toMatchObject({ clip: 1, phase: 0, tell: 0 });
+    hollowPose(clips, attack, (100 + lift) / 2, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose.clip).toBe(1);
+    expect(pose.phase).toBeCloseTo(0.5, 9);
+    expect(pose.tell).toBeCloseTo(((100 + lift) / 2 - 100) / 60, 9);
+    // The flight: the leap clip from the lift to its landing on the strike's step.
+    hollowPose(clips, attack, lift, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose).toMatchObject({ clip: 2, phase: 0, tell: 1 });
+    hollowPose(clips, attack, 160 - 0.001, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose.phase).toBeCloseTo(LAND_AT, 3);
+    // The landing, then moving again.
+    hollowPose(clips, attack, 160 + LAND_STEPS / 2, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose.clip).toBe(2);
+    expect(pose.phase).toBeCloseTo((1 + LAND_AT) / 2, 9);
+    expect(pose.tell).toBe(0);
+    hollowPose(clips, attack, 160 + LAND_STEPS, Number.NEGATIVE_INFINITY, 0.5, pose);
+    expect(pose.clip).toBe(0);
+  });
+
+  it("lights a guard's eyes from the growl while it hunts, dark at its post", () => {
+    expect(rousedGlow(500, -1)).toBe(0);
+    expect(rousedGlow(100, 100)).toBe(0);
+    expect(rousedGlow(100 + ROUSE_GLOW_STEPS / 2, 100)).toBeCloseTo(0.5);
+    expect(rousedGlow(100 + ROUSE_GLOW_STEPS * 10, 100)).toBe(1);
   });
 
   it('shows a fallen body crumbling, then sinking, then gone', () => {

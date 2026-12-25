@@ -33,6 +33,13 @@ export interface EffectStats {
   route: number;
   /** The recall's tether while held and its streak after a pull. */
   tether: number;
+  /** The sites (card M2.C3): their columns of light drawn, a find's gold burst running, the sites' models loaded. */
+  columns: number;
+  burst: number;
+  sites: number;
+  /** Pickups drawn lying or drifting, and the relic in hand (1) or not (0). */
+  pickups: number;
+  relic: number;
 }
 
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
@@ -47,6 +54,11 @@ export const drawn: EffectStats = {
   ring: 0,
   route: 0,
   tether: 0,
+  columns: 0,
+  burst: 0,
+  sites: 0,
+  pickups: 0,
+  relic: 0,
 };
 
 export function effectStats(): EffectStats {

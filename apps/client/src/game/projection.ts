@@ -11,6 +11,7 @@ import {
   type World,
 } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
+import { interactPaint, makeInteractPaint, type RewardLine, rewardLines } from './sites/look';
 
 /** The events the HUD answers at once rather than at its next tenth of a second. */
 export const HUD_EVENTS: ReadonlySet<SimEvent['type']> = new Set([
@@ -26,6 +27,7 @@ export const HUD_EVENTS: ReadonlySet<SimEvent['type']> = new Set([
   'wake_entered',
   'wake_left',
   'recalled',
+  'site_found',
 ]);
 
 /** What the session remembers of its events for the HUD (state alone does not say when a zone was hit). */
@@ -37,10 +39,20 @@ export interface HudMemory {
   lineAt: number;
   /** HUD events seen so far: the HUD writes at once when it changes. */
   noted: number;
+  /** The last site found (an index into `world.sites.list`) and the step it was found; −1 before any. */
+  found: number;
+  foundAt: number;
 }
 
 export function createHudMemory(world: World): HudMemory {
-  return { zoneHitAt: world.colossus.zones.map(() => -1), line: null, lineAt: -1, noted: 0 };
+  return {
+    zoneHitAt: world.colossus.zones.map(() => -1),
+    line: null,
+    lineAt: -1,
+    noted: 0,
+    found: -1,
+    foundAt: -1,
+  };
 }
 
 /** Takes one step's events into the memory (the session calls it after every step). */
@@ -50,6 +62,10 @@ export function noteEvents(memory: HudMemory, world: World, events: readonly Sim
     memory.noted++;
     if ((e.type === 'zone_hit' || e.type === 'zone_broken') && e.subject !== undefined && e.subject >= 0)
       memory.zoneHitAt[e.subject] = e.step;
+    if (e.type === 'site_found') {
+      memory.found = world.sites.list.findIndex((s) => s.site.index === e.subject);
+      memory.foundAt = e.step;
+    }
     if (e.type === 'phase' && e.subject !== undefined) {
       const message = world.encounter.def?.phases[e.subject]?.message;
       if (message) {
@@ -105,6 +121,14 @@ export interface Projection {
   recall: { offered: boolean; hold: number; cooldown: number; count: number };
   /** The encounter's last line (a text key) and the step it began; null before any. */
   line: { key: string; at: number } | null;
+  /** The map's sites (card M2.C3): the discovery, where it stands, found, the channel held so far (steps). */
+  sites: { discovery: string; x: number; z: number; found: boolean; progress: number }[];
+  /** What the Interact button offers (a site in reach, a relic lying near, nothing) and the channel's share. */
+  interact: { offered: 'site' | 'relic' | null; hold: number };
+  /** The relic carried (a resource id), or null. */
+  carrying: string | null;
+  /** The last site found: its discovery, name and hint (text keys), the step, what it gave; null before any. */
+  discovery: { id: string; name: string; hint: string; at: number; rewards: RewardLine[] } | null;
   /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
   hollow: number;
   warnings: number;
@@ -125,6 +149,9 @@ export interface ProjectionExtras {
 
 export function project(world: World, memory: HudMemory, extras: ProjectionExtras): Projection {
   const { map, wayfarer: w, colossus: c } = world;
+  const offer = interactPaint(world, makeInteractPaint());
+  const found = world.sites.list[memory.found];
+  const carried = world.pickups.resources[world.pickups.carrying];
   const length = 'length' in map && typeof map.length === 'number' ? map.length : 0;
   const path = world.colossusPath.length;
   return {
@@ -166,6 +193,24 @@ export function project(world: World, memory: HudMemory, extras: ProjectionExtra
       count: world.recall.count,
     },
     line: memory.line ? { key: memory.line, at: memory.lineAt } : null,
+    sites: world.sites.list.map((s) => ({
+      discovery: s.def.id,
+      x: s.site.at.x,
+      z: s.site.at.z,
+      found: s.found,
+      progress: s.progress,
+    })),
+    interact: { offered: offer.offered, hold: offer.hold },
+    carrying: carried?.id ?? null,
+    discovery: found
+      ? {
+          id: found.def.id,
+          name: found.def.name,
+          hint: found.def.hint,
+          at: memory.foundAt,
+          rewards: rewardLines(found, world),
+        }
+      : null,
     hollow: world.hollow.table.alive,
     warnings: world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),
     ended: world.ended,

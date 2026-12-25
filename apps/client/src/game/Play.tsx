@@ -3,7 +3,8 @@
 // the camera (one InputFrame per step), the camera's frame by the band, the Mark's slam held in view and the outlines
 // behind the giant (card M2.C2, rendering/camera/), the touch controls over it with the skills' rings, the Mark's aim and the
 // giant's answer (card M1.C2), the Wake's ring, the route ahead and the recall's tether (card M2.C1, wake/), and the HUD
-// over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/). The map's end and the pause's
+// over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/); the sites with their columns of light,
+// the pickups and the relic in hand, the Interact button and the discovery's card (card M2.C3, sites/). The map's end and the pause's
 // Leave hand the journey's result to the flow (card M1.C4, result.ts). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 // In development `?replay=<url>` plays a saved replay at speed and the pause menu saves one (card M2.D1, dev/replay/).
@@ -38,6 +39,8 @@ import { enterSession, leaveSession } from './live';
 import { END_BEAT_MS, resultOf } from './result';
 import { playSample, type Sample } from './sample';
 import { Session } from './session';
+import { Pickups } from './sites/Pickups';
+import { SiteActors } from './sites/SiteActors';
 import { makeSkillsPaint, markCost, paintSkills } from './skills/look';
 import { SkillEffects } from './skills/SkillEffects';
 import { WakeEffects } from './wake/WakeEffects';
@@ -172,6 +175,10 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
             <SaveReplay session={session} sample={sample} />
           </Suspense>
         ) : undefined,
+      interact: {
+        press: (device: 'touch' | 'mouse') => input.pressControl('interact', device),
+        release: () => input.releaseControl('interact'),
+      },
     }),
     [input, go, finish, session, sample, replayed],
   );
@@ -219,6 +226,8 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
             <LiftLight session={session} />
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
+            <SiteActors session={session} />
+            <Pickups session={session} />
             <Outlines wayfarer={wayfarerAt} hollow={session.world.hollow.table} />
             <WakeEffects session={session} />
             <CombatEffects feed={session} edge={edge.current} />

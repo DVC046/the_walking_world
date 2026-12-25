@@ -3,7 +3,7 @@
 // `<attack>` at the strike, `hurt`, `die`. The simulation publishes the state; a clip of normalized length is
 // stretched over it: the wind over exactly the warning, so the pose and the ground marking end together. No three
 // here and no content id: the attack's kind is the data's, carried on the attack under way.
-import { type AttackState, planAttack } from '@ww/game-core';
+import { type AttackState, LEAP_STEPS, planAttack } from '@ww/game-core';
 import type { Attack, Enemy } from '@ww/shared/schemas';
 
 /** The ways of moving a Hollow's model may have, in the order one is chosen. */
@@ -19,6 +19,18 @@ export const SINK_STEPS = 24;
 export const STRIDE_RADII = 4;
 /** Loops a second of the move clip when standing (a slow breath, never frozen). */
 export const IDLE_RATE = 0.4;
+/**
+ * Attacks that carry the body before their strike (the simulation moves it over the ground over these last steps of the
+ * warning): the strike clip plays over that flight, its height the clip's own, and lands at `LAND_AT` of it on the
+ * strike's step (card M2.C3). The kind is an attack's, not a content id.
+ */
+export const FLIGHT_STEPS: Partial<Record<Attack['kind'], number>> = { leap: LEAP_STEPS };
+/** Where in a flight's clip the body lands (the Hollow Stalker's `leap`: down by 0.75, crouched at 0.85). */
+export const LAND_AT = 0.8;
+/** Steps the rest of a flight's clip plays after the landing. */
+export const LAND_STEPS = 10;
+/** A roused guard's eyes (card M2.C3): they flare up over this many steps and glow while it hunts. */
+export const ROUSE_GLOW_STEPS = 12;
 
 export interface KindClips {
   /** Indices into the model's clips; −1 where it has none. */
@@ -84,13 +96,32 @@ export function hollowPose(
   const own = attack?.kind ? clips.attacks[attack.kind] : undefined;
   if (attack && own) {
     const span = Math.max(1, attack.strikeAt - attack.warned);
-    if (now < attack.strikeAt) {
+    const flight = own.strike >= 0 ? Math.min(FLIGHT_STEPS[attack.kind as Attack['kind']] ?? 0, span - 1) : 0;
+    if (flight > 0) {
+      // The crouch over the warning until the flight, the flight over its steps, the landing after the strike.
+      const lift = attack.strikeAt - flight;
+      if (now >= lift && now < attack.strikeAt + LAND_STEPS) {
+        out.clip = own.strike;
+        out.phase =
+          now < attack.strikeAt
+            ? (LAND_AT * (now - lift)) / flight
+            : LAND_AT + ((1 - LAND_AT) * (now - attack.strikeAt)) / LAND_STEPS;
+        out.tell = now < attack.strikeAt ? 1 : 0;
+        return out;
+      }
+      if (now < lift) {
+        out.clip = own.wind;
+        out.phase = Math.min(1, Math.max(0, (now - attack.warned) / (lift - attack.warned)));
+        out.tell = Math.min(1, Math.max(0, (now - attack.warned) / span));
+        return out;
+      }
+    } else if (now < attack.strikeAt) {
       out.clip = own.wind;
       out.phase = Math.min(1, Math.max(0, (now - attack.warned) / span));
       out.tell = out.phase;
       return out;
     }
-    if (now < attack.strikeAt + STRIKE_STEPS && own.strike >= 0) {
+    if (flight === 0 && now < attack.strikeAt + STRIKE_STEPS && own.strike >= 0) {
       out.clip = own.strike;
       out.phase = (now - attack.strikeAt) / STRIKE_STEPS;
       return out;
@@ -104,6 +135,12 @@ export function hollowPose(
   out.clip = clips.move;
   out.phase = cycle - Math.floor(cycle);
   return out;
+}
+
+/** A guard's eyes, 0 to 1: dark at its post (`rousedAt` −1), flaring up from the growl and glowing while it hunts. */
+export function rousedGlow(now: number, rousedAt: number): number {
+  if (rousedAt < 0) return 0;
+  return Math.min(1, Math.max(0, (now - rousedAt) / ROUSE_GLOW_STEPS));
 }
 
 /**

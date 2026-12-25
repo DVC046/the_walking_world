@@ -6,17 +6,27 @@
 // times a second and at once after an event they show; the compass and the chevrons follow the camera every animation
 // frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css). The band is the
 // simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
-// Wake, and the music's cue when it changes (game/wake/music.ts).
+// Wake, and the music's cue when it changes (game/wake/music.ts). A site in reach (card M2.C3) brings the Interact button
+// beside the recall, its ring filling over the channel; a find, the discovery's card (Interact.tsx).
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
 import type { Projection } from '../../game/projection';
 import type { Session } from '../../game/session';
+import { interactPaint, makeInteractPaint } from '../../game/sites/look';
 import { makeRecallPaint, recallPaint } from '../../game/wake/look';
 import { BandWatch, resetMusic } from '../../game/wake/music';
 import { useT } from '../../i18n/i18n';
 import { cx } from '../kit/format';
 import { Icon, type IconName } from '../kit/icons';
 import { IconButton } from '../kit/kit';
+import {
+  DiscoveryCard,
+  discoveryShown,
+  INTERACT_SIZE,
+  InteractButton,
+  type InteractHold,
+  paintInteract,
+} from './Interact';
 import {
   type EdgePlace,
   edgePlace,
@@ -59,6 +69,8 @@ export interface HudProps {
   recall?: RecallHold;
   /** More in the pause menu (development: Save a replay, card M2.D1). */
   pauseExtra?: ReactNode;
+  /** The Interact button's hold (the input's `interact`); F reaches it through the input itself. */
+  interact?: InteractHold;
 }
 
 interface HudBarProps {
@@ -103,7 +115,16 @@ function HudBar({ icon, label, value, max, tone, low, small, testid }: HudBarPro
 /** The recall button's own hold when the screen gives none (the gallery): nothing. */
 const NO_HOLD: RecallHold = { press: () => {}, release: () => {} };
 
-export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_HOLD, pauseExtra }: HudProps) {
+export function Hud({
+  session,
+  camera,
+  canPause,
+  onPause,
+  onLeave,
+  recall = NO_HOLD,
+  interact = NO_HOLD,
+  pauseExtra,
+}: HudProps) {
   const t = useT();
   const [p, setP] = useState<Projection>(() => session.projection());
   const [paused, setPaused] = useState(false);
@@ -112,6 +133,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
   const top = useRef<HTMLDivElement>(null);
   const compass = useRef<HTMLDivElement>(null);
   const recallButton = useRef<HTMLButtonElement>(null);
+  const interactButton = useRef<HTMLButtonElement>(null);
   const chevrons = useRef<(HTMLDivElement | null)[]>([]);
   const tRef = useRef(t);
   tRef.current = t;
@@ -178,6 +200,12 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
         // By its corner, not a transform: a pressed skill button scales (kit.css).
         button.style.left = `${x}px`;
         button.style.top = `${y}px`;
+        // The Interact button beside it, toward the middle.
+        const other = interactButton.current;
+        if (other) {
+          other.style.left = `${right ? x - INTERACT_SIZE - 2 * EDGE_GAP : x + RECALL_SIZE + 2 * EDGE_GAP}px`;
+          other.style.top = `${y}px`;
+        }
       }
       rect.bottom = Math.max(
         rect.top + 2 * COMPASS_HALF,
@@ -200,6 +228,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
     let noted = session.memory.noted;
     let raf = 0;
     const paint = makeRecallPaint();
+    const offer = makeInteractPaint();
     const bands = new BandWatch();
     resetMusic();
 
@@ -278,6 +307,8 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
       if (bands.update(world.wake.band, world.step)) el.dataset.band = world.wake.band;
       const button = recallButton.current;
       if (button) paintRecall(button, recallPaint(world, paint));
+      const other = interactButton.current;
+      if (other) paintInteract(other, interactPaint(world, offer));
       drawCompass(cam);
       drawChevrons(cam);
       raf = requestAnimationFrame(frame);
@@ -292,6 +323,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
   const w = p.wayfarer;
   const c = p.colossus;
   const line = lineShown(p);
+  const found = discoveryShown(p);
   return (
     <div ref={root} className="ww-hud" data-testid="hud">
       <div ref={top} className="ww-hud-top">
@@ -377,7 +409,9 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
         <Icon name="colossus" size={18} />
         <span className="ww-hud-compass-m" />
       </div>
+      {found ? <DiscoveryCard found={found} /> : null}
       <RecallButton hold={recall} ref={recallButton} />
+      <InteractButton hold={interact} ref={interactButton} />
       {Array.from({ length: CHEVRONS }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed pool, written by place every frame

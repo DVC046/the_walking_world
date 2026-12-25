@@ -345,6 +345,116 @@
   animation: ww-hud-pulse 0.45s var(--ww-ease) infinite alternate;
 }
 
+/* ── Interact: beside the recall while a site is in reach (card M2.C3); a gold ring fills over the channel ──────── */
+
+.ww-hud-interact {
+  position: absolute;
+  pointer-events: auto;
+  border-color: var(--ww-relic);
+  color: var(--ww-relic);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ww-relic) 30%, transparent);
+  animation: ww-hud-interact-in var(--ww-medium) var(--ww-ease) both;
+}
+
+.ww-hud-interact[hidden] {
+  display: none;
+}
+
+.ww-hud-interact-hold {
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  background: conic-gradient(var(--ww-relic) calc(var(--ww-interact-hold, 0) * 360deg), transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), var(--ww-text) calc(100% - 3px));
+  pointer-events: none;
+}
+
+@keyframes ww-hud-interact-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* ── The discovery: a card rising over the field for a few seconds after a find ──────────────────────────────── */
+
+.ww-hud-discovery {
+  position: absolute;
+  inset: 22% var(--ww-gap-4) auto;
+  margin: 0 auto;
+  max-inline-size: min(var(--ww-measure), 100% - 2 * var(--ww-gap-4));
+  padding: var(--ww-gap-3) var(--ww-gap-4);
+  border: 1px solid color-mix(in srgb, var(--ww-relic) 70%, transparent);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  box-shadow:
+    var(--ww-shadow),
+    0 0 24px color-mix(in srgb, var(--ww-relic) 35%, transparent);
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: ww-hud-discovery 5s var(--ww-ease) both;
+}
+
+.ww-hud-discovery-kicker {
+  margin: 0;
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ww-hud-discovery-name {
+  margin: var(--ww-gap-1) 0 var(--ww-gap-2);
+  color: var(--ww-relic);
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  text-wrap: balance;
+}
+
+.ww-hud-discovery-rewards {
+  display: grid;
+  gap: var(--ww-gap-1);
+  justify-items: center;
+  margin: 0 0 var(--ww-gap-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--ww-text-md);
+}
+
+.ww-hud-discovery-rewards li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+}
+
+.ww-hud-discovery-rewards svg {
+  flex: none;
+  color: var(--ww-relic);
+}
+
+.ww-hud-discovery-line {
+  margin: 0;
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+  font-style: italic;
+  text-wrap: balance;
+}
+
+@keyframes ww-hud-discovery {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* The key beside it for a keyboard; a thumb has none. */
 .ww-hud-recall-key {
   position: absolute;
@@ -389,6 +499,14 @@
 
   .ww-hud-line {
     animation-name: ww-hud-line-still;
+  }
+
+  .ww-hud-discovery {
+    animation-name: ww-hud-line-still;
+  }
+
+  .ww-hud-interact {
+    animation: none;
   }
 }
 
