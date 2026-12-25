@@ -208,7 +208,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.D2, M5.D3, M5.D4, M5.D5
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
-- do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host. A closed circle of 20 to
-  50 people for two weeks; the metrics against their aims; the open debt decided. With the director: what follows,
-  from docs/roadmap-full.md.
+- do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a
+  real phone and played offline (M5.D1). A closed circle of 20 to 50 people for two weeks; the metrics against their
+  aims; the open debt decided. With the director: what follows, from docs/roadmap-full.md.
 - done when: The director says it ships. **Chained work stops here.**

@@ -317,3 +317,8 @@ Open from the M0 log (archive/playtest-m0.md):
   presses afresh after an offer or when it stood still, and `steps()` returns at the map's end (a detour the map ended in
   waited 20 s). `pnpm e2e walk --all` green twice in a row (6 of 6, 7.7 and 7.2 min); before, red on 2 then 4 projects. On the
   phone `fight boss sites explore camera replay settings combat` green with it (15 of 15).
+- 2026-12-25 M5.D1 offline: `pnpm e2e offline` (phone, a production build on `vite preview`) green, 2 of 2 in 38 s: loaded once,
+  the worker caches the build's 95 files (3.9 MB); offline the page reloads and the expedition's first map, then the
+  causeway's quick journey play with no request lost (screenshots/e2e-offline-play.png); Chrome reports it installable but
+  for incognito; a new version found mid-map waits through it and takes over (a reload) at the title. CHECK on a real phone:
+  install it, play in flight mode, and whether the reload at the title when an update lands is ever jarring.

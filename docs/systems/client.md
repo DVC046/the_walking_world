@@ -1,9 +1,7 @@
 # Client
 
 `apps/client`: Vite, React, zustand; three.js through React Three Fiber in a lazy chunk
-(docs/architecture/technical-design.md#client). Today: the adaptive shell, the title with its colossus diorama, Settings, the
-development gallery, the game canvas with its materials and camera, shown on the development stage, the input (docs/systems/input.md), on the
-input pad (`/?input`), and the session: the Wayfarer walking a sample map beside the colossus (`/?play`).
+(docs/architecture/technical-design.md#client); the input: docs/systems/input.md.
 
 ## The shell
 
@@ -46,6 +44,15 @@ the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that
 
 `src/platform/`: `platform.ts` (web, android, ios, desktop: Capacitor and `window.walkingWorldDesktop` are detected by their
 globals), `host.ts` and `storage.ts` (the host of the visit and its stores: docs/systems/host.md). No other code asks where it runs (ADR 0009).
+
+### Offline
+
+`platform/sw.ts` (M5.D1), the service worker: `vite build`'s `ww-offline` (vite.config.ts) writes it to `/sw.js` after the
+models, headed by the build's files (no sourcemaps) and their hash, `VERSION`. At install it caches them all in
+`ww-<VERSION>`, then answers from it first (a page address: `/index.html`), the rest from the network.
+`platform/offline.ts` registers it in a production build on the web only; a new version installs and waits for the title
+(`safeToUpdate`), takes over and the page reloads: never in a map. Installing: the manifest's PNG and maskable icons, the
+browser's own prompt. e2e `offline` runs on a build (testing.md).
 
 ## Rendering
 
@@ -93,10 +100,8 @@ colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it
 
 ### Frame time
 
-The stage, `pnpm e2e stage` (headless Chrome with the GPU, dev desktop), 2026-12-24: 65 draws (35 and the shadow pass), 8k
-triangles, 13.3–13.5 ms a frame on every project (the display's 75 Hz: not the GPU's limit); phone and
-sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the ground's 21 batches, the Wayfarer, the colossus by node
-and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); 60 Hollow: effects.md. A real phone's: M0.G1 (playable.md).
+The stage, `pnpm e2e stage` (Chrome with the GPU, dev desktop), 2026-12-24: 65 draws, 8k triangles, 13.3–13.5 ms (the
+display's 75 Hz). The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the shadow pass too), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); 60 Hollow: effects.md. A real phone's: M0.G1 (playable.md).
 `perf()` also gives the step's second mean and slowest (`stepMs`, `stepWorstMs`). **The boss**, `pnpm e2e perf` (M3.D2,
 phone, WebGPU, dev server): the Maw and up to 19 Hollow, 20 s: **13.3 ms a frame**, worst 211–214 ms (the first
 contact, fixed: M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's (debt.md).
@@ -148,11 +153,9 @@ anchors (`layLandmarks`), its length along the route, never culled: only the fog
 
 ## The dev handle
 
-Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the game
-canvas's numbers (`perf()`), `effects()` (effects.md), and the session's: `play()` (its projection, null off the play screen), `log()` (the input log as
-text), `hash()`, `sessions()` (on screen now, entered since the page loaded), `profile()`, `saves()`, `dev` (testing.md#the-dev-panel). The e2e
-GameDriver reads it (testing.md#the-dev-handle).
+Development builds set `window.__game` (`main.tsx`, each member described there): the platform, the flow, the renderer,
+`perf()`, the session's `play()`, `log()`, `hash()`, the profile, the saves, `dev` (testing.md#the-dev-panel). The e2e GameDriver reads it (testing.md#the-dev-handle).
 
 ## Ports
 
-`vite.config.ts`: client `5530 + 10 × DEV_SLOT` (`CLIENT_PORT` overrides); e2e uses `5535 + 10 × DEV_SLOT`.
+`vite.config.ts`: client `5530 + 10 × DEV_SLOT` (`CLIENT_PORT` overrides); e2e uses `5535 + 10 × DEV_SLOT`, its build's preview `5537`.

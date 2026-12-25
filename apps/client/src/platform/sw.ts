@@ -34,11 +34,12 @@ const CACHE = `${PREFIX}${VERSION}`;
 const TAKE_OVER = 'ww:take-over';
 
 scope.addEventListener('install', (event) => {
-  // Past the browser's HTTP cache: the files as this build has them.
+  // Checked with the server (`no-cache`): the files as this build has them, yet what the page just downloaded is not
+  // downloaded again (a 304).
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' })))),
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'no-cache' })))),
   );
 });
 

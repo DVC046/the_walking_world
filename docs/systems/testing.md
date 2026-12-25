@@ -67,19 +67,18 @@ by side on one dev server; a spec that measures time runs with `-j 1`.
 | `webgl2` | the phone with `gl: 'webgl2'`: every page gets `?gl=webgl2` | `column` |
 
 `playwright.config.ts` starts its own client on a dedicated port (`5535 + 10 × DEV_SLOT`), so a run never meets
-`pnpm dev`; `teardown.ts` frees those ports (Windows keeps
-pnpm's children). Locally it drives the installed Chrome with its GPU, always headless (`E2E_HEADED=1` to watch); CI
-drives Chromium on SwiftShader.
+`pnpm dev`; `offline` builds the client and previews it on 5537 + 10 × slot (client.md#offline); `teardown.ts`
+frees those ports. Locally: the installed Chrome with its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium
+on SwiftShader.
 
 `fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed. The driver's waits count steps.
 
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
-spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
-today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
+spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` off the phone). Specs: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
 pseudo-locale), `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `stage` (the game canvas's
 showcase in each frame, within the draw-call budget; it logs the frame time) and `input` (a marker on `/?input` walked by
 keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
-walks beside the colossus to the causeway's end, about 3.2 min of steps, and the log replays in Node to the browser's hash) and
+walks beside the colossus to the causeway's end and the log replays in Node to the browser's hash) and
 `fight` (a group sent by the dev panel, the Mark on it, `support_fired`, the run and its cheat replayed in Node to the same
 hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md), `sites` (the shrine found by
 Interact, its card, the workshop's pickups: sites-screen.md), `explore` (on the Ravine's fixed layout, god mode and a crowd: the
