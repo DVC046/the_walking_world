@@ -1,7 +1,8 @@
 // The dev panel (card M1.D2, docs/systems/testing.md#the-dev-panel): development builds only (the play screen loads
 // it lazily behind `import.meta.env.DEV`, so a production build holds none of it). God mode, a group of any of the
-// map's Hollow, a jump to any phase of its encounter, the core energy full or empty, a fall (card M1.C4), the shapes drawn. Every cheat goes
-// through `Cheats` (cheats.ts): it takes effect before the next step and is recorded, so the run still replays.
+// map's Hollow, a jump to any phase of its encounter, the core energy full or empty, a fall (card M1.C4), the
+// Resonator full (M4.C1), the shapes drawn. Every cheat goes through `Cheats` (cheats.ts): it takes effect before the
+// next step and is recorded, so the run still replays.
 import { useState } from 'react';
 import type { Session } from '../game/session';
 import { useT } from '../i18n/i18n';
@@ -67,6 +68,9 @@ export default function DevPanel({ session }: { session: Session }) {
           </div>
           <Button data-testid="dev-arrive" onClick={() => cheats.ask({ kind: 'arrive' })}>
             {t('ui.dev.arrive')}
+          </Button>
+          <Button data-testid="dev-resonate" onClick={() => cheats.ask({ kind: 'resonate' })}>
+            {t('ui.dev.resonate')}
           </Button>
           <p className="ww-dev-label">{t('ui.dev.away')}</p>
           <div className="ww-dev-row">

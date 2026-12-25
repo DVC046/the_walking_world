@@ -1,0 +1,215 @@
+/* The boon choice (BoonChoice.tsx): the field dimmed, three cards rising, select then confirm, the chosen card flying to
+   its target's side of the HUD. Stacked on the upright phone, in a row when there is width; colours from tokens.css. */
+
+.ww-boon-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* Below the HUD's top (Hud.tsx measures it), so the meters and the Resonator's glow stay in sight. */
+  padding: max(calc(var(--ww-gap-3) + env(safe-area-inset-top)), var(--ww-hud-top, 0px))
+    calc(var(--ww-gap-3) + env(safe-area-inset-right)) calc(var(--ww-gap-3) + env(safe-area-inset-bottom))
+    calc(var(--ww-gap-3) + env(safe-area-inset-left));
+  pointer-events: auto;
+  z-index: 1;
+  outline: none;
+}
+
+/* The dimmed field: its own layer, so it fades out under the card still flying. */
+.ww-boon-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ww-basalt-950) 55%, transparent);
+  animation: ww-boon-fade var(--ww-medium) var(--ww-ease) both;
+}
+
+/* Sideways the height is short: the panel covers the top, as the pause does. */
+[data-layout="sideways"] .ww-boon-layer {
+  padding-block-start: calc(var(--ww-gap-2) + env(safe-area-inset-top));
+  padding-block-end: calc(var(--ww-gap-2) + env(safe-area-inset-bottom));
+}
+
+.ww-boon-layer[data-leaving] {
+  pointer-events: none;
+}
+
+.ww-boon-layer[data-leaving]::before {
+  animation: ww-boon-out var(--ww-medium) var(--ww-ease) both;
+}
+
+.ww-boon-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  inline-size: min(var(--ww-measure), 100%);
+  max-block-size: 100%;
+  min-block-size: 0;
+  padding: var(--ww-gap-3);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-lg);
+  background: var(--ww-panel-strong);
+  box-shadow: var(--ww-shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-layout="sideways"] .ww-boon-panel {
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-2) var(--ww-gap-3);
+}
+
+[data-layout="sideways"] .ww-boon-title {
+  font-size: var(--ww-text-lg);
+}
+
+/* Leaving: the panel gives way, the chosen card flies out of it. */
+.ww-boon-layer[data-leaving] .ww-boon-panel {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.ww-boon-title {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  text-align: center;
+  color: var(--ww-gold-400);
+  overflow-wrap: anywhere;
+}
+
+.ww-boon-hint {
+  margin: 0;
+  font-size: var(--ww-text-sm);
+  color: var(--ww-text-dim);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ww-boon-layer[data-leaving] .ww-boon-title,
+.ww-boon-layer[data-leaving] .ww-boon-hint,
+.ww-boon-layer[data-leaving] .ww-button {
+  visibility: hidden;
+}
+
+/* Stacked on the upright phone; a row of three where there is width. */
+.ww-boon-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ww-gap-3);
+  padding-block-start: var(--ww-gap-1);
+}
+
+[data-layout="wide"] .ww-boon-cards,
+[data-layout="docked"] .ww-boon-cards,
+[data-layout="sideways"] .ww-boon-cards {
+  grid-template-columns: repeat(var(--ww-boon-count, 3), minmax(0, 1fr));
+}
+
+.ww-boon-cards[data-count="1"] {
+  --ww-boon-count: 1;
+}
+
+.ww-boon-cards[data-count="2"] {
+  --ww-boon-count: 2;
+}
+
+/* Each card rises in its turn. */
+.ww-boon-slot {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  animation: ww-boon-rise var(--ww-medium) var(--ww-ease) both;
+  animation-delay: calc(var(--ww-boon-i, 0) * var(--ww-fast) / 2);
+}
+
+.ww-boon-slot > .ww-card {
+  inline-size: 100%;
+  min-block-size: var(--ww-button);
+}
+
+/* The key that selects it, on devices with keys. */
+.ww-boon-key {
+  position: absolute;
+  inset-block-end: var(--ww-gap-2);
+  inset-inline-end: var(--ww-gap-2);
+  display: grid;
+  place-items: center;
+  min-inline-size: 22px;
+  block-size: 22px;
+  border: 1px solid var(--ww-line-strong);
+  border-radius: var(--ww-radius-md);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  color: var(--ww-text-dim);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .ww-boon-key {
+    display: none;
+  }
+}
+
+/* Chosen: it flies to its target's side of the HUD; the others fade where they are. */
+.ww-boon-layer[data-leaving] .ww-boon-slot {
+  animation: ww-boon-out var(--ww-medium) var(--ww-ease) both;
+}
+
+.ww-boon-layer[data-leaving] .ww-boon-slot[data-chosen] {
+  animation: ww-boon-fly calc(var(--ww-medium) * 2) var(--ww-ease) both;
+}
+
+@keyframes ww-boon-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ww-boon-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ww-boon-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ww-boon-fly {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--ww-fly-x, 0), var(--ww-fly-y, 0)) scale(0.2);
+  }
+}
+
+/* Warm (Hud.tsx, card M3.C6): the dimmed field and the selected card's lift and glow drawn once as the screen opens. */
+.ww-hud-warm .ww-boon-layer {
+  pointer-events: none;
+}
+
+.ww-hud-warm .ww-card {
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--ww-family);
+  box-shadow: var(--ww-glow);
+}

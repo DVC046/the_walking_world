@@ -56,6 +56,8 @@ export interface PlayState {
   discovery: { id: string; name: string; at: number; rewards: { key: string }[] } | null;
   /** The relic carried (a resource id), or null. */
   carrying: string | null;
+  /** The Resonator (card M4.C1): the bar filling, the offers made, the offer standing (its cards), or null. */
+  resonator: { into: number; size: number; made: number; offer: { boon: string; rank: number }[] | null };
   /** The Hollow alive, and the attacks still warning. */
   hollow: number;
   warnings: number;
@@ -139,6 +141,8 @@ export class GameDriver {
   private seed = '';
   private layout: 'fixed' | 'seeded' = 'fixed';
   private crowd: number | undefined;
+  /** Who answers a boon offer: its first card at once (`&boons=first`), or the player on the boon screen. */
+  private offers: 'first' | 'shown' = 'first';
   /** The input held now: the keys down, or the stick's origin and where the finger is. */
   private keys: string[] = [];
   private stick: { cdp: CDPSession; from: { x: number; y: number }; at: { x: number; y: number } } | null =
@@ -204,14 +208,17 @@ export class GameDriver {
   /**
    * A session on the sample `?play=<sample>` (game/sample.ts: `causeway`, or a map's id) on `seed`, once it has
    * stepped: its first state. A map's layout is the fixed one the specs walk unless `layout` asks for the seed's;
-   * `crowd` puts a crowd of that many Hollowlings in place of the map's script (`&crowd=<n>`).
+   * `crowd` puts a crowd of that many Hollowlings in place of the map's script (`&crowd=<n>`). A full Resonator's offer
+   * takes its first card at once (`&boons=first`) unless `offers` is `shown`: the boon screen then waits for the player.
    */
   async play(
     sample = 'causeway',
     seed = 'e2e',
     layout: 'fixed' | 'seeded' = 'fixed',
     crowd?: number,
+    offers: 'first' | 'shown' = 'first',
   ): Promise<PlayState> {
+    this.offers = offers;
     this.sample = sample;
     this.seed = seed;
     this.layout = layout;
@@ -231,6 +238,8 @@ export class GameDriver {
   private search(): string {
     const query = new URLSearchParams({ play: this.sample, seed: this.seed, layout: this.layout });
     if (this.crowd !== undefined) query.set('crowd', String(this.crowd));
+    // A full Resonator takes its first card at once, unless the spec is about the boon screen (card M4.C1).
+    if (this.offers === 'first') query.set('boons', 'first');
     return `${query}`;
   }
 
@@ -321,10 +330,10 @@ export class GameDriver {
 
   /**
    * One of the dev panel's cheats without arguments (apps/client/src/dev/cheats.ts), once it has taken effect: the core
-   * energy full or empty, the Wayfarer's fall, the colossus arrived with the Wayfarer beside it (the map completed).
+   * energy full or empty, the Wayfarer's fall, the colossus arrived with the Wayfarer beside it (the map completed), the Resonator full.
    * Recorded like `spawn`.
    */
-  async cheat(kind: 'energy' | 'drain' | 'fall' | 'arrive'): Promise<PlayState> {
+  async cheat(kind: 'energy' | 'drain' | 'fall' | 'arrive' | 'resonate'): Promise<PlayState> {
     return this.devAction(`dev-${kind}`);
   }
 

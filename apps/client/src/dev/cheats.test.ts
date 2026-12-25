@@ -21,9 +21,12 @@ describe('the dev panel’s cheats', () => {
       { step: 41, cheat: { kind: 'fall' } },
       { step: 50, cheat: { kind: 'away', metres: 75 } },
       { step: 60, cheat: { kind: 'arrive' } },
+      { step: 61, cheat: { kind: 'resonate' } },
     ] as const;
     const text = encodeCheats(entries);
-    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75,60:arrive');
+    expect(text).toBe(
+      'c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75,60:arrive,61:resonate',
+    );
     expect(decodeCheats(text)).toEqual(entries);
     expect(decodeCheats('c1')).toEqual([]);
     for (const bad of [
@@ -71,6 +74,26 @@ describe('the dev panel’s cheats', () => {
     const world = createWorld(options());
     playWithCheats(world, decodeLog(live.logText()), decodeCheats(again.text()));
     expect(hashWorld(world)).toBe(live.hash());
+  });
+
+  it('fills the Resonator: an offer opens, the player’s choice is logged, and the run replays', () => {
+    const cheats = new Cheats();
+    const s = new Session(
+      options(),
+      cheats.wrap(() => NEUTRAL_FRAME),
+      { choice: 'wait' },
+    );
+    for (let i = 0; i < 10; i++) s.tick();
+    cheats.ask({ kind: 'resonate' });
+    s.tick();
+    expect(s.choosing).toBe(true);
+    const card = s.world.resonator.offer?.[1]?.boon;
+    s.choose(1);
+    expect(s.world.boons).toEqual([card]);
+    for (let i = 0; i < 20; i++) s.tick();
+    const world = createWorld(options());
+    playWithCheats(world, decodeLog(s.logText()), decodeCheats(cheats.text()));
+    expect(hashWorld(world)).toBe(s.hash());
   });
 
   it('sets the Wayfarer down far from the colossus, on open ground, and replays', () => {

@@ -8,7 +8,9 @@
 // frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css). The band is the
 // simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
 // Wake, and the music's cue when it changes (game/wake/music.ts). A site in reach (card M2.C3) brings the Interact button
-// beside the recall, its ring filling over the channel; a find, the discovery's card (Interact.tsx).
+// beside the recall, its ring filling over the channel; a find, the discovery's card (Interact.tsx). The Resonator's bar
+// under the health glows full while a boon offer stands, and the boon choice is over the field (card M4.C1,
+// ui/screens/BoonChoice.tsx): the session waits on it.
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
 import { spitters } from '../../game/hollow/screamer';
@@ -21,6 +23,7 @@ import { useT } from '../../i18n/i18n';
 import { cx } from '../kit/format';
 import { Icon, type IconName } from '../kit/icons';
 import { IconButton } from '../kit/kit';
+import { BoonChoice } from '../screens/BoonChoice';
 import { BossBar } from './BossBar';
 import {
   DiscoveryCard,
@@ -79,6 +82,8 @@ export interface HudProps {
   pauseExtra?: ReactNode;
   /** The Interact button's hold (the input's `interact`); F reaches it through the input itself. */
   interact?: InteractHold;
+  /** A boon offer opened, or a card is about to be taken: what the input holds lets go (card M4.C1). */
+  onChoosing?(): void;
 }
 
 interface HudBarProps {
@@ -86,13 +91,15 @@ interface HudBarProps {
   label: string;
   value: number;
   max: number;
-  tone: 'health' | 'vitality' | 'energy';
+  tone: 'health' | 'vitality' | 'energy' | 'resonator';
   low?: boolean;
+  /** Full and glowing (the Resonator with a boon ready). */
+  full?: boolean;
   small?: boolean;
   testid: string;
 }
 
-function HudBar({ icon, label, value, max, tone, low, small, testid }: HudBarProps) {
+function HudBar({ icon, label, value, max, tone, low, full, small, testid }: HudBarProps) {
   const shown = Math.max(0, Math.ceil(value));
   const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   return (
@@ -109,6 +116,7 @@ function HudBar({ icon, label, value, max, tone, low, small, testid }: HudBarPro
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={shown}
+      data-full={full ? '' : undefined}
       data-testid={testid}
     >
       <Icon name={icon} size={small ? 14 : 18} />
@@ -132,6 +140,7 @@ export function Hud({
   recall = NO_HOLD,
   interact = NO_HOLD,
   pauseExtra,
+  onChoosing,
 }: HudProps) {
   const t = useT();
   const [p, setP] = useState<Projection>(() => session.projection());
@@ -174,6 +183,14 @@ export function Hud({
     return () => window.removeEventListener('keydown', key, true);
   }, [canPause]);
 
+  // A boon offer opening lets go of what the input holds: nothing walks on under the cards.
+  const choosing = p.resonator.offer !== null;
+  const choosingRef = useRef(onChoosing);
+  choosingRef.current = onChoosing;
+  useEffect(() => {
+    if (choosing) choosingRef.current?.();
+  }, [choosing]);
+
   // Leaving the screen never leaves the session held.
   useEffect(() => () => session.setPaused(false), [session]);
 
@@ -208,6 +225,8 @@ export function Hud({
       rect.left = EDGE_GAP;
       rect.right = width - EDGE_GAP;
       rect.top = (bar ? bar.offsetTop + bar.offsetHeight : 0) + EDGE_GAP;
+      // The boon choice keeps below the top where there is the height (boon.css).
+      el.style.setProperty('--ww-hud-top', `${Math.round(rect.top)}px`);
       const controls = el.parentElement?.querySelector('.ww-controls');
       const own = el.getBoundingClientRect();
       const box = controls?.getBoundingClientRect();
@@ -362,6 +381,7 @@ export function Hud({
 
   const w = p.wayfarer;
   const c = p.colossus;
+  const r = p.resonator;
   const line = lineShown(p);
   const found = discoveryShown(p);
   return (
@@ -376,6 +396,16 @@ export function Hud({
             tone="health"
             low={w.health < w.maxHealth * 0.3}
             testid="hud-health"
+          />
+          <HudBar
+            icon="fragment"
+            label={t(r.offer ? 'ui.hud.resonator_full' : 'ui.hud.resonator')}
+            value={r.offer ? r.size : r.into}
+            max={r.size}
+            tone="resonator"
+            full={r.offer !== null}
+            small
+            testid="hud-resonator"
           />
         </div>
         <div className="ww-hud-side ww-hud-side--colossus" data-testid="hud-colossus">
@@ -468,6 +498,16 @@ export function Hud({
           data-testid="hud-chevron"
         />
       ))}
+      <BoonChoice
+        offer={r.offer}
+        made={r.made}
+        boons={session.world.content.boons}
+        active={!paused}
+        onChoose={(index) => {
+          onChoosing?.();
+          session.choose(index);
+        }}
+      />
       {paused ? (
         <PausePanel
           settings={settings}
@@ -501,6 +541,16 @@ function Warm({ ref }: { ref: Ref<HTMLDivElement> }) {
         <span className="ww-hud-compass-arrow" />
         <Icon name="colossus" size={18} />
         <span className="ww-hud-compass-m">15</span>
+      </span>
+      <span className="ww-hud-bar ww-hud-bar--resonator ww-hud-bar--small" data-full="">
+        <span className="ww-hud-track">
+          <span className="ww-hud-fill" />
+        </span>
+      </span>
+      <span className="ww-boon-layer">
+        <span className="ww-card ww-card--colossus ww-card--rare">
+          <span className="ww-card-name">·</span>
+        </span>
       </span>
       <span className="ww-hud-boss" data-roaring="" data-open="">
         <span className="ww-hud-boss-name">·</span>

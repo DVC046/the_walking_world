@@ -111,6 +111,21 @@
   background-color: var(--ww-energy);
 }
 
+.ww-hud-bar--resonator .ww-icon,
+.ww-hud-bar--resonator .ww-hud-fill {
+  color: var(--ww-accent);
+  background-color: var(--ww-accent);
+}
+
+/* Full: a boon is ready (card M4.C1); the track glows while the offer stands. */
+.ww-hud-bar--resonator[data-full] .ww-hud-fill {
+  background-color: var(--ww-focus);
+}
+
+.ww-hud-bar--resonator[data-full] .ww-hud-track {
+  box-shadow: var(--ww-glow);
+}
+
 .ww-hud-bar .ww-icon {
   background-color: transparent;
 }

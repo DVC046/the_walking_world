@@ -4,6 +4,7 @@
 // browser, to the same hash. No three, no React, no DOM: e2e/fixtures/replay.ts imports this file.
 import {
   canLand,
+  fragmentsTaken,
   type InputFrame,
   type InputLog,
   logFrames,
@@ -16,6 +17,7 @@ import {
   type World,
 } from '@ww/game-core';
 import { dcos, dsin } from '@ww/shared';
+import { resonatorBar } from '@ww/shared/rules/offer';
 
 export type Cheat =
   /** The Wayfarer and the colossus take no harm while on (the Wayfarer's mercy held, both refilled each step). */
@@ -39,7 +41,9 @@ export type Cheat =
    * The colossus at its route's end, arrived, and the Wayfarer set down beside it (card M3.C1: a map completed without
    * its walk, for the rest between maps; a boss's map still waits for its fall).
    */
-  | { readonly kind: 'arrive' };
+  | { readonly kind: 'arrive' }
+  /** The Resonator's bar filled (card M4.C1): the fragments it lacks counted taken, so the next step opens an offer. */
+  | { readonly kind: 'resonate' };
 
 /** A cheat and the step it took effect before. */
 export interface CheatEntry {
@@ -66,6 +70,7 @@ function encodeCheat(c: Cheat): string {
     case 'fall':
     case 'drain':
     case 'arrive':
+    case 'resonate':
       return c.kind;
   }
 }
@@ -100,7 +105,7 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
     if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
     if (kind === 'away') return done({ kind, metres: whole(a) }, 1);
-    if (kind === 'energy' || kind === 'fall' || kind === 'drain' || kind === 'arrive')
+    if (kind === 'energy' || kind === 'fall' || kind === 'drain' || kind === 'arrive' || kind === 'resonate')
       return done({ kind }, 0);
     throw new RangeError(`cheat script: no cheat "${kind}"`);
   });
@@ -150,6 +155,13 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
     case 'arrive':
       arrive(world);
       break;
+    case 'resonate': {
+      const p = world.pickups;
+      if (p.fragment < 0) break;
+      const bar = resonatorBar(fragmentsTaken(p));
+      p.taken[p.fragment] = (p.taken[p.fragment] ?? 0) + bar.size - bar.into;
+      break;
+    }
   }
 }
 

@@ -1,8 +1,11 @@
 // The session (docs/systems/client.md#the-session): owns the world, the accumulator and the input log. Each
 // rendered frame gives it the time that passed; it runs whole 60 Hz steps with one InputFrame each, at most five
 // to catch up after a long frame (then it drops the rest rather than stutter), and keeps the last two states so
-// rendering can interpolate between them, with the events of the steps it ran (`events`). A hidden tab pauses it. No three and no DOM here: the play screen
-// drives it (Play.tsx), the tests drive it by hand.
+// rendering can interpolate between them, with the events of the steps it ran (`events`). A hidden tab pauses it. A boon
+// offer standing (docs/systems/progression.md#the-resonator) is answered by the session's `choice`: the live play waits
+// on the boon screen (no steps; `choose` takes a card in one), a replay's or a script's own frames answer it, a
+// development run may take its first card at once. No three and no DOM here: the play screen drives it (Play.tsx), the
+// tests drive it by hand.
 import {
   createLog,
   createWorld,
@@ -27,6 +30,13 @@ export type { Projection } from './projection';
 export const STEP = 1 / 60;
 /** Steps run at most in one rendered frame; past them the time is dropped. */
 export const MAX_CATCH_UP = 5;
+
+/**
+ * Who answers a boon offer: `source` the frames themselves (a replay, a scripted player: the default), `wait` the
+ * player on the boon screen (no steps while it stands; `choose`), `first` its first card at once (development's
+ * `&boons=first`, the e2e driver's default: a full Resonator never stalls a spec about something else).
+ */
+export type OfferChoice = 'source' | 'wait' | 'first';
 
 /** What rendering reads of one step's world: where the actors stand. */
 export interface Snapshot {
@@ -88,15 +98,23 @@ export class Session {
   private readonly speed: number;
   /** No step past this one (a replay stops at its last step). */
   private readonly until: number;
+  /** Who answers a boon offer (`OfferChoice`). */
+  private readonly choice: OfferChoice;
+  /** The card `choose` asked for, carried by the next step's frame; −1: none. */
+  private chosen = -1;
 
   /**
    * `source` gives each step's frame (the input, a scripted player, a replay); it is called once per step. `speed`
-   * runs that many steps per clock step; `until` stops the world at that step.
+   * runs that many steps per clock step; `until` stops the world at that step; `choice` answers a boon offer.
    */
   constructor(
     options: WorldOptions,
     source: (world: World) => InputFrame,
-    { speed = 1, until = MAX_LOG_STEPS }: { speed?: number; until?: number } = {},
+    {
+      speed = 1,
+      until = MAX_LOG_STEPS,
+      choice = 'source',
+    }: { speed?: number; until?: number; choice?: OfferChoice } = {},
   ) {
     this.options = options;
     this.world = createWorld(options);
@@ -104,6 +122,7 @@ export class Session {
     this.source = source;
     this.speed = speed;
     this.until = Math.min(until, MAX_LOG_STEPS);
+    this.choice = choice;
     this.current = snap(this.world);
     this.previous = snap(this.world);
     this.drawn = snap(this.world);
@@ -113,6 +132,24 @@ export class Session {
   /** Stopped: a hidden tab or the player's pause. */
   get paused(): boolean {
     return this.hidden || this.held;
+  }
+
+  /** A boon offer stands and the player answers it on the boon screen: no steps until `choose`. */
+  get choosing(): boolean {
+    return this.choice === 'wait' && this.world.resonator.offer !== null;
+  }
+
+  /**
+   * The player took card `index` of the offer standing: one step now carries it (the source's frame with `choose`),
+   * and the clock starts afresh after. Nothing when no offer stands or the card is not there.
+   */
+  choose(index: number): void {
+    const offer = this.world.resonator.offer;
+    if (!offer || !(index >= 0 && index < offer.length)) return;
+    this.chosen = index;
+    this.tick();
+    this.chosen = -1;
+    this.acc = 0;
   }
 
   /** The player's pause (the HUD's button, Esc or P): no steps run while it holds; the clock starts afresh after. */
@@ -131,9 +168,13 @@ export class Session {
   advance(dt: number): number {
     this.events.length = 0;
     if (this.paused || !(dt > 0)) return 0;
+    if (this.choosing) {
+      this.acc = 0;
+      return 0;
+    }
     this.acc += dt * this.speed;
     let n = 0;
-    while (this.acc >= STEP && n < MAX_CATCH_UP * this.speed) {
+    while (this.acc >= STEP && n < MAX_CATCH_UP * this.speed && !this.choosing) {
       this.tick();
       this.acc -= STEP;
       n++;
@@ -149,8 +190,9 @@ export class Session {
   tick(): void {
     if (this.world.step >= this.until) return;
     const given = sanitizeFrame(this.source(this.world));
-    // Until the boon choice is on screen (M4.C1) an offer's first card is taken at once: a full Resonator never stalls.
-    const frame = this.world.resonator.offer && given.choose < 0 ? { ...given, choose: 0 } : given;
+    const first = this.choice === 'first' && this.world.resonator.offer !== null && given.choose < 0;
+    const pick = this.chosen >= 0 ? this.chosen : first ? 0 : -1;
+    const frame = pick >= 0 ? { ...given, choose: pick } : given;
     recordFrame(this.log, frame);
     const t0 = performance.now();
     step(this.world, frame);

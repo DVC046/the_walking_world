@@ -3,6 +3,7 @@
 // each zone was last hit, the encounter's last line); the HUD takes a fresh one ten times a second and at once after an
 // event it shows (`HUD_EVENTS`, counted by `HudMemory.noted`). No three and no React here: the session reads it.
 import {
+  fragmentsTaken,
   RECALL_HOLD,
   recallCooldown,
   recallOffered,
@@ -13,6 +14,7 @@ import {
   type WakeBand,
   type World,
 } from '@ww/game-core';
+import { resonatorBar } from '@ww/shared/rules/offer';
 import type { Zone } from '@ww/shared/schemas';
 import { type BossLook, bossLook, roarEnd, shownBoss } from './boss/look';
 import { interactPaint, makeInteractPaint, type RewardLine, rewardLines } from './sites/look';
@@ -38,6 +40,8 @@ export const HUD_EVENTS: ReadonlySet<SimEvent['type']> = new Set([
   'boss_roared',
   'weak_point_opened',
   'weak_point_broken',
+  'resonator_full',
+  'boon_chosen',
 ]);
 
 /** What the session remembers of its events for the HUD (state alone does not say when a zone was hit). */
@@ -150,12 +154,17 @@ export interface Projection {
   siege: { x: number; z: number; working: boolean; broken: boolean; progress: number } | null;
   /** The marked elite or the boss the bar follows (card M3.C2, boss/look.ts); null without one. */
   boss: BossLook | null;
+  /**
+   * The Resonator (docs/systems/progression.md#the-resonator): the fragments into the bar filling and its size, and the
+   * offers made this map, and the offer standing (its cards, the boon screen's), null when none: the HUD's bar glows full while one stands.
+   */
+  resonator: { into: number; size: number; made: number; offer: { boon: string; rank: number }[] | null };
   /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
   hollow: number;
   warnings: number;
   ended: boolean;
   paused: boolean;
-  /** Steps recorded in the log (equal to `step`). */
+  /** Frames in the log: `step`, and one more per boon chosen (a choice takes a frame, not a step). */
   logged: number;
   /** Rendered frames whose time ran past the catch-up and was dropped. */
   dropped: number;
@@ -166,6 +175,18 @@ export interface ProjectionExtras {
   paused: boolean;
   logged: number;
   dropped: number;
+}
+
+/** The Resonator in brief: the bar filling and the offer standing. */
+function resonatorLook(world: World): Projection['resonator'] {
+  const bar = resonatorBar(fragmentsTaken(world.pickups));
+  const offer = world.resonator.offer;
+  return {
+    into: bar.into,
+    size: bar.size,
+    made: world.resonator.made,
+    offer: offer ? offer.map((c) => ({ boon: c.boon, rank: c.rank })) : null,
+  };
 }
 
 export function project(world: World, memory: HudMemory, extras: ProjectionExtras): Projection {
@@ -243,6 +264,7 @@ export function project(world: World, memory: HudMemory, extras: ProjectionExtra
             progress: siegeProgress(world.siege),
           },
     boss: bossLook(world, shownBoss(world), memory.roarUntil),
+    resonator: resonatorLook(world),
     hollow: world.hollow.table.alive,
     warnings: world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),
     ended: world.ended,

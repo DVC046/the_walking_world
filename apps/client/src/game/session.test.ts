@@ -93,3 +93,46 @@ describe('the session', () => {
     expect(run({ ...options, log: s.logText() }).hash).toBe(s.hash());
   });
 });
+
+describe('the boon offer', () => {
+  /** A session whose Resonator fills on its first step (ten fragments taken). */
+  const full = (choice: 'wait' | 'first' | 'source') => {
+    const s = new Session(sample().options, north, { choice });
+    s.world.pickups.taken[s.world.pickups.fragment] = 10;
+    s.tick();
+    expect(s.world.resonator.offer).toHaveLength(3);
+    return s;
+  };
+
+  it('waits on the player: no steps while the offer stands, one step takes the card chosen, then the clock runs', () => {
+    const s = full('wait');
+    const at = s.world.step;
+    const logged = s.log.steps;
+    expect(s.choosing).toBe(true);
+    expect(s.advance(STEP * 4)).toBe(0);
+    expect(s.log.steps).toBe(logged);
+    s.choose(5); // no such card
+    expect(s.world.resonator.offer).not.toBeNull();
+    const card = s.world.resonator.offer?.[2]?.boon;
+    s.choose(2);
+    expect(s.choosing).toBe(false);
+    expect(s.world.boons).toEqual([card]);
+    expect(s.events.some((e) => e.type === 'boon_chosen' && e.subject === 2)).toBe(true);
+    expect(s.world.step).toBe(at);
+    expect(s.advance(STEP * 2)).toBe(2);
+    expect(s.world.step).toBe(at + 2);
+    // The choice is in the log: the frame that took it carries `choose`.
+    expect(s.log.steps).toBe(logged + 3);
+  });
+
+  it('takes the first card at once on `first`, and leaves the frames to answer on `source`', () => {
+    const first = full('first');
+    first.tick();
+    expect(first.world.resonator.offer).toBeNull();
+    expect(first.world.boons).toHaveLength(1);
+    const source = full('source');
+    expect(source.choosing).toBe(false);
+    for (let i = 0; i < 5; i++) source.tick();
+    expect(source.world.resonator.offer).not.toBeNull();
+  });
+});

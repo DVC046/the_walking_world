@@ -5,7 +5,8 @@
 // giant's answer (card M1.C2), the Wake's ring, the route ahead and the recall's tether (card M2.C1, wake/), and the HUD
 // over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/); the sites with their columns of light,
 // the pickups and the relic in hand, the Interact button and the discovery's card (card M2.C3, sites/); the boss, its bar,
-// the camera's `boss` frame on it and the colossus, and the map's gate (card M3.C2, boss/). The map's end and the pause's
+// the camera's `boss` frame on it and the colossus, and the map's gate (card M3.C2, boss/); the boon choice, the session
+// waiting on it (card M4.C1). The map's end and the pause's
 // Leave hand the journey's result to the flow (card M1.C4, result.ts); a journey's map (card M3.C1, journey.ts) moves the
 // journey on, to the rest between maps or its result, the map's ending fading to the rest. Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
@@ -147,7 +148,11 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     const frame = () => input.frame(view);
     // In development the dev panel's cheats sit between the input and the session (dev/cheats.ts).
     const cheats = import.meta.env.DEV ? new Cheats() : null;
-    made = new Session(sample.options, cheats ? cheats.wrap(frame) : frame);
+    // The player answers a boon offer on the boon screen; in development `&boons=first` takes its first card at once.
+    const first = import.meta.env.DEV && new URLSearchParams(location.search).get('boons') === 'first';
+    made = new Session(sample.options, cheats ? cheats.wrap(frame) : frame, {
+      choice: first ? 'first' : 'wait',
+    });
     if (cheats) attachCheats(made, cheats);
     return made;
   }, [sample, input, replayed]);
@@ -202,6 +207,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
         if (paused) input.releaseAll();
       },
       onLeave: () => (session ? ended(session.world) : go('title')),
+      onChoosing: () => input.releaseAll(),
       recall: {
         press: (device: 'touch' | 'mouse') => input.pressControl('recall', device),
         release: () => input.releaseControl('recall'),
