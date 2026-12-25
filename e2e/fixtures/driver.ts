@@ -104,6 +104,7 @@ export class GameDriver {
   /** What `play` opened, for `replayInNode`. */
   private sample = '';
   private seed = '';
+  private layout: 'fixed' | 'seeded' = 'fixed';
   /** The input held now: the keys down, or the stick's origin and where the finger is. */
   private keys: string[] = [];
   private stick: { cdp: CDPSession; from: { x: number; y: number }; at: { x: number; y: number } } | null =
@@ -167,12 +168,13 @@ export class GameDriver {
 
   /**
    * A session on the sample `?play=<sample>` (game/sample.ts: `causeway`, or a map's id) on `seed`, once it has
-   * stepped: its first state.
+   * stepped: its first state. A map's layout is the fixed one the specs walk unless `layout` asks for the seed's.
    */
-  async play(sample = 'causeway', seed = 'e2e'): Promise<PlayState> {
+  async play(sample = 'causeway', seed = 'e2e', layout: 'fixed' | 'seeded' = 'fixed'): Promise<PlayState> {
     this.sample = sample;
     this.seed = seed;
-    await this.open({ query: `${new URLSearchParams({ play: sample, seed })}` });
+    this.layout = layout;
+    await this.open({ query: `${new URLSearchParams({ play: sample, seed, layout })}` });
     expect(await this.screen()).toBe('play');
     // The session starts once the screen has its canvas: wait for its first step.
     await this.page.waitForFunction(
@@ -347,7 +349,13 @@ export class GameDriver {
     if (!this.sample) throw new Error('replayInNode before play');
     // tsx loads the game's content (JSON imported without attributes), which Playwright's loader refuses.
     const { replay } = (await tsImport('./replay.ts', import.meta.url)) as typeof import('./replay');
-    return replay(this.sample, this.seed, text, cheats);
+    return replay(this.sample, this.seed, text, cheats, this.layout);
+  }
+
+  /** A saved replay file's text (the pause menu's Save a replay) played in Node: its hash and steps. */
+  async replayFileInNode(text: string): Promise<{ hash: string; steps: number }> {
+    const { replayFile } = (await tsImport('./replay.ts', import.meta.url)) as typeof import('./replay');
+    return replayFile(text);
   }
 
   /** Holds the input that walks the map's direction (dx, dz), a unit vector, on screen. */

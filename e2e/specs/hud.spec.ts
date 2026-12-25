@@ -105,7 +105,7 @@ test('the HUD: meters, zones, progress, the line, the compass and pause, clear o
 });
 
 test('the HUD fits the pseudo-locale', async ({ page, game, shot }) => {
-  await game.open({ query: 'play=broken_causeway&seed=e2e-hud&lang=qps' });
+  await game.open({ query: 'play=broken_causeway&seed=e2e-hud&layout=fixed&lang=qps' });
   expect(await game.screen()).toBe('play');
   await expect(page.getByTestId('hud-line')).toBeVisible({ timeout: 30_000 });
   await clearOfControls(page);
