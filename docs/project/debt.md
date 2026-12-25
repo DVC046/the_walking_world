@@ -4,8 +4,6 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
-- [M5.A5] `e2e walk --all` red on the phone and the desktop under six browsers: the GameDriver pinned 6.5 m from a point
-  of the colossus's way for 3,600 steps, the way finder's detours no help (alone on the phone: green 3 of 3).
 - [M5.D2] `combat.spec`'s crowd first contact (`?play&crowd=60&boons=first`) shows one 160 ms frame at step 349 on the
   phone (the desk 26 % busy), on main as well (M4.C6 found it): likely the first boon offer taken mid-fight (its card's
   flight, a stat fold) or a pipeline built then. Trace it as M3.D3 did; the spec stays red until then.

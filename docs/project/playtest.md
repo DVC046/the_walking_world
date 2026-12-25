@@ -311,3 +311,9 @@ Open from the M0 log (archive/playtest-m0.md):
   window's left edge, 8 m ahead of an eased aim); `e2e-siege-working.png`, the rocks right of the colossus with the near
   arm faded before them; `e2e-boss-warning.png`, the Maw clear of the legs, the Wayfarer near the middle; `e2e-combat-charge.png`,
   a Ravager mid-run on its charge strip. The compass still reads the simulation through the flight (5 m while flying).
+- 2026-12-25 M5.A5: the walk's pin under six browsers was no wall: the browser's log replayed in Node showed neutral
+  frames for the whole 3,600 steps, from the step after a boon offer (`&boons=first` takes it at once, yet the HUD's
+  `onChoosing` lets go of the input) while the driver thought it held; an unturned steer sends nothing. The driver now
+  presses afresh after an offer or when it stood still, and `steps()` returns at the map's end (a detour the map ended in
+  waited 20 s). `pnpm e2e walk --all` green twice in a row (6 of 6, 7.7 and 7.2 min); before, red on 2 then 4 projects. On the
+  phone `fight boss sites explore camera replay settings combat` green with it (15 of 15).
