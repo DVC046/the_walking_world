@@ -115,3 +115,18 @@ export function renderView(
   }
   return frame.img.downsample(SUPERSAMPLE);
 }
+
+/** Triangles from elsewhere (a body with its attachments) seen from `view` round `target`, `px` square, bare. */
+export function renderTriangles(
+  tris: readonly Tri[],
+  view: ViewSpec,
+  target: Vec3,
+  radius: number,
+  px: number,
+  looks: SheetLooks,
+): Image {
+  const n = px * SUPERSAMPLE;
+  const frame = new Frame(new Camera(view, target, radius, n, n), looks.ui.panel);
+  drawSolid(frame, tris, (tri) => shadeOf(tri, looks));
+  return frame.img.downsample(SUPERSAMPLE);
+}

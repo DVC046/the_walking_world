@@ -16,6 +16,7 @@ entry in this folder.
 | `broken_pillar` | prop | 152 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
 | `cliff` | terrain | 78 / 200 | `ash`, `cliff` | — | — | — | — | 3 |
 | `crystal_lens` | pickup | 76 / 80 | `gold`, `glow_energy` | `body`, `lens` | — | `spin` | — | 1 |
+| `crystal_turret` | attachment | 144 / 400 | `gold`, `ancient_metal`, `glow_energy` | `head`, `crystal` | — | `aim`, `fire`, `idle` | — | 1 |
 | `dead_tree` | prop | 82 / 250 | `dead_wood` | — | — | — | — | 1 |
 | `fallen_rocks` | prop | 220 / 250 | `ash`, `cliff` | `piece_1`, `piece_2`, `piece_3` | — | `break` | — | 1 |
 | `fallen_statue` | prop | 192 / 250 | `stone`, `stone_dark` | — | — | — | — | 1 |
@@ -24,11 +25,13 @@ entry in this folder.
 | `hollow_stalker` | enemy | 276 / 500 | `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` | — | `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die` | — | 1 |
 | `hollowling` | enemy | 140 / 500 | `hollow_flesh`, `glow_eye` | `body`, `jaw` | — | `crawl`, `bite_wind`, `bite`, `hurt`, `die` | — | 1 |
 | `last_pilgrim` | colossus | 1024 / 6000 | `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_energy`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
+| `quake_fists` | attachment | 296 / 400 | `stone_dark`, `gold`, `glow_energy` | `glow` | — | `charge` | — | 1 |
 | `ravager` | enemy | 306 / 500 | `hollow_flesh`, `hollow_shell`, `glow_eye` | `body`, `head`, `claw_l`, `claw_r` | — | `run`, `charge_wind`, `charge`, `bite`, `climb`, `hurt`, `die` | — | 1 |
 | `relic_parts` | pickup | 72 / 80 | `gold`, `ancient_metal` | `body` | — | `spin` | — | 1 |
 | `resonance_fragment` | pickup | 8 / 80 | `glow_energy` | `body` | — | `spin` | — | 1 |
 | `ruin_wall` | prop | 180 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
 | `screamer` | enemy | 214 / 500 | `hollow_flesh`, `glow_hollow`, `glow_eye` | `body`, `head`, `sac` | — | `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die` | — | 1 |
+| `stone_knuckles` | attachment | 224 / 400 | `stone_dark`, `gold` | — | — | — | — | 1 |
 | `stone_path` | terrain | 152 / 200 | `ash`, `road` | — | — | — | — | 3 |
 | `wayfarer` | character | 334 / 700 | `cloth`, `leather`, `skin`, `metal`, `glow_resonator` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r`, `cloak`, `resonator` | `hand_r`, `back`, `chest` | `idle`, `run`, `attack`, `dash`, `burst`, `mark`, `interact`, `hurt`, `fall`, `rise` | — | 1 |
 | `wayfarers_blade` | weapon | 84 / 120 | `metal`, `glow_energy` | `edge` | — | `swing` | — | 1 |

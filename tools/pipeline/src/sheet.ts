@@ -1,20 +1,24 @@
 // `pnpm asset <id>`: one review sheet (docs/systems/assets.md#the-sheet). The game view at the game's
 // angle, the front, a wireframe and the numbers against the budget, with a 64 px thumbnail, then every
-// clip's moments in black and white (states.ts), and every variant at the game's angle. The views
-// themselves: view.ts. Ported from underkeep's pipeline.
+// clip's moments in black and white (states.ts), every variant at the game's angle, and an attachment on
+// each body it goes on, bare and fitted (fit.ts). The views themselves: view.ts. Ported from underkeep's
+// pipeline.
 import type { BuiltAsset, Vec3 } from '@ww/assetkit';
-import { budgetOf } from '@ww/assetkit';
+import { budgetOf, checkFit } from '@ww/assetkit';
+import { fitFrame, fitInfo, fittedTriangles } from './fit';
 import { ADVANCE, drawText, wrap } from './font';
 import { Image, type Rgb } from './image';
 import type { SheetLooks } from './looks';
-import { VIEWS, type ViewSpec } from './raster';
+import { type Tri, trianglesOf, VIEWS, type ViewSpec } from './raster';
 import { drawStates, statesHeight } from './states';
-import { renderView, type ViewMode } from './view';
+import { renderTriangles, renderView, type ViewMode } from './view';
 
 export interface SheetData {
   built: BuiltAsset;
   /** The glb's size and hash, when it was written. */
   glb?: { bytes: number; hash: string };
+  /** The bodies an attaching asset goes on (fit.ts#BODY_OF): each drawn bare and with it on its sockets. */
+  bodies?: BuiltAsset[];
 }
 
 const PANEL = 480;
@@ -87,16 +91,46 @@ function drawVariants(built: BuiltAsset, looks: SheetLooks, width: number): Imag
   return strip;
 }
 
+const FIT_HEADER = 24;
+/** The bodies' strip: per body, bare and fitted at the game's angle round the sockets (0 without bodies). */
+const fitsHeight = (bodies: readonly BuiltAsset[] | undefined): number =>
+  bodies?.length ? bodies.length * (FIT_HEADER + PANEL + GAP) + GAP : 0;
+
+function drawFits(part: BuiltAsset, bodies: readonly BuiltAsset[], looks: SheetLooks, width: number): Image {
+  const { ui } = looks;
+  const strip = new Image(width, fitsHeight(bodies), ui.panel);
+  const half = (width - GAP) / 2;
+  bodies.forEach((body, i) => {
+    const y = GAP + i * (FIT_HEADER + PANEL + GAP);
+    const problems = checkFit(fitInfo(body), fitInfo(part));
+    const head = problems.length ? `! on ${body.info.id}: ${problems[0]}` : `on ${body.info.id}: fits`;
+    drawText(strip, GAP, y, wrap(head, 76)[0] ?? head, problems.length ? ui.problem : ui.ok, 2);
+    const { target, radius } = fitFrame(body, part);
+    const bare = trianglesOf(body.nodes);
+    const pictures: [string, Tri[]][] = [
+      [`${body.info.id}, bare`, bare],
+      [`with ${part.info.id}`, [...bare, ...fittedTriangles(body, part)]],
+    ];
+    pictures.forEach(([label, tris], k) => {
+      const x = k * (half + GAP);
+      strip.blit(renderTriangles(tris, VIEWS.game, target, radius, half, looks), x, y + FIT_HEADER);
+      drawText(strip, x + 8, y + FIT_HEADER + 8, label, ui.label, 2);
+    });
+  });
+  return strip;
+}
+
 /**
  * The whole sheet: game view and front above, wireframe and the numbers below, then the other variants
- * and the clips' moments.
+ * and the clips' moments, then an attachment on its bodies.
  */
 export function drawSheet(data: SheetData, looks: SheetLooks): Image {
   const { ui } = looks;
   const views = HEADER + 2 * PANEL + 3 * GAP;
   const variants = variantsHeight(data.built);
   const states = statesHeight(data.built);
-  const below = (variants ? variants + GAP : 0) + (states ? states + GAP : 0);
+  const fits = fitsHeight(data.bodies);
+  const below = (variants ? variants + GAP : 0) + (states ? states + GAP : 0) + (fits ? fits + GAP : 0);
   const sheet = new Image(2 * PANEL + 3 * GAP, views + below, ui.background);
   const { info } = data.built;
   drawText(sheet, GAP + 4, 10, info.id, ui.text, 3);
@@ -129,7 +163,13 @@ export function drawSheet(data: SheetData, looks: SheetLooks): Image {
   sheet.blit(thumb, x + PANEL - 64 - 12, y + PANEL - 64 - 12);
   drawText(sheet, x + PANEL - 64 - 12 - 7 * ADVANCE * 2, y + PANEL - 12 - 14, '64 px:', ui.label, 2);
   if (variants) sheet.blit(drawVariants(data.built, looks, 2 * PANEL + GAP), GAP, views);
-  if (states)
-    sheet.blit(drawStates(data.built, looks, 2 * PANEL + GAP), GAP, views + (variants ? variants + GAP : 0));
+  const statesAt = views + (variants ? variants + GAP : 0);
+  if (states) sheet.blit(drawStates(data.built, looks, 2 * PANEL + GAP), GAP, statesAt);
+  if (fits && data.bodies)
+    sheet.blit(
+      drawFits(data.built, data.bodies, looks, 2 * PANEL + GAP),
+      GAP,
+      statesAt + (states ? states + GAP : 0),
+    );
   return sheet;
 }

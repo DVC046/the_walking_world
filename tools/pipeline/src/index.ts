@@ -3,6 +3,7 @@
 // serves and ships them. The manifest's types and helpers are browser-safe (`@ww/pipeline/manifest`).
 export { type BuildOptions, type BuildReport, buildAssets, buildOne } from './build';
 export { type AssetSource, discoverAssets, loadAsset } from './discover';
+export { BODY_OF, type FitInfo, fitFrame, fitInfo, fitProblems, fittedTriangles } from './fit';
 export { drawText } from './font';
 export { decodePng, diffImages, encodePng, Image, mix, type Rgb } from './image';
 export { LOOK_FILES, loadSheetLooks, type SheetLooks, type SlotLook } from './looks';
@@ -21,5 +22,5 @@ export {
 } from './raster';
 export { drawSheet, type SheetData } from './sheet';
 export { renderState, STATE_TIMES } from './states';
-export { renderView, shadeOf } from './view';
+export { renderTriangles, renderView, shadeOf } from './view';
 export { assetsPlugin, serveModels } from './vite';

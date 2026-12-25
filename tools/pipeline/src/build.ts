@@ -1,21 +1,23 @@
 // `pnpm assets` (docs/systems/assets.md#the-pipeline): every spec built, checked and written to
 // `.build/assets/<id>.<hash>.glb`, then `manifest.json`. An asset whose sources have not changed since
 // its last build (its folder, `assets/lib/`, the kit, the pipeline, the shared rules, gltf-transform) is
-// skipped. Ported from underkeep's pipeline (without its card pictures and source glbs).
+// skipped. Each attachment is then fitted on its bodies (fit.ts). Ported from underkeep's pipeline (without its card pictures and source glbs).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { buildAsset, toGlb } from '@ww/assetkit';
 import { type AssetSource, discoverAssets, loadAsset } from './discover';
+import { type FitInfo, fitInfo, fitProblems } from './fit';
 import { type AssetManifest, MANIFEST_FILE, MANIFEST_VERSION, type ManifestEntry } from './manifest';
 import { type PipelinePaths, REPO } from './paths';
 
 /** Bump when the cache's shape changes, so that every asset rebuilds once. */
-const PIPELINE_VERSION = 1;
+const PIPELINE_VERSION = 2;
 
 interface Cache {
   version: number;
-  assets: Record<string, { source: string; entry: ManifestEntry }>;
+  /** `fit`: what fitting it on a body reads (its bounds are not in the manifest). */
+  assets: Record<string, { source: string; entry: ManifestEntry; fit: FitInfo }>;
 }
 
 export interface BuildReport {
@@ -23,7 +25,10 @@ export interface BuildReport {
   skipped: string[];
   /** Ids whose specs are gone: their entries and files were removed. */
   removed: string[];
-  /** One sentence each; a failed asset keeps its last good build in the manifest. */
+  /**
+   * One sentence each; a failed asset keeps its last good build in the manifest. An attachment that does
+   * not fit a body is here too, its build kept.
+   */
   failed: { id: string; error: string }[];
   manifest: AssetManifest;
 }
@@ -87,13 +92,14 @@ function writeIfChanged(file: string, text: string) {
 export async function buildOne(
   source: AssetSource,
   version?: string,
-): Promise<{ bytes: Uint8Array; entry: ManifestEntry }> {
+): Promise<{ bytes: Uint8Array; entry: ManifestEntry; fit: FitInfo }> {
   const built = buildAsset(await loadAsset(source, version));
   const bytes = await toGlb(built);
   const hash = sha(bytes).slice(0, 10);
   const { info } = built;
   return {
     bytes,
+    fit: fitInfo(built),
     entry: {
       file: `${info.id}.${hash}.glb`,
       hash,
@@ -140,16 +146,17 @@ export async function buildAssets(paths: PipelinePaths, options: BuildOptions = 
       continue;
     }
     try {
-      const { bytes, entry } = await buildOne(source, hash);
+      const { bytes, entry, fit } = await buildOne(source, hash);
       if (!existsSync(join(paths.out, entry.file))) writeFileSync(join(paths.out, entry.file), bytes);
-      cache.assets[source.id] = { source: hash, entry };
+      cache.assets[source.id] = { source: hash, entry, fit };
       report.built.push(source.id);
     } catch (error) {
       report.failed.push({ id: source.id, error: error instanceof Error ? error.message : String(error) });
-      if (last) cache.assets[source.id] = { source: '', entry: last.entry };
+      if (last) cache.assets[source.id] = { ...last, source: '' };
     }
   }
   for (const id of Object.keys(before)) if (!(id in cache.assets)) report.removed.push(id);
+  report.failed.push(...fitProblems(Object.values(cache.assets).map((a) => a.fit)));
 
   for (const id of Object.keys(cache.assets).sort())
     report.manifest.assets[id] = (cache.assets[id] as Cache['assets'][string]).entry;

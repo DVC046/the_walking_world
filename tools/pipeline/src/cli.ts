@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { type Asset, buildAsset, toGlb } from '@ww/assetkit';
 import { buildAssets } from './build';
 import { discoverAssets, loadAsset } from './discover';
+import { BODY_OF } from './fit';
 import { decodePng, diffImages, encodePng, type Image } from './image';
 import { loadSheetLooks } from './looks';
 import { pipelinePaths, REPO } from './paths';
@@ -47,6 +48,14 @@ async function findAsset(id: string): Promise<Asset> {
   return fail(`no asset '${id}' under ${show(paths.assets)}/<category>/${id}/asset.ts`);
 }
 
+/** The bodies an attaching asset goes on (fit.ts#BODY_OF), built, for its sheet. */
+async function bodiesOf(asset: Asset) {
+  const category = BODY_OF[asset.category];
+  if (!category || !asset.on) return [];
+  const sources = discoverAssets(paths.assets).sources.filter((s) => s.category === category);
+  return Promise.all(sources.map(async (s) => buildAsset(await loadAsset(s), { strict: false })));
+}
+
 async function sheet(args: string[]) {
   const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--view');
   if (!id) fail('which asset? pnpm asset <id> [--view game|front|side|top|wire] [--baseline] [--diff]');
@@ -54,7 +63,8 @@ async function sheet(args: string[]) {
   const view = viewAt >= 0 ? args[viewAt + 1] : undefined;
   if (viewAt >= 0 && !VIEW_NAMES.includes(view ?? '')) fail(`--view takes one of ${VIEW_NAMES.join(', ')}`);
 
-  const built = buildAsset(await findAsset(id), { strict: false });
+  const asset = await findAsset(id);
+  const built = buildAsset(asset, { strict: false });
   const looks = await loadSheetLooks();
   let img: Image;
   if (view) {
@@ -63,7 +73,7 @@ async function sheet(args: string[]) {
   } else {
     const bytes = await toGlb(built);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
-    img = drawSheet({ built, glb: { bytes: bytes.length, hash } }, looks);
+    img = drawSheet({ built, glb: { bytes: bytes.length, hash }, bodies: await bodiesOf(asset) }, looks);
   }
 
   const name = view ? `${id}.${view}` : id;

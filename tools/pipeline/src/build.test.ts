@@ -171,4 +171,48 @@ export const tile = defineAsset({
     ]);
     expect(discoverAssets(paths.assets).sources.map((s) => s.id)).toEqual(['kit_sample', 'wrong_name']);
   });
+  it('fits each attaching asset on its bodies, and keeps the build of one that does not fit', async () => {
+    spec(
+      'character',
+      'test_hero',
+      `import { box, defineAsset } from 'KIT/index';
+export const hero = defineAsset({
+  id: 'test_hero',
+  category: 'character',
+  size: [0.6, 1, 0.6],
+  slots: ['cloth'],
+  sockets: { hand_r: { at: [0.3, 0.5, 0], dir: [0, 0, 1], room: [0.2, 0.6, 0.2] } },
+  build: ({ m }) => m.part(box([0.6, 1, 0.6]).translate([0, 0.5, 0]), { slot: 'cloth' }),
+});
+`,
+    );
+    spec(
+      'weapon',
+      'test_pike',
+      `import { box, defineAsset } from 'KIT/index';
+export const pike = defineAsset({
+  id: 'test_pike',
+  category: 'weapon',
+  size: [0.1, 0.9, 0.1],
+  slots: ['metal'],
+  on: ['hand_r'],
+  build: ({ m }) => m.part(box([0.1, 0.9, 0.1]).translate([0, 0.45, 0]), { slot: 'metal' }),
+});
+`,
+    );
+    const pike = async () => (await buildAssets(paths)).failed.filter((f) => f.id === 'test_pike');
+    expect(await pike()).toEqual([
+      {
+        id: 'test_pike',
+        error: expect.stringContaining(
+          "on test_hero: it is 0.1 m × 0.9 m × 0.1 m, more than the room of 'hand_r'",
+        ),
+      },
+    ]);
+    expect(manifest().assets.test_pike?.on).toEqual(['hand_r']);
+    // Unchanged, it is still held to its body.
+    expect(await pike()).toHaveLength(1);
+    rmSync(join(paths.assets, 'weapon'), { recursive: true });
+    rmSync(join(paths.assets, 'character'), { recursive: true });
+  });
 });
