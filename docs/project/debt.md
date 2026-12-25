@@ -10,9 +10,9 @@ ship with it).
   landing ring drawn over it; the follow camera eases after it (6/s: most of the way in half a second, M2.C2). The GDD's
   "short flight" wants the Wayfarer drawn along the streak (its actor in game/actors.tsx) and the camera's glide timed
   with it, the simulation unchanged.
-- [M4.A5] The sites (M2.A2) take the profile's found discoveries as `start.discovered` and leave `world.sites.found` and
-  `memories`, but nothing passes them yet: the client's session starts every run with none known (a once-per-profile
-  site gives its lens every time) and the map's summary does not carry what was found. Wire both with the Archive rule.
+- [M4.D3] The sites (M2.A2) take the profile's found discoveries as `start.discovered`, but nothing passes them yet: the
+  client's session starts every run with none known (a once-per-profile site gives its lens every time). The map's
+  summary carries what was found (M4.A5); the host passes the Archive's `sites` as `start.discovered`.
 - [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
   table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
   count `world.recall.count` in its measure.

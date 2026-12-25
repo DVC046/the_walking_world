@@ -81,7 +81,7 @@ replays to its hash.
 `packages/game-core/src/objective/` (M1.A6), the step's last system. The design: docs/game/10-journey.md#ending-a-journey,
 03-wayfarer.md#falling.
 
-- **It counts** from the step's events what the summary holds: `hollow_died` (defeated), `zone_broken` (zones broken,
+- **It counts** from the step's events what the summary holds: `hollow_died` (defeated, and by its `ref` in `kinds`), `zone_broken` (zones broken,
   a zone mended and broken again twice).
 - **The fall.** A Wayfarer at 0 health lies where it fell (`steerWayfarer` holds it still; the Hollow never aim at it).
   At once the core pays `coreEnergy.lift` (40) and the lift lands `LIFT_STEPS` (180, 3 s) later as the Resonance Pulse's wave
@@ -91,10 +91,11 @@ replays to its hash.
 - **The end**, once: **completed** when the colossus has arrived (the walk only stops it) and the Wayfarer stands
   within `wake.radius` of it; **fallen** when the colossus has no vitality (`fell: 'colossus'`) or the Wayfarer falls
   without the energy (`fell: 'wayfarer'`). It sets `world.ended`, writes `objective.summary` (`outcome`, `fell`, the
-  step, defeated, lifted, zones broken, the vitality left, whole, the fragments taken and the `materials` kept by id:
-  exploration.md#pickups) and emits `map_ended` at the colossus (`ref` the
+  step, defeated, lifted, zones broken, the vitality left, whole, the fragments taken, the `materials` kept by id
+  (exploration.md#pickups), `defeatedKinds` (the Hollow by enemy id), the sites `found` and the `memories` they gave) and emits `map_ended` at the colossus (`ref` the
   outcome). After it the system does nothing. A map whose script has a boss is completed only once it has fallen (`bossBeaten`: the boss, above).
-- **State and hash:** `world.objective` (`fellAt`, `liftAt`, the counts, `summary`), all hashed.
+- **State and hash:** `world.objective` (`fellAt`, `liftAt`, the counts, `summary`), hashed but for
+  `kinds` (a tally of `hollow_died`; its sum, `defeated`, is) and the summary's last three (the sites hash theirs).
 
 ### On screen
 

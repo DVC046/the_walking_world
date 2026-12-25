@@ -37,6 +37,19 @@ counts each short resource). `buyUpgrade` returns the upgrades held with it last
 (the relic spent too; no zero counts), and throws on a refusal. `rules/upgrades.test.ts`: each refusal, their order, a
 purchase. What a held upgrade does in a run: colossus.md#structures, the stats (M4.A2).
 
+### The Living Archive
+
+`@ww/shared/rules/archive` (M4.A5), for the host's `finishMap` and `buyUpgrade` (M4.D3), the Archive screen (M4.C3)
+and the memory's scene (M4.C5). The design: docs/game/09-progression.md#the-living-archive. An `ArchiveBook` holds the
+ids by section (`colossus`, `creatures`, `bosses`, `sites`, `resources`, `memories`), each in the order first met.
+`archiveGains(book, source, content)` reads what a map met: a map's summary fits the source (journey.md#the-end-of-a-map:
+`defeatedKinds`, `found`, `memories`, `materials`, `fragments`), an upgrade bought passes `{ upgrades }`. A Hollow goes to
+`bosses` or `creatures` by its `rank`, the resources of kind `fragment` join when fragments were taken. Each id joins
+its section once; it returns the new book, the entries `added` and the `memories` the map triggers (those a site gave
+that the book did not hold: the forgotten shrine's plays once, however often it is woken). `archiveAll` folds a
+journey's played summaries. A save from before carries none of the three (read as empty). `rules/archive.test.ts`:
+sections and order, once only, a replayed summary adds nothing, the memory once, bosses by rank, an old save.
+
 ### On screen
 
 The client (M3.C1, `apps/client/src/game/journey.ts`, `ui/screens/Rest.tsx`). The title's Begin the journey (and Again)

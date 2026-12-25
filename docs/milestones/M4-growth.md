@@ -136,9 +136,10 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - lane: C · size: S · needs: M4.A5, M4.C4
 - touches: apps/client/src/ui/screens/Memory.tsx
 - read: docs/game/02-story.md#memories · docs/game/compendium/ui-and-audio.md#memory-stills
-- do: The memory scene (three stills, words, the theme hook) after the map whose summary triggers it (the lens
-  delivered, M4.A5's rule), in the awakening's frame; seen once.
-- done when: e2e sees the memory after the lens is delivered (the explore spec's Ravine), skippable; every screen.
+- do: The memory scene (three stills, words, the theme hook) after the map whose summary triggers it (a memory a
+  shrine gave that the Archive did not hold: M4.A5's `memories`; the GDD and the data give it to the forgotten
+  shrine), in the awakening's frame; seen once.
+- done when: e2e sees the memory after the forgotten shrine is woken, and not the second time, skippable; every screen.
 
 ### M4.C6 · The upgrades, the turret and the pulse in the run
 - lane: C · size: S · needs: M4.A3, M4.A4, M4.B1
@@ -181,7 +182,7 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - read: docs/systems/host.md · docs/systems/expedition.md#saved-between-maps
 - do: `finishMap` applies the shared rules (from `journey.played`): materials, Archive entries, memories, maps
   reached; `app/resume.ts` calls it at every map's end, the last and a fall too (now only at the rest).
-  `buyUpgrade` by M4.A3's rule. A journey begins with the profile's discoveries (debt [M4.A5]).
+  `buyUpgrade` by M4.A3's rule. A journey begins with the profile's discoveries (debt [M4.D3]).
 - done when: Tests for each op and each refusal; materials survive a failed journey; a site once found gives its
   lens once.
 
