@@ -1,0 +1,111 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "memory_music",
+  "kind": "music",
+  "moment": "memory",
+  "bpm": 60,
+  "beats": 4,
+  "bars": 4,
+  "loop": true,
+  "gain": 0.6,
+  "layers": [
+    {
+      "name": "melody",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sawtooth"
+          },
+          "gain": 0.35,
+          "env": {
+            "attack": 0.15,
+            "decay": 0.3,
+            "sustain": 0.7,
+            "release": 0.6
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400
+          },
+          "wobble": {
+            "on": "pitch",
+            "rate": 5,
+            "depth": 0.006
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine"
+          },
+          "gain": 0.3,
+          "env": {
+            "attack": 0.1,
+            "decay": 0.3,
+            "sustain": 0.7,
+            "release": 0.6
+          }
+        }
+      ],
+      "gain": 0.6,
+      "notes": [
+        {
+          "at": 0,
+          "len": 1,
+          "note": "D4"
+        },
+        {
+          "at": 1,
+          "len": 1,
+          "note": "F4"
+        },
+        {
+          "at": 2,
+          "len": 2,
+          "note": "A4"
+        },
+        {
+          "at": 4,
+          "len": 1,
+          "note": "G4"
+        },
+        {
+          "at": 5,
+          "len": 0.5,
+          "note": "F4"
+        },
+        {
+          "at": 5.5,
+          "len": 0.5,
+          "note": "E4"
+        },
+        {
+          "at": 6,
+          "len": 2,
+          "note": "F4"
+        },
+        {
+          "at": 8,
+          "len": 1,
+          "note": "D4"
+        },
+        {
+          "at": 9,
+          "len": 1,
+          "note": "C4"
+        },
+        {
+          "at": 10,
+          "len": 2,
+          "note": "A3"
+        },
+        {
+          "at": 12,
+          "len": 4,
+          "note": "D4"
+        }
+      ]
+    }
+  ]
+}

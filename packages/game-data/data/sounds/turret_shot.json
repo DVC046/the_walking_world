@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "turret_shot",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.5,
+  "range": {
+    "to": 40
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 1200,
+        "to": 600
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.1
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 2400
+      },
+      "gain": 0.08,
+      "env": {
+        "attack": 0.001,
+        "decay": 0.05,
+        "sustain": 0,
+        "release": 0.15
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 30,
+        "depth": 0.5
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "structure_fired",
+      "ref": "crystal_turret"
+    }
+  ]
+}

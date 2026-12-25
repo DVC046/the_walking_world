@@ -17,6 +17,7 @@ import {
   Region,
   Resource,
   Skill,
+  Sound,
   Structure,
   Support,
   Upgrade,
@@ -74,6 +75,7 @@ export const KINDS: Kind[] = [
   kind('regions', 'Region', Region, 'REGIONS', 'region'),
   kind('journeys', 'Journey', Journey, 'JOURNEYS', 'journey'),
   kind('lessons', 'Lesson', Lesson, 'LESSONS', 'lesson'),
+  kind('sounds', 'Sound', Sound, 'SOUNDS', 'sound'),
 ];
 
 /** Extra JSON Schemas for files that are not content kinds. */

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "hollow_dies",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.4,
+  "range": {
+    "to": 40
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.25,
+        "sustain": 0,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 1200,
+        "to": 200
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.1,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.15,
+        "sustain": 0,
+        "release": 0.1
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 2500,
+        "to": 1000,
+        "q": 2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "hollow_died"
+    }
+  ]
+}

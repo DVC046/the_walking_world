@@ -1,0 +1,84 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "maw_call",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.9,
+  "range": {
+    "to": 120
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 80,
+        "to": 55
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 0.15,
+        "decay": 0.6,
+        "sustain": 0.5,
+        "hold": 0.6,
+        "release": 1
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 600
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 14,
+        "depth": 0.4
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 0.15,
+        "decay": 0.6,
+        "sustain": 0.4,
+        "hold": 0.6,
+        "release": 1
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 400
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 160,
+        "to": 110
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.2,
+        "decay": 0.5,
+        "sustain": 0.3,
+        "hold": 0.5,
+        "release": 0.8
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 900
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "boss_roared"
+    },
+    {
+      "event": "hollow_spawned",
+      "ref": "ashen_maw"
+    }
+  ]
+}

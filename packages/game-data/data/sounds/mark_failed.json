@@ -1,0 +1,44 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "mark_failed",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.5,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 330,
+        "to": 220
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.2,
+        "sustain": 0,
+        "release": 0.2
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 165,
+        "to": 110
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.25,
+        "sustain": 0,
+        "release": 0.2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_failed"
+    }
+  ]
+}

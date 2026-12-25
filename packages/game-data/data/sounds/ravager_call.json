@@ -1,0 +1,61 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "ravager_call",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.5,
+  "range": {
+    "to": 40
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 140,
+        "to": 100
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.05,
+        "decay": 0.3,
+        "sustain": 0.4,
+        "hold": 0.2,
+        "release": 0.3
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 800
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 12,
+        "depth": 0.5
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.05,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.2,
+        "release": 0.3
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 500
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "hollow_spawned",
+      "ref": "ravager"
+    }
+  ]
+}

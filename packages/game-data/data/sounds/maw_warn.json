@@ -1,0 +1,59 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "maw_warn",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.9,
+  "warning": "big",
+  "range": {
+    "to": 120
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 45,
+        "to": 35
+      },
+      "gain": 0.6,
+      "env": {
+        "attack": 0.02,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 1.1,
+        "release": 0.3
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 90
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.2,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 0.9,
+        "release": 0.3
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 400
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 6,
+        "depth": 0.5
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "warned",
+      "ref": "ashen_maw"
+    }
+  ]
+}

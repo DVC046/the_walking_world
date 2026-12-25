@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "recall",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 300,
+        "to": 900
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.3,
+        "decay": 0.2,
+        "sustain": 0.5,
+        "hold": 0.4,
+        "release": 0.6
+      },
+      "wobble": {
+        "on": "pitch",
+        "rate": 6,
+        "depth": 0.02
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.1,
+      "env": {
+        "attack": 0.2,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.3,
+        "release": 0.5
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 2000,
+        "to": 5000,
+        "q": 1
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "recalled"
+    }
+  ]
+}

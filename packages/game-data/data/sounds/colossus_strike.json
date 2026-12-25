@@ -1,0 +1,115 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "colossus_strike",
+  "kind": "music",
+  "moment": "strike",
+  "bpm": 90,
+  "beats": 4,
+  "bars": 1,
+  "loop": false,
+  "gain": 0.7,
+  "layers": [
+    {
+      "name": "motif",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sawtooth"
+          },
+          "gain": 0.25,
+          "env": {
+            "attack": 0.08,
+            "decay": 0.2,
+            "sustain": 0.7,
+            "release": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2000
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "square",
+            "ratio": 0.5
+          },
+          "gain": 0.1,
+          "env": {
+            "attack": 0.1,
+            "decay": 0.2,
+            "sustain": 0.6,
+            "release": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 800
+          }
+        }
+      ],
+      "gain": 0.5,
+      "notes": [
+        {
+          "at": 0,
+          "len": 0.5,
+          "note": "D4"
+        },
+        {
+          "at": 0.5,
+          "len": 0.5,
+          "note": "F4"
+        },
+        {
+          "at": 1,
+          "len": 3,
+          "note": "A4"
+        }
+      ]
+    },
+    {
+      "name": "low",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "glide": 0.5
+          },
+          "gain": 0.8,
+          "env": {
+            "attack": 0.002,
+            "decay": 0.3,
+            "sustain": 0,
+            "release": 0.2
+          }
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "brown"
+          },
+          "gain": 0.5,
+          "env": {
+            "attack": 0.005,
+            "decay": 0.25,
+            "sustain": 0,
+            "release": 0.2
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 200
+          }
+        }
+      ],
+      "gain": 0.6,
+      "notes": [
+        {
+          "at": 0,
+          "len": 2,
+          "note": "D2"
+        }
+      ]
+    }
+  ]
+}

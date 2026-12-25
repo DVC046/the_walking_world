@@ -1,0 +1,57 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "hollowling_warn",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.5,
+  "warning": "small",
+  "range": {
+    "to": 40
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.2,
+        "sustain": 0.3,
+        "hold": 0.2,
+        "release": 0.1
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 3000,
+        "q": 6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 600,
+        "to": 900
+      },
+      "gain": 0.08,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.2,
+        "release": 0.1
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 2000
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "warned",
+      "ref": "hollowling"
+    }
+  ]
+}

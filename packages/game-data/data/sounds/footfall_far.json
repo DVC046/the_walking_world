@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "footfall_far",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.7,
+  "range": {
+    "from": 18,
+    "to": 120
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 45,
+        "to": 30
+      },
+      "gain": 0.6,
+      "env": {
+        "attack": 0.02,
+        "decay": 0.5,
+        "sustain": 0,
+        "release": 0.4
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 0.03,
+        "decay": 0.4,
+        "sustain": 0,
+        "release": 0.4
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 150
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "footfall"
+    }
+  ]
+}

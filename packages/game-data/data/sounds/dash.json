@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "dash",
+  "kind": "cue",
+  "group": "wayfarer",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 0.02,
+        "decay": 0.15,
+        "sustain": 0,
+        "release": 0.1
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 600,
+        "to": 2500,
+        "q": 0.7
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 300,
+        "to": 600
+      },
+      "gain": 0.1,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0,
+        "release": 0.1
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "skill_used",
+      "ref": "dash"
+    }
+  ]
+}

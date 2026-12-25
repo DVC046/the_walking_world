@@ -1,0 +1,63 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "pulse",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.7,
+  "range": {
+    "to": 80
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 220,
+        "to": 440
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.4,
+        "sustain": 0.2,
+        "release": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 330,
+        "to": 660
+      },
+      "gain": 0.2,
+      "delay": 0.05,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.4,
+        "sustain": 0.2,
+        "release": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 110
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.6,
+        "sustain": 0,
+        "release": 0.5
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_fired",
+      "ref": "resonance_pulse"
+    }
+  ]
+}

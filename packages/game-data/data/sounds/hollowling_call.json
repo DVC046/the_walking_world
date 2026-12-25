@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "hollowling_call",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.4,
+  "range": {
+    "to": 40
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.15,
+        "decay": 0.3,
+        "sustain": 0.2,
+        "hold": 0.1,
+        "release": 0.3
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 2500,
+        "to": 1800,
+        "q": 4
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 7,
+        "depth": 0.5
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "hollow_spawned",
+      "ref": "hollowling"
+    }
+  ]
+}

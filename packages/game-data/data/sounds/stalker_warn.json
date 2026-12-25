@@ -1,0 +1,57 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "stalker_warn",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.6,
+  "warning": "small",
+  "range": {
+    "to": 50
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.15,
+        "sustain": 0.4,
+        "hold": 0.3,
+        "release": 0.15
+      },
+      "filter": {
+        "type": "highpass",
+        "freq": 2500
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 110,
+        "to": 160
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.2,
+        "sustain": 0.5,
+        "hold": 0.3,
+        "release": 0.15
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 700
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "warned",
+      "ref": "hollow_stalker"
+    }
+  ]
+}

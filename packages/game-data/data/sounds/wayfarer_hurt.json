@@ -1,0 +1,51 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "wayfarer_hurt",
+  "kind": "cue",
+  "group": "wayfarer",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "square",
+        "freq": 220,
+        "to": 110
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.15,
+        "sustain": 0,
+        "release": 0.1
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 900
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.1,
+        "sustain": 0,
+        "release": 0.1
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 700,
+        "q": 1
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "wayfarer_hurt"
+    }
+  ]
+}

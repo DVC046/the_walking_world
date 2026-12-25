@@ -1,0 +1,223 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "exploration_music",
+  "kind": "music",
+  "moment": "exploration",
+  "bpm": 60,
+  "beats": 4,
+  "bars": 8,
+  "loop": true,
+  "gain": 0.5,
+  "layers": [
+    {
+      "name": "drone",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "triangle"
+          },
+          "gain": 0.5,
+          "env": {
+            "attack": 2,
+            "decay": 0,
+            "sustain": 1,
+            "release": 2
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 500
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "ratio": 0.5
+          },
+          "gain": 0.4,
+          "env": {
+            "attack": 2,
+            "decay": 0,
+            "sustain": 1,
+            "release": 2
+          }
+        }
+      ],
+      "gain": 0.35,
+      "notes": [
+        {
+          "at": 0,
+          "len": 32,
+          "note": "D2"
+        }
+      ]
+    },
+    {
+      "name": "pad",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine"
+          },
+          "gain": 0.25,
+          "env": {
+            "attack": 1,
+            "decay": 0.5,
+            "sustain": 0.8,
+            "release": 1.5
+          },
+          "wobble": {
+            "on": "gain",
+            "rate": 0.3,
+            "depth": 0.2
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "triangle",
+            "ratio": 2
+          },
+          "gain": 0.1,
+          "env": {
+            "attack": 1.2,
+            "decay": 0.5,
+            "sustain": 0.8,
+            "release": 1.5
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1500
+          }
+        }
+      ],
+      "gain": 0.2,
+      "notes": [
+        {
+          "at": 0,
+          "len": 8,
+          "note": "D3"
+        },
+        {
+          "at": 0,
+          "len": 8,
+          "note": "A3"
+        },
+        {
+          "at": 16,
+          "len": 8,
+          "note": "Bb2"
+        },
+        {
+          "at": 16,
+          "len": 8,
+          "note": "F3"
+        }
+      ],
+      "thin": 0.6
+    },
+    {
+      "name": "fragments",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine"
+          },
+          "gain": 0.3,
+          "env": {
+            "attack": 0.002,
+            "decay": 1,
+            "sustain": 0,
+            "release": 0.8
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "ratio": 2.76
+          },
+          "gain": 0.08,
+          "env": {
+            "attack": 0.002,
+            "decay": 0.4,
+            "sustain": 0,
+            "release": 0.4
+          }
+        }
+      ],
+      "gain": 0.3,
+      "notes": [
+        {
+          "at": 4,
+          "len": 2,
+          "note": "A4"
+        },
+        {
+          "at": 6,
+          "len": 2,
+          "note": "G4"
+        },
+        {
+          "at": 20,
+          "len": 2,
+          "note": "F4"
+        },
+        {
+          "at": 22,
+          "len": 4,
+          "note": "D4"
+        }
+      ],
+      "thin": 0.3
+    },
+    {
+      "name": "steps",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "glide": 0.5
+          },
+          "gain": 0.8,
+          "env": {
+            "attack": 0.002,
+            "decay": 0.3,
+            "sustain": 0,
+            "release": 0.2
+          }
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "brown"
+          },
+          "gain": 0.5,
+          "env": {
+            "attack": 0.005,
+            "decay": 0.25,
+            "sustain": 0,
+            "release": 0.2
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 200
+          }
+        }
+      ],
+      "gain": 0.4,
+      "notes": [
+        {
+          "at": 0,
+          "len": 1,
+          "note": "D1"
+        }
+      ],
+      "on": "footfall"
+    }
+  ]
+}

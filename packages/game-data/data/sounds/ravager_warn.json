@@ -1,0 +1,63 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "ravager_warn",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.6,
+  "warning": "small",
+  "range": {
+    "to": 40
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 120,
+        "to": 220
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.2,
+        "sustain": 0.6,
+        "hold": 0.4,
+        "release": 0.15
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 900
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 14,
+        "depth": 0.4
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.2,
+        "sustain": 0.5,
+        "hold": 0.4,
+        "release": 0.15
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 400,
+        "q": 1
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "warned",
+      "ref": "ravager"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "blade_hit",
+  "kind": "cue",
+  "group": "wayfarer",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "square",
+        "freq": 180,
+        "to": 90
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.001,
+        "decay": 0.08,
+        "sustain": 0,
+        "release": 0.05
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 1200
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.001,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.04
+      },
+      "filter": {
+        "type": "highpass",
+        "freq": 1500
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "hit",
+      "ref": "wayfarers_blade"
+    }
+  ]
+}

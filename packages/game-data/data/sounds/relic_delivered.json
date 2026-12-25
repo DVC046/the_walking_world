@@ -1,0 +1,73 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "relic_delivered",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 392
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.005,
+        "decay": 1,
+        "sustain": 0,
+        "release": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 494
+      },
+      "gain": 0.2,
+      "delay": 0.1,
+      "env": {
+        "attack": 0.005,
+        "decay": 1,
+        "sustain": 0,
+        "release": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 587
+      },
+      "gain": 0.2,
+      "delay": 0.2,
+      "env": {
+        "attack": 0.005,
+        "decay": 1,
+        "sustain": 0,
+        "release": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 1082
+      },
+      "gain": 0.06,
+      "delay": 0.2,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.5,
+        "sustain": 0,
+        "release": 0.5
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "relic_delivered"
+    }
+  ]
+}

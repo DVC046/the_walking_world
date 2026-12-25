@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "wind",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.4,
+  "loop": true,
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 2,
+        "decay": 0,
+        "sustain": 1,
+        "release": 2
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 500,
+        "q": 0.7
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 0.15,
+        "depth": 0.5
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 2.5,
+        "decay": 0,
+        "sustain": 1,
+        "release": 2
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 300
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "wake_left"
+    }
+  ]
+}

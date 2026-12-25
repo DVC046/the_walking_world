@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "blade_swing",
+  "kind": "cue",
+  "group": "wayfarer",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.35,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.05
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 1800,
+        "to": 700,
+        "q": 1.2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "swung",
+      "ref": "wayfarers_blade"
+    }
+  ]
+}

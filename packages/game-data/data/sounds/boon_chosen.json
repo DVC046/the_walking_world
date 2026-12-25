@@ -1,0 +1,60 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "boon_chosen",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 392,
+        "to": 784
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.4,
+        "sustain": 0.3,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 196
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.5,
+        "sustain": 0.2,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.05,
+      "env": {
+        "attack": 0.05,
+        "decay": 0.4,
+        "sustain": 0,
+        "release": 0.4
+      },
+      "filter": {
+        "type": "highpass",
+        "freq": 6000
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "boon_chosen"
+    }
+  ]
+}

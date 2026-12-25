@@ -1,0 +1,68 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "groundbreaker_impact",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 1,
+  "range": {
+    "to": 120
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 50,
+        "to": 28
+      },
+      "gain": 1,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.8,
+        "sustain": 0,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.8,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.6,
+        "sustain": 0,
+        "release": 0.8
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 600,
+        "to": 60
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.12,
+      "env": {
+        "attack": 0.001,
+        "decay": 0.15,
+        "sustain": 0,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "highpass",
+        "freq": 2000
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_fired",
+      "ref": "groundbreaker"
+    }
+  ]
+}

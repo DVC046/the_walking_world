@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "menu_tap",
+  "kind": "cue",
+  "group": "ui",
+  "gain": 0.4,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 880
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.05,
+        "sustain": 0,
+        "release": 0.04
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 1760
+      },
+      "gain": 0.05,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.03,
+        "sustain": 0,
+        "release": 0.03
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "tap"
+    }
+  ]
+}

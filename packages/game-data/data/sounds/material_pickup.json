@@ -1,0 +1,46 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "material_pickup",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.5,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 520
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.1
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain": 0.1,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.05,
+        "sustain": 0,
+        "release": 0.05
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 1500,
+        "q": 2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "pickup"
+    }
+  ]
+}

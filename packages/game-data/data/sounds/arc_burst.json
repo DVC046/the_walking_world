@@ -1,0 +1,74 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "arc_burst",
+  "kind": "cue",
+  "group": "wayfarer",
+  "gain": 0.7,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 440,
+        "to": 110
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.25,
+        "sustain": 0,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 3000,
+        "to": 500
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.1,
+        "sustain": 0.1,
+        "hold": 0.05,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 3000,
+        "q": 3
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 30,
+        "depth": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 880,
+        "to": 220
+      },
+      "gain": 0.12,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0,
+        "release": 0.2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "skill_used",
+      "ref": "arc_burst"
+    }
+  ]
+}

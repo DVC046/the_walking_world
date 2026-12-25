@@ -1,0 +1,98 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "stalker_call",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.6,
+  "range": {
+    "to": 60
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.3,
+        "decay": 0.4,
+        "sustain": 0.2,
+        "hold": 0.3,
+        "release": 0.6
+      },
+      "filter": {
+        "type": "highpass",
+        "freq": 3000
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 3,
+        "depth": 0.7
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "square",
+        "freq": 90
+      },
+      "gain": 0.2,
+      "delay": 0.1,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.05,
+        "sustain": 0,
+        "release": 0.05
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 300
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "square",
+        "freq": 90
+      },
+      "gain": 0.2,
+      "delay": 0.25,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.05,
+        "sustain": 0,
+        "release": 0.05
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 300
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 55
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.5,
+        "decay": 0.5,
+        "sustain": 0.3,
+        "hold": 0.5,
+        "release": 0.8
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "elite_entered",
+      "ref": "hollow_stalker"
+    },
+    {
+      "event": "hollow_roused",
+      "ref": "hollow_stalker"
+    }
+  ]
+}

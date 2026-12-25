@@ -1,0 +1,77 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "resonator_full",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 523
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.1,
+        "release": 0.5
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 659
+      },
+      "gain": 0.2,
+      "delay": 0.08,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.1,
+        "release": 0.5
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 784
+      },
+      "gain": 0.2,
+      "delay": 0.16,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.1,
+        "release": 0.5
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 1047
+      },
+      "gain": 0.2,
+      "delay": 0.24,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.1,
+        "release": 0.6
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "resonator_full"
+    }
+  ]
+}

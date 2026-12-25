@@ -1,0 +1,264 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "ending_music",
+  "kind": "music",
+  "moment": "ending",
+  "bpm": 60,
+  "beats": 4,
+  "bars": 4,
+  "loop": false,
+  "gain": 0.7,
+  "layers": [
+    {
+      "name": "bass",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "triangle"
+          },
+          "gain": 0.5,
+          "env": {
+            "attack": 2,
+            "decay": 0,
+            "sustain": 1,
+            "release": 2
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 500
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "ratio": 0.5
+          },
+          "gain": 0.4,
+          "env": {
+            "attack": 2,
+            "decay": 0,
+            "sustain": 1,
+            "release": 2
+          }
+        }
+      ],
+      "gain": 0.4,
+      "notes": [
+        {
+          "at": 0,
+          "len": 4,
+          "note": "D2"
+        },
+        {
+          "at": 4,
+          "len": 3.5,
+          "note": "Bb1"
+        },
+        {
+          "at": 7.5,
+          "len": 4,
+          "note": "F2"
+        },
+        {
+          "at": 11.5,
+          "len": 4.5,
+          "note": "D2"
+        }
+      ]
+    },
+    {
+      "name": "pad",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine"
+          },
+          "gain": 0.25,
+          "env": {
+            "attack": 1,
+            "decay": 0.5,
+            "sustain": 0.8,
+            "release": 1.5
+          },
+          "wobble": {
+            "on": "gain",
+            "rate": 0.3,
+            "depth": 0.2
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "triangle",
+            "ratio": 2
+          },
+          "gain": 0.1,
+          "env": {
+            "attack": 1.2,
+            "decay": 0.5,
+            "sustain": 0.8,
+            "release": 1.5
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1500
+          }
+        }
+      ],
+      "gain": 0.3,
+      "notes": [
+        {
+          "at": 0,
+          "len": 4,
+          "note": "D3"
+        },
+        {
+          "at": 0,
+          "len": 4,
+          "note": "F3"
+        },
+        {
+          "at": 0,
+          "len": 4,
+          "note": "A3"
+        },
+        {
+          "at": 4,
+          "len": 3.5,
+          "note": "Bb2"
+        },
+        {
+          "at": 4,
+          "len": 3.5,
+          "note": "D3"
+        },
+        {
+          "at": 4,
+          "len": 3.5,
+          "note": "F3"
+        },
+        {
+          "at": 7.5,
+          "len": 4,
+          "note": "F3"
+        },
+        {
+          "at": 7.5,
+          "len": 4,
+          "note": "A3"
+        },
+        {
+          "at": 7.5,
+          "len": 4,
+          "note": "C4"
+        },
+        {
+          "at": 11.5,
+          "len": 4.5,
+          "note": "D3"
+        },
+        {
+          "at": 11.5,
+          "len": 4.5,
+          "note": "F#3"
+        },
+        {
+          "at": 11.5,
+          "len": 4.5,
+          "note": "A3"
+        }
+      ]
+    },
+    {
+      "name": "melody",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sawtooth"
+          },
+          "gain": 0.35,
+          "env": {
+            "attack": 0.15,
+            "decay": 0.3,
+            "sustain": 0.7,
+            "release": 0.6
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400
+          },
+          "wobble": {
+            "on": "pitch",
+            "rate": 5,
+            "depth": 0.006
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine"
+          },
+          "gain": 0.3,
+          "env": {
+            "attack": 0.1,
+            "decay": 0.3,
+            "sustain": 0.7,
+            "release": 0.6
+          }
+        }
+      ],
+      "gain": 0.6,
+      "notes": [
+        {
+          "at": 4,
+          "len": 1,
+          "note": "D4"
+        },
+        {
+          "at": 5,
+          "len": 1,
+          "note": "F4"
+        },
+        {
+          "at": 6,
+          "len": 1.5,
+          "note": "A4"
+        },
+        {
+          "at": 7.5,
+          "len": 1,
+          "note": "G4"
+        },
+        {
+          "at": 8.5,
+          "len": 0.5,
+          "note": "F4"
+        },
+        {
+          "at": 9,
+          "len": 0.5,
+          "note": "E4"
+        },
+        {
+          "at": 9.5,
+          "len": 2,
+          "note": "F4"
+        },
+        {
+          "at": 11.5,
+          "len": 1,
+          "note": "A4"
+        },
+        {
+          "at": 12.5,
+          "len": 3.5,
+          "note": "D5"
+        }
+      ]
+    }
+  ]
+}

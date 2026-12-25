@@ -1,0 +1,59 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "screamer_warn",
+  "kind": "cue",
+  "group": "hollow",
+  "gain": 0.5,
+  "warning": "small",
+  "range": {
+    "to": 50
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "square",
+        "freq": 700,
+        "to": 1800
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.6,
+        "hold": 0.4,
+        "release": 0.15
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 1600,
+        "q": 2
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.5,
+        "hold": 0.4,
+        "release": 0.15
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 4000,
+        "q": 2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "warned",
+      "ref": "screamer"
+    }
+  ]
+}

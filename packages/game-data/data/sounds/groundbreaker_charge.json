@@ -1,0 +1,70 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "groundbreaker_charge",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.8,
+  "warning": "big",
+  "range": {
+    "to": 120
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 40,
+        "to": 70
+      },
+      "gain": 0.6,
+      "env": {
+        "attack": 0.02,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 1.1,
+        "release": 0.2
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 0.05,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 1,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 120,
+        "to": 400
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 80,
+        "to": 160
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 0.4,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 0.7,
+        "release": 0.2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_charged",
+      "ref": "groundbreaker"
+    }
+  ]
+}

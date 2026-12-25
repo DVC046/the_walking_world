@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "stone_strain",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.7,
+  "range": {
+    "to": 80
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 70,
+        "to": 50
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.05,
+        "decay": 0.6,
+        "sustain": 0.3,
+        "hold": 0.3,
+        "release": 0.6
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 500,
+        "to": 200
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 0.1,
+        "decay": 0.5,
+        "sustain": 0.4,
+        "hold": 0.4,
+        "release": 0.6
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 250,
+        "q": 1.5
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 9,
+        "depth": 0.5
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "staggered"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sweep_charge",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.7,
+  "warning": "big",
+  "range": {
+    "to": 80
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sawtooth",
+        "freq": 60,
+        "to": 90
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.1,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 0.9,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 300,
+        "to": 700
+      }
+    },
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 0.2,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 0.8,
+        "release": 0.2
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 200,
+        "to": 500,
+        "q": 1.2
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 7,
+        "depth": 0.4
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_charged",
+      "ref": "defensive_sweep"
+    }
+  ]
+}

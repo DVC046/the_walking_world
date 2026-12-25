@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "upgrade_bought",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.7,
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0,
+        "release": 0.3
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 200
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 196,
+        "to": 392
+      },
+      "gain": 0.25,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.5,
+        "sustain": 0.3,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 784
+      },
+      "gain": 0.1,
+      "delay": 0.15,
+      "env": {
+        "attack": 0.05,
+        "decay": 0.5,
+        "sustain": 0.2,
+        "release": 0.8
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 5,
+        "depth": 0.3
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "upgrade_bought"
+    }
+  ]
+}

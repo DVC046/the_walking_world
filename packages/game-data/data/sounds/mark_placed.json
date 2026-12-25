@@ -1,0 +1,58 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "mark_placed",
+  "kind": "cue",
+  "group": "wayfarer",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 660
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.3,
+        "hold": 0.1,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 990
+      },
+      "gain": 0.15,
+      "delay": 0.06,
+      "env": {
+        "attack": 0.005,
+        "decay": 0.3,
+        "sustain": 0.2,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 165
+      },
+      "gain": 0.2,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.5,
+        "sustain": 0,
+        "release": 0.4
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "mark_placed"
+    }
+  ]
+}

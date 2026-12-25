@@ -1,0 +1,74 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "core_hum",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.5,
+  "loop": true,
+  "range": {
+    "to": 60
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 55
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 1.5,
+        "decay": 0,
+        "sustain": 1,
+        "release": 1.5
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 0.25,
+        "depth": 0.3
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 110
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 2,
+        "decay": 0,
+        "sustain": 1,
+        "release": 1.5
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 400
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 165
+      },
+      "gain": 0.06,
+      "env": {
+        "attack": 2,
+        "decay": 0,
+        "sustain": 1,
+        "release": 1.5
+      },
+      "wobble": {
+        "on": "pitch",
+        "rate": 0.2,
+        "depth": 0.004
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "in_play"
+    }
+  ]
+}

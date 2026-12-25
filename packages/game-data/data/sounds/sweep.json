@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sweep",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.8,
+  "range": {
+    "to": 80
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 0.08,
+        "decay": 0.4,
+        "sustain": 0,
+        "release": 0.3
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 400,
+        "to": 1500,
+        "q": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 70,
+        "to": 45
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 0.01,
+        "decay": 0.4,
+        "sustain": 0,
+        "release": 0.3
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_fired",
+      "ref": "defensive_sweep"
+    }
+  ]
+}

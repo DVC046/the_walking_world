@@ -1,0 +1,70 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "site_found",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.6,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 523
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.002,
+        "decay": 1.2,
+        "sustain": 0,
+        "release": 1
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 1443
+      },
+      "gain": 0.12,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.6,
+        "sustain": 0,
+        "release": 0.6
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 2824
+      },
+      "gain": 0.05,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.3,
+        "sustain": 0,
+        "release": 0.3
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "triangle",
+        "freq": 261
+      },
+      "gain": 0.1,
+      "env": {
+        "attack": 0.01,
+        "decay": 1.5,
+        "sustain": 0,
+        "release": 1
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "site_found"
+    }
+  ]
+}

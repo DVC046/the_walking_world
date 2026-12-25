@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "pulse_charge",
+  "kind": "cue",
+  "group": "colossus",
+  "gain": 0.5,
+  "range": {
+    "to": 80
+  },
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 180,
+        "to": 360
+      },
+      "gain": 0.3,
+      "env": {
+        "attack": 0.3,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 0.6,
+        "release": 0.2
+      },
+      "wobble": {
+        "on": "gain",
+        "rate": 6,
+        "depth": 0.3
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 540,
+        "to": 1080
+      },
+      "gain": 0.08,
+      "env": {
+        "attack": 0.4,
+        "decay": 0,
+        "sustain": 1,
+        "hold": 0.5,
+        "release": 0.2
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "support_charged",
+      "ref": "resonance_pulse"
+    }
+  ]
+}

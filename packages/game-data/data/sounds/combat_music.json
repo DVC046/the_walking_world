@@ -1,0 +1,448 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "combat_music",
+  "kind": "music",
+  "moment": "combat",
+  "bpm": 90,
+  "beats": 4,
+  "bars": 4,
+  "loop": true,
+  "gain": 0.6,
+  "layers": [
+    {
+      "name": "pulse",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "triangle"
+          },
+          "gain": 0.5,
+          "env": {
+            "attack": 0.01,
+            "decay": 0.2,
+            "sustain": 0.6,
+            "release": 0.3
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 600
+          }
+        }
+      ],
+      "gain": 0.4,
+      "notes": [
+        {
+          "at": 0,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 1,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 2,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 3,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 4,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 5,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 6,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 7,
+          "len": 0.5,
+          "note": "D2"
+        },
+        {
+          "at": 8,
+          "len": 0.5,
+          "note": "Bb1"
+        },
+        {
+          "at": 9,
+          "len": 0.5,
+          "note": "Bb1"
+        },
+        {
+          "at": 10,
+          "len": 0.5,
+          "note": "Bb1"
+        },
+        {
+          "at": 11,
+          "len": 0.5,
+          "note": "Bb1"
+        },
+        {
+          "at": 12,
+          "len": 0.5,
+          "note": "F2"
+        },
+        {
+          "at": 13,
+          "len": 0.5,
+          "note": "F2"
+        },
+        {
+          "at": 14,
+          "len": 0.5,
+          "note": "F2"
+        },
+        {
+          "at": 15,
+          "len": 0.5,
+          "note": "F2"
+        }
+      ]
+    },
+    {
+      "name": "melody",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sawtooth"
+          },
+          "gain": 0.35,
+          "env": {
+            "attack": 0.15,
+            "decay": 0.3,
+            "sustain": 0.7,
+            "release": 0.6
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400
+          },
+          "wobble": {
+            "on": "pitch",
+            "rate": 5,
+            "depth": 0.006
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine"
+          },
+          "gain": 0.3,
+          "env": {
+            "attack": 0.1,
+            "decay": 0.3,
+            "sustain": 0.7,
+            "release": 0.6
+          }
+        }
+      ],
+      "gain": 0.45,
+      "notes": [
+        {
+          "at": 0,
+          "len": 1,
+          "note": "D4"
+        },
+        {
+          "at": 1,
+          "len": 1,
+          "note": "F4"
+        },
+        {
+          "at": 2,
+          "len": 2,
+          "note": "A4"
+        },
+        {
+          "at": 4,
+          "len": 1,
+          "note": "G4"
+        },
+        {
+          "at": 5,
+          "len": 0.5,
+          "note": "F4"
+        },
+        {
+          "at": 5.5,
+          "len": 0.5,
+          "note": "E4"
+        },
+        {
+          "at": 6,
+          "len": 2,
+          "note": "F4"
+        },
+        {
+          "at": 8,
+          "len": 1,
+          "note": "D4"
+        },
+        {
+          "at": 9,
+          "len": 1,
+          "note": "C4"
+        },
+        {
+          "at": 10,
+          "len": 2,
+          "note": "A3"
+        },
+        {
+          "at": 12,
+          "len": 4,
+          "note": "D4"
+        }
+      ],
+      "thin": 0.5
+    },
+    {
+      "name": "steps",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "glide": 0.5
+          },
+          "gain": 0.8,
+          "env": {
+            "attack": 0.002,
+            "decay": 0.3,
+            "sustain": 0,
+            "release": 0.2
+          }
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "brown"
+          },
+          "gain": 0.5,
+          "env": {
+            "attack": 0.005,
+            "decay": 0.25,
+            "sustain": 0,
+            "release": 0.2
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 200
+          }
+        }
+      ],
+      "gain": 0.6,
+      "notes": [
+        {
+          "at": 0,
+          "len": 1,
+          "note": "D1"
+        }
+      ],
+      "on": "footfall"
+    },
+    {
+      "name": "drums",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sine",
+            "glide": 0.6
+          },
+          "gain": 0.6,
+          "env": {
+            "attack": 0.002,
+            "decay": 0.15,
+            "sustain": 0,
+            "release": 0.1
+          }
+        },
+        {
+          "source": {
+            "type": "noise",
+            "color": "white"
+          },
+          "gain": 0.15,
+          "env": {
+            "attack": 0.002,
+            "decay": 0.05,
+            "sustain": 0,
+            "release": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 800,
+            "q": 1.5
+          }
+        }
+      ],
+      "gain": 0.4,
+      "notes": [
+        {
+          "at": 1,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 3,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 5,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 7,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 9,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 11,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 13,
+          "len": 0.5,
+          "note": "G2"
+        },
+        {
+          "at": 15,
+          "len": 0.5,
+          "note": "G2"
+        }
+      ],
+      "rise": 1
+    },
+    {
+      "name": "brass",
+      "voices": [
+        {
+          "source": {
+            "type": "osc",
+            "wave": "sawtooth"
+          },
+          "gain": 0.25,
+          "env": {
+            "attack": 0.08,
+            "decay": 0.2,
+            "sustain": 0.7,
+            "release": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2000
+          }
+        },
+        {
+          "source": {
+            "type": "osc",
+            "wave": "square",
+            "ratio": 0.5
+          },
+          "gain": 0.1,
+          "env": {
+            "attack": 0.1,
+            "decay": 0.2,
+            "sustain": 0.6,
+            "release": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 800
+          }
+        }
+      ],
+      "gain": 0.3,
+      "notes": [
+        {
+          "at": 0,
+          "len": 4,
+          "note": "D3"
+        },
+        {
+          "at": 0,
+          "len": 4,
+          "note": "F3"
+        },
+        {
+          "at": 0,
+          "len": 4,
+          "note": "A3"
+        },
+        {
+          "at": 4,
+          "len": 4,
+          "note": "Bb2"
+        },
+        {
+          "at": 4,
+          "len": 4,
+          "note": "D3"
+        },
+        {
+          "at": 4,
+          "len": 4,
+          "note": "F3"
+        },
+        {
+          "at": 8,
+          "len": 4,
+          "note": "F3"
+        },
+        {
+          "at": 8,
+          "len": 4,
+          "note": "A3"
+        },
+        {
+          "at": 8,
+          "len": 4,
+          "note": "C4"
+        },
+        {
+          "at": 12,
+          "len": 4,
+          "note": "D3"
+        },
+        {
+          "at": 12,
+          "len": 4,
+          "note": "F3"
+        },
+        {
+          "at": 12,
+          "len": 4,
+          "note": "A3"
+        }
+      ],
+      "rise": 2,
+      "thin": 0.3
+    }
+  ]
+}

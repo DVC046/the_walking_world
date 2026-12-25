@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "wake_edge",
+  "kind": "cue",
+  "group": "world",
+  "gain": 0.4,
+  "voices": [
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 1568
+      },
+      "gain": 0.15,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.6,
+        "sustain": 0,
+        "release": 0.8
+      }
+    },
+    {
+      "source": {
+        "type": "osc",
+        "wave": "sine",
+        "freq": 2349
+      },
+      "gain": 0.08,
+      "delay": 0.05,
+      "env": {
+        "attack": 0.002,
+        "decay": 0.5,
+        "sustain": 0,
+        "release": 0.6
+      }
+    }
+  ],
+  "on": [
+    {
+      "event": "wake_entered"
+    }
+  ]
+}
