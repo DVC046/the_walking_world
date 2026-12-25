@@ -115,6 +115,8 @@ const SITE_TRIES = 4;
  * held to it, it keeps within ≈ 0.6 m.
  */
 const LOOKAHEAD = 1.5;
+/** A look that finds the Wayfarer moved less than this while held lifts the input, to press it afresh. */
+const STILL = 0.02;
 /** A straight walk that has come no 0.5 m closer in this many steps walks a way round from where it stands. */
 const STALL = 120;
 
@@ -153,6 +155,8 @@ export class GameDriver {
   private offers: 'first' | 'shown' = 'first';
   /** The input held now: the keys down, or the stick's origin and where the finger is. */
   private keys: string[] = [];
+  /** The Resonator's offers made at the walk's last look: one more, and the input held is pressed afresh. */
+  private made = 0;
   private stick: { cdp: CDPSession; from: { x: number; y: number }; at: { x: number; y: number } } | null =
     null;
 
@@ -258,11 +262,17 @@ export class GameDriver {
     return now;
   }
 
-  /** The state once the session has run `n` more steps (a slow machine walks as far as a fast one). */
+  /**
+   * The state once the session has run `n` more steps (a slow machine walks as far as a fast one), or at once when the
+   * map has ended: no step follows its end (M5.A5: a walk round a wall the map ended in waited 20 s for one).
+   */
   async steps(n: number): Promise<PlayState> {
     const from = (await this.state()).step;
     await this.page.waitForFunction(
-      (target) => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= target,
+      (target) => {
+        const now = (window as unknown as { __game: Handle }).__game.play();
+        return !now || now.ended || now.step >= target;
+      },
       from + n,
       { timeout: wallFor(n, 20_000) },
     );
@@ -462,7 +472,7 @@ export class GameDriver {
       const dx = x - now.wayfarer.x;
       const dz = z - now.wayfarer.z;
       const d = Math.hypot(dx, dz);
-      if (d <= within) {
+      if (d <= within || now.ended) {
         await this.release();
         return now;
       }
@@ -492,8 +502,16 @@ export class GameDriver {
       const az = aim.z - now.wayfarer.z;
       const a = Math.hypot(ax, az) || 1;
       await this.steer(ax / a, az / a);
+      const was = now;
       // The keys look twice as often as the stick: eight ways keep to the line only by turning back to it.
       now = await this.steps(d < 3 ? 4 : this.touch ? 15 : 8);
+      // The game let go of the input: a boon offer does (`Hud`'s `onChoosing`), even one `&boons=first` takes at
+      // once, and a steer that has not turned sends nothing, so the Wayfarer stood on neutral frames for good (M5.A5).
+      // Lifted after an offer (since the last look, this walk's or one before), or when held it stood still, the next
+      // look presses afresh, as a player does.
+      const still = Math.hypot(now.wayfarer.x - was.wayfarer.x, now.wayfarer.z - was.wayfarer.z) < STILL;
+      if (still || now.resonator.made !== this.made) await this.release();
+      this.made = now.resonator.made;
     }
   }
 
