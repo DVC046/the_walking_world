@@ -7,6 +7,7 @@ import { Rng } from '@ww/shared';
 import { inShape, type Shape } from '../attack/shape';
 import { poseAt } from '../colossus/path';
 import { wakeBand } from '../colossus/wake';
+import { aimFlow, createFlowField, type FlowField, flowAt } from '../hollow/flow';
 import { defOf } from '../hollow/table';
 import { Button, type InputFrame, NEUTRAL_FRAME, quantizeMove } from '../input';
 import { overlapsBlocked } from '../move/collide';
@@ -121,6 +122,9 @@ export function careless(_seed: string): Player {
 
 function guard(hunts: boolean): Player {
   const spot = { x: 0, z: 0, heading: 0 };
+  const way = { x: 0, z: 0 };
+  // Its way round a wall: the cells' steps to where it goes, made when a wall first stands across its straight way.
+  let field: FlowField | null = null;
   let move = { x: 0, y: 0 };
   return (world) => {
     if (world.step % 6 !== 0) return { ...NEUTRAL_FRAME, ...move };
@@ -192,7 +196,17 @@ function guard(hunts: boolean): Player {
       move = quantizeMove(ax * 2 + dx / d, az * 2 + dz / d);
       return { ...NEUTRAL_FRAME, ...move };
     }
-    move = dx * dx + dz * dz <= stop * stop ? { x: 0, y: 0 } : quantizeMove(dx / 2, dz / 2);
+    if (dx * dx + dz * dz <= stop * stop) move = { x: 0, y: 0 };
+    else if (!hunts || openWay(world, w.x, w.z, tx, tz, r / 2)) move = quantizeMove(dx / 2, dz / 2);
+    else {
+      // A wall across the straight way: the guardian walks round it, cell by cell, as a player does (M5.A4); the careless
+      // player keeps its straight walk.
+      field ??= createFlowField(world.map);
+      aimFlow(field, world.map, tx, tz);
+      move = flowAt(field, world.map, w.x, w.z, way)
+        ? quantizeMove(way.x, way.z)
+        : quantizeMove(dx / 2, dz / 2);
+    }
     let buttons = 0;
     if (near >= 3) buttons |= Button.burst;
     if (hunts && around >= 5 && c.energy >= world.colossusDef.coreEnergy.lift + GUARD_RESERVE)
