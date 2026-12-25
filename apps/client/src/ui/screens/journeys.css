@@ -1,0 +1,85 @@
+/* The journey hub (Journeys.tsx): a journey waiting first, then each journey as a wide tile: its icon, name, words and
+   how many maps; a locked one dimmed with the map that opens it. One column on a phone, a reading width elsewhere. */
+.ww-journeys-saved {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+  background: var(--ww-panel-strong);
+}
+
+.ww-journey-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ww-journey {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-3);
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: var(--ww-gap-3);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ww-journey:hover:not(:disabled),
+.ww-journey:focus-visible {
+  border-color: var(--ww-accent);
+}
+
+.ww-journey:focus-visible {
+  outline: 2px solid var(--ww-accent);
+  outline-offset: 2px;
+}
+
+.ww-journey-icon {
+  flex: none;
+  color: var(--ww-accent);
+}
+
+.ww-journey-words {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-1);
+}
+
+.ww-journey-name {
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ww-journey-hint {
+  font-size: var(--ww-text-sm);
+  color: var(--ww-text-dim);
+}
+
+.ww-journey-maps {
+  flex: none;
+  font-size: var(--ww-text-sm);
+  color: var(--ww-text-dim);
+  white-space: nowrap;
+}
+
+.ww-journey--locked {
+  border-style: dashed;
+  cursor: default;
+}
+
+.ww-journey--locked .ww-journey-icon,
+.ww-journey--locked .ww-journey-name {
+  color: var(--ww-text-dim);
+}

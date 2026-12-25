@@ -98,12 +98,12 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
   const surface = useRef<HTMLDivElement>(null);
   const hold = useRef<CameraHold>({ camera: null, element: null });
   const edge = useRef<EdgeHold>({ el: null });
-  // A journey's next map (the title's, Again, Continue: the flow's journey, or a new one), else the development
-  // link's sample.
+  // A journey's next map (the hub's, Again, Continue: the flow's journey, or a new one of the chosen), else the
+  // development link's sample.
   const journey = useMemo(() => {
     const flow = useFlow.getState();
     if (replayed || !flow.journeyed) return null;
-    return flow.journey ?? beginJourney(location.search, flow.journeys);
+    return flow.journey ?? beginJourney(location.search, flow.journeys, undefined, flow.chosen);
   }, [replayed]);
   const sample = useMemo(() => {
     if (replayed) return replayed.sample;

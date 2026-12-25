@@ -110,6 +110,7 @@ test('from the rest: an upgrade bought between maps rides the journey to the nex
   test.setTimeout(150_000);
   await withMaterials(page, () => game.open(), { ashstone: 15, relic_parts: 3 });
   await page.getByTestId('begin').click();
+  await page.getByTestId('journey-ashen_expedition').click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
   await page.waitForFunction(
     () => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= 10,

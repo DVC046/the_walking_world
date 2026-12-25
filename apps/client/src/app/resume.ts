@@ -1,6 +1,6 @@
 // The journey to resume (card M3.D1, ADR 0025, docs/systems/expedition.md#saved-between-maps): every map's end handed
 // to the host (what it gave joins the profile, M4.D3; the journey saved at the rest between two maps), the save cleared
-// when the journey ends, and the title's Continue that plays it again from its next map's start. A save is game-core's
+// when the journey ends, and the journey hub's Continue (card M4.D2) that plays it again from its next map's start. A save is game-core's
 // `JourneyState` as it is (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { SavedJourney } from '@ww/shared/schemas';
@@ -19,16 +19,26 @@ const toSave = (journey: JourneyState): Frozen<SavedJourney> => journey;
 /** The flow's journey end as the host's. */
 const HOST_OUTCOME = { completed: 'completed', fallen: 'lost', left: 'abandoned' } as const;
 
-/** What the title's Continue shows: the map to come of how many, or nothing saved. */
+/** What the hub's Continue shows: the map to come of how many, or nothing saved. */
 export function resumeAt(saved: SavedJourney | null): { at: number; of: number } | null {
   return saved ? { at: saved.next + 1, of: saved.maps.length } : null;
 }
 
-/** Continue (the title): the saved journey's next map, from its start, with what the maps before carried. */
+/**
+ * Continue (the hub): the saved journey's next map, from its start, with what the maps before carried; Again after it
+ * begins the same journey anew.
+ */
 export function resume(): void {
   const saved = useSaves.getState().journey;
   if (!saved) return;
-  useFlow.setState({ screen: 'play', journey: toPlay(saved), journeyed: true, rest: null, result: null });
+  useFlow.setState({
+    screen: 'play',
+    chosen: saved.journey,
+    journey: toPlay(saved),
+    journeyed: true,
+    rest: null,
+    result: null,
+  });
 }
 
 /**

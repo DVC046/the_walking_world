@@ -22,15 +22,15 @@ import {
   WAYFARERS,
 } from '@ww/game-data';
 import { type Profile, STEPS_PER_SECOND } from '@ww/shared/schemas';
-import { type JourneyResult, journeySeed, type RestView, type Stone } from '../app/flow';
+import { type JourneyResult, journeySeed, type RestView, stonesOf } from '../app/flow';
 import { keepMap } from '../app/resume';
 import { currentProfile } from '../platform/host';
 import { isIconName } from '../ui/kit/icons';
 import { GAME_CONTENT, type Sample } from './sample';
 
 /**
- * The journey the title begins until the journey hub chooses one (card M4.D2): the first expedition open from the
- * start, else the first journey open from the start.
+ * The journey the title's first Begin starts (the awakening's, before the journey hub opens; card M4.D2): the first
+ * expedition open from the start, else the first journey open from the start.
  */
 export function defaultJourney(): string | undefined {
   const open = JOURNEYS.filter((j) => j.unlock === 'start');
@@ -38,18 +38,19 @@ export function defaultJourney(): string | undefined {
 }
 
 /**
- * The `n`th journey begun this visit: the default (development: `&journey=<id>` another) on `&seed=` or the visit's
- * nth seed, before its first map, with the profile's upgrades and the discoveries it found (a once-per-profile site
- * keeps its rare reward); or the problems that stopped it.
+ * The `n`th journey begun this visit: the one chosen in the hub, else the default (development: `&journey=<id>`
+ * another) on `&seed=` or the visit's nth seed, before its first map, with the profile's upgrades and the discoveries
+ * it found (a once-per-profile site keeps its rare reward); or the problems that stopped it.
  */
 export function beginJourney(
   search: string,
   n: number,
   profile: Pick<Profile, 'upgrades' | 'archive'> = currentProfile(),
+  chosen: string | null = null,
 ): JourneyState | { problems: string[] } {
   const params = new URLSearchParams(search);
   const asked = import.meta.env.DEV ? params.get('journey') : null;
-  const id = asked || defaultJourney();
+  const id = asked || chosen || defaultJourney();
   const def = id && Object.hasOwn(JOURNEYS_BY_ID, id) ? JOURNEYS_BY_ID[id] : undefined;
   const wayfarer = WAYFARERS[0];
   const colossus = COLOSSI[0];
@@ -84,11 +85,6 @@ export function journeySample(state: JourneyState): Sample | { problems: string[
 function resourceIcon(id: string): string {
   if (isIconName(id)) return id;
   return RESOURCES_BY_ID[id]?.kind === 'relic' ? 'relic' : 'gather';
-}
-
-/** The journey's maps as the rest's stones, `next` the index of the map to come. */
-export function stonesOf(maps: number, next: number): Stone[] {
-  return Array.from({ length: maps }, (_, i) => (i < next ? 'done' : i === next ? 'next' : 'ahead'));
 }
 
 /** The journey's result: how it ended and its counts over every map played; the zones as the last map left them. */

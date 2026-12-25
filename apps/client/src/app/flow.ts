@@ -1,12 +1,14 @@
 // The flow store: which screen is showing, the journey under way and how the last one ended. One line per screen; the
 // game itself is a lazy chunk behind its own screen, `play` (game/Play.tsx). The round trip (cards M1.C4, M3.C1): the
-// title's Begin the journey → `play` (the journey's first map) → a map completed with more to come → `rest` (the safe
+// title → the journey hub, `journeys` (card M4.D2: an expedition, a quick journey for a map reached, Continue a saved
+// one) → `play` (the journey's first map) → a map completed with more to come → `rest` (the safe
 // transition) → Continue → `play` (the next map) …; the last map, a fall or the pause's Leave → `result` → Again (a new
 // journey) or the title. The rest and the title open the `sanctuary` (card M4.C2), which goes back where it came
 // from (to the rest while one is held). The title opens the Living Archive, `archive` (card M4.C3). The story's beats
-// (card M4.C4): the first journey ever begun opens on the `awakening` before its first map; an expedition completed
-// plays its `ending` before the result. A memory a map triggers (card M4.C5: one a site gave that the Archive did
-// not hold, the host's answer) plays as the `memory` before the rest or the result that follows the map. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
+// (card M4.C4): the first journey ever begun (the title's Begin, straight to the expedition) opens on the `awakening`
+// before its first map; an expedition completed plays its `ending` before the result. A memory a map triggers (card
+// M4.C5: one a site gave that the Archive did not hold, the host's answer) plays as the `memory` before the rest or the
+// result that follows the map. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
 // the game chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
@@ -14,6 +16,7 @@ import { create } from 'zustand';
 
 export type Screen =
   | 'title'
+  | 'journeys'
   | 'awakening'
   | 'settings'
   | 'gallery'
@@ -51,6 +54,11 @@ export interface JourneyResult {
 /** One map of the journey as a stone on the rest's path: played, the one to come, or further on. */
 export type Stone = 'done' | 'next' | 'ahead';
 
+/** The journey's maps as stones (the rest's, the hub's saved journey), `next` the index of the map to come. */
+export function stonesOf(maps: number, next: number): Stone[] {
+  return Array.from({ length: maps }, (_, i) => (i < next ? 'done' : i === next ? 'next' : 'ahead'));
+}
+
 /** What the rest between two maps shows (ui/screens/Rest.tsx; game/journey.ts writes it). */
 export interface RestView {
   /** The map just completed (a text key) and what it counted. */
@@ -78,6 +86,8 @@ interface FlowState {
   screen: Screen;
   /** Journeys begun this visit: each takes its own seed (`journeySeed`). 0 before the first. */
   journeys: number;
+  /** The journey chosen in the hub (its id), played again by Again; null: the default (game/journey.ts). */
+  chosen: string | null;
   /**
    * The journey under way, between its maps (null: none, or a development sample on `play`). The play screen starts
    * one when `play` opens without it and `journeyed` holds.
@@ -96,8 +106,11 @@ interface FlowState {
   /** Whether the awakening has played on this device (the profile's `awakening`, set by main.tsx): else Begin opens on it. */
   awakened: boolean;
   go(screen: Screen): void;
-  /** Begin the journey (the title) or Again (the result): a fresh journey on the next seed. */
-  begin(): void;
+  /**
+   * A fresh journey on the next seed: `journey` (an id) from the hub; none: the one chosen last (Again, the result), or
+   * the default (the title's first Begin).
+   */
+  begin(journey?: string): void;
   /** The awakening has played or was skipped: the journey begun before it starts its first map. */
   awake(): void;
   /** The journey as it stands at a map's start (the play screen started it or moved it on). */
@@ -154,6 +167,7 @@ function through(
 export const useFlow = create<FlowState>((set) => ({
   screen: initialScreen(globalThis.location?.search ?? '', import.meta.env.DEV),
   journeys: 0,
+  chosen: null,
   journey: null,
   journeyed: false,
   rest: null,
@@ -162,10 +176,11 @@ export const useFlow = create<FlowState>((set) => ({
   afterMemory: 'title',
   awakened: true,
   go: (screen) => set((s) => through(screen, s.memories)),
-  begin: () =>
+  begin: (journey) =>
     set((s) => ({
       screen: s.awakened ? 'play' : 'awakening',
       journeys: s.journeys + 1,
+      chosen: journey ?? s.chosen,
       journey: null,
       journeyed: true,
       rest: null,

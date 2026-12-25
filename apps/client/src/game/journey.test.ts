@@ -1,8 +1,9 @@
 import { createWorld, type JourneyState, NEUTRAL_FRAME, step, type World } from '@ww/game-core';
 import { emptyArchive } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
+import { stonesOf } from '../app/flow';
 import { applyCheat, createCheatState } from '../dev/cheats';
-import { afterMap, beginJourney, defaultJourney, endsStory, journeySample, stonesOf } from './journey';
+import { afterMap, beginJourney, defaultJourney, endsStory, journeySample } from './journey';
 
 function begun(search = '', n = 1): JourneyState {
   const j = beginJourney(search, n);
@@ -36,6 +37,14 @@ describe('a journey on screen', () => {
     expect(j.seed).toBe('journey/2');
     expect(begun('?seed=mine').seed).toBe('mine');
     expect(begun('?journey=quick_ravine').maps).toEqual(['hollow_ravine']);
+  });
+
+  it('begins the journey chosen in the hub (card M4.D2)', () => {
+    const profile = { upgrades: [], archive: emptyArchive() };
+    const j = beginJourney('', 1, profile, 'quick_causeway');
+    if ('problems' in j) throw new Error(j.problems.join('; '));
+    expect([j.journey, j.kind, j.maps]).toEqual(['quick_causeway', 'quick', ['broken_causeway']]);
+    expect(beginJourney('', 1, profile, 'nowhere')).toEqual({ problems: ["no journey 'nowhere'"] });
   });
 
   it('begins with the profile’s upgrades and the discoveries it found', () => {

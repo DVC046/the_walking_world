@@ -59,9 +59,11 @@ test('the awakening opens the first journey once, plays its beats and ends on th
   await page.getByTestId('again').click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
 
-  // A new visit: straight to the map too.
+  // A new visit: the journey hub now (card M4.D2), and no awakening before the map.
   await game.open();
   await page.getByTestId('begin').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'journeys');
+  await page.getByTestId('journey-ashen_expedition').click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
 });
 

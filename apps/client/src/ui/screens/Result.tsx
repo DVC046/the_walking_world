@@ -90,7 +90,7 @@ export function Result() {
             </>
           ) : null}
           <div ref={focusFirst} className="ww-result-actions">
-            <Button variant="primary" icon="expedition" wide data-testid="again" onClick={begin}>
+            <Button variant="primary" icon="expedition" wide data-testid="again" onClick={() => begin()}>
               {t('ui.result.again')}
             </Button>
             <Button variant="secondary" icon="back" wide data-testid="to-title" onClick={() => go('title')}>

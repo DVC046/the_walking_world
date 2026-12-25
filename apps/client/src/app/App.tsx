@@ -19,6 +19,8 @@ const InputPad = import.meta.env.DEV ? lazy(() => import('../input/InputPad')) :
 const Play = lazy(() => import('../game/Play'));
 // The sanctuary: the data's upgrades and the rest's scene in their own chunk.
 const Sanctuary = lazy(() => import('../ui/screens/Sanctuary'));
+// The journey hub: the data's journeys in their own chunk.
+const Journeys = lazy(() => import('../ui/screens/Journeys'));
 // The Living Archive: the data's entries in their own chunk.
 const Archive = lazy(() => import('../ui/screens/Archive'));
 // A memory a map woke (card M4.C5): it reads the data, in its own chunk.
@@ -32,6 +34,11 @@ export function App() {
     <I18nProvider>
       <main className="ww-app" data-screen={screen} data-class={cls} data-layout={layout}>
         {screen === 'title' ? <Title /> : null}
+        {screen === 'journeys' ? (
+          <Suspense fallback={null}>
+            <Journeys />
+          </Suspense>
+        ) : null}
         {screen === 'awakening' ? <Awakening /> : null}
         {screen === 'settings' ? <Settings /> : null}
         {screen === 'rest' ? <Rest /> : null}

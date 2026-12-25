@@ -70,4 +70,13 @@ describe('the flow', () => {
     useFlow.getState().begin();
     expect(useFlow.getState()).toMatchObject({ screen: 'play', memories: [] });
   });
+
+  it('begins the journey chosen in the hub, and Again the same one (card M4.D2)', () => {
+    useFlow.setState({ screen: 'journeys', awakened: true, chosen: null });
+    const n = useFlow.getState().journeys;
+    useFlow.getState().begin('quick_causeway');
+    expect(useFlow.getState()).toMatchObject({ screen: 'play', chosen: 'quick_causeway', journeys: n + 1 });
+    useFlow.getState().begin();
+    expect(useFlow.getState()).toMatchObject({ chosen: 'quick_causeway', journeys: n + 2 });
+  });
 });

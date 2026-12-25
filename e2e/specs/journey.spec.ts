@@ -3,9 +3,11 @@
 // cheats: a fall the core lifts, then an empty core and a fall that loses the map) → the fallen result → Again; and
 // ten round trips that leave nothing behind; between maps (card M3.C1): the expedition's first map completed (the dev
 // panel's arrive) → the rest → Continue → the next map, and Leave from the rest, on every screen; the save between
-// maps (card M3.D1): the page closed at the rest and mid-map, Continue on the title resumes at the next map's start, a
-// save that cannot be read is set aside. Screenshots: `screenshots/e2e-journey-*.png`.
+// maps (card M3.D1): the page closed at the rest and mid-map, Continue in the journey hub resumes at the next map's
+// start, a save that cannot be read is set aside; the hub (card M4.D2): a quick journey and the expedition begun from
+// it, Again the same one, a quick journey locked until its map is reached. Screenshots: `screenshots/e2e-journey-*.png`.
 import type { Page } from '@playwright/test';
+import { withProfile } from '../fixtures/profile';
 import { expect, test } from '../fixtures/test';
 
 type Handle = {
@@ -32,14 +34,17 @@ async function stepped(page: Page, n: number): Promise<void> {
 const screen = (page: Page) => page.locator('[data-screen]');
 
 /**
- * Begin the journey from the title, once the session has stepped. The first one begun on a device opens on the
- * awakening (card M4.C4): skipped here, played in story.spec.ts.
+ * Begin a journey from the title, once the session has stepped. The first one begun on a device is the expedition and
+ * opens on the awakening (card M4.C4): skipped here, played in story.spec.ts; later ones are chosen in the journey hub.
  */
-async function begin(page: Page): Promise<void> {
+async function begin(page: Page, journey = 'ashen_expedition'): Promise<void> {
   await expect(screen(page)).toHaveAttribute('data-screen', 'title');
   await page.getByTestId('begin').click();
+  await expect(screen(page)).not.toHaveAttribute('data-screen', 'title');
   if ((await screen(page).getAttribute('data-screen')) === 'awakening')
     await page.getByTestId('story-skip').click();
+  else if ((await screen(page).getAttribute('data-screen')) === 'journeys')
+    await page.getByTestId(`journey-${journey}`).click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
   await stepped(page, 10);
 }
@@ -187,17 +192,19 @@ test('the journey saved between maps: closed at the rest or mid-map, Continue re
 }) => {
   test.setTimeout(150_000);
   await game.open();
-  await expect(page.getByTestId('resume')).toHaveCount(0);
+  await expect(page.getByTestId('begin')).toHaveAttribute('data-saved', 'false');
   await begin(page);
   await game.cheat('arrive');
   await expect(screen(page)).toHaveAttribute('data-screen', 'rest', { timeout: 15_000 });
   await expect.poll(async () => (await saves(page)).journey?.next).toBe(1);
   expect((await saves(page)).saved).toBe(true);
 
-  // The page closed at the rest: the title offers the journey first, at its second map.
+  // The page closed at the rest: the title's Continue opens the hub, which offers the journey first, at its second map.
   await game.open();
-  await expect(page.getByTestId('resume')).toBeVisible();
-  await expect(page.getByTestId('resume-at')).toContainText('map 2 of 3');
+  await expect(page.getByTestId('begin')).toHaveAttribute('data-saved', 'true');
+  await page.getByTestId('begin').click();
+  await expect(page.getByTestId('resume')).toBeFocused();
+  await expect(page.getByTestId('resume-at')).toContainText('Map 2 of 3');
   await shot('journey-resume');
   await page.getByTestId('resume').click();
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
@@ -207,13 +214,62 @@ test('the journey saved between maps: closed at the rest or mid-map, Continue re
 
   // Closed mid-map: the same map again from its start; then Leave ends the journey and clears the save.
   await game.open();
+  await page.getByTestId('begin').click();
   await page.getByTestId('resume').click();
   await expect(play).toHaveAttribute('data-sample', 'hollow_ravine');
   await stepped(page, 10);
   await leave(page);
   await expect.poll(async () => (await saves(page)).journey).toBeNull();
   await game.open();
+  await expect(page.getByTestId('begin')).toHaveAttribute('data-saved', 'false');
+  await page.getByTestId('begin').click();
+  await expect(page.getByTestId('journeys')).toBeVisible();
   await expect(page.getByTestId('resume')).toHaveCount(0);
+});
+
+test('the journey hub: a quick journey and the expedition begun, Again the same, one locked until its map is reached', async ({
+  page,
+  game,
+  shot,
+}) => {
+  test.setTimeout(120_000);
+  await withProfile(page, () => game.open(), { awakening: true, maps: ['broken_causeway', 'hollow_ravine'] });
+  await page.getByTestId('begin').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'journeys');
+  // Nothing waits: the expedition takes the focus; the ravine reached opens its quick journey, the gate's waits.
+  await expect(page.getByTestId('resume')).toHaveCount(0);
+  await expect(page.getByTestId('journey-ashen_expedition')).toBeFocused();
+  await expect(page.getByTestId('journey-quick_causeway')).toBeEnabled();
+  await expect(page.getByTestId('journey-quick_ravine')).toBeEnabled();
+  const gate = page.getByTestId('journey-quick_gate');
+  await expect(gate).toBeDisabled();
+  await expect(gate).toContainText('The Black Gate');
+  await gate.scrollIntoViewIfNeeded();
+  await expect(gate).toBeInViewport();
+  await shot('journey-hub');
+
+  // Back and Escape return to the title.
+  await page.getByTestId('journeys-back').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'title');
+  await page.getByTestId('begin').click();
+  await page.keyboard.press('Escape');
+  await expect(screen(page)).toHaveAttribute('data-screen', 'title');
+
+  // A quick journey: one map, the ravine; Again plays it anew.
+  await begin(page, 'quick_ravine');
+  const play = page.locator('.ww-play');
+  await expect(play).toHaveAttribute('data-sample', 'hollow_ravine');
+  await leave(page);
+  await page.getByTestId('again').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'play');
+  await expect(play).toHaveAttribute('data-sample', 'hollow_ravine');
+  await stepped(page, 10);
+  await leave(page);
+  await page.getByTestId('to-title').click();
+
+  // The expedition: its first map, the causeway.
+  await begin(page, 'ashen_expedition');
+  await expect(play).toHaveAttribute('data-sample', 'broken_causeway');
 });
 
 test('a saved journey that cannot be read is reported and set aside; the profile is kept', async ({
@@ -258,7 +314,7 @@ test('a saved journey that cannot be read is reported and set aside; the profile
   await game.open();
   const now = await saves(page);
   expect(now).toMatchObject({ saved: true, problem: 'journey_set_aside', journey: null });
-  await expect(page.getByTestId('resume')).toHaveCount(0);
+  await expect(page.getByTestId('begin')).toHaveAttribute('data-saved', 'false');
   expect(await database('ww.profile.aside.1', null)).toBe(text);
   await game.open();
   expect((await saves(page)).problem).toBeNull();

@@ -3,7 +3,6 @@
 // grown (its upgrades on the body) replaces the stand-in in card M4.C4.
 import { lazy, Suspense } from 'react';
 import { useFlow } from '../../app/flow';
-import { resume, resumeAt } from '../../app/resume';
 import { useT } from '../../i18n/i18n';
 import { useSaves } from '../../platform/host';
 import { useProbe } from '../../rendering/probe/probe-store';
@@ -16,7 +15,10 @@ export function Title() {
   const go = useFlow((s) => s.go);
   const begin = useFlow((s) => s.begin);
   const backend = useProbe((s) => s.backend);
-  const saved = resumeAt(useSaves((s) => s.journey));
+  const awakened = useFlow((s) => s.awakened);
+  const saved = useSaves((s) => s.journey) !== null;
+  // The first journey ever: straight to the expedition and its awakening; after it, the journey hub.
+  const first = !awakened && !saved;
 
   return (
     <section className="ww-title">
@@ -34,22 +36,19 @@ export function Title() {
 
       <footer className="ww-title-actions">
         {/*
-          Begin the journey: the expedition on the next seed (app/flow.ts); with a journey saved between maps, Continue
-          comes first and Begin sets the saved one down (app/resume.ts). The sanctuary and the Living Archive open from here.
+          Begin the journey: the first time, the expedition and its awakening (app/flow.ts); after it the journey hub
+          (Journeys.tsx), Continue when a journey waits between maps (app/resume.ts). The sanctuary and the Living
+          Archive open from here.
         */}
         <div className="ww-doors">
-          {saved ? (
-            <Button variant="primary" icon="play" data-testid="resume" onClick={resume}>
-              {t('ui.title.continue')}
-            </Button>
-          ) : null}
           <Button
-            variant={saved ? 'secondary' : 'primary'}
-            icon="expedition"
+            variant="primary"
+            icon={saved ? 'play' : 'expedition'}
             data-testid="begin"
-            onClick={begin}
+            data-saved={saved}
+            onClick={first ? () => begin() : () => go('journeys')}
           >
-            {t(saved ? 'ui.title.again' : 'ui.title.play')}
+            {t(first ? 'ui.title.play' : saved ? 'ui.title.continue' : 'ui.title.journeys')}
           </Button>
           <Button icon="colossus" data-testid="open-sanctuary" onClick={() => go('sanctuary')}>
             {t('ui.title.sanctuary')}
@@ -58,11 +57,6 @@ export function Title() {
             {t('ui.title.archive')}
           </Button>
         </div>
-        {saved ? (
-          <p className="ww-note" data-testid="resume-at">
-            {t('ui.title.resume', saved)}
-          </p>
-        ) : null}
         <div className="ww-row">
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
             {t('ui.title.settings')}
