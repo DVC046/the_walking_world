@@ -133,6 +133,16 @@ export abstract class BaseHost implements Host {
   sawAwakening(): Promise<Changed> {
     return this.change((profile) => ({ ...profile, awakening: true }));
   }
+  sawLessons(ids: readonly string[]): Promise<Changed> {
+    return this.change((profile) => {
+      const seen = new Set(profile.lessons);
+      const added = [...new Set(ids)].filter((id) => !seen.has(id));
+      return added.length ? { ...profile, lessons: [...profile.lessons, ...added] } : profile;
+    });
+  }
+  forgetLessons(): Promise<Changed> {
+    return this.change((profile) => ({ ...profile, lessons: [] }));
+  }
   /**
    * An upgrade bought by the shared rule (rank order, materials, a relic carried home): its cost spent, the upgrade held
    * and in the Archive's `colossus`, and the journey saved between two maps carries it to its next map.

@@ -67,6 +67,10 @@ export interface Host {
   finishJourney(outcome: JourneyOutcome): Promise<Changed>;
   /** The awakening's scene has played (M4.C4), to its end or skipped: only the first journey begun shows it. */
   sawAwakening(): Promise<Changed>;
+  /** Lessons over (M5.C5), or every one (Skip all): they join the lessons seen, each once, never taught again. */
+  sawLessons(ids: readonly string[]): Promise<Changed>;
+  /** The settings' Show the lessons again: none seen, so the next journey teaches them all. */
+  forgetLessons(): Promise<Changed>;
   /** An upgrade bought with the profile's materials, by the shared rule (M4.A3). */
   buyUpgrade(upgrade: string): Promise<Bought>;
   exportProfile(): Promise<Exported>;

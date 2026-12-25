@@ -85,6 +85,21 @@ describe('a new profile', () => {
     expect((await open().load()).profile.awakening).toBe(true);
   });
 
+  it('keeps the lessons seen, each once, and forgets them all for the settings', async () => {
+    const { open } = setup();
+    const host = open();
+    expect((await host.load()).profile.lessons).toEqual([]);
+    await host.sawLessons(['move', 'blade']);
+    expect(await host.sawLessons(['blade', 'dash', 'dash'])).toMatchObject({
+      ok: true,
+      saved: true,
+      profile: { lessons: ['move', 'blade', 'dash'] },
+    });
+    expect((await open().load()).profile.lessons).toEqual(['move', 'blade', 'dash']);
+    expect((await host.forgetLessons()).profile.lessons).toEqual([]);
+    expect((await open().load()).profile.lessons).toEqual([]);
+  });
+
   it('stores changes in the order they were made', async () => {
     const { open } = setup();
     const host = open();
@@ -178,6 +193,15 @@ describe('an old profile', () => {
       0: { version: 0 },
       1: v1,
       2: { ...v1, version: 2, journey: null },
+      3: {
+        ...v1,
+        version: 3,
+        journey: null,
+        upgrades: [],
+        archive: { colossus: [], creatures: [], bosses: [], sites: [], resources: [], memories: [] },
+        maps: [],
+        awakening: false,
+      },
     };
     for (let version = 0; version < PROFILE_VERSION; version++) {
       expect(fresh[version], `version ${version}`).toBeDefined();

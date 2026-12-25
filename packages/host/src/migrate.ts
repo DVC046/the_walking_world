@@ -24,6 +24,8 @@ const MIGRATIONS: Record<number, (old: Doc) => Doc> = {
       awakening: false,
     };
   },
+  // Version 3 kept no lessons; version 4 keeps those seen (M5.C5): a profile from before them is taught them once.
+  3: (old) => ({ ...old, version: 4, lessons: [] }),
 };
 
 /**

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ContentId } from './common';
 import { Journey } from './world';
 
-export const PROFILE_VERSION = 3;
+export const PROFILE_VERSION = 4;
 
 const volume = (fallback: number) => z.number().min(0).max(1).catch(fallback);
 
@@ -145,6 +145,11 @@ export const Profile = z.object({
   /** Whether the awakening's scene has played (M4.C4): only the first launch must show it. */
   awakening: z.boolean(),
   /**
+   * The first journey's lessons seen (M5.C5, docs/systems/lessons.md), in the order they ended: never taught again.
+   * Skip all records every lesson; the settings' Show the lessons again empties it. Version 3 had none.
+   */
+  lessons: ids,
+  /**
    * The journey to resume (ADR 0025), saved at the rest between two maps; null: none. One that cannot be read is set
    * aside on load (packages/host/src/migrate.ts), never the profile with it.
    */
@@ -165,6 +170,7 @@ export function newProfile(): Profile {
     archive: emptyArchive(),
     maps: [],
     awakening: false,
+    lessons: [],
     journey: null,
   };
 }
