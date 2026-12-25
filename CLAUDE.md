@@ -79,7 +79,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm balance` | the scripted players over 50 seeds of the causeway: a table, the aims (docs/systems/scripted.md) |
 | `pnpm -F <pkg> exec vitest run <file>` | iterate on one test file (from PowerShell on Windows) |
 | `pnpm gen` · `pnpm content:validate` · `pnpm i18n:report` · `pnpm fix` | regenerate · content · texts · Biome --write |
-| `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2); `screenshots/` |
+| `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2; `--browsers`: Firefox, WebKit); `screenshots/` |
 | `pnpm assets` · `pnpm asset <id>` | every asset to `.build/assets` + manifest · one review sheet (`--diff`) |
 
 ## Where things live

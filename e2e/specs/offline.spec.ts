@@ -53,13 +53,17 @@ test('loaded once, it loads offline and plays a quick journey; installable', asy
   page,
   context,
   shot,
+  browserName,
 }) => {
   test.setTimeout(120_000);
   await load(page);
-  const cdp = await context.newCDPSession(page);
-  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
-  // Playwright's contexts are incognito, where nothing installs: every other reason is the build's.
-  expect(installabilityErrors.filter((e) => e.errorId !== 'in-incognito')).toEqual([]);
+  // Only Chrome says why a page would not install (its DevTools protocol); the offline load is asked of all.
+  if (browserName === 'chromium') {
+    const cdp = await context.newCDPSession(page);
+    const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+    // Playwright's contexts are incognito, where nothing installs: every other reason is the build's.
+    expect(installabilityErrors.filter((e) => e.errorId !== 'in-incognito')).toEqual([]);
+  }
   const cached = await page.evaluate(async () => {
     const keys = (await caches.keys()).filter((k) => k.startsWith('ww-'));
     return { caches: keys.length, files: (await (await caches.open(keys[0] ?? '')).keys()).length };

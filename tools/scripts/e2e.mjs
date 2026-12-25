@@ -1,5 +1,5 @@
 // `pnpm e2e <area> [Playwright options]`: the specs whose file name matches, on the phone project
-// (390×844, touch) unless a `--project` is named. `--all` runs every project (the five screens,
+// (390×844, touch) unless a `--project` is named. `--all` runs the screen projects (the five screens,
 // webgl2): at a card's end when it changed input or layout, and at the major points
 // (docs/systems/testing.md#three-tiers). `--browsers` runs Firefox and WebKit (with `--all`: all eight).
 // An area is matched against the spec file names in `e2e/specs/` only: Playwright matches its file filters

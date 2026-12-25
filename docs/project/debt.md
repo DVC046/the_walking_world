@@ -40,5 +40,3 @@ ship with it).
 - [M5.G1] Two tabs: one taking an update at the title drops the old version's cache under a tab still in a map (offline,
   its later fetches fail; client.md#offline); rare. A server of our own (rsync) must send the cache headers itself
   (release.md#hosts); Netlify and Cloudflare Pages read the release's `_headers`.
-- [M5.D5] `offline.spec` asks Chrome's DevTools protocol whether the app installs (`Page.getInstallabilityErrors`): skip
-  that check on Firefox and WebKit; their offline load and update need the same run.
