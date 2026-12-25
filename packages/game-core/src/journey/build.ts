@@ -1,4 +1,4 @@
-// A journey's next map as a world to play (docs/systems/journey.md#a-journey): the map built by worldgen from its
+// A journey's next map as a world to play (docs/systems/expedition.md): the map built by worldgen from its
 // definition and the region's modules on the map's own seed, its script, and the start the journey carries.
 import type { MapDef, MapModule } from '@ww/shared/schemas';
 import { assembleMap, type WalkMap } from '@ww/worldgen';

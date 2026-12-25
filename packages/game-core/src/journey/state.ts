@@ -1,4 +1,4 @@
-// A journey (docs/systems/journey.md#a-journey, docs/game/10-journey.md#sessions): its maps in order, each on a seed
+// A journey (docs/systems/expedition.md, docs/game/10-journey.md#sessions): its maps in order, each on a seed
 // forked from the journey's, and what crosses from one map to the next. Plain data that only grows by whole maps, so
 // a save between maps is this state as it is (ADR 0025); the functions return a new state and never touch the old.
 import { Rng } from '@ww/shared';

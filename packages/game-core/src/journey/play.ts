@@ -1,4 +1,4 @@
-// A map's end in its journey (docs/game/10-journey.md#between-maps, docs/systems/journey.md#a-journey): what the map
+// A map's end in its journey (docs/game/10-journey.md#between-maps, docs/systems/expedition.md): what the map
 // hands on, the rest between maps (vitality recovers `REST_RECOVERY` of its whole; the Wayfarer heals and the zones
 // mend because every map starts them whole), the journey's end, and its summary.
 
