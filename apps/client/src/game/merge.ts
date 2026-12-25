@@ -1,7 +1,7 @@
-// Rigid parts drawn together (card M3.C5, docs/systems/effects.md#the-hollow): the parts of one material slot
-// concatenated into one geometry, each vertex tagged with its part, so a body costs one draw a slot (and one shadow
-// draw a slot) instead of one a part; a skinned body's solid slots are one draw together (card M5.D6). The Hollow's crowd picks each part's baked matrix by its tag
-// (hollow/crowd.ts); the Wayfarer skins each part to its own node, the node a bone (actors.tsx), so its clips play
+// Rigid parts drawn together (cards M3.C5, M5.D6; docs/systems/effects.md#the-hollow): parts concatenated into one
+// geometry, each vertex tagged with its part and its slot's look (the kit material), so a body costs one draw (and one
+// shadow draw) instead of one a part and a slot. The Hollow's crowd picks each part's baked matrix by its tag
+// (hollow/crowd.ts); a skinned body skins each part to its own node, the node a bone (actors.tsx), so its clips play
 // as before. Made when a screen opens, never per frame.
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
 import * as THREE from 'three/webgpu';
@@ -100,9 +100,9 @@ export function bySlot<T, K = MaterialSlot>(items: readonly T[], slotOf: (item: 
 }
 
 export interface SkinnedBody {
-  /** The solid slots' one (`<root>/solid`), then one a glow slot, under the body's root. */
+  /** The body's one (`<root>/kit`, none without parts), under its root. */
   readonly meshes: readonly THREE.SkinnedMesh[];
-  /** Their materials, the body's own (to fade it alone): the solid kit's, copies of the glow slots'. */
+  /** Its material, the body's own (to fade it alone): the lit kit (rendering/materials/library.ts). */
   readonly materials: readonly THREE.Material[];
   /** The parts in the skeleton's order: a vertex's `skinIndex.x` names its part here. */
   readonly bones: readonly THREE.Object3D[];
@@ -113,13 +113,14 @@ export interface SkinnedBody {
 const isSlot = (name: string | undefined): name is MaterialSlot =>
   !!name && (MATERIAL_SLOTS as readonly string[]).includes(name);
 
-/** What a part is drawn with: the solid kit, or its glow slot's own mesh (its light is a uniform the game drives). */
+/** What a crowd's part is drawn with: the solid kit, or its glow slot's own batch (the Hollow's eyes are tinted alone). */
 export const drawnAs = (slot: MaterialSlot): MaterialSlot | 'solid' => (isGlow(slot) ? slot : 'solid');
 
 /**
- * The meshes of the slots under `root` (at rest) as few skinned meshes: the solid slots as one, each vertex tagged
- * with its slot's look (`kitMaterial`, card M5.D6: three's cost is per object), and one a glow slot. Each part is a
- * bone of itself, kept where it was but not drawn, so whatever moves its node (the clips, an attachment's socket) moves its vertices as before.
+ * The meshes of the slots under `root` (at rest) as one skinned mesh, each vertex tagged with its slot's look and
+ * light (the lit `kitMaterial`, card M5.D6: three's cost is per object). Each part is a bone of itself, kept where it
+ * was but not drawn, so whatever moves its node (the clips, an attachment's socket) moves its vertices as before. A
+ * part on a material of its own (not named by a slot: the Maw's weak points) is left to be drawn alone.
  */
 export function skinBySlot(root: THREE.Object3D): SkinnedBody {
   root.updateMatrixWorld(true);
@@ -133,55 +134,35 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
     )
       parts.push(mesh);
   });
+  if (parts.length === 0) return { meshes: [], materials: [], bones: [], dispose() {} };
   const into = root.matrixWorld.clone().invert();
   // Any node serves as a bone: the skeleton reads only its world matrix.
   const skeleton = new THREE.Skeleton(parts as unknown as THREE.Bone[]);
   const slotOf = (p: THREE.Mesh) => (p.material as THREE.Material).name as MaterialSlot;
-  const meshes = [...bySlot(parts, (p) => drawnAs(slotOf(p)))].map(([slot, list]) => {
-    const solid = slot === 'solid';
-    const looks = solid ? list.map((p) => kitTags(slotOf(p))) : [];
-    const geometry = mergePieces(
-      list.map((p) => ({
-        geometry: p.geometry,
-        matrix: new THREE.Matrix4().multiplyMatrices(into, p.matrixWorld),
-      })),
-      [
-        {
-          name: 'skinIndex',
-          itemSize: 4,
-          type: 'uint16',
-          of: (j) => [parts.indexOf(list[j] as THREE.Mesh), 0, 0, 0],
-        },
-        { name: 'skinWeight', itemSize: 4, type: 'float', of: () => [1, 0, 0, 0] },
-        ...(solid
-          ? [
-              { name: 'kit', itemSize: 4, type: 'float' as const, of: (j: number) => looks[j]?.kit ?? [] },
-              {
-                name: 'metal',
-                itemSize: 1,
-                type: 'float' as const,
-                of: (j: number) => looks[j]?.metal ?? [],
-              },
-            ]
-          : []),
-      ],
-    );
-    const mesh = new THREE.SkinnedMesh(
-      geometry,
-      solid
-        ? kitMaterial(`${root.name}/solid`)
-        : ((list[0] as THREE.Mesh).material as THREE.Material).clone(),
-    );
-    mesh.name = `${root.name}/${slot}`;
-    // A light casts no shadow: a glow slot's few lit parts sit on the solid body, whose shadow they would only add to.
-    mesh.castShadow = solid && list.some((p) => p.castShadow);
-    mesh.receiveShadow = list.some((p) => p.receiveShadow);
-    // Its bounds move with its bones: it is always near the camera's look.
-    mesh.frustumCulled = false;
-    root.add(mesh);
-    mesh.bind(skeleton);
-    return mesh;
-  });
+  const looks = parts.map((p) => kitTags(slotOf(p)));
+  const geometry = mergePieces(
+    parts.map((p) => ({
+      geometry: p.geometry,
+      matrix: new THREE.Matrix4().multiplyMatrices(into, p.matrixWorld),
+    })),
+    [
+      { name: 'skinIndex', itemSize: 4, type: 'uint16', of: (j) => [j, 0, 0, 0] },
+      { name: 'skinWeight', itemSize: 4, type: 'float', of: () => [1, 0, 0, 0] },
+      { name: 'kit', itemSize: 4, type: 'float', of: (j) => looks[j]?.kit ?? [] },
+      { name: 'metal', itemSize: 1, type: 'float', of: (j) => looks[j]?.metal ?? [] },
+      { name: 'glow', itemSize: 4, type: 'float', of: (j) => looks[j]?.glow ?? [] },
+      { name: 'dim', itemSize: 1, type: 'float', of: (j) => looks[j]?.dim ?? [] },
+    ],
+  );
+  const mesh = new THREE.SkinnedMesh(geometry, kitMaterial(`${root.name}/kit`, true));
+  mesh.name = `${root.name}/kit`;
+  mesh.castShadow = parts.some((p) => p.castShadow);
+  mesh.receiveShadow = parts.some((p) => p.receiveShadow);
+  // Its bounds move with its bones: it is always near the camera's look.
+  mesh.frustumCulled = false;
+  root.add(mesh);
+  mesh.bind(skeleton);
+  const meshes = [mesh];
   for (const p of parts) p.visible = false;
   return {
     meshes,

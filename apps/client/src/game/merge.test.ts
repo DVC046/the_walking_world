@@ -44,7 +44,7 @@ describe('bySlot', () => {
 });
 
 describe('skinBySlot', () => {
-  it('draws the solid slots as one skinned mesh and one a glow slot, each part bound to itself, and gives the parts back on dispose', () => {
+  it('draws every slot as one skinned mesh, each part bound to itself, and gives the parts back on dispose', () => {
     const root = new THREE.Group();
     const arm = new THREE.Group();
     arm.position.set(0, 1, 0);
@@ -57,18 +57,22 @@ describe('skinBySlot', () => {
     root.add(parts[0] as THREE.Mesh, arm);
     arm.add(parts[1] as THREE.Mesh, parts[2] as THREE.Mesh);
     const body = skinBySlot(root);
-    expect(body.meshes.map((m) => m.name.split('/').pop())).toEqual(['solid', 'glow_eye']);
+    expect(body.meshes.map((m) => m.name.split('/').pop())).toEqual(['kit']);
     expect(parts.every((p) => !p.visible)).toBe(true);
     const flesh = body.meshes[0] as THREE.SkinnedMesh;
     // The arm's part stands where it stood, and its vertices follow its bone.
     expect(flesh.geometry.getAttribute('position').getY(3)).toBe(1);
     expect(Array.from(flesh.geometry.getAttribute('skinIndex').array).filter((_, i) => i % 4 === 0)).toEqual([
-      0, 0, 0, 2, 2, 2,
+      0, 0, 0, 1, 1, 1, 2, 2, 2,
     ]);
     // Each vertex carries its own slot's look: the flesh's roughness, then the shell's.
     const kit = flesh.geometry.getAttribute('kit');
     expect(kit.getW(0)).toBeCloseTo(SLOT_LOOKS.hollow_flesh.roughness);
-    expect(kit.getW(3)).toBeCloseTo(SLOT_LOOKS.hollow_shell.roughness);
+    expect(kit.getW(6)).toBeCloseTo(SLOT_LOOKS.hollow_shell.roughness);
+    // The eye's light, its slot named; the flesh's none.
+    const glow = flesh.geometry.getAttribute('glow');
+    expect(glow.getW(0)).toBe(0);
+    expect(glow.getW(3)).toBeGreaterThan(0);
     body.dispose();
     expect(root.children).not.toContain(flesh);
     expect(parts.every((p) => p.visible)).toBe(true);
