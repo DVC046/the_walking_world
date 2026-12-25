@@ -1,8 +1,8 @@
 # Client
 
 `apps/client`: Vite, React, zustand; three.js through React Three Fiber in a lazy chunk
-(docs/architecture/technical-design.md#client). Today it is the adaptive shell: the title with its colossus diorama, Settings, the
-development gallery, the game canvas with its materials and camera, shown on the development stage, the input (docs/systems/input.md), shown on the development
+(docs/architecture/technical-design.md#client). Today: the adaptive shell, the title with its colossus diorama, Settings, the
+development gallery, the game canvas with its materials and camera, shown on the development stage, the input (docs/systems/input.md), on the
 input pad (`/?input`), and the session: the Wayfarer walking a sample map beside the colossus (`/?play`).
 
 ## The shell
@@ -10,8 +10,8 @@ input pad (`/?input`), and the session: the Wayfarer walking a sample map beside
 `src/app/App.tsx`: `I18nProvider` → `main.ww-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, the `chosen` journey, the `journey` under way, `rest`, `result`). Screens: `title`, `settings`, `gallery`, `stage`,
-`input` (development: `/?<name>`), `play` (development: `/?play=<sample>`), `journeys` (the hub), `rest`, `sanctuary` and `archive` (expedition.md), `awakening`, `ending` and `memory` (story.md), `result`.
+`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, `chosen`, the `journey` under way, `rest`, `result`). Screens: `title`, `settings`, `gallery`, `stage`,
+`input` (development: `/?<name>`), `play` (development: `/?play=<sample>`), `journeys`, `rest`, `sanctuary` and `archive` (expedition.md), `awakening`, `ending` and `memory` (story.md), `result`.
 One line per screen; the round trip: journey.md#on-screen.
 
 ## Screen classes
