@@ -1,6 +1,7 @@
 // The isometric follow camera as numbers (ADR 0024, docs/game/11-art-direction.md#camera-and-light): a
 // narrow lens at a fixed yaw and pitch, how much ground each frame holds round the Wayfarer, and where the
 // Wayfarer sits in each layout. No three here: `rig.ts` moves it, `FollowCamera.tsx` applies it.
+import type { WakeBand } from '@ww/game-core';
 import type { Layout } from '../../app/screen-class';
 
 /** About 50° down. */
@@ -35,11 +36,21 @@ export const FRAMES: Record<Frame, { width: number; depth: number }> = {
 };
 
 /**
+ * The frame for the Wayfarer's band (the simulation's `world.wake.band`, as the HUD reads it): the Wake's inside it,
+ * closer once out on their own; a mini-boss on the field pulls back to `boss` (the encounters, M3; a test hook now).
+ */
+export function frameFor(band: WakeBand, boss = false): Frame {
+  if (boss) return 'boss';
+  return band === 'wake' ? 'wake' : 'explore';
+}
+
+/**
  * The play area in each layout: the share of the window the world may fill before the HUD (`width`,
  * `height`), and how far the Wayfarer sits from the window's centre as a share of it (`x` to the right,
  * `y` down: slightly below centre, so more of what comes is in view), and the share of each frame's ground
  * it holds (`hold`): an upright phone is held by its narrow width, so it holds less across and the Wayfarer
- * reads clearly (about 45 px tall at 390×844).
+ * reads clearly (about 45 px tall at 390×844); a sideways phone is held by its short height and holds less too
+ * (the Wayfarer about 30 px tall at 844×390, 20 with the whole frame).
  */
 export const LAYOUT_FRAMING: Record<
   Layout,
@@ -48,7 +59,7 @@ export const LAYOUT_FRAMING: Record<
   column: { width: 1, height: 0.78, x: 0, y: 0.08, hold: 0.65 },
   wide: { width: 0.9, height: 0.82, x: 0, y: 0.07, hold: 1 },
   docked: { width: 0.72, height: 0.88, x: 0.06, y: 0.06, hold: 1 },
-  sideways: { width: 0.7, height: 0.86, x: 0, y: 0.06, hold: 1 },
+  sideways: { width: 0.7, height: 0.86, x: 0, y: 0.06, hold: 0.7 },
 };
 
 /** The camera's distance from what it looks at so that `frame` fits the play area of a window of `aspect`. */

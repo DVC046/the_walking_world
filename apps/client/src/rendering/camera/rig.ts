@@ -1,5 +1,5 @@
 // The follow camera's motion (ADR 0024): it eases toward the Wayfarer (leaning toward the colossus) and
-// between frames, and holds a colossus moment for up to 1.5 s when nothing warns at the Wayfarer. Reduced
+// between frames, holds points it is shown beside the Wayfarer (the Mark's slam: card M2.C2), and holds a colossus moment for up to 1.5 s when nothing warns at the Wayfarer. Reduced
 // motion cuts between frames and moments instead of easing. Pure: `FollowCamera.tsx` applies its pose.
 import type { Layout } from '../../app/screen-class';
 import { aimPoint, distanceFor, type Frame, VIEW_DIRECTION } from './framing';
@@ -9,6 +9,11 @@ export interface Focus {
   /** The colossus's body centre, when the map has one. */
   colossus?: { x: number; z: number };
   frame: Frame;
+  /**
+   * Places to hold in the view beside the Wayfarer (a slam's strike and the fists over it, as ground points): the aim
+   * goes to the middle of them all and the frame pulls back to `boss` while there are any.
+   */
+  show?: readonly { x: number; z: number }[];
   /** An attack warns at the Wayfarer: no colossus moment starts, and one under way ends. */
   threatened?: boolean;
 }
@@ -24,6 +29,18 @@ export const FOLLOW_RATE = 6;
 export const FRAME_RATE = 2.5;
 /** The longest a colossus moment holds, in s. */
 export const MOMENT_MAX = 1.5;
+
+/** The middle of the box round `first` and `more` (in the world's axes). */
+function middleOf(first: { x: number; z: number }, more: readonly { x: number; z: number }[]) {
+  let [x0, x1, z0, z1] = [first.x, first.x, first.z, first.z];
+  for (const p of more) {
+    x0 = Math.min(x0, p.x);
+    x1 = Math.max(x1, p.x);
+    z0 = Math.min(z0, p.z);
+    z1 = Math.max(z1, p.z);
+  }
+  return { x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+}
 
 const ease = (from: number, to: number, rate: number, dt: number) => to + (from - to) * Math.exp(-rate * dt);
 
@@ -56,8 +73,13 @@ export class CameraRig {
       if (this.cut) this.aim = undefined;
     }
     if (this.moment) this.moment.left -= dt;
-    const frame: Frame = this.moment ? 'boss' : focus.frame;
-    const want = this.moment ? this.moment.at : aimPoint(focus.wayfarer, focus.colossus);
+    const showing = !this.moment && focus.show !== undefined && focus.show.length > 0;
+    const frame: Frame = this.moment || showing ? 'boss' : focus.frame;
+    const want = this.moment
+      ? this.moment.at
+      : showing
+        ? middleOf(aimPoint(focus.wayfarer, focus.colossus), focus.show ?? [])
+        : aimPoint(focus.wayfarer, focus.colossus);
     const wantDistance = distanceFor(frame, layout, aspect);
 
     if (!this.aim) {

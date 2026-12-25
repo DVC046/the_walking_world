@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aimPoint, distanceFor, FOV, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
+import { aimPoint, distanceFor, FOV, frameFor, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
 import { CameraRig, type Focus, MOMENT_MAX } from './rig';
 
 const PHONE = 390 / 844;
@@ -48,6 +48,19 @@ describe('the framing', () => {
     }
   });
 
+  it('holds the Wake inside it, comes closer out of it, pulls back for a boss', () => {
+    expect(frameFor('wake')).toBe('wake');
+    for (const band of ['exploring', 'far', 'lost'] as const) expect(frameFor(band)).toBe('explore');
+    expect(frameFor('exploring', true)).toBe('boss');
+  });
+
+  it('holds less of the Wake on a sideways phone, so the Wayfarer reads (≥ 28 px tall)', () => {
+    const [w, h] = [844, 390];
+    const d = distanceFor('wake', 'sideways', w / h);
+    const viewHeight = 2 * d * Math.tan((FOV * Math.PI) / 360);
+    expect((1.8 * Math.cos(PITCH) * h) / viewHeight).toBeGreaterThanOrEqual(28);
+  });
+
   it('leans toward a colossus near enough, never far from the Wayfarer', () => {
     expect(aimPoint({ x: 0, z: 0 }, undefined)).toEqual({ x: 0, z: 0 });
     expect(aimPoint({ x: 0, z: 0 }, { x: 10, z: 0 }).x).toBeCloseTo(3);
@@ -82,6 +95,20 @@ describe('the rig', () => {
     const after = { ...focus, frame: 'boss' as const };
     expect(soft.update(1 / 60, after, 'docked', DESKTOP).distance).toBeLessThan(boss - 1);
     expect(cut.update(1 / 60, after, 'docked', DESKTOP).distance).toBeCloseTo(boss);
+  });
+
+  it('holds points shown beside the Wayfarer in the boss frame', () => {
+    const rig = new CameraRig({ reducedMotion: true });
+    rig.update(1 / 60, focus, 'column', PHONE);
+    const showing = { ...focus, show: [{ x: 4, z: 10 }] };
+    expect(rig.update(1 / 60, showing, 'column', PHONE).distance).toBeCloseTo(
+      distanceFor('boss', 'column', PHONE),
+    );
+    let pose = rig.update(1 / 60, showing, 'column', PHONE);
+    for (let i = 0; i < 120; i++) pose = rig.update(1 / 60, showing, 'column', PHONE);
+    expect(pose.target.z).toBeCloseTo(4, 2);
+    for (let i = 0; i < 120; i++) pose = rig.update(1 / 60, { ...focus, show: [] }, 'column', PHONE);
+    expect(pose.target.z).toBeCloseTo(-2, 2);
   });
 
   it('holds a colossus moment at most 1.5 s, and never while something warns', () => {

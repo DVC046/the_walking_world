@@ -1,6 +1,7 @@
 // The play screen (`play`; development: `/?play=<sample>`, docs/systems/client.md#the-session): a session on a
 // map, the game canvas following the Wayfarer, the ground, the actors, the Hollow and the combat's effects, the input wired to the session through
-// the camera (one InputFrame per step), the touch controls over it with the skills' rings, the Mark's aim and the
+// the camera (one InputFrame per step), the camera's frame by the band, the Mark's slam held in view and the outlines
+// behind the giant (card M2.C2, rendering/camera/), the touch controls over it with the skills' rings, the Mark's aim and the
 // giant's answer (card M1.C2), the Wake's ring, the route ahead and the recall's tether (card M2.C1, wake/), and the HUD
 // over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/). The map's end and the pause's
 // Leave hand the journey's result to the flow (card M1.C4, result.ts). Leaving stops the session and frees what it
@@ -14,7 +15,11 @@ import { TouchControls } from '../input/controls';
 import { attachInput } from '../input/dom';
 import { InputState } from '../input/state';
 import { cameraView } from '../input/view';
-import { YAW } from '../rendering/camera/framing';
+import { SlamCue, threatened } from '../rendering/camera/cues';
+import { frameFor, YAW } from '../rendering/camera/framing';
+import { Outlines } from '../rendering/camera/Outlines';
+import type { Focus } from '../rendering/camera/rig';
+import { cameraHooks, cameraStats } from '../rendering/camera/stats';
 import { CombatEffects } from '../rendering/effects/CombatEffects';
 import { type EdgeHold, HurtEdge } from '../rendering/effects/HurtEdge';
 import { Ground } from '../rendering/map/Ground';
@@ -136,22 +141,33 @@ export default function Play() {
     [input, go, finish, session, sample],
   );
 
+  /** What the camera follows each frame: the frame by the band, the threat, the Mark's slam beside the Wayfarer. */
   const follow = useMemo(() => {
-    const focus = {
+    const focus: Focus & { colossus: { x: number; z: number } } = {
       wayfarer: { x: 0, z: 0 },
       colossus: { x: 0, z: 0 },
-      frame: 'wake' as const,
+      frame: 'wake',
+      threatened: false,
     };
+    const slams = new SlamCue();
+    cameraStats.slam = null;
+    cameraStats.slamScreen = null;
     return () => {
       if (!session) return focus;
       const v = session.view();
+      const world = session.world;
       focus.wayfarer.x = v.wayfarer.x;
       focus.wayfarer.z = v.wayfarer.z;
       focus.colossus.x = v.colossus.x;
       focus.colossus.z = v.colossus.z;
+      focus.frame = frameFor(world.wake.band, cameraHooks.boss);
+      focus.threatened = threatened(world, v.wayfarer.x, v.wayfarer.z);
+      focus.show = slams.update(session.events, world, session.now, v.colossus);
+      cameraStats.slam = slams.last;
       return focus;
     };
   }, [session]);
+  const wayfarerAt = useMemo(() => () => session?.view().wayfarer ?? { x: 0, z: 0 }, [session]);
 
   return (
     <section className="ww-play" data-sample={'problems' in sample ? '' : sample.name} data-sky={sky ?? ''}>
@@ -168,6 +184,7 @@ export default function Play() {
             <LiftLight session={session} />
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
+            <Outlines wayfarer={wayfarerAt} hollow={session.world.hollow.table} />
             <WakeEffects session={session} />
             <CombatEffects feed={session} edge={edge.current} />
             <SkillEffects session={session} aim={aim} />

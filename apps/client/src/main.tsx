@@ -15,6 +15,7 @@ import { currentSession, sessionCount } from './game/live';
 import { lastMusicCue } from './game/wake/music';
 import { currentProfile, openProfile, useSaves } from './platform/host';
 import { platform } from './platform/platform';
+import { cameraHandle } from './rendering/camera/stats';
 import { effectStats } from './rendering/effects/feed';
 import { perfStats } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
@@ -38,6 +39,8 @@ if (import.meta.env.DEV) {
     sessions: sessionCount,
     /** What the combat effects drew in the last frame: warnings on the ground, arcs, ash, the hurt edge. */
     effects: effectStats,
+    /** The follow camera: its frame, moments and where the Wayfarer and the last slam fall on screen; the boss frame's hook. */
+    camera: cameraHandle,
     /** The music's last thinning cue by the Wayfarer's band (game/wake/music.ts), for the audio to come. */
     music: lastMusicCue,
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */

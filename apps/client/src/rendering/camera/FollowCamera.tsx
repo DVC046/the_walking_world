@@ -1,16 +1,22 @@
 // Applies the rig's pose to the canvas's camera each frame, and the layout's framing (the lens, the
-// Wayfarer's place on screen) when the window or the layout changes.
+// Wayfarer's place on screen) when the window or the layout changes; then notes where the Wayfarer and the last
+// slam fall on the screen (stats.ts, for the dev handle and e2e).
 import { useFrame, useThree } from '@react-three/fiber';
-import { useLayoutEffect } from 'react';
-import type * as THREE from 'three/webgpu';
+import { useLayoutEffect, useMemo } from 'react';
+import * as THREE from 'three/webgpu';
 import { useScreen } from '../../app/screen-class';
 import { FOV, LAYOUT_FRAMING } from './framing';
 import type { CameraRig, Focus } from './rig';
+import { cameraStats } from './stats';
+
+/** The Wayfarer's middle above the ground, in m. */
+const WAYFARER_MIDDLE = 0.9;
 
 export function FollowCamera({ rig, follow }: { rig: CameraRig; follow: () => Focus }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const layout = useScreen((s) => s.layout);
+  const v = useMemo(() => new THREE.Vector3(), []);
 
   useLayoutEffect(() => {
     const f = LAYOUT_FRAMING[layout];
@@ -30,9 +36,25 @@ export function FollowCamera({ rig, follow }: { rig: CameraRig; follow: () => Fo
   }, [camera, size, layout]);
 
   useFrame((_, dt) => {
-    const pose = rig.update(Math.min(dt, 0.1), follow(), layout, size.width / size.height);
+    const focus = follow();
+    const pose = rig.update(Math.min(dt, 0.1), focus, layout, size.width / size.height);
     camera.position.set(pose.position.x, pose.position.y, pose.position.z);
     camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    if (!import.meta.env.DEV) return;
+    camera.updateMatrixWorld();
+    const s = cameraStats;
+    s.moment = rig.inMoment;
+    s.showing = (focus.show?.length ?? 0) > 0;
+    s.frame = s.moment || s.showing ? 'boss' : focus.frame;
+    v.set(focus.wayfarer.x, WAYFARER_MIDDLE, focus.wayfarer.z).project(camera);
+    s.wayfarer.x = v.x;
+    s.wayfarer.y = v.y;
+    if (s.slam) {
+      v.set(s.slam.strike.x, 0, s.slam.strike.z).project(camera);
+      const strike = { x: v.x, y: v.y };
+      v.set(s.slam.fists.x, s.slam.fists.y, s.slam.fists.z).project(camera);
+      s.slamScreen = { strike, fists: { x: v.x, y: v.y } };
+    }
   });
   return null;
 }
