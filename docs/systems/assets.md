@@ -64,17 +64,13 @@ An **attachment** names the sockets it goes `on` (1 to `MAX_ON` = 4, the upgrade
 along the socket's direction, its front as close to the body's +Z as the turn allows. `checkFit(body, part)` holds two
 built assets' infos to each other, one sentence per problem, and `fitOn` throws `AttachmentError`: a socket the body
 lacks, a socket without a room, an attachment larger than the room on any axis, a base not at y = 0 or an origin
-outside its footprint. `sockets.test.ts` fits two test attachments on a small test colossus and refuses the rest.
+outside its footprint. `sockets.test.ts` holds it.
 
-`strict: false` returns the build with its `problems` instead (for a sheet of what is wrong).
+`strict: false` returns the build with its `problems` instead (for a sheet of what is wrong). `assemble` is the same
+measuring and checking for imported meshes (a rework's).
 
-**Fitted in the pipeline** (`tools/pipeline/src/fit.ts`): an attachment goes on every colossus, a weapon on every
-character (`BODY_OF`). `pnpm assets` holds each to its bodies with `checkFit` after the builds (the cache keeps
-each build's bounds), and an attachment that does not fit is reported failed, its build kept; `assets.test.ts` holds
-the game's assets the same way. **Content validation** (`tools/validation/src/attachments.ts`) holds an upgrade's
-`shows` to the specs: its `asset` an attachment under `assets/attachment/`, each of its `sockets` one that asset goes
-`on`. `assemble` is the same
-measuring and checking for meshes that come from elsewhere (a rework's import, later).
+`pnpm assets` fits each attachment on every colossus, each weapon on every character (`fit.ts`): a misfit
+fails, its build kept. Validation (`attachments.ts`) holds an upgrade's `shows.sockets` to its asset's `on`.
 
 ## Clips and motion
 
@@ -111,14 +107,12 @@ the sample's size and hash, so a change in the kit or gltf-transform shows there
 
 ## The game's assets
 
-The Last Pilgrim (feet held by `feet.test.ts`), its attachments (Stone Knuckles and Quake Fists on the
-sides of the fists, the Crystal Turret on the back: M4.B1), the Wayfarer, its blade, the ground kit, props, the Hollow (the
-Stalker's legs fold: `crouch.test.ts`). `lib/pose.ts`: clips as whole poses, the body carrying
-its rig's nodes. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's surface is 0.04 u up, so **the client
+The Last Pilgrim (feet: `feet.test.ts`), its attachments, the Wayfarer, its blade, the ground kit, props, the
+Hollow (the Stalker's legs fold: `crouch.test.ts`). `lib/pose.ts`: clips as whole poses. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's surface is 0.04 u up, so **the client
 sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client does, finds no gap from above or the
 game angle, draws the causeway from each role's first two modules.
 
-The sites: their light on `glow`/`fire` (M2.C3's column) seen from the game camera (`sites.test.ts`).
+The sites: their light on `glow`/`fire` (M2.C3's column) from the game camera (`sites.test.ts`).
 The pickups: `spin` (`lib/spin.ts`) on `body`; told apart at 24 px (`pickups.test.ts`).
 
 ## The pipeline
@@ -160,8 +154,7 @@ game's angle; then every **clip** as six moments of 64 px in black and white (`s
 outline and light, never by colour; glows rise over a `*_wind` clip and fade as it dies). The floor's tile grid, the
 declared size as a dashed box, sockets as crosses and pivots as squares are drawn over each view. Slot colours
 come from the client's material library (`rendering/materials/looks.ts`): a sheet shows what the game draws. An
-attaching asset's sheet ends with each body it goes on, **bare and fitted**, at the game's angle round the sockets
-that face the eye best (`fitFrame`), with `fits` or its first problem.
+attachment's sheet ends with its body bare and fitted, at the game's angle (`fitFrame`).
 
 ## The table and the tests
 
