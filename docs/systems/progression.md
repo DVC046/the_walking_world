@@ -43,4 +43,32 @@ players take an offer's first card (`choosing`, scripted.md); the golden runs ho
 
 ## The effects
 
-Boons and upgrades held change nothing yet: M4.A2 folds their effects into the stats.
+`packages/game-core/src/boons/effects.ts` (gathering) and `src/stats.ts` (folding), M4.A2. ADR 0013: rules match the
+effect's `kind`, never an id.
+
+- **Gathered** (`heldEffects`): the upgrades held, then each boon once at the rank held (`rankHeld`: how often its id is
+  in `world.boons`; a later rank's list replaces the earlier, past the last the last stands). A number's effects come to
+  (base + Σ `add`) × Π `mul`, in any order; the last `dash_trail` held is the trail. `structure` is the structures'
+  (colossus.md#structures).
+- **Folded** (`foldStats`) into copies of the content's defs, which the systems read as before: `world.wayfarerDef`,
+  `world.colossusDef`, `weapon.def`, `skills.dash|burst|mark`, each support's `def`; `world.stats` holds what no def does
+  (`eliteDamage`, `damageTaken`, `trail`). When the world is made and again when a boon is taken (`applyStats`, from the
+  choice). Not hashed: they follow from the content and the ids held, which are.
+- **`wayfarer_stat`**: `max_health` → `health`, `speed`, `pickup_radius` → `pickupRadius`, `attack_damage`, `attack_range`,
+  `crit_chance` (0–1) on the weapon; `attack_speed` is swings a second (×1.15: `every / 1.15` steps, at least 1);
+  `elite_damage` multiplies the Wayfarer's blows (blade, Arc Burst, trail) on a body with `priority` above 0 (an elite or
+  a boss), `damage_taken` the Hollow's blows on it after the Wake's share (combat.md).
+- **`colossus_stat`**: `max_vitality`, `armour` (at most 0.8), `stability`, `recovery`, `core_energy` (its max),
+  `energy_regen`, `walk_speed`, `wake_radius` (never past `far`), `zone_integrity` (every zone).
+- **`skill_mod`** by slot: `cooldown`; the dash's `distance`; the burst's `radius`, `damage`, `windup`; the mark's
+  `response` (both). **`support_mod`** by action kind (`slam`, `pulse`, `sweep`): `cooldown`, `windup` (never below 30
+  steps, the warning floor), the slam's and the pulse's `radius` and `damage`, the pulse's `heal`, the sweep's `damage`;
+  the mark gathers its group by the folded slam (`markGroupRadius`). A field the action lacks changes nothing.
+- **A raised maximum** (health, vitality, energy, stability, a zone) gives its gain at once; a fallen Wayfarer stays down.
+  Rests, wind-ups and a dash under way run on.
+- **`dash_trail`** (`wayfarer/skills/trail.ts`): a dash lays a line `TRAIL_WIDTH` (1 m) wide from its start to its end
+  (`skills.trail`, hashed); from `every` steps after the dash starts it burns every `every` steps until `lasts` steps
+  after the dash's end: `hit` on each Hollow it touches (`ref` the boon), never the Wayfarer or the colossus.
+
+**Tests:** `stats.test.ts` one per primitive, the ranks, the order, a boon taken mid-map; `skills/trail.test.ts`;
+`boons/effects.test.ts` a row per boon and upgrade of the data, each rank changing what its text says its way.

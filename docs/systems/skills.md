@@ -7,14 +7,16 @@ docs/game/14-controls.md#rules; the damage path, shapes and knockback they use: 
 
 `wayfarer/skills/` (M1.A3): Dash, Arc Burst and the Guardian's Mark from the data, by slot (the Wayfarer's
 `skills.dash|burst|mark` ids; `createSkillsState(world)` throws on a missing skill or one in another slot). The Hollow
-are a `SkillTargets` view: the weapon's columns plus `mass?`, `priority?` (above 0: an elite or a breaker) and
-`shove?(i, dx, dz)` (the table's owner spreads a shove over its steps).
+are a `SkillTargets` view: the weapon's columns (with `priority?`, above 0: an elite or a boss) plus `mass?` and
+`shove?(i, dx, dz)` (the table's owner spreads a shove over its steps). The defs are the content's with the boons and
+upgrades held folded in (progression.md#the-effects).
 
 - **`runSkills(world, frame, state, targets)`**, in the `wayfarer` system after steering and the weapon (`runWayfarer`:
   `world.skills` on the Hollow's table; tests may pass another state and targets): every slot's rest counts down;
   a press (`world.input.pressed`, so a held button presses once) waits `BUFFER_STEPS` (6) steps beyond its own; each
   waiting slot fires the first step it is ready (rest 0 and nothing of its own under way), dash, burst, mark in that
-  order. Then the dash moves and the wind-up counts down. Down (health 0): nothing fires, presses, a dash and a
+  order. Then the dash moves, the dashes' lines of light burn (`trail.ts`, the `dash_trail` effect:
+  progression.md#the-effects) and the wind-up counts down. Down (health 0): nothing fires, presses, a dash and a
   wind-up are dropped. Rests are whole steps from the press: a 300-step dash is ready again 300 steps later.
 - **Dash:** `distance` m along the stick (the facing without input) over `steps` steps: it sets the velocity after
   steering, so the movement system slides it along walls, and faces it; at the end its speed is brought back to its top

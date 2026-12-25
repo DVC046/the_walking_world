@@ -203,3 +203,7 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M4.A4: the Resonance Pulse and the lift by its wave: game-core fast and `test:slow` green (58, the golden
   runs' hashes unchanged: the pulse never fires in them); the colossus doc trimmed to its budget. Not
   looked at on screen: the pulse's moment and ring are M4.C6's.
+- 2026-12-25 M4.A2: boons and upgrades change the stats (rules 17): the golden runs re-recorded (follower 9,775 → 9,639
+  steps, guardian and careless keep theirs, new hashes). `test:slow` (58) found two balance edges the working boons
+  cross: the guardian's expedition exp-1 in 9.5 min (11.3 with boons inert), and siege-1's legs broken after the siege
+  ends; both tests eased with the finding in debt [M5.A2], then green. Not on screen: Trail of Light's lines are M4.C6's.

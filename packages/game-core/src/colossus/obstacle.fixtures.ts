@@ -45,6 +45,8 @@ export interface Played {
   feetDownAtStand: boolean;
   footfalls: { step: number; foot: number }[];
   zoneBroken: boolean;
+  /** The step a zone first broke; −1: none did. */
+  zoneBrokenAt: number;
   hash: string;
   replayed: string;
 }
@@ -68,6 +70,7 @@ export function play(
     feetDownAtStand: false,
     footfalls: [],
     zoneBroken: false,
+    zoneBrokenAt: -1,
   };
   while (world.step < limit && !world.ended && (out.broke < 0 || world.step < out.broke + after)) {
     meddle?.(world);
@@ -85,7 +88,10 @@ export function play(
       if (e.type === 'obstacle_struck') out.strikes.push(at);
       if (e.type === 'objective' && e.ref === 'objective') out.broke = at;
       if (e.type === 'footfall' && out.broke >= 0) out.footfalls.push({ step: at, foot: e.subject ?? -1 });
-      if (e.type === 'zone_broken') out.zoneBroken = true;
+      if (e.type === 'zone_broken' && !out.zoneBroken) {
+        out.zoneBroken = true;
+        out.zoneBrokenAt = at;
+      }
     }
     if (world.siege.stage === SIEGE_WORKING) out.worked.push(c.distance);
   }
