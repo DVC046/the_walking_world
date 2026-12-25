@@ -17,13 +17,9 @@ function boonList(world: World): Boon[] {
     .map((id) => world.content.boons[id] as Boon);
 }
 
-/** The structures standing on the colossus: those its held upgrades raise (M4.A3 builds them). */
+/** The structures standing on the colossus's back (`colossus/structures/`), by id. */
 export function standingStructures(world: World): Set<string> {
-  const out = new Set<string>();
-  for (const id of world.upgrades)
-    for (const e of world.content.upgrades[id]?.effects ?? [])
-      if (e.kind === 'structure') out.add(e.structure);
-  return out;
+  return new Set(world.structures.list.map((s) => s.def.id));
 }
 
 /** Offers waiting to be made: the bars filled and the shrines' offers, less those made. */

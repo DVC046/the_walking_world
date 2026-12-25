@@ -25,7 +25,7 @@ rules: ADR 0022.
 ## The offer
 
 `drawOffer(boons, held, structures, rng)`: the candidates are every boon with a rank left whose `needsStructure` stands
-(the structures the held upgrades' `structure` effects raise: `standingStructures`), each at its next rank. Among the
+(those on the colossus's back, `world.structures`: `standingStructures`), each at its next rank. Among the
 sets of as many candidates as can be (up to `OFFER_SIZE`, 3) **no two sharing a tag**, the rules keep, in this order,
 those with a **Wayfarer** card, those with a **colossus** card, and, when the build holds fewer than `SMALL_BUILD` (4)
 distinct boons, those with a **rank** of a held boon; a rule that no set left can hold gives way. The cards are then
