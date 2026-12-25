@@ -68,6 +68,17 @@ replay (development) is offered on a journey's first map only: the later ones st
 the second rest, on every screen (`screenshots/e2e-journey-rest*.png`); `game/journey.test.ts` the default, the seeds, the
 rest's view, the results.
 
+**The sanctuary** (M4.C2, `ui/screens/Sanctuary.tsx`, a lazy chunk; `sanctuary` in the flow): from the title and from
+the rest (its Back goes where it came from; from the rest, Continue too). The rest's scene (`RestCanvas`, framed higher:
+`framing`) wears the attachments of the upgrades held (`wear`: each upgrade's `shows` on its sockets' nodes) and
+says where the zones fall on screen (`anchors` → `onSpots`, the nearest of a zone's nodes), where their hotspots
+stand; a row of the same zones in the panel. Arms and back open (the zones the data has upgrades for), legs, head and core
+locked ("later in the journey"). A zone's upgrades by rank: what they do, their cost against what the profile holds, and
+Build, or the shared rule's refusal in words (on the body, the rank before, the relic, short). Build asks the host's
+`buyUpgrade`; the model wears it at once, and the journey under way at the rest carries it (the flow's `carryUpgrade`).
+`pnpm e2e sanctuary --all`: Stone Knuckles from the title (`data-worn` on the stage), the hotspots clear of the panel,
+a locked zone, and a purchase at the rest that reaches the next map (`screenshots/e2e-sanctuary*.png`).
+
 ### Saved between maps
 
 Card M3.D1, ADR 0025: `apps/client/src/app/resume.ts` keeps the host's save in step with the flow store

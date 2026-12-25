@@ -218,3 +218,6 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M4.B2: `pnpm e2e ui-gallery` green; the screenshot shows the 44 icons at 24 and 48 px, the new ones
   (zones, upgrades, hollow, boss, site kinds, the memory) legible at both. Not yet used on a screen: the sanctuary (M4.C2)
   and the Archive (M4.C3) take them.
+- 2026-12-25 M4.C2: `pnpm e2e sanctuary --all` green (12), `journey -g "between maps"` green on the phone. The
+  screenshots: the colossus at rest above the panel on every screen, the five hotspots on its body (locked ones dashed),
+  the knuckles visible on both fists once built; on 360×640 the panel scrolls and the body stays in view.

@@ -8,7 +8,10 @@ diorama from primitives: knuckle-walking, the shrine on its back, the core pulsi
 pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** begins the
 Ashen Marches expedition (each journey on a new seed): the Broken Causeway, the Hollow Ravine, the Black Gate built from
 their modules; a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
-counted and gathered, the vitality rested, the next map's name, Continue or Leave); the **Living Archive** is closed
+counted and gathered, the vitality rested, the next map's name, Continue, the sanctuary or Leave); the **Sanctuary** (from
+the title and the rest) shows the colossus at rest with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
+Fists, the Crystal Turret and Twin Turrets with the materials carried home, worn on the model at once (in the run: M4.C6);
+the **Living Archive** is closed
 (M4.C3). A journey ends on the result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
 the colossus's vitality and zones), then Walk again or the title. **Settings** sets the language, kept on the device across reloads
 (`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,

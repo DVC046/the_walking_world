@@ -12,9 +12,6 @@ ship with it).
   with it, the simulation unchanged.
 - [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
   them yet: the settings' data section adds them there with the file picker and the download.
-- [M4.C2] The host's `buyUpgrade` (M4.D3) adds the upgrade to the saved journey's `carry.upgrades`, but not to the flow's
-  journey at the rest (`useFlow`'s `journey`): a purchase at the rest reaches the next map only after a reload. The
-  sanctuary's Buy at the rest sets the flow's journey's `carry.upgrades` from the answer's `profile.journey`.
 - [M4.C5] The host's `finishMap` answers the memories a map triggers (`Kept.memories`), and the platform's `finishMap`
   returns it, but `app/resume.ts`'s `keepMap` drops it: the memory scene reads it there (the Archive holds the memory
   as seen from the map's end on).
