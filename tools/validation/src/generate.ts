@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { budgetOf, buildAsset } from '@ww/assetkit';
 import { discoverAssets, loadAsset, pipelinePaths } from '@ww/pipeline';
+import { LocaleMeta } from '@ww/shared/schemas';
 import { z } from 'zod';
 import { EXTRA_SCHEMAS, KINDS } from './kinds.ts';
 import { GAME_DATA, ROOT } from './paths.ts';
@@ -27,22 +28,48 @@ function jsonFiles(dir: string): string[] {
     : [];
 }
 
+/** A file's content as its schema outputs it (defaults filled), or undefined when it fails. */
+function parsedFile(file: string, schema: z.ZodType): { data: unknown } | undefined {
+  const r = schema.safeParse(JSON.parse(readFileSync(file, 'utf8')));
+  return r.success ? { data: r.data } : undefined;
+}
+
+/** A JSON value as a `JSON.parse('…')` expression: V8 reads it faster than the same object literal. */
+const jsonLiteral = (value: unknown) => `JSON.parse(${JSON.stringify(JSON.stringify(value))})`;
+
+// The registry trusts its content (M5.D7): `pnpm gen` parses every file with its schema here and
+// writes the output, so a page load runs no Zod. A kind with a file that fails keeps the old form,
+// its raw files parsed at load, so the error shows where it did (`pnpm content:validate` names it).
 function registry(): string {
   const imports: string[] = [];
   const body: string[] = [];
+  const types = new Set<string>();
+  const values = new Set<string>();
   for (const kind of KINDS) {
-    const files = jsonFiles(join(GAME_DATA, 'data', kind.dir));
-    const names = files.map((f) => `${ident(kind.dir)}_${ident(f.replace(/\.json$/, ''))}`);
-    for (const [i, f] of files.entries())
-      imports.push(`import ${names[i]} from '../../data/${kind.dir}/${f}';`);
+    const dir = join(GAME_DATA, 'data', kind.dir);
+    const files = jsonFiles(dir);
+    const parsed = files.map((f) => parsedFile(join(dir, f), kind.schema));
+    let entries: string;
+    if (parsed.every((p) => p !== undefined)) {
+      types.add(kind.schemaName);
+      entries = jsonLiteral(parsed.map((p) => p.data));
+    } else {
+      values.add(kind.schemaName);
+      const names = files.map((f) => `${ident(kind.dir)}_${ident(f.replace(/\.json$/, ''))}`);
+      for (const [i, f] of files.entries())
+        imports.push(`import ${names[i]} from '../../data/${kind.dir}/${f}';`);
+      entries = `[${names.map((n) => `${kind.schemaName}.parse(${n})`).join(', ')}]`;
+    }
     body.push(
-      `export const ${kind.exportName}: readonly ${kind.schemaName}[] = [${names.map((n) => `${kind.schemaName}.parse(${n})`).join(', ')}];`,
+      `export const ${kind.exportName}: readonly ${kind.schemaName}[] = ${entries};`,
       `export const ${kind.byIdName}: Readonly<Record<string, ${kind.schemaName}>> = Object.fromEntries(${kind.exportName}.map((e) => [e.id, e]));`,
     );
   }
-  const schemas = [...new Set(KINDS.map((k) => k.schemaName))].sort();
-  const schemaImport = schemas.length ? `import { ${schemas.join(', ')} } from '@ww/shared/schemas';\n` : '';
-  return `${HEADER}${schemaImport}${imports.join('\n')}\n\n${body.join('\n')}\n`;
+  const head: string[] = [];
+  const typeOnly = [...types].filter((t) => !values.has(t)).sort();
+  if (typeOnly.length) head.push(`import type { ${typeOnly.join(', ')} } from '@ww/shared/schemas';`);
+  if (values.size) head.push(`import { ${[...values].sort().join(', ')} } from '@ww/shared/schemas';`);
+  return `${HEADER}${[...head, ...imports].join('\n')}\n\n${body.join('\n')}\n`;
 }
 
 function locales(): string {
@@ -56,11 +83,17 @@ function locales(): string {
   const metas: string[] = [];
   const loaders: string[] = [];
   let source = '{}';
+  let metaParsedAtLoad = false;
   for (const code of codes) {
     const files = jsonFiles(join(dir, code)).filter((f) => f !== 'meta.json');
     const metaName = `${ident(code)}_meta`;
-    imports.push(`import ${metaName} from '../../locales/${code}/meta.json';`);
-    metas.push(`  '${code}': LocaleMeta.parse(${metaName}),`);
+    const meta = parsedFile(join(dir, code, 'meta.json'), LocaleMeta);
+    if (meta) metas.push(`  '${code}': ${jsonLiteral(meta.data)},`);
+    else {
+      metaParsedAtLoad = true;
+      imports.push(`import ${metaName} from '../../locales/${code}/meta.json';`);
+      metas.push(`  '${code}': LocaleMeta.parse(${metaName}),`);
+    }
     if (code === 'en') {
       const names = files.map((f) => `en_${ident(f.replace(/\.json$/, ''))}`);
       for (const [i, f] of files.entries()) imports.push(`import ${names[i]} from '../../locales/en/${f}';`);
@@ -70,7 +103,10 @@ function locales(): string {
       loaders.push(`  '${code}': async () => ({ ${parts.join(', ')} }),`);
     }
   }
-  return `${HEADER}import { type LocaleCatalog, LocaleMeta } from '@ww/shared/schemas';
+  const schemaImport = metaParsedAtLoad
+    ? '{ type LocaleCatalog, LocaleMeta }'
+    : 'type { LocaleCatalog, LocaleMeta }';
+  return `${HEADER}import ${schemaImport} from '@ww/shared/schemas';
 ${imports.join('\n')}
 
 export const SOURCE_LOCALE = 'en';
