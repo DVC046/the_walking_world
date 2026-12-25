@@ -3,6 +3,7 @@
 import type { Enemy } from '@ww/shared/schemas';
 import type { Hasher } from '../hash';
 import type { Grid } from '../move/collide';
+import { type BossTable, createBossTable, hashBosses } from './boss/state';
 import type { FlowField } from './flow';
 import { createSpatialHash, type SpatialHash } from './grid';
 import { createHollowTable, type HollowTable, hashHollow } from './table';
@@ -15,6 +16,8 @@ export interface HollowState {
   toColossus: FlowField | null;
   /** Toward each slot's post, for a body withdrawing to it; made on first use. */
   readonly toPost: Map<number, FlowField>;
+  /** What a boss keeps beside the table (`boss/`): its phase, its attacks' clocks, its weak points. */
+  readonly boss: BossTable;
 }
 
 /** The Hollow of a map: `capacity` slots (the encounter's cap) for these kinds. */
@@ -25,9 +28,11 @@ export function createHollowState(grid: Grid, defs: readonly Enemy[], capacity: 
     toWayfarer: null,
     toColossus: null,
     toPost: new Map(),
+    boss: createBossTable(capacity),
   };
 }
 
 export function hashHollowState(h: Hasher, state: HollowState): void {
   hashHollow(h, state.table);
+  hashBosses(h, state.boss, state.table);
 }

@@ -24,6 +24,8 @@ export interface WeaponTargets {
   readonly health: { [index: number]: number };
   /** A share 0–0.8 per body; none when left out. */
   readonly armour?: ArrayLike<number>;
+  /** The share of a blow each body takes (a boss's open weak points); 1 when left out. */
+  readonly taken?: ArrayLike<number>;
 }
 
 export interface WeaponState {
@@ -161,9 +163,11 @@ export function runWeapon(
   for (const i of hits) {
     scratch.health = targets.health[i] ?? 0;
     const armour = targets.armour?.[i];
+    const taken = targets.taken?.[i];
     hitTarget(world, scratch, i, targets.x[i] ?? 0, targets.z[i] ?? 0, blow, {
       ref: state.def.id,
       ...(armour === undefined ? {} : { armour }),
+      ...(taken === undefined ? {} : { taken }),
     });
     targets.health[i] = scratch.health;
   }

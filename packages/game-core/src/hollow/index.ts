@@ -1,4 +1,5 @@
 export * from './behave';
+export * from './boss';
 export * from './flow';
 export * from './grid';
 export * from './guard';

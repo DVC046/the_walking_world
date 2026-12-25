@@ -10,10 +10,10 @@ import type { SkillTargets } from '../wayfarer/skills/targets';
 /** What a body goes for this step (`hollow/behave.ts`): nothing (a guard's growl), the Wayfarer, the colossus, its post. */
 export const AIM = { none: 0, wayfarer: 1, colossus: 2, post: 3 } as const;
 /**
- * How its attack under way moves it: a bite lunges, a charge runs its line, a leap flies to where it lands; a spit and
- * a scream stand.
+ * How its attack under way moves it: a bite lunges, a charge runs its line, a leap flies to where it lands; a spit, a
+ * scream, a boss's maul and ring stand.
  */
-export const MOTION = { bite: 0, charge: 1, leap: 2, spit: 3, scream: 4 } as const;
+export const MOTION = { bite: 0, charge: 1, leap: 2, spit: 3, scream: 4, maul: 5, ring: 6 } as const;
 /** `sees` before a body has looked. */
 export const LOOK_AGAIN = 2;
 
@@ -44,6 +44,8 @@ export interface HollowTable extends SkillTargets {
   readonly radius: Float64Array;
   readonly health: Float64Array;
   readonly armour: Float64Array;
+  /** The share of a blow it takes: 1, more while a boss's weak points are open (`boss/weak.ts`). */
+  readonly taken: Float64Array;
   readonly mass: Float64Array;
   readonly priority: Float64Array;
   /** What it goes for (`AIM`). */
@@ -92,6 +94,7 @@ export function createHollowTable(defs: readonly Enemy[], capacity: number): Hol
     radius: f64(),
     health: f64(),
     armour: f64(),
+    taken: new Float64Array(capacity).fill(1),
     mass: f64(),
     priority: f64(),
     aim: new Uint8Array(capacity),
@@ -148,6 +151,7 @@ export function addHollow(table: HollowTable, kind: number, x: number, z: number
   table.radius[i] = def.radius;
   table.health[i] = def.health;
   table.armour[i] = 0;
+  table.taken[i] = 1;
   table.mass[i] = def.mass;
   table.priority[i] = def.rank === 'common' ? 0 : 1;
   table.aim[i] = 0;

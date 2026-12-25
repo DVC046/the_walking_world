@@ -36,7 +36,11 @@ export function strikeBlow(world: World, blow: ColossusBlow): number {
     if (!inShape(s, x, z, t.radius[i] ?? 0)) continue;
     hits++;
     scratch.health = t.health[i] ?? 0;
-    hitTarget(world, scratch, i, x, z, blow.damage, { armour: t.armour[i] ?? 0, ref: blow.ref });
+    hitTarget(world, scratch, i, x, z, blow.damage, {
+      armour: t.armour[i] ?? 0,
+      taken: t.taken[i] ?? 1,
+      ref: blow.ref,
+    });
     t.health[i] = scratch.health;
     if (scratch.health <= 0) continue;
     const by = knockDistance(blow.knockback, t.mass[i] ?? 0);

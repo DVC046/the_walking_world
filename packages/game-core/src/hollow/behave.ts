@@ -1,7 +1,7 @@
 // The Hollow's system (docs/systems/hollow.md#the-step, docs/game/08-enemies.md): the fallen leave the table
 // (`hollow_died`); each body picks what it goes for, its behaviour sets its velocity (the movement system moves it),
 // and a body in reach starts its charge, its leap, its scream, its spit or its bite; a guard keeps its post until roused
-// (`guard.ts`), a ranged body keeps its distance (`ranged.ts`). Rules read roles, kinds and behaviours from the data,
+// (`guard.ts`), a ranged body keeps its distance (`ranged.ts`), a boss plays its phase's attacks (`boss/`). Rules read roles, kinds and behaviours from the data,
 // never an id (ADR 0013).
 import { datan2 } from '@ww/shared';
 import type { Attack, Enemy } from '@ww/shared/schemas';
@@ -17,6 +17,7 @@ import {
 import { wakeBand } from '../colossus/wake';
 import { addSpit, hasRoom, PROJECTILE_RADIUS } from '../projectiles/system';
 import { emit, type World } from '../world';
+import { bossBegan, chooseBossAttack, runBosses } from './boss';
 import { aimFlow, createFlowField, type FlowField, flowAt, seesStraight } from './flow';
 import { bucketRange, fillSpatialHash } from './grid';
 import { postAim, steerOutOfWake } from './guard';
@@ -225,6 +226,7 @@ export function runHollow(world: World): void {
   const t = state.table;
   removeFallen(world, t);
   if (t.alive === 0) return;
+  runBosses(world);
   runScreams(world);
   fillSpatialHash(state.hash, t);
 
@@ -303,6 +305,15 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
   const hunting = aim === AIM.wayfarer || aim === AIM.colossus;
   const reach = apart - (aim === AIM.wayfarer ? 0 : goal.radius);
   const bite = biteOf(def);
+
+  // A boss plays its phase's attacks, each kind on its own clock (`boss/`).
+  if (hunting && !running && def.rank === 'boss') {
+    const chosen = chooseBossAttack(world, i, def, aim === AIM.colossus, goal);
+    if (chosen) {
+      bossBegan(world, i, def, chosen, begin(world, t, i, chosen.spec, chosen.motion, aim, gx, gz));
+      return;
+    }
+  }
 
   // The charge: when nothing of its own runs, its charge has rested and the target is within its line, seen straight.
   const charge = chargeOf(def);

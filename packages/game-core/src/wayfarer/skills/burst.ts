@@ -42,9 +42,11 @@ export function runBurst(world: World, state: SkillsState, targets: SkillTargets
     const z = targets.z[i] ?? 0;
     scratch.health = targets.health[i] ?? 0;
     const armour = targets.armour?.[i];
+    const taken = targets.taken?.[i];
     hitTarget(world, scratch, i, x, z, action.damage, {
       ref: state.burst.id,
       ...(armour === undefined ? {} : { armour }),
+      ...(taken === undefined ? {} : { taken }),
     });
     targets.health[i] = scratch.health;
     const shoveBy = knockDistance(action.knockback, targets.mass?.[i] ?? 0);
