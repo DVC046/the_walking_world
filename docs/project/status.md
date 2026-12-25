@@ -23,14 +23,13 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M2 is built but for its gate (M2.G1: players on phones). M3 is open in every lane (since M3.G0): the director's
-kinds (A1), Screamers and projectiles (A2), expeditions (A5), the Screamer and the Maw (B1), the Black Gate's map
-(B2), room for a full fight (C5), frame checks that measure the game (D3).
+M2 is built but for its gate. M3 is open in every lane: Screamers (A2), expeditions (A5), the Maw's
+model (B1), the Black Gate (B2), draws (C5), frame checks (D3).
 
 ## Waits on the director
 
-Nothing blocks a card. Open on the gates: M0.G1 a phone walk (the rest green), M1.G1 is fighting beside the giant fun,
-M2.G1 do players want to leave it (the CHECK lines in playtest.md). Later: a static host and a domain (M5.G1).
+Nothing blocks a card. Open on the gates: M0.G1 a phone walk, M1.G1 is it fun, M2.G1 do players leave the Wake
+(playtest.md CHECK). Later: a static host and a domain (M5.G1).
 
 ## Top risks
 
