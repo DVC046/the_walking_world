@@ -4,6 +4,7 @@
 // A card that adds state adds it to `hashWorld`, in a stable order (never over an object's keys).
 import { hashAttacks } from './attack/system';
 import { hashSiege } from './colossus/obstacle';
+import { hashStructures } from './colossus/structures/state';
 import { hashSupports } from './colossus/supports/state';
 import { hashWake } from './colossus/wake';
 import { hashEncounter } from './encounter/director';
@@ -107,6 +108,7 @@ export function hashWorld(world: World): string {
   for (const z of c.zones) h.str(z.zone).f64(z.integrity).f64(z.maxIntegrity).bool(z.broken);
   h.f64(c.stability).f64(c.maxStability).int(c.staggerUntil).int(c.hurtAt);
   hashSupports(h, world.supports);
+  hashStructures(h, world.structures);
 
   hashWeapon(h, world.weapon);
   hashSkills(h, world.skills);

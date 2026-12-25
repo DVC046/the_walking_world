@@ -27,6 +27,7 @@ export const EVENT_TYPES = [
   'support_charged',
   'support_fired',
   'support_failed',
+  'structure_fired',
   'mark_placed',
   'staggered',
   'siege_began',

@@ -3,6 +3,7 @@
 // (docs/architecture/technical-design.md#the-simulation); an empty slot keeps the order visible until then.
 import { runAttacks } from './attack/system';
 import { runColossusCombat } from './colossus/combat/system';
+import { runStructures } from './colossus/structures/run';
 import { runWake } from './colossus/wake';
 import { walkColossus } from './colossus/walk';
 import { runDamage } from './damage';
@@ -46,10 +47,11 @@ export function runWayfarer(
   return runSkills(world, frame, skills, targets);
 }
 
-/** The `colossus` system: its walk and footfalls, then its body and supports. */
+/** The `colossus` system: its walk and footfalls, then its body and supports, then its structures. */
 export function runColossus(world: World): void {
   walkColossus(world);
   runColossusCombat(world);
+  runStructures(world);
 }
 
 /** The order of the step. Never reorder silently: it changes every run (raise RULES_VERSION). */
@@ -61,7 +63,7 @@ export const SYSTEMS: readonly System[] = [
       runWayfarer(world, frame);
     },
   },
-  { name: 'colossus', run: runColossus }, // route, gait (M0.A4); footfalls, body, supports (M1.A5); structures (M4)
+  { name: 'colossus', run: runColossus }, // route, gait (M0.A4); footfalls, body, supports (M1.A5); structures (M4.A3)
   { name: 'hollow', run: runHollow }, // the fallen leave, targets, behaviours, bites (M1.A4)
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
   { name: 'projectiles', run: runProjectiles }, // spits follow their owner, fly, are stopped or land (M3.A2)

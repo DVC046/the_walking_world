@@ -24,6 +24,7 @@ import { type ArenaState, createArena } from './colossus/arena';
 import { placeFeet } from './colossus/gait';
 import { createSiege, type SiegeState } from './colossus/obstacle';
 import { type Path, pathFor, poseAt } from './colossus/path';
+import { createStructures, type StructuresState } from './colossus/structures/state';
 import { createSupports, type SupportState } from './colossus/supports/state';
 import { bandAt, createWakeState, type WakeState } from './colossus/wake';
 import { createEncounterState, type EncounterState } from './encounter/director';
@@ -217,6 +218,8 @@ export interface World {
   readonly recall: RecallState;
   /** The colossus's supports, in its data's order (`colossus/supports/`). */
   readonly supports: SupportState[];
+  /** What the held upgrades built on its back and their shots in flight (`colossus/structures/`). */
+  readonly structures: StructuresState;
   /** The Hollow's table and its caches (`hollow/`). */
   readonly hollow: HollowState;
   /** The map's script under way (`encounter/director.ts`). */
@@ -347,6 +350,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     ),
     recall: createRecallState(),
     supports: createSupports({ colossusDef, content }),
+    structures: createStructures({ colossusDef, content, upgrades: start.upgrades ?? [] }),
     hollow: createHollowState(map, enemies, (encounter?.cap ?? 0) + sites.guards),
     encounter: createEncounterState(encounter),
     siege: createSiege(map, colossusPath, encounter, colossusDef),
