@@ -47,7 +47,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 17;
+export const RULES_VERSION = 18;
 
 type ById<T> = Readonly<Record<string, T>>;
 

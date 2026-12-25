@@ -10,8 +10,8 @@ test('walks beside the colossus to the end, and the log replays in Node to the s
   game,
 }) => {
   let now = await game.play('causeway', 'e2e-walk');
-  // The walk takes the route's length at the colossus's pace (1.2 m/s), in real time: room for a slow machine.
-  test.setTimeout(60_000 + (now.map.length / 1.2) * 2_000);
+  // The walk takes the route's length at the colossus's pace (1.0 m/s), in real time: room for a slow machine.
+  test.setTimeout(60_000 + (now.map.length / 1.0) * 2_000);
   expect(now.ended).toBe(false);
 
   let farthest = 0;
@@ -32,7 +32,7 @@ test('walks beside the colossus to the end, and the log replays in Node to the s
   expect(farthest).toBeLessThan(12);
 
   const played = await game.log();
-  expect(played.step).toBeGreaterThan(60 * (now.map.length / 1.2) * 0.9);
+  expect(played.step).toBeGreaterThan(60 * (now.map.length / 1.0) * 0.9);
   const replayed = await game.replayInNode(played.text);
   expect(replayed.steps).toBe(played.step);
   expect(replayed.hash).toBe(played.hash);

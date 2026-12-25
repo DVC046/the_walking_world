@@ -4,7 +4,7 @@
   "name": "skill.guardians_mark.name",
   "hint": "skill.guardians_mark.hint",
   "slot": "mark",
-  "cooldown": 900,
+  "cooldown": 780,
   "action": {
     "kind": "mark",
     "range": 9,

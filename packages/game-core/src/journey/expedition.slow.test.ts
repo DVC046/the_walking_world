@@ -1,5 +1,5 @@
 // The Ashen Marches expedition played out (card M3.A5, slow tier, ~20 s a seed): the guardian walks its three maps in a
-// row in about 12 minutes, each on the journey's fork of the seed and starting from what the map before carried, and
+// row in about 11 minutes, each on the journey's fork of the seed and starting from what the map before carried, and
 // each map replays from its log to the hash it was played to.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
@@ -17,9 +17,8 @@ describe('the expedition played out', () => {
       const sum = journeySummary(a.state);
       expect(a.state.played.map((p) => p.summary.outcome)).toEqual(['completed', 'completed', 'completed']);
       expect(sum).toMatchObject({ end: 'completed', completed: 3 });
-      // 10–20 minutes for the three (docs/game/10-journey.md#sessions). With the boons it takes working (M4.A2) the
-      // guardian is through exp-1 in 9.5: 9 is the floor here until the balance (debt [M5.A2]).
-      expect(sum.steps).toBeGreaterThanOrEqual(9 * MINUTE);
+      // 10–20 minutes for the three (docs/game/10-journey.md#sessions); the balance (M5.A2) has the guardian at 11.
+      expect(sum.steps).toBeGreaterThanOrEqual(10 * MINUTE);
       expect(sum.steps).toBeLessThanOrEqual(20 * MINUTE);
       expect(a.replayed).toEqual(a.hashes);
     },

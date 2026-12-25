@@ -10,10 +10,10 @@
   "recovery": 4,
   "coreEnergy": {
     "max": 100,
-    "regen": 1.5,
+    "regen": 1.8,
     "lift": 40
   },
-  "walkSpeed": 1.2,
+  "walkSpeed": 1.0,
   "turnRate": 12,
   "stepLength": 2.4,
   "feet": [
@@ -56,7 +56,7 @@
   "zones": [
     {
       "zone": "legs",
-      "integrity": 500,
+      "integrity": 1000,
       "broken": {
         "kind": "slow",
         "mul": 0.6
