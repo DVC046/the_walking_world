@@ -8,6 +8,8 @@ const LAYOUTS: Record<string, string> = {
   tablet: 'tablet/wide',
   desktop: 'desktop/docked',
   webgl2: 'phone/column',
+  firefox: 'phone/column',
+  webkit: 'phone/column',
 };
 
 test('the title fits its screen class and names its renderer', async ({ page, game, shot, gl }, testInfo) => {

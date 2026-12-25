@@ -15,12 +15,31 @@ const slot = Number(process.env.DEV_SLOT ?? 0) || 0;
 const clientPort = 5535 + 10 * slot;
 const ci = !!process.env.CI;
 
+// The installed Chrome with its GPU locally, Chromium on SwiftShader on CI: the screen projects.
+const chrome = {
+  ...(ci ? {} : { channel: 'chrome' }),
+  launchOptions: {
+    args: ci
+      ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+      : [
+          '--enable-gpu',
+          '--ignore-gpu-blocklist',
+          // Frames keep coming when the window is covered.
+          '--disable-renderer-backgrounding',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-background-timer-throttling',
+        ],
+  },
+};
+
 const touch = (width: number, height: number) => ({
+  ...chrome,
   viewport: { width, height },
   deviceScaleFactor: 2,
   hasTouch: true,
   isMobile: true,
 });
+const other = (browserName: 'firefox' | 'webkit') => ({ browserName, viewport: { width: 390, height: 844 } });
 
 export default defineConfig<GameOptions>({
   testDir: 'specs',
@@ -35,21 +54,8 @@ export default defineConfig<GameOptions>({
     : 'list',
   use: {
     baseURL: `http://localhost:${clientPort}`,
-    ...(ci ? {} : { channel: 'chrome' }),
     // Always headless; `E2E_HEADED=1` is the one deliberate way to watch a run.
     headless: !process.env.E2E_HEADED,
-    launchOptions: {
-      args: ci
-        ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
-        : [
-            '--enable-gpu',
-            '--ignore-gpu-blocklist',
-            // Frames keep coming when the window is covered.
-            '--disable-renderer-backgrounding',
-            '--disable-backgrounding-occluded-windows',
-            '--disable-background-timer-throttling',
-          ],
-    },
   },
   projects: [
     // The reference phone: every spec runs here unless a project is named.
@@ -58,8 +64,14 @@ export default defineConfig<GameOptions>({
     { name: 'small', use: touch(360, 640) },
     { name: 'sideways', use: touch(844, 390) },
     { name: 'tablet', use: touch(820, 1180) },
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'desktop', use: { ...chrome, viewport: { width: 1440, height: 900 } } },
     { name: 'webgl2', use: { ...touch(390, 844), gl: 'webgl2' } },
+    // The other engines (`pnpm e2e <area> --browsers`): Playwright's own Firefox and WebKit on WebGL 2
+    // (neither offers WebGPU here), the upright phone's screen by mouse and keys: Firefox has no
+    // `isMobile`, and the driver's touch speaks Chrome's DevTools protocol. One spec at a time each: the
+    // dev server's hundreds of modules for two engines at once refused connections.
+    { name: 'firefox', use: { ...other('firefox'), gl: 'webgl2' }, workers: 1 },
+    { name: 'webkit', use: { ...other('webkit'), gl: 'webgl2' }, workers: 1 },
   ],
   webServer: [
     {

@@ -4,7 +4,7 @@
 // played replays in Node (`replayInNode`) to compare the hashes, with the dev panel's cheats when it used them (`spawn`).
 // It grows with the game: the Mark (`mark`), events (`waitFor`), the boon choice; exploration (M2.D2): a site walked to
 // round the map's walls (`moveTo(site)`), `interact()` and `recall()` held as the project holds them, god mode.
-import type { CDPSession, Page } from '@playwright/test';
+import type { CDPSession, Page, Request } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { tsImport } from 'tsx/esm/api';
 import { deskLoad } from './desk';
@@ -166,11 +166,34 @@ export class GameDriver {
     this.page = page;
     this.gl = gl;
     this.touch = touch;
+    if (page.context().browser()?.browserType().name() !== 'chromium') {
+      const loads = new Set<Request>();
+      page.on('request', (r) => loads.add(r));
+      page.on('requestfinished', (r) => loads.delete(r));
+      page.on('requestfailed', (r) => loads.delete(r));
+      this.loads = loads;
+    }
+  }
+
+  /** The page's requests under way, kept off Chrome (`open`). */
+  private readonly loads: Set<Request> | null = null;
+
+  /** Waits for no request under way for 300 ms (at most 15 s). */
+  private async settled(): Promise<void> {
+    const until = Date.now() + 15_000;
+    let quiet = 0;
+    while (quiet < 3 && Date.now() < until) {
+      await this.page.waitForTimeout(100);
+      quiet = this.loads?.size ? 0 : quiet + 1;
+    }
   }
 
   /** Opens the client and waits for the shell to be on screen. */
   async open(options: OpenOptions = {}): Promise<void> {
     const query = [options.query, this.gl === 'webgl2' ? 'gl=webgl2' : ''].filter(Boolean).join('&');
+    // Firefox and WebKit reject the loads a page leaves under way (a lazy screen, a model) and report it
+    // after the next page is there: a page is left once its loads settle, as a player's would be.
+    if (this.loads && this.page.url().startsWith('http')) await this.settled();
     await this.page.goto(query ? `/?${query}` : '/');
     await expect(this.page.locator('[data-screen]')).toBeVisible();
   }

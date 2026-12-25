@@ -16,6 +16,8 @@ export interface GameOptions {
 
 /** Chromium reports a GL error as a warning, and a scene can go black with nothing else said. */
 const GL_ERROR = /\bGL_INVALID_[A-Z_]+|\bGL_OUT_OF_MEMORY\b|\bWebGL: [A-Z_]+:|CONTEXT_LOST_WEBGL/;
+/** Firefox's own word, from no script and after the next page is there, for a promise the old page left. */
+const LEFT = /Navigated away from page|downloadable font: download failed .*status=2152398850/;
 
 const SCREENSHOTS = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'screenshots');
 
@@ -30,8 +32,23 @@ export const test = base.extend<
   errors: [
     async ({ page }, use) => {
       const errors: string[] = [];
-      page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+      // From a navigation's request to its new page, the old one is torn down: Firefox and WebKit reject
+      // its loads still under way (an asset, a lazy screen, a font), and their handlers log; Chrome stops
+      // the page first. A spec that opens the next page meets them; a player leaving does not care.
+      let leaving = false;
+      page.on('request', (r) => {
+        if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true;
+      });
+      page.on('framenavigated', (f) => {
+        if (f === page.mainFrame()) leaving = false;
+      });
+      page.on('pageerror', (e) => {
+        if (!leaving) errors.push(`pageerror: ${e.message}`);
+      });
       page.on('console', (m) => {
+        if (leaving || (!m.location().url && LEFT.test(m.text()))) return;
+        // The dev server's own client (its reload socket), not the game.
+        if (m.location().url.includes('/@vite/client')) return;
         if (m.type() === 'error' || GL_ERROR.test(m.text())) errors.push(`console: ${m.text()}`);
       });
       await use(errors);
