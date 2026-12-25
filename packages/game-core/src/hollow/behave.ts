@@ -18,7 +18,7 @@ import { wakeBand } from '../colossus/wake';
 import { addSpit, hasRoom } from '../projectiles/system';
 import { emit, type World } from '../world';
 import { bossBegan, chooseBossAttack, runBosses } from './boss';
-import { aimFlow, createFlowField, type FlowField, flowAt, flowAwayAt, seesStraight } from './flow';
+import { aimFlow, createFlowField, type FlowField, flowAt, flowAwayAt, seesStraight, WIDE } from './flow';
 import { bucketRange, fillSpatialHash, rowFrom, rowTo } from './grid';
 import { postAim, steerOutOfWake } from './guard';
 import { hasteOf, keepOf, keepPull, kinWithin, runScreams, screamOf, spitOf } from './ranged';
@@ -163,18 +163,28 @@ function goalOf(world: World, t: HollowTable, i: number, aim: number, def: Enemy
   }
 }
 
+/** The field body `i` follows to its aim: a wide body's never leads through a gap one cell wide (flow.ts `WIDE`). */
 function fieldFor(state: HollowState, world: World, aim: number, i: number): FlowField {
+  const wide = (state.table.radius[i] ?? 0) >= WIDE;
   if (aim === AIM.post) {
     let field = state.toPost.get(i);
-    if (!field) {
-      field = createFlowField(world.map);
+    if (field?.wide !== wide) {
+      field = createFlowField(world.map, wide);
       state.toPost.set(i, field);
     }
     return field;
   }
   if (aim === AIM.wayfarer) {
+    if (wide) {
+      state.toWayfarerWide ??= createFlowField(world.map, true);
+      return state.toWayfarerWide;
+    }
     state.toWayfarer ??= createFlowField(world.map);
     return state.toWayfarer;
+  }
+  if (wide) {
+    state.toColossusWide ??= createFlowField(world.map, true);
+    return state.toColossusWide;
   }
   state.toColossus ??= createFlowField(world.map);
   return state.toColossus;

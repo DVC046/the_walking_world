@@ -11,10 +11,12 @@ import { createHollowTable, type HollowTable, hashHollow } from './table';
 export interface HollowState {
   readonly table: HollowTable;
   readonly hash: SpatialHash;
-  /** Toward the Wayfarer and toward the colossus; made on first use. */
+  /** Toward the Wayfarer and toward the colossus, for narrow bodies and wide ones (flow.ts `WIDE`); made on first use. */
   toWayfarer: FlowField | null;
   toColossus: FlowField | null;
-  /** Toward each slot's post, for a body withdrawing to it; made on first use. */
+  toWayfarerWide: FlowField | null;
+  toColossusWide: FlowField | null;
+  /** Toward each slot's post, for a body withdrawing to it, as wide as the body; made on first use. */
   readonly toPost: Map<number, FlowField>;
   /** What a boss keeps beside the table (`boss/`): its phase, its attacks' clocks, its weak points. */
   readonly boss: BossTable;
@@ -27,6 +29,8 @@ export function createHollowState(grid: Grid, defs: readonly Enemy[], capacity: 
     hash: createSpatialHash(grid.width, grid.height, capacity),
     toWayfarer: null,
     toColossus: null,
+    toWayfarerWide: null,
+    toColossusWide: null,
     toPost: new Map(),
     boss: createBossTable(capacity),
   };

@@ -46,7 +46,9 @@ export function moveHollow(world: World, feet: readonly Circle[]): void {
     body.z = t.z[i] ?? 0;
     body.vx = 0;
     body.vz = 0;
-    pushOut(world.map, body, r, obstacles);
+    // A body nothing shoves (mass 1, the Maw) is not pushed by the Wayfarer either: a Wayfarer standing on it never
+    // pins it to a wall.
+    pushOut(world.map, body, r, (t.mass[i] ?? 0) >= 1 ? feet : obstacles);
     clear.length = 0;
     for (const c of obstacles) if (!overlapsCircle(body.x, body.z, r, c)) clear.push(c);
     const knock = (t.knockSteps[i] ?? 0) > 0;
