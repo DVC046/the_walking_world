@@ -24,12 +24,12 @@ ship with it).
   in the modules; the aqueduct's arch (2 m wide between its piers) may stay open.
 - [M3.B1] The Ravine's script sends Screamers, which have no model yet: `?play=hollow_ravine` logs "no asset 'screamer' in the
   manifest" and draws none (the e2e of its start uses `&crowd=1`, `explore` `&crowd=6`, until then).
-- [M3.D2] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
+- [M3.D3] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
   when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.
-- [M3.D2] Draw headroom: 60 Hollowlings bring the play screen to 125–137 of the 150 draws; a Ravager adds ten (nine parts and
+- [M3.C5] Draw headroom: 60 Hollowlings bring the play screen to 125–137 of the 150 draws; a Ravager adds ten (nine parts and
   a shadow). If a full fight passes the budget, merge a kind's parts by slot with a node index (one draw a slot).
-- [M3.D2] The Wayfarer's dash ghost turns its materials transparent (`game/actors.tsx`): the first dash builds those
+- [M3.C5] The Wayfarer's dash ghost turns its materials transparent (`game/actors.tsx`): the first dash builds those
   pipelines mid-fight (a hitch not measured). Warm them when the screen opens, or fade by a node opacity.
 - [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the
   whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
@@ -41,7 +41,7 @@ ship with it).
   could take it, by its run's steps.
 - [M5.C1] The guard's growl (`game/hollow/growl.ts`, M2.C3) and the music's thinning (`game/wake/music.ts`, M2.C1)
   are hooks with no sound yet: the audio listens to both.
-- [M3.D2] The e2e frame checks (20 ms mean, `combat.spec.ts`, `play.spec.ts`) fail when the desk is loaded by other work (the
+- [M3.D3] The e2e frame checks (20 ms mean, `combat.spec.ts`, `play.spec.ts`) fail when the desk is loaded by other work (the
   M0.G1 run: 20–30 ms at 100% CPU, 13–17 ms at rest): they measure the desk, not the game. Read the load first (skip or
   annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
   load a few functional checks miss their window too (`skills.spec` polls past the Mark's wind-up, `fight.spec`'s
