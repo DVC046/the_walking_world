@@ -32,9 +32,7 @@ the tokens.
   refuses colour literals elsewhere in the client.
 - `kit.css` and `kit.tsx`: buttons, chips, meters, panels, toggles, options, `BoonCard` (target, rarity, icon, name, one line,
   rank). Pieces take translated strings; they hold no text and no state of the game.
-- `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons). What names no `icon` in its data finds
-  it here: `ZONE_ICONS`, `ARCHIVE_ICONS` (the Archive's tabs), `upgradeIcon` (its id, else its zone), `siteIcon` (its kind,
-  else discovery), `memoryIcon` (its id, else memory).
+- `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons).
 - `format.ts`: numbers and class names.
 
 Fonts: Cinzel (titles, numbers) and Nunito Sans (text) through `@fontsource` in `main.tsx`. A new piece joins the gallery in

@@ -4,7 +4,9 @@
 
 Icons are simple line drawings in `apps/client/src/ui/kit/icons.tsx` (24 × 24, a 1.75 px stroke, `currentColor`), so the
 kit's tokens colour them. Every boon, skill, resource, upgrade, zone, site kind, Archive section, memory and screen has
-one (`icons.test.ts` checks them against the content; the gallery shows them at 24 and 48 px).
+one (`icons.test.ts` checks them against the content; the gallery shows them at 24 and 48 px). What names no `icon`
+in its data finds it there: `ZONE_ICONS`, `ARCHIVE_ICONS`, `upgradeIcon` (its id, else its zone), `siteIcon` (its kind, else
+discovery), `memoryIcon` (its id, else memory).
 
 - **Now:** blade, dash, burst, mark, colossus, slam, pulse, armour, recover, wake, health, gather, elite, fragment,
   ashstone, relic, discovery, memory, compass, warning, objective, archive, expedition; the zones (zone_head, zone_chest,
