@@ -39,6 +39,8 @@ export const webOut: AudioOut = {
   end: () => setMusic(null),
 };
 
+const NONE: Sound[] = [];
+
 /** The client's moment a map in play calls (the core's hum: CLIENT_MOMENTS, plan.ts). */
 const IN_PLAY = 'in_play';
 /** What ends a loop that an event started: the wind, called by leaving the Wake, stops on coming back. */
@@ -90,11 +92,19 @@ export class GameAudio {
   private momentShown = '';
 
   private readonly out: AudioOut;
-  private readonly sounds: readonly Sound[];
+  /** The cues by the events and moments that call them: a frame of many events looks up only their own. */
+  private readonly byEvent: Map<string, Sound[]>;
 
   constructor(out: AudioOut = webOut, sounds: readonly Sound[] = SOUNDS) {
     this.out = out;
-    this.sounds = sounds;
+    this.byEvent = new Map();
+    for (const s of sounds)
+      if (s.kind === 'cue')
+        for (const on of s.on ?? []) {
+          const list = this.byEvent.get(on.event) ?? [];
+          if (!list.includes(s)) list.push(s);
+          this.byEvent.set(on.event, list);
+        }
     heard.cues = 0;
     heard.last = '';
     heard.byId.clear();
@@ -167,7 +177,7 @@ export class GameAudio {
   /** Plays the cues an event (or a moment) calls at a place. */
   private call(event: string, ref: string | undefined, x: number, z: number): void {
     const d = Math.hypot(x - this.hx, z - this.hz);
-    for (const cue of cuesFor(this.sounds, event, ref, d)) {
+    for (const cue of cuesFor(this.byEvent.get(event) ?? NONE, event, ref, d)) {
       if (cue.loop) {
         this.startLoop(cue, event);
         continue;

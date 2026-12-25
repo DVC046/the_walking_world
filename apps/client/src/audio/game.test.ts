@@ -152,10 +152,14 @@ describe("the game's audio", () => {
       ev(types[i % types.length] as SimEvent['type'], undefined, i % 30, 0),
     );
     for (let i = 0; i < 50; i++) audio.frame(world(), events, 1 / 60);
-    const frames = 200;
-    const t0 = performance.now();
-    for (let i = 0; i < frames; i++) audio.frame(world(), events, 1 / 60);
-    expect((performance.now() - t0) / frames).toBeLessThan(0.5);
+    // The median of nine batches of twenty frames: a busy machine's one slow batch is not the frame's cost.
+    const batches: number[] = [];
+    for (let b = 0; b < 9; b++) {
+      const t0 = performance.now();
+      for (let i = 0; i < 20; i++) audio.frame(world(), events, 1 / 60);
+      batches.push((performance.now() - t0) / 20);
+    }
+    expect([...batches].sort((x, y) => x - y)[4]).toBeLessThan(0.5);
     audio.dispose();
   });
 });
