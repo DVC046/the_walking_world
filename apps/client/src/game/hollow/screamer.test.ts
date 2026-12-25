@@ -13,9 +13,39 @@ describe('the Screamer on screen', () => {
 
   it('finds the bodies winding up a spit (still in their mouth), the living only', () => {
     const p = createProjectiles(4);
-    addProjectile(p, { attack: 1, owner: 2, x: 0, z: 0, toX: 5, toZ: 0, launchAt: 50, landAt: 90 });
-    addProjectile(p, { attack: 2, owner: 3, x: 0, z: 0, toX: 5, toZ: 0, launchAt: 10, landAt: 60 });
-    addProjectile(p, { attack: 3, owner: 1, x: 0, z: 0, toX: 5, toZ: 0, launchAt: 50, landAt: 90 });
+    addProjectile(p, {
+      attack: 1,
+      owner: 2,
+      x: 0,
+      z: 0,
+      toX: 5,
+      toZ: 0,
+      launchAt: 50,
+      landAt: 90,
+      radius: 0.25,
+    });
+    addProjectile(p, {
+      attack: 2,
+      owner: 3,
+      x: 0,
+      z: 0,
+      toX: 5,
+      toZ: 0,
+      launchAt: 10,
+      landAt: 60,
+      radius: 0.25,
+    });
+    addProjectile(p, {
+      attack: 3,
+      owner: 1,
+      x: 0,
+      z: 0,
+      toX: 5,
+      toZ: 0,
+      launchAt: 50,
+      landAt: 90,
+      radius: 0.25,
+    });
     const out = [-1, -1, -1];
     expect(spitters(p, { used: new Uint8Array([1, 0, 1, 1]) }, 20, out)).toBe(1);
     expect(out[0]).toBe(2);

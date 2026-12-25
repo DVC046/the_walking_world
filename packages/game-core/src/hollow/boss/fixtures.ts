@@ -22,8 +22,8 @@ export const TEST_MAW: Enemy = {
   targets: { prefer: 'colossus', aggro: 0, zone: 'legs', outsideWakeOnly: false },
   behaviours: [{ kind: 'chase' }],
   attacks: [
-    { kind: 'maul', zone: 'legs', colossusDamage: 60, stability: 25, warn: 75, cooldown: 300 },
-    { kind: 'ring', damage: 22, warn: 60, radius: 5, cooldown: 420 },
+    { kind: 'maul', zone: 'legs', colossusDamage: 60, stability: 25, radius: 1.5, warn: 75, cooldown: 300 },
+    { kind: 'ring', damage: 22, warn: 60, radius: 5, knockback: 0.8, cooldown: 420 },
   ],
   phases: [
     {
@@ -31,8 +31,16 @@ export const TEST_MAW: Enemy = {
       roar: 120,
       adds: [{ enemy: 'test_hollowling', count: 3, edge: 'any' }],
       attacks: [
-        { kind: 'maul', zone: 'legs', colossusDamage: 70, stability: 35, warn: 75, cooldown: 270 },
-        { kind: 'ring', damage: 22, warn: 60, radius: 5, cooldown: 360 },
+        {
+          kind: 'maul',
+          zone: 'legs',
+          colossusDamage: 70,
+          stability: 35,
+          radius: 1.5,
+          warn: 75,
+          cooldown: 270,
+        },
+        { kind: 'ring', damage: 22, warn: 60, radius: 5, knockback: 0.8, cooldown: 360 },
       ],
       weakPoints: { count: 2, health: 150, open: 180 },
     },
@@ -41,8 +49,16 @@ export const TEST_MAW: Enemy = {
       roar: 120,
       adds: [],
       attacks: [
-        { kind: 'maul', zone: 'legs', colossusDamage: 80, stability: 40, warn: 70, cooldown: 240 },
-        { kind: 'leap', damage: 30, warn: 90, range: 20, radius: 4, cooldown: 480 },
+        {
+          kind: 'maul',
+          zone: 'legs',
+          colossusDamage: 80,
+          stability: 40,
+          radius: 1.5,
+          warn: 70,
+          cooldown: 240,
+        },
+        { kind: 'leap', damage: 30, warn: 90, range: 20, radius: 4, knockback: 0.8, cooldown: 480 },
       ],
       weakPoints: { count: 2, health: 150, open: 150 },
     },

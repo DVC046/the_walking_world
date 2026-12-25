@@ -27,6 +27,8 @@ export interface ProjectileTable {
   /** Where it is now: in its owner's mouth before the launch, then on its line. */
   readonly x: Float64Array;
   readonly z: Float64Array;
+  /** Its own radius, in m (the spit's `projectile`): a swing reaching this near it cuts it. */
+  readonly radius: Float64Array;
 }
 
 /** A table of `capacity` slots. */
@@ -47,10 +49,11 @@ export function createProjectiles(capacity: number): ProjectileTable {
     landAt: new Int32Array(capacity),
     x: f64(),
     z: f64(),
+    radius: f64(),
   };
 }
 
-/** What a new projectile needs: its attack, its owner, where it starts and lands, when it leaves and lands. */
+/** What a new projectile needs: its attack, its owner, where it starts and lands, when it leaves and lands, its size. */
 export interface NewProjectile {
   readonly attack: number;
   readonly owner: number;
@@ -60,6 +63,7 @@ export interface NewProjectile {
   readonly toZ: number;
   readonly launchAt: number;
   readonly landAt: number;
+  readonly radius: number;
 }
 
 /** Puts a projectile in the lowest free slot; −1 when the table is full. */
@@ -78,6 +82,7 @@ export function addProjectile(t: ProjectileTable, p: NewProjectile): number {
   t.landAt[i] = p.landAt;
   t.x[i] = p.x;
   t.z[i] = p.z;
+  t.radius[i] = p.radius;
   t.live++;
   if (i >= t.count) t.count = i + 1;
   return i;
@@ -116,6 +121,7 @@ export function hashProjectiles(h: Hasher, t: ProjectileTable): void {
     h.int(t.launchAt[i] ?? 0)
       .int(t.landAt[i] ?? 0)
       .f64(t.x[i] ?? 0)
-      .f64(t.z[i] ?? 0);
+      .f64(t.z[i] ?? 0)
+      .f64(t.radius[i] ?? 0);
   }
 }

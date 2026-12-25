@@ -5,7 +5,6 @@
 import type { Encounter, Enemy } from '@ww/shared/schemas';
 import { MIN_WARNING_STEPS } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
-import { SPIT_RADIUS } from '../attack/plan';
 import { testOptions } from '../fixtures';
 import { hashWorld } from '../hash';
 import { type InputFrame, NEUTRAL_FRAME } from '../input';
@@ -28,7 +27,18 @@ const SCREAMER: Enemy = {
   targets: { prefer: 'wayfarer', aggro: 16, zone: 'back', outsideWakeOnly: false },
   behaviours: [{ kind: 'keep_distance', min: 10, max: 14 }],
   attacks: [
-    { kind: 'spit', damage: 8, colossusDamage: 10, warn: 40, range: 14, speed: 9, cooldown: 120 },
+    {
+      kind: 'spit',
+      damage: 8,
+      colossusDamage: 10,
+      warn: 40,
+      range: 14,
+      speed: 9,
+      radius: 0.8,
+      projectile: 0.25,
+      knockback: 0.8,
+      cooldown: 120,
+    },
     { kind: 'scream', radius: 7, speed: 1.2, lasts: 240, warn: 60, cooldown: 720 },
   ],
 };
@@ -113,7 +123,7 @@ describe('the spit', () => {
     const i = place(world, SPITTER.id, 12, 38);
     step(world, still());
     const warned = world.events.find((e) => e.type === 'warned' && e.ref === SPITTER.id);
-    expect(warned?.shape).toMatchObject({ kind: 'circle', x: 12, z: 26, radius: SPIT_RADIUS });
+    expect(warned?.shape).toMatchObject({ kind: 'circle', x: 12, z: 26, radius: SPIT.radius });
     const flight = Math.ceil((12 / SPIT.speed) * 60);
     expect(warned?.amount).toBe(SPIT.warn + flight);
     expect(world.hollow.table.motion[i]).toBe(MOTION.spit);
@@ -229,7 +239,7 @@ describe('fairness and determinism', () => {
           e.type === 'warned' &&
           e.ref === SCREAMER.id &&
           e.shape?.kind === 'circle' &&
-          e.shape.radius === SPIT_RADIUS
+          e.shape.radius === SPIT.radius
         )
           warned.set(e.subject ?? -1, { step: e.step, x: e.x, z: e.z });
         if (e.type === 'projectile_ended') {
@@ -242,7 +252,7 @@ describe('fairness and determinism', () => {
           if (!w) continue;
           expect(e.step - w.step).toBeGreaterThanOrEqual(MIN_WARNING_STEPS);
           // Where the circle was shown (the hurt is reported where the Wayfarer stood).
-          expect(Math.hypot(e.x - w.x, e.z - w.z)).toBeLessThanOrEqual(SPIT_RADIUS + 1e-9);
+          expect(Math.hypot(e.x - w.x, e.z - w.z)).toBeLessThanOrEqual(SPIT.radius + 1e-9);
           counts.hurt++;
         }
       }

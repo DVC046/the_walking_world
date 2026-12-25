@@ -34,6 +34,8 @@ export const Attack = z.discriminatedUnion('kind', [
       warn: steps,
       reach: metres,
       lunge: metres,
+      /** How far a hit shoves the Wayfarer, in m. */
+      knockback: metres,
       cooldown: steps,
     })
     .strict(),
@@ -46,6 +48,8 @@ export const Attack = z.discriminatedUnion('kind', [
       length: metres,
       width: metres,
       speed: z.number().min(1).max(40),
+      /** How far a hit shoves the Wayfarer, in m. */
+      knockback: metres,
       cooldown: steps,
     })
     .strict(),
@@ -57,14 +61,37 @@ export const Attack = z.discriminatedUnion('kind', [
       warn: steps,
       range: metres,
       speed: z.number().min(1).max(40),
+      /** The landing circle warned where it comes down, in m. */
+      radius: metres,
+      /** The projectile's own radius, in m: a swing reaching this near it cuts it, a wall this near stops its sight. */
+      projectile: z.number().min(0.05).max(2),
+      /** How far a hit shoves the Wayfarer, in m. */
+      knockback: metres,
       cooldown: steps,
     })
     .strict(),
   z
-    .object({ kind: z.literal('leap'), damage, warn: steps, range: metres, radius: metres, cooldown: steps })
+    .object({
+      kind: z.literal('leap'),
+      damage,
+      warn: steps,
+      range: metres,
+      radius: metres,
+      knockback: metres,
+      cooldown: steps,
+    })
     .strict(),
   /** A ring round the attacker. */
-  z.object({ kind: z.literal('ring'), damage, warn: steps, radius: metres, cooldown: steps }).strict(),
+  z
+    .object({
+      kind: z.literal('ring'),
+      damage,
+      warn: steps,
+      radius: metres,
+      knockback: metres,
+      cooldown: steps,
+    })
+    .strict(),
   /** Nearby Hollow grow faster for a while; it hurts nobody. */
   z
     .object({
@@ -83,6 +110,8 @@ export const Attack = z.discriminatedUnion('kind', [
       zone: Zone,
       colossusDamage: bigDamage,
       stability: z.number().int().min(0).max(10_000),
+      /** The circle it strikes on the colossus, in m. */
+      radius: metres,
       warn: steps,
       cooldown: steps,
     })
@@ -104,7 +133,7 @@ export type Behaviour = z.infer<typeof Behaviour>;
 const warnedEnough = (a: Attack): boolean => {
   if (a.kind === 'scream' || a.kind === 'maul') return a.warn >= MIN_WARNING_STEPS;
   if (a.damage === 0) return true;
-  const area = a.kind === 'leap' || a.kind === 'ring' ? a.radius : 0;
+  const area = a.kind === 'leap' || a.kind === 'ring' || a.kind === 'spit' ? a.radius : 0;
   return a.warn >= (area > BIG_AREA ? MIN_BIG_WARNING_STEPS : MIN_WARNING_STEPS);
 };
 

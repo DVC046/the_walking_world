@@ -91,6 +91,7 @@ describe('Groundbreaker', () => {
       zone: 'arms',
       colossusDamage: 60,
       stability: 50,
+      radius: 1.5,
       warn: 120,
       cooldown: 120,
     } as const;

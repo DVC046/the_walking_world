@@ -21,6 +21,9 @@ const SPIT: Extract<Attack, { kind: 'spit' }> = {
   warn: 40,
   range: 14,
   speed: 9,
+  radius: 0.8,
+  projectile: 0.25,
+  knockback: 0.8,
   cooldown: 120,
 };
 const still = () => NEUTRAL_FRAME;
@@ -42,7 +45,7 @@ function spit(w: World, x: number, z: number, tx: number, tz: number): { attack:
   const spec = planAttack(SPIT, x, z, tx, tz, owner, TEST_HUNTER.id);
   const a = startAttack(w, spec);
   w.hollow.table.attack[owner] = a.id;
-  return { attack: a.id, slot: addSpit(w, a, spec.warn - SPIT.warn, owner, x, z) };
+  return { attack: a.id, slot: addSpit(w, a, spec.warn - SPIT.warn, owner, x, z, SPIT.projectile) };
 }
 
 /** Runs until projectile `slot` ends; returns how, and whether its attack struck. */

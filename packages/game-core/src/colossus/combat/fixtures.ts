@@ -12,7 +12,18 @@ export const TEST_POST: Enemy = {
   health: 500,
   speed: 0,
   mass: 1,
-  attacks: [{ kind: 'bite', damage: 0, colossusDamage: 0, warn: 30, reach: 0.6, lunge: 0.8, cooldown: 60 }],
+  attacks: [
+    {
+      kind: 'bite',
+      damage: 0,
+      colossusDamage: 0,
+      warn: 30,
+      reach: 0.6,
+      lunge: 0.8,
+      knockback: 0.8,
+      cooldown: 60,
+    },
+  ],
 };
 
 /** One that a blow shoves half its knockback. */

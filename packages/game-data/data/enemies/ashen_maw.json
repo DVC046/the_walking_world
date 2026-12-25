@@ -26,6 +26,7 @@
       "zone": "legs",
       "colossusDamage": 60,
       "stability": 25,
+      "radius": 1.5,
       "warn": 75,
       "cooldown": 300
     },
@@ -34,6 +35,7 @@
       "damage": 22,
       "warn": 60,
       "radius": 5,
+      "knockback": 0.8,
       "cooldown": 420
     }
   ],
@@ -48,6 +50,7 @@
           "zone": "legs",
           "colossusDamage": 70,
           "stability": 35,
+          "radius": 1.5,
           "warn": 75,
           "cooldown": 270
         },
@@ -56,6 +59,7 @@
           "damage": 22,
           "warn": 60,
           "radius": 5,
+          "knockback": 0.8,
           "cooldown": 360
         }
       ],
@@ -78,6 +82,7 @@
           "zone": "legs",
           "colossusDamage": 80,
           "stability": 40,
+          "radius": 1.5,
           "warn": 70,
           "cooldown": 240
         },
@@ -87,6 +92,7 @@
           "warn": 90,
           "range": 20,
           "radius": 4,
+          "knockback": 0.8,
           "cooldown": 480
         }
       ],

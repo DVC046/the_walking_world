@@ -23,7 +23,16 @@ const TEST_RAVAGER: Enemy = {
   targets: { prefer: 'colossus', aggro: 6, zone: 'legs', outsideWakeOnly: false },
   behaviours: [{ kind: 'chase' }],
   attacks: [
-    { kind: 'bite', damage: 12, colossusDamage: 12, warn: 36, reach: 1.1, lunge: 1, cooldown: 90 },
+    {
+      kind: 'bite',
+      damage: 12,
+      colossusDamage: 12,
+      warn: 36,
+      reach: 1.1,
+      lunge: 1,
+      knockback: 0.8,
+      cooldown: 90,
+    },
     {
       kind: 'charge',
       damage: 18,
@@ -32,6 +41,7 @@ const TEST_RAVAGER: Enemy = {
       length: 6,
       width: 1.4,
       speed: 12,
+      knockback: 0.8,
       cooldown: 300,
     },
   ],

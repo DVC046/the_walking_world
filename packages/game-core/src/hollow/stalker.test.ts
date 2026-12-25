@@ -39,8 +39,17 @@ const STALKER: Enemy = {
   targets: { prefer: 'wayfarer', aggro: 18, outsideWakeOnly: true },
   behaviours: [{ kind: 'guard', radius: 10 }, { kind: 'chase' }],
   attacks: [
-    { kind: 'bite', damage: 16, colossusDamage: 0, warn: 30, reach: 1.3, lunge: 1.2, cooldown: 75 },
-    { kind: 'leap', damage: 24, warn: 50, range: 9, radius: 2, cooldown: 360 },
+    {
+      kind: 'bite',
+      damage: 16,
+      colossusDamage: 0,
+      warn: 30,
+      reach: 1.3,
+      lunge: 1.2,
+      knockback: 0.8,
+      cooldown: 75,
+    },
+    { kind: 'leap', damage: 24, warn: 50, range: 9, radius: 2, knockback: 0.8, cooldown: 360 },
   ],
   drops: { fragments: 15, table: [{ resource: STONE.id, chance: 1, count: 5 }] },
 };

@@ -16,7 +16,17 @@ import {
 
 const spit = () => {
   const t = createProjectiles(4);
-  addProjectile(t, { attack: 1, owner: 0, x: 0, z: 0, toX: 10, toZ: 0, launchAt: 40, landAt: 100 });
+  addProjectile(t, {
+    attack: 1,
+    owner: 0,
+    x: 0,
+    z: 0,
+    toX: 10,
+    toZ: 0,
+    launchAt: 40,
+    landAt: 100,
+    radius: 0.25,
+  });
   t.fromX[0] = 0;
   t.fromZ[0] = 0;
   return t;

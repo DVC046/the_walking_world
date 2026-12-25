@@ -3,7 +3,7 @@
 // damage path; the attacker rests at least as long as it warned. The floors hold by construction: a warning shorter
 // than the shape needs is lengthened, never trusted (docs/game/07-fairness.md#the-floors).
 import { type Attack, MIN_WARNING_STEPS, type Zone } from '@ww/shared/schemas';
-import { HIT_KNOCKBACK, hitColossus, hurtWayfarer } from '../damage';
+import { hitColossus, hurtWayfarer } from '../damage';
 import type { Hasher } from '../hash';
 import { emit, type World } from '../world';
 import { inShape, minWarning, type Shape } from './shape';
@@ -29,7 +29,7 @@ export interface AttackSpec {
   readonly colossusDamage: number;
   /** The zone a hit on the colossus lands on; else its legs when a foot is in the shape. */
   readonly zone?: Zone;
-  /** How far a hit shoves the Wayfarer, in m; `HIT_KNOCKBACK` when left out. */
+  /** How far a hit shoves the Wayfarer, in m (the attack's `knockback` in the data); none when left out. */
   readonly knockback?: number;
   /** How much a hit on the colossus wears its stability (a breaker's maul); 0 when left out. */
   readonly stability?: number;
@@ -72,7 +72,7 @@ export function startAttack(world: World, spec: AttackSpec): AttackState {
     damage: Math.max(spec.damage, 0),
     colossusDamage: Math.max(spec.colossusDamage, 0),
     zone: spec.zone,
-    knockback: spec.knockback ?? HIT_KNOCKBACK,
+    knockback: Math.max(spec.knockback ?? 0, 0),
     stability: Math.max(spec.stability ?? 0, 0),
     warned: world.step,
     strikeAt: world.step + warn,

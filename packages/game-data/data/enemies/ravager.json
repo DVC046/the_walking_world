@@ -28,6 +28,7 @@
       "warn": 36,
       "reach": 1.1,
       "lunge": 1,
+      "knockback": 0.8,
       "cooldown": 90
     },
     {
@@ -38,6 +39,7 @@
       "length": 6,
       "width": 1.4,
       "speed": 12,
+      "knockback": 0.8,
       "cooldown": 300
     }
   ],

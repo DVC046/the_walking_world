@@ -15,7 +15,7 @@ import {
   startAttack,
 } from '../attack/system';
 import { wakeBand } from '../colossus/wake';
-import { addSpit, hasRoom, PROJECTILE_RADIUS } from '../projectiles/system';
+import { addSpit, hasRoom } from '../projectiles/system';
 import { emit, type World } from '../world';
 import { bossBegan, chooseBossAttack, runBosses } from './boss';
 import { aimFlow, createFlowField, type FlowField, flowAt, seesStraight } from './flow';
@@ -371,7 +371,7 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
     !running &&
     reach <= spit.range &&
     hasRoom(world.projectiles) &&
-    seesStraight(world.map, x, z, goal.x, goal.z, PROJECTILE_RADIUS)
+    seesStraight(world.map, x, z, goal.x, goal.z, spit.projectile)
   ) {
     const live = aim === AIM.colossus ? def.targets.zone : undefined;
     const spec = planAttack(spit, x, z, goal.x, goal.z, i, def.id);
@@ -385,7 +385,7 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
       gx,
       gz,
     );
-    addSpit(world, started, spec.warn - spit.warn, i, x, z);
+    addSpit(world, started, spec.warn - spit.warn, i, x, z, spit.projectile);
     return;
   }
 

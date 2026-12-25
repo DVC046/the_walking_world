@@ -19,7 +19,18 @@ export const TEST_HOLLOWLING: Enemy = {
   mass: 0.1,
   targets: { prefer: 'colossus', aggro: 8, zone: 'legs', outsideWakeOnly: false },
   behaviours: [{ kind: 'swarm', spacing: 0.9 }, { kind: 'chase' }],
-  attacks: [{ kind: 'bite', damage: 6, colossusDamage: 2, warn: 30, reach: 0.6, lunge: 0.8, cooldown: 60 }],
+  attacks: [
+    {
+      kind: 'bite',
+      damage: 6,
+      colossusDamage: 2,
+      warn: 30,
+      reach: 0.6,
+      lunge: 0.8,
+      knockback: 0.8,
+      cooldown: 60,
+    },
+  ],
   drops: { fragments: 1, table: [] },
   asset: 'test_hollowling',
 };
@@ -30,7 +41,18 @@ export const TEST_HUNTER: Enemy = {
   id: 'test_hunter',
   health: 50_000,
   targets: { prefer: 'wayfarer', aggro: 8, outsideWakeOnly: false },
-  attacks: [{ kind: 'bite', damage: 0, colossusDamage: 0, warn: 30, reach: 0.6, lunge: 0.8, cooldown: 60 }],
+  attacks: [
+    {
+      kind: 'bite',
+      damage: 0,
+      colossusDamage: 0,
+      warn: 30,
+      reach: 0.6,
+      lunge: 0.8,
+      knockback: 0.8,
+      cooldown: 60,
+    },
+  ],
 };
 
 /** A chaser that goes straight for the Wayfarer (no swarm). */

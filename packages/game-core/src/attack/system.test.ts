@@ -84,14 +84,22 @@ describe('attacks', () => {
   });
 
   it('take their shape from the data by kind', () => {
-    const base = { damage: 10, colossusDamage: 20, warn: 30, cooldown: 60 };
+    const base = { damage: 10, colossusDamage: 20, warn: 30, knockback: 0.8, cooldown: 60 };
     const bite: Attack = { kind: 'bite', ...base, reach: 1, lunge: 2 };
     expect(planAttack(bite, 0, 0, 5, 0).shape).toEqual(line(0, 0, 5, 0, 3, 2));
-    const spit: Attack = { kind: 'spit', ...base, range: 6, speed: 6 };
+    const spit: Attack = { kind: 'spit', ...base, range: 6, speed: 6, radius: 0.8, projectile: 0.25 };
     const s = planAttack(spit, 0, 0, 0, 10);
     expect(s.shape).toMatchObject({ kind: 'circle', x: 0, z: 6 });
     expect(s.warn).toBe(30 + 60); // six metres at six a second
-    const leap: Attack = { kind: 'leap', damage: 12, warn: 60, range: 5, radius: 3.5, cooldown: 90 };
+    const leap: Attack = {
+      kind: 'leap',
+      damage: 12,
+      warn: 60,
+      range: 5,
+      radius: 3.5,
+      knockback: 0.8,
+      cooldown: 90,
+    };
     expect(planAttack(leap, 0, 0, 3, 4).shape).toEqual(circle(3, 4, 3.5));
     const scream: Attack = { kind: 'scream', radius: 8, speed: 1.5, lasts: 120, warn: 30, cooldown: 300 };
     expect(planAttack(scream, 1, 1, 9, 9)).toMatchObject({
@@ -104,6 +112,7 @@ describe('attacks', () => {
       zone: 'legs',
       colossusDamage: 200,
       stability: 80,
+      radius: 1.5,
       warn: 90,
       cooldown: 180,
     };
@@ -149,7 +158,13 @@ function randomAttack(rng: Rng, world: World): void {
     startAttack(world, { ...spec(ring(tx, tz, rng.range(0, outer), outer), warn, damage), knockback: 0.8 });
     return;
   }
-  const base = { damage: Math.min(damage, MAX_HIT_DAMAGE), colossusDamage: 5, warn, cooldown: warn };
+  const base = {
+    damage: Math.min(damage, MAX_HIT_DAMAGE),
+    colossusDamage: 5,
+    warn,
+    knockback: 0.8,
+    cooldown: warn,
+  };
   const kind = KINDS[roll];
   const data: Attack =
     kind === 'bite'
@@ -157,7 +172,7 @@ function randomAttack(rng: Rng, world: World): void {
       : kind === 'charge'
         ? { kind, ...base, length: rng.range(2, 12), width: rng.range(0.8, 8), speed: 10 }
         : kind === 'spit'
-          ? { kind, ...base, range: rng.range(3, 10), speed: rng.range(4, 12) }
+          ? { kind, ...base, range: rng.range(3, 10), speed: rng.range(4, 12), radius: 0.8, projectile: 0.25 }
           : kind === 'leap'
             ? {
                 kind,
@@ -165,9 +180,17 @@ function randomAttack(rng: Rng, world: World): void {
                 warn,
                 range: rng.range(2, 8),
                 radius: rng.range(0.8, 5),
+                knockback: 0.8,
                 cooldown: warn,
               }
-            : { kind: 'ring', damage: base.damage, warn, radius: rng.range(1, 6), cooldown: warn };
+            : {
+                kind: 'ring',
+                damage: base.damage,
+                warn,
+                radius: rng.range(1, 6),
+                knockback: 0.8,
+                cooldown: warn,
+              };
   startAttack(world, planAttack(data, ax, az, tx, tz, rng.int(0, 20)));
 }
 

@@ -12,8 +12,6 @@ import { emit, type World } from './world';
 
 /** A knockback is spread over this many steps, so it reads as a shove and not a jump. */
 export const KNOCKBACK_STEPS = 8;
-/** How far a Hollow's hit shoves the Wayfarer, in m (the attack data carries no knockback yet). */
-export const HIT_KNOCKBACK = 0.8;
 
 /** One blow: how much, where it came from, how far it shoves, who struck it (an attack's id) and an id from data. */
 export interface Blow {

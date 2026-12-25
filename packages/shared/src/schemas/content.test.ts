@@ -14,7 +14,18 @@ const hollowling = {
   mass: 0.1,
   targets: { prefer: 'colossus', aggro: 8, zone: 'legs' },
   behaviours: [{ kind: 'swarm', spacing: 0.9 }, { kind: 'chase' }],
-  attacks: [{ kind: 'bite', damage: 6, colossusDamage: 2, warn: 30, reach: 0.6, lunge: 0.8, cooldown: 60 }],
+  attacks: [
+    {
+      kind: 'bite',
+      damage: 6,
+      colossusDamage: 2,
+      warn: 30,
+      reach: 0.6,
+      lunge: 0.8,
+      knockback: 0.8,
+      cooldown: 60,
+    },
+  ],
   drops: { fragments: 1 },
   asset: 'hollowling',
 };
@@ -32,7 +43,7 @@ describe('the fairness floors in the enemy schema', () => {
   });
 
   it('asks a big area for the longer warning', () => {
-    const ring = { kind: 'ring', damage: 20, warn: 40, radius: 4, cooldown: 120 };
+    const ring = { kind: 'ring', damage: 20, warn: 40, radius: 4, knockback: 0.8, cooldown: 120 };
     expect(Enemy.safeParse({ ...hollowling, attacks: [ring] }).success).toBe(false);
     expect(Enemy.safeParse({ ...hollowling, attacks: [{ ...ring, warn: 60 }] }).success).toBe(true);
   });

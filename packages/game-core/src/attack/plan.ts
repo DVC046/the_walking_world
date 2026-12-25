@@ -5,11 +5,6 @@ import { type Attack, STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { circle, direction, line, type Shape } from './shape';
 import type { AttackSpec } from './system';
 
-/** The landing circle of a spit, in m (the data gives its range and speed, not its size). */
-export const SPIT_RADIUS = 0.8;
-/** The circle a breaker's maul strikes on the colossus, in m. */
-export const MAUL_RADIUS = 1.5;
-
 /** The place within `range` of (x, z) toward (tx, tz). */
 function within(x: number, z: number, tx: number, tz: number, range: number): { x: number; z: number } {
   const ex = tx - x;
@@ -39,44 +34,50 @@ export function planAttack(
   let colossusDamage = 0;
   let zone: AttackSpec['zone'];
   let stability = 0;
+  let knockback = 0;
   switch (attack.kind) {
     case 'bite':
       // The lunge's path and the jaws' reach at its end.
       shape = line(x, z, tx, tz, attack.lunge + attack.reach, attack.reach * 2);
       damage = attack.damage;
+      knockback = attack.knockback;
       colossusDamage = attack.colossusDamage;
       break;
     case 'charge':
       shape = line(x, z, tx, tz, attack.length, attack.width);
       damage = attack.damage;
+      knockback = attack.knockback;
       colossusDamage = attack.colossusDamage;
       break;
     case 'spit': {
       const at = within(x, z, tx, tz, attack.range);
-      shape = circle(at.x, at.z, SPIT_RADIUS);
+      shape = circle(at.x, at.z, attack.radius);
       const fx = at.x - x;
       const fz = at.z - z;
       warn += Math.ceil((Math.sqrt(fx * fx + fz * fz) / attack.speed) * STEPS_PER_SECOND);
       damage = attack.damage;
       colossusDamage = attack.colossusDamage;
+      knockback = attack.knockback;
       break;
     }
     case 'leap': {
       const at = within(x, z, tx, tz, attack.range);
       shape = circle(at.x, at.z, attack.radius);
       damage = attack.damage;
+      knockback = attack.knockback;
       break;
     }
     case 'ring':
       shape = circle(x, z, attack.radius);
       damage = attack.damage;
+      knockback = attack.knockback;
       break;
     case 'scream':
       // It hurts nobody; the haste it gives nearby Hollow is theirs to apply.
       shape = circle(x, z, attack.radius);
       break;
     case 'maul':
-      shape = circle(tx, tz, MAUL_RADIUS);
+      shape = circle(tx, tz, attack.radius);
       colossusDamage = attack.colossusDamage;
       zone = attack.zone;
       stability = attack.stability;
@@ -93,5 +94,6 @@ export function planAttack(
     colossusDamage,
     ...(zone === undefined ? {} : { zone }),
     ...(stability > 0 ? { stability } : {}),
+    ...(knockback > 0 ? { knockback } : {}),
   };
 }

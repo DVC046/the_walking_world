@@ -4,7 +4,6 @@
 // maul and stun it; Groundbreaker interrupts a maul and stuns it; below 30 % it burrows to where the Wayfarer stands;
 // equal runs hash alike. The design's numbers under test ids.
 import { describe, expect, it } from 'vitest';
-import { MAUL_RADIUS } from '../../attack/plan';
 import { circle } from '../../attack/shape';
 import { findAttack } from '../../attack/system';
 import { strikeBlow } from '../../colossus/combat/strike';
@@ -65,7 +64,7 @@ describe('the Ashen Maw', () => {
     step(world, still());
     const warned = warnedOf(world);
     expect(warned?.amount).toBe(MAUL.warn);
-    expect(warned?.shape).toMatchObject({ kind: 'circle', x: foot.x, z: foot.z, radius: MAUL_RADIUS });
+    expect(warned?.shape).toMatchObject({ kind: 'circle', x: foot.x, z: foot.z, radius: MAUL.radius });
     expect(t.motion[i]).toBe(MOTION.maul);
     expect(t.aim[i]).toBe(AIM.colossus);
     const stability = world.colossus.stability;

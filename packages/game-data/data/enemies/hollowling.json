@@ -32,6 +32,7 @@
       "warn": 30,
       "reach": 0.6,
       "lunge": 0.8,
+      "knockback": 0.8,
       "cooldown": 60
     }
   ],

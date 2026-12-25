@@ -30,6 +30,9 @@
       "warn": 40,
       "range": 14,
       "speed": 9,
+      "radius": 0.8,
+      "projectile": 0.25,
+      "knockback": 0.8,
       "cooldown": 120
     },
     {

@@ -14,8 +14,6 @@ import { addProjectile, type ProjectileTable, removeProjectile } from './table';
 
 /** How a projectile ended (`projectile_ended`'s `amount`). */
 export const PROJECTILE_END = { landed: 0, wall: 1, colossus: 2, cut: 3, lost: 4 } as const;
-/** A projectile's size, in m: a swing that reaches this near it cuts it. */
-export const PROJECTILE_RADIUS = 0.25;
 /** The longest piece of a flight checked against the walls and the feet, in m (less than a cell: none is skipped). */
 const PIECE = 0.1;
 
@@ -33,7 +31,8 @@ export function hasRoom(t: ProjectileTable): boolean {
 
 /**
  * The projectile that carries `attack` (just started by body `owner` standing at (x, z)) to its landing circle: it
- * leaves `flight` steps before the strike. Returns its slot, −1 when the table is full (the attack is then cancelled).
+ * leaves `flight` steps before the strike; `radius` is its own size (the spit's `projectile`). Returns its slot, −1 when
+ * the table is full (the attack is then cancelled).
  */
 export function addSpit(
   world: World,
@@ -42,6 +41,7 @@ export function addSpit(
   owner: number,
   x: number,
   z: number,
+  radius: number,
 ): number {
   const i = addProjectile(world.projectiles, {
     attack: attack.id,
@@ -52,6 +52,7 @@ export function addSpit(
     toZ: attack.shape.z,
     launchAt: Math.max(attack.strikeAt - Math.max(flight, 0), attack.warned),
     landAt: attack.strikeAt,
+    radius,
   });
   if (i < 0) cancelAttack(world, attack.id);
   return i;
@@ -137,7 +138,7 @@ export function runProjectiles(world: World): void {
         amount: landAt - launchAt,
         ...(a.ref === undefined ? {} : { ref: a.ref }),
       });
-    } else if (swings.some((s) => inShape(s, t.x[i] ?? 0, t.z[i] ?? 0, PROJECTILE_RADIUS))) {
+    } else if (swings.some((s) => inShape(s, t.x[i] ?? 0, t.z[i] ?? 0, t.radius[i] ?? 0))) {
       cancelAttack(world, a.id);
       end(world, i, PROJECTILE_END.cut, a.ref);
       continue;

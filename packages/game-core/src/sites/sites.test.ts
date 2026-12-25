@@ -70,7 +70,18 @@ const GUARD: Enemy = {
   mass: 0.7,
   targets: { prefer: 'wayfarer', aggro: 18, outsideWakeOnly: false },
   behaviours: [{ kind: 'guard', radius: 10 }, { kind: 'chase' }],
-  attacks: [{ kind: 'bite', damage: 16, colossusDamage: 0, warn: 30, reach: 1.3, lunge: 1.2, cooldown: 75 }],
+  attacks: [
+    {
+      kind: 'bite',
+      damage: 16,
+      colossusDamage: 0,
+      warn: 30,
+      reach: 1.3,
+      lunge: 1.2,
+      knockback: 0.8,
+      cooldown: 75,
+    },
+  ],
   drops: { fragments: 15, table: [] },
   asset: 'test_guard',
 };
