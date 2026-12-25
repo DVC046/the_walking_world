@@ -1,0 +1,59 @@
+# The release (card M5.D4, docs/systems/release.md): `pnpm release` with every check, the packed folder kept as an
+# artifact, and on request the deploy to the host the director chose (its keys as repository secrets). Run by hand:
+# Actions → Release → Run workflow. A deploy tags v<version> (the next release's CHANGES.md starts there).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: Deploy to (none = pack only)
+        type: choice
+        options: [none, netlify, cloudflare]
+        default: none
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # the deploy's tag
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0 # the tags: CHANGES.md runs from the last deployed version
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm release (every check, the build, no dev code)
+        run: pnpm release
+        env:
+          VITE_METRICS_URL: ${{ vars.VITE_METRICS_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: releases/
+          retention-days: 30
+      - if: inputs.host != 'none'
+        name: deploy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pnpm release deploy ${{ inputs.host }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}

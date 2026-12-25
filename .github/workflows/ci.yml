@@ -1,11 +1,12 @@
 # The fast checks and the e2e smoke on every screen. The Walking World has no server until after the MVP (ADR 0006),
 # so CI needs no database.
-# Manual only until the MVP gate, which turns pushes on (card M5.G1: add `push: { branches: [main] }`
+# Manual only until the MVP gate, which turns pushes on (card M5.G1: uncomment the `push` line
 # under `on`): run it from Actions → CI → Run workflow. Until then the pre-push hook guards main.
 name: CI
 
 on:
   workflow_dispatch:
+  # push: { branches: [main] }   # M5.G1 uncomments this line
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -40,4 +41,4 @@ jobs:
             playwright-report/
             screenshots/
           retention-days: 7
-      # The release is packed by `pnpm release` (card M5.D4).
+      # The release: release.yml (`pnpm release`, card M5.D4), by hand, deploys on request.
