@@ -601,6 +601,10 @@ p {
   gap: var(--ww-gap-2);
 }
 
+.ww-gallery-icons[data-size="48"] {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+
 .ww-gallery-icon {
   display: grid;
   place-items: center;

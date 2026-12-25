@@ -1,5 +1,8 @@
 // The in-house line icons (docs/game/compendium/ui-and-audio.md#icons): a 24 px grid, a 1.75 px
-// stroke, round joins, `currentColor`. The set grows with the interface.
+// stroke, round joins, `currentColor`. The set grows with the interface; what has no `icon` in its data (an upgrade,
+// a zone, a site, an Archive section, a memory) finds its icon here, by its id or its kind.
+import type { ArchiveSection } from '@ww/shared/rules/archive';
+import type { Discovery, Zone } from '@ww/shared/schemas';
 import type { ReactNode } from 'react';
 
 const ICONS = {
@@ -78,6 +81,139 @@ const ICONS = {
     <>
       <circle cx="12" cy="12" r="8.5" strokeDasharray="3 2.4" />
       <circle cx="12" cy="12" r="2" />
+    </>
+  ),
+  // The colossus's zones (docs/game/04-colossus.md#zones)
+  zone_head: (
+    <>
+      <path d="M6 21v-3l1-2V9a5 5 0 0 1 10 0v7l1 2v3" />
+      <path d="M9.5 11.5H11" />
+      <path d="M13 11.5h1.5" />
+    </>
+  ),
+  zone_chest: (
+    <>
+      <path d="M4 8l4-3h8l4 3-2 6-2 6H8l-2-6z" />
+      <path d="M12 5v15" />
+      <path d="M6.5 12h11" />
+    </>
+  ),
+  zone_arms: (
+    <>
+      <path d="M3 20l5-5" />
+      <path d="M6 21l5-5" />
+      <path d="M8 15l1-6 3-3h5l3 3v4l-3 3h-5z" />
+      <path d="M12 9h5" />
+    </>
+  ),
+  zone_back: (
+    <>
+      <path d="M3 19c2-6 6-9 9-9s7 3 9 9" />
+      <path d="M9 11V7l3-3 3 3v4" />
+    </>
+  ),
+  zone_legs: (
+    <>
+      <path d="M5 4h14" />
+      <path d="M7 4v12" />
+      <path d="M10 4v12" />
+      <path d="M14 4v12" />
+      <path d="M17 4v12" />
+      <path d="M5 20l2-4h3l1 4z" />
+      <path d="M13 20l1-4h3l2 4z" />
+    </>
+  ),
+  zone_core: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7l3 5-3 5-3-5z" />
+    </>
+  ),
+  // The colossus's upgrades, by id (docs/game/09-progression.md#colossus-development)
+  stone_knuckles: (
+    <>
+      <path d="M6 8a1.5 1.5 0 0 1 3 0a1.5 1.5 0 0 1 3 0a1.5 1.5 0 0 1 3 0a1.5 1.5 0 0 1 3 0v8a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z" />
+      <path d="M6 12h12" />
+    </>
+  ),
+  quake_fists: (
+    <>
+      <path d="M7 5a1.25 1.25 0 0 1 2.5 0a1.25 1.25 0 0 1 2.5 0a1.25 1.25 0 0 1 2.5 0a1.25 1.25 0 0 1 2.5 0v5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z" />
+      <path d="M3 20h18" />
+      <path d="M12 16v1.5l-1 2.5" />
+      <path d="M6 16l2 2" />
+      <path d="M18 16l-2 2" />
+    </>
+  ),
+  turret_mount: (
+    <>
+      <path d="M3 19h18" />
+      <path d="M5 19l2-5h10l2 5" />
+      <circle cx="12" cy="9" r="2.5" />
+      <path d="M12 11.5V14" />
+    </>
+  ),
+  twin_turrets: (
+    <>
+      <path d="M8 4l2.5 6L8 17l-2.5-7z" />
+      <path d="M16 4l2.5 6-2.5 7-2.5-7z" />
+      <path d="M4 20h16" />
+      <path d="M8 17v3" />
+      <path d="M16 17v3" />
+    </>
+  ),
+  // The Hollow in the Archive (docs/game/08-enemies.md)
+  hollow: (
+    <>
+      <path d="M4 20c0-8 3.5-14 8-14s8 6 8 14l-3-2-2.5 2-2.5-2-2.5 2-2.5-2z" />
+      <path d="M9.5 12l1.5 1" />
+      <path d="M14.5 12L13 13" />
+    </>
+  ),
+  boss: (
+    <>
+      <path d="M6 13a6 6 0 0 1 12 0v3l-2 4H8l-2-4z" />
+      <path d="M7 9.5C5 8 4 6 4 3c2 1 4 3 5 5" />
+      <path d="M17 9.5C19 8 20 6 20 3c-2 1-4 3-5 5" />
+      <path d="M9 14h2" />
+      <path d="M13 14h2" />
+      <path d="M10 20v-2" />
+      <path d="M14 20v-2" />
+    </>
+  ),
+  // The sites' kinds (docs/game/05-exploration.md#sites)
+  shrine: (
+    <>
+      <path d="M5 21V10a7 7 0 0 1 14 0v11" />
+      <path d="M3 21h18" />
+      <path d="M12 17c-1.5 0-2.5-1-2.5-2.3 0-1.7 2.5-3.2 2.5-4.7 0 1.5 2.5 3 2.5 4.7 0 1.3-1 2.3-2.5 2.3z" />
+    </>
+  ),
+  workshop: (
+    <>
+      <path d="M3 8h15c0 2-1.5 3.5-4 4v4H9v-4c-3-.5-6-2-6-4z" />
+      <path d="M6 20h12l-2-4H8z" />
+    </>
+  ),
+  settlement: (
+    <>
+      <path d="M3 20v-8l5-4 5 4v8" />
+      <path d="M13 20v-6l4-3 4 3v6" />
+      <path d="M2 20h20" />
+      <path d="M7 20v-4h2v4" />
+    </>
+  ),
+  // The memories, by id (docs/game/02-story.md)
+  the_keepers_hands: (
+    <>
+      <path d="M3 11c1 5 5 8 9 8s8-3 9-8" />
+      <path d="M3 11l3 1" />
+      <path d="M21 11l-3 1" />
+      <path d="M12 19v-3" />
+      <circle cx="12" cy="9" r="2.5" />
+      <path d="M12 3v1.5" />
+      <path d="M7.5 5l1 1" />
+      <path d="M16.5 5l-1 1" />
     </>
   ),
   // The journey (docs/game/05-exploration.md, 09-progression.md)
@@ -194,6 +330,41 @@ export const ICON_NAMES = Object.keys(ICONS) as IconName[];
 
 export function isIconName(name: string): name is IconName {
   return Object.hasOwn(ICONS, name);
+}
+
+/** Each zone of the colossus has its icon (the sanctuary's zones, an upgrade without its own). */
+export const ZONE_ICONS = {
+  head: 'zone_head',
+  chest: 'zone_chest',
+  arms: 'zone_arms',
+  back: 'zone_back',
+  legs: 'zone_legs',
+  core: 'zone_core',
+} as const satisfies Record<Zone, IconName>;
+
+/** The Living Archive's sections, as its tabs show them (docs/game/09-progression.md#the-living-archive). */
+export const ARCHIVE_ICONS = {
+  colossus: 'colossus',
+  creatures: 'hollow',
+  bosses: 'boss',
+  sites: 'discovery',
+  resources: 'ashstone',
+  memories: 'memory',
+} as const satisfies Record<ArchiveSection, IconName>;
+
+/** An upgrade's icon: its own (by id), else its zone's. */
+export function upgradeIcon(upgrade: { id: string; zone: Zone }): IconName {
+  return isIconName(upgrade.id) ? upgrade.id : ZONE_ICONS[upgrade.zone];
+}
+
+/** A site's icon: its kind's, else a discovery's. */
+export function siteIcon(kind: Discovery['kind']): IconName {
+  return isIconName(kind) ? kind : 'discovery';
+}
+
+/** A memory's icon: its own (by id), else a memory's. */
+export function memoryIcon(id: string): IconName {
+  return isIconName(id) ? id : 'memory';
 }
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

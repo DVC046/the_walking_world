@@ -98,13 +98,15 @@ export default function Gallery() {
 
         <div className="ww-stack" data-piece="icons">
           <p className="ww-label">{t('ui.gallery.icons')}</p>
-          <div className="ww-gallery-icons">
-            {ICON_NAMES.map((name) => (
-              <span key={name} className="ww-gallery-icon" data-icon={name}>
-                <Icon name={name} />
-              </span>
-            ))}
-          </div>
+          {[24, 48].map((size) => (
+            <div key={size} className="ww-gallery-icons" data-size={size}>
+              {ICON_NAMES.map((name) => (
+                <span key={name} className="ww-gallery-icon" data-icon={name}>
+                  <Icon name={name} size={size} />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>
