@@ -4,7 +4,8 @@
 // behind the giant (card M2.C2, rendering/camera/), the touch controls over it with the skills' rings, the Mark's aim and the
 // giant's answer (card M1.C2), the Wake's ring, the route ahead and the recall's tether (card M2.C1, wake/), and the HUD
 // over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/); the sites with their columns of light,
-// the pickups and the relic in hand, the Interact button and the discovery's card (card M2.C3, sites/). The map's end and the pause's
+// the pickups and the relic in hand, the Interact button and the discovery's card (card M2.C3, sites/); the boss, its bar,
+// the camera's `boss` frame on it and the colossus, and the map's gate (card M3.C2, boss/). The map's end and the pause's
 // Leave hand the journey's result to the flow (card M1.C4, result.ts); a journey's map (card M3.C1, journey.ts) moves the
 // journey on, to the rest between maps or its result, the map's ending fading to the rest. Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
@@ -32,6 +33,9 @@ import { SKIES, type Sky } from '../rendering/materials/sky';
 import { Hud } from '../ui/hud/Hud';
 import { Button } from '../ui/kit/kit';
 import { LiftLight, SessionClock, WayfarerActor } from './actors';
+import { BossActor } from './boss/BossActor';
+import { BossGate } from './boss/BossGate';
+import { bossFocus } from './boss/look';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
 import { SiegeRocks } from './colossus/SiegeRocks';
@@ -226,6 +230,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       threatened: false,
     };
     const slams = new SlamCue();
+    const fight: { x: number; z: number }[] = [];
     cameraStats.slam = null;
     cameraStats.slamScreen = null;
     return () => {
@@ -236,9 +241,12 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       focus.wayfarer.z = v.wayfarer.z;
       focus.colossus.x = v.colossus.x;
       focus.colossus.z = v.colossus.z;
-      focus.frame = frameFor(world.wake.band, cameraHooks.boss);
+      // A boss on the field (card M3.C2): the `boss` frame, holding it and the colossus beside the Wayfarer.
+      const boss = bossFocus(world, v.wayfarer, v.colossus, fight);
+      focus.frame = frameFor(world.wake.band, cameraHooks.boss || boss);
       focus.threatened = threatened(world, v.wayfarer.x, v.wayfarer.z);
-      focus.show = slams.update(session.events, world, session.now, v.colossus);
+      const slam = slams.update(session.events, world, session.now, v.colossus);
+      focus.show = slam.length > 0 || !boss ? slam : fight;
       cameraStats.slam = slams.last;
       return focus;
     };
@@ -265,6 +273,15 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
             <LiftLight session={session} />
             <ColossusActor session={session} />
             <HollowCrowd session={session} />
+            <BossActor session={session} />
+            {look?.gate && !('problems' in sample) && sample.options.map.gate ? (
+              <BossGate
+                session={session}
+                asset={look.gate}
+                gate={sample.options.map.gate}
+                route={sample.options.map.route}
+              />
+            ) : null}
             <SiteActors session={session} />
             <SiegeRocks session={session} />
             <Pickups session={session} />

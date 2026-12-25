@@ -17,5 +17,6 @@
   "sky": "gate",
   "landmark": "fallen_statue",
   "landmarkSize": [3.4, 3.4],
+  "gate": "black_gate",
   "available": true
 }

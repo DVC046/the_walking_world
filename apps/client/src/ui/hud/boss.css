@@ -1,0 +1,96 @@
+/* ── The boss's bar (card M3.C2): under the top while a marked elite or a boss is on the field ─────────────────── */
+
+.ww-hud-boss {
+  position: absolute;
+  inset: 17% var(--ww-gap-4) auto;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--ww-gap-1);
+  max-inline-size: min(300px, 100% - 2 * var(--ww-gap-4));
+  padding: var(--ww-gap-1) var(--ww-gap-3) var(--ww-gap-2);
+  border-radius: var(--ww-radius-md);
+  background: color-mix(in srgb, var(--ww-basalt-900) 72%, transparent);
+  font-size: var(--ww-text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.ww-hud-boss-name {
+  font-family: var(--ww-font-display);
+  color: var(--ww-text);
+}
+
+.ww-hud-boss-track {
+  position: relative;
+  block-size: 8px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  overflow: hidden;
+}
+
+.ww-hud-boss-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--ww-hollow);
+  transition: transform var(--ww-medium) linear;
+}
+
+.ww-hud-boss[data-rank="elite"] .ww-hud-boss-fill {
+  background: var(--ww-danger);
+}
+
+/* A phase's threshold: a notch across the track, dimmed once passed. */
+.ww-hud-boss-mark {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background: var(--ww-text);
+}
+
+.ww-hud-boss-mark[data-passed] {
+  opacity: 0.35;
+}
+
+/* Between phases it roars: the frame beats. */
+.ww-hud-boss[data-roaring] {
+  animation: ww-hud-boss-roar 0.5s var(--ww-ease) infinite alternate;
+}
+
+@keyframes ww-hud-boss-roar {
+  to {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ww-danger) 45%, transparent);
+  }
+}
+
+/* Its weak points while open: a pip each, filled by what is left, and the line to strike them. */
+.ww-hud-boss-weak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ww-gap-1) var(--ww-gap-2);
+  color: var(--ww-warning);
+}
+
+.ww-hud-boss-pip {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ww-warning);
+  background: color-mix(in srgb, var(--ww-warning) calc(var(--ww-left) * 100%), transparent);
+}
+
+.ww-hud-boss-pip[data-broken] {
+  border-color: var(--ww-text-dim);
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-hud-boss[data-roaring] {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ww-danger) 45%, transparent);
+  }
+}

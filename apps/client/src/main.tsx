@@ -12,6 +12,7 @@ import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { keepJourney } from './app/resume';
 import { devHandle } from './dev/live';
+import { bossStats } from './game/boss/roar';
 import { lastGrowl } from './game/hollow/growl';
 import { currentSession, sessionCount } from './game/live';
 import { lastMusicCue } from './game/wake/music';
@@ -47,6 +48,8 @@ if (import.meta.env.DEV) {
     music: lastMusicCue,
     /** The last guard's growl (a roused guard, game/hollow/growl.ts) and how many this session, for the audio to come. */
     growl: lastGrowl,
+    /** The boss's last roar and how many (game/boss/roar.ts), and what its actor and the gate drew in the last frame. */
+    boss: bossStats,
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
     profile: currentProfile,
     saves: () => useSaves.getState(),

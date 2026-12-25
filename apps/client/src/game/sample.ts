@@ -52,8 +52,11 @@ export const GAME_CONTENT: Content = {
 export interface Sample {
   readonly name: string;
   readonly options: WorldOptions & { readonly map: WalkMap };
-  /** The map's look from its data (card M3.C4): its sky and the landmark on its `L` anchors; null without one. */
-  readonly look: Pick<MapDef, 'sky' | 'landmark'> | null;
+  /**
+   * The map's look from its data (card M3.C4): its sky, the landmark on its `L` anchors, the structure at its gate (card
+   * M3.C2); null without one.
+   */
+  readonly look: Pick<MapDef, 'sky' | 'landmark' | 'gate'> | null;
   /** The map's name (a text key; the sample causeway its region's first map's), or null. */
   readonly title: string | null;
   /** How the map was laid out: by the seed, or the fixed layout (the sample causeway's always; a map's asked for). */
@@ -104,7 +107,7 @@ export function playSample(search: string, seed?: string): Sample | { problems: 
   const encounter = crowd?.encounter.id ?? script;
   return {
     name,
-    look: shown ? { sky: shown.sky, landmark: shown.landmark } : null,
+    look: shown ? { sky: shown.sky, landmark: shown.landmark, gate: def?.gate } : null,
     title: shown?.name ?? null,
     layout,
     crowd: crowd?.crowd ?? null,

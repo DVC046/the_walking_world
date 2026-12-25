@@ -3,7 +3,7 @@
 // right; pause in the corner; the route's progress as a thin line under them. The encounter's line briefly at the centre.
 // The compass at the edge toward the colossus when it is off screen or the Wayfarer has left its Wake, and an ember
 // chevron for a warning off screen near the Wayfarer, a violet one toward a spit winding up off screen (M3.C3); the siege's
-// bar under the progress while the colossus breaks the rocks (SiegeBar.tsx). The meters read the projection (game/projection.ts), taken ten
+// bar under the progress while the colossus breaks the rocks (SiegeBar.tsx); the boss's there through its fight (BossBar.tsx). The meters read the projection (game/projection.ts), taken ten
 // times a second and at once after an event they show; the compass and the chevrons follow the camera every animation
 // frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css). The band is the
 // simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
@@ -21,6 +21,7 @@ import { useT } from '../../i18n/i18n';
 import { cx } from '../kit/format';
 import { Icon, type IconName } from '../kit/icons';
 import { IconButton } from '../kit/kit';
+import { BossBar } from './BossBar';
 import {
   DiscoveryCard,
   discoveryShown,
@@ -439,6 +440,7 @@ export function Hud({
         </div>
       </div>
       <SiegeBar siege={p.siege} />
+      <BossBar boss={p.boss} />
       {line ? (
         <p key={line.at} className="ww-hud-line" role="status" data-testid="hud-line">
           {t(line.key)}
@@ -499,6 +501,16 @@ function Warm({ ref }: { ref: Ref<HTMLDivElement> }) {
         <span className="ww-hud-compass-arrow" />
         <Icon name="colossus" size={18} />
         <span className="ww-hud-compass-m">15</span>
+      </span>
+      <span className="ww-hud-boss" data-roaring="" data-open="">
+        <span className="ww-hud-boss-name">·</span>
+        <span className="ww-hud-boss-track">
+          <span className="ww-hud-boss-fill" />
+          <span className="ww-hud-boss-mark" />
+        </span>
+        <span className="ww-hud-boss-weak">
+          <span className="ww-hud-boss-pip" />
+        </span>
       </span>
     </div>
   );

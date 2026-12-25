@@ -66,6 +66,7 @@
   "ui.hud.zone_broken": "{zone}: broken",
   "ui.hud.progress": "The way walked",
   "ui.hud.siege": "The colossus breaks the rocks",
+  "ui.hud.boss_weak": "Its weak points are open: strike them",
   "ui.hud.metres": "{metres} m",
   "ui.hud.compass": "The colossus, {metres} m away",
   "ui.hud.recall": "Hold to return to the colossus",

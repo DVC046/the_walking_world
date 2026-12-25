@@ -96,6 +96,8 @@ export function referenceProblems(): Problem[] {
     need(file, 'encounter', entry.encounter);
     if (entry.landmark && !existsSync(join(ROOT, 'assets', 'prop', entry.landmark, 'asset.ts')))
       problems.push({ file, problem: `landmark "${entry.landmark}" is no model of assets/prop` });
+    if (entry.gate && !existsSync(join(ROOT, 'assets', 'structure', entry.gate, 'asset.ts')))
+      problems.push({ file, problem: `gate "${entry.gate}" is no model of assets/structure` });
     for (const s of entry.sites ?? []) {
       need(file, 'discovery', s.discovery);
       need(file, 'enemy', s.guard);

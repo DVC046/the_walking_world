@@ -61,7 +61,7 @@ export function journeySample(state: JourneyState): Sample | { problems: string[
   return {
     name: next.map,
     options: built.options,
-    look: def ? { sky: def.sky, landmark: def.landmark } : null,
+    look: def ? { sky: def.sky, landmark: def.landmark, gate: def.gate } : null,
     title: def?.name ?? null,
     layout: 'seeded',
     crowd: null,

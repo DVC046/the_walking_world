@@ -16,31 +16,43 @@ export interface MaterialLibrary {
   dress(root: THREE.Object3D): void;
 }
 
+/**
+ * A slot's material on its looks, with its own light (`level`: a glow slot's, null for the rest). The library holds
+ * one per slot; an actor that lights one part alone (the Maw's weak points, card M3.C2) makes its own.
+ */
+export function slotMaterial(slot: MaterialSlot): {
+  material: THREE.MeshStandardNodeMaterial;
+  level: { value: number } | null;
+} {
+  const look = SLOT_LOOKS[slot];
+  const material = new THREE.MeshStandardNodeMaterial({
+    name: slot,
+    flatShading: true,
+    roughness: look.roughness,
+    metalness: look.metalness,
+  });
+  if (!(isGlow(slot) && look.emissive)) {
+    material.colorNode = color(look.color);
+    return { material, level: null };
+  }
+  const level = uniform(1);
+  const dim = look.dim ?? 1;
+  // The base darkens toward `dim` as the light goes out; the light scales with the level.
+  material.colorNode = color(look.color).mul(
+    clamp(level, 0, 1)
+      .mul(1 - dim)
+      .add(dim),
+  );
+  material.emissiveNode = color(look.emissive.color).mul(level.mul(float(look.emissive.strength)));
+  return { material, level };
+}
+
 function build(): MaterialLibrary {
   const made = new Map<MaterialSlot, THREE.MeshStandardNodeMaterial>();
   const levels = new Map<GlowSlot, { value: number }>();
   for (const slot of MATERIAL_SLOTS) {
-    const look = SLOT_LOOKS[slot];
-    const material = new THREE.MeshStandardNodeMaterial({
-      name: slot,
-      flatShading: true,
-      roughness: look.roughness,
-      metalness: look.metalness,
-    });
-    if (isGlow(slot) && look.emissive) {
-      const level = uniform(1);
-      const dim = look.dim ?? 1;
-      // The base darkens toward `dim` as the light goes out; the light scales with the level.
-      material.colorNode = color(look.color).mul(
-        clamp(level, 0, 1)
-          .mul(1 - dim)
-          .add(dim),
-      );
-      material.emissiveNode = color(look.emissive.color).mul(level.mul(float(look.emissive.strength)));
-      levels.set(slot, level);
-    } else {
-      material.colorNode = color(look.color);
-    }
+    const { material, level } = slotMaterial(slot);
+    if (level && isGlow(slot)) levels.set(slot, level);
     made.set(slot, material);
   }
   const get = (slot: MaterialSlot) => made.get(slot) as THREE.MeshStandardNodeMaterial;

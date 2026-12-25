@@ -230,6 +230,12 @@ export const MapDef = z
      * it covers block (docs/systems/worldgen.md#landmarks).
      */
     landmarkSize: z.tuple([footprint, footprint]),
+    /**
+     * The structure across the route at the map's gate (`X`), a model of `assets/structure` (card M3.C2): the client
+     * turns it to face the colossus's approach and opens it as the boss falls; none: nothing stands there. Its doorway
+     * is open ground, so the colossus's walk and the reach check need nothing of it.
+     */
+    gate: ContentId.optional(),
     /** A map whose modules are not all made yet is not offered (the references test checks the rest). */
     available: z.boolean(),
   })

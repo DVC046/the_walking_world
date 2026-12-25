@@ -14,6 +14,7 @@ import {
   type World,
 } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
+import { type BossLook, bossLook, roarEnd, shownBoss } from './boss/look';
 import { interactPaint, makeInteractPaint, type RewardLine, rewardLines } from './sites/look';
 
 /** The events the HUD answers at once rather than at its next tenth of a second. */
@@ -33,6 +34,10 @@ export const HUD_EVENTS: ReadonlySet<SimEvent['type']> = new Set([
   'site_found',
   'siege_began',
   'obstacle_struck',
+  'elite_entered',
+  'boss_roared',
+  'weak_point_opened',
+  'weak_point_broken',
 ]);
 
 /** What the session remembers of its events for the HUD (state alone does not say when a zone was hit). */
@@ -47,6 +52,8 @@ export interface HudMemory {
   /** The last site found (an index into `world.sites.list`) and the step it was found; −1 before any. */
   found: number;
   foundAt: number;
+  /** The step the last boss's roar ends (card M3.C2); −1 before any. */
+  roarUntil: number;
 }
 
 export function createHudMemory(world: World): HudMemory {
@@ -57,6 +64,7 @@ export function createHudMemory(world: World): HudMemory {
     noted: 0,
     found: -1,
     foundAt: -1,
+    roarUntil: -1,
   };
 }
 
@@ -67,6 +75,7 @@ export function noteEvents(memory: HudMemory, world: World, events: readonly Sim
     memory.noted++;
     if ((e.type === 'zone_hit' || e.type === 'zone_broken') && e.subject !== undefined && e.subject >= 0)
       memory.zoneHitAt[e.subject] = e.step;
+    if (e.type === 'boss_roared') memory.roarUntil = roarEnd(world, e);
     if (e.type === 'site_found') {
       memory.found = world.sites.list.findIndex((s) => s.site.index === e.subject);
       memory.foundAt = e.step;
@@ -139,6 +148,8 @@ export interface Projection {
    * the colossus works at them or has broken through, and the work done 0 to 1 (the HUD's bar, M3.C3).
    */
   siege: { x: number; z: number; working: boolean; broken: boolean; progress: number } | null;
+  /** The marked elite or the boss the bar follows (card M3.C2, boss/look.ts); null without one. */
+  boss: BossLook | null;
   /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
   hollow: number;
   warnings: number;
@@ -231,6 +242,7 @@ export function project(world: World, memory: HudMemory, extras: ProjectionExtra
             broken: world.siege.stage === SIEGE_BROKEN,
             progress: siegeProgress(world.siege),
           },
+    boss: bossLook(world, shownBoss(world), memory.roarUntil),
     hollow: world.hollow.table.alive,
     warnings: world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),
     ended: world.ended,

@@ -6,8 +6,8 @@
 // (screamer.ts); the shove is the simulation's.
 // A body that falls stays a moment where it fell, crumbling (`die`), then sinks into the ash (the ash and the wisp
 // are the effects'). A guard roused (card M2.C3) lights its eyes and growls (growl.ts, the audio's hook); a leap
-// crouches over its warning and flies over the last steps (pose.ts). Nothing is allocated per frame: the columns, the
-// fallen and the matrices are made once.
+// crouches over its warning and flies over the last steps (pose.ts). A boss is left to its own actor (game/boss/,
+// card M3.C2). Nothing is allocated per frame: the columns, the fallen and the matrices are made once.
 import { useFrame } from '@react-three/fiber';
 import type { HollowTable } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
@@ -97,6 +97,8 @@ export function HollowCrowd({ session }: { session: Session }) {
     const library = materials();
     batches.current = table.defs.map(() => null);
     table.defs.forEach((def, k) => {
+      // A boss is its own actor (game/boss/BossActor.tsx, card M3.C2): its weak points light alone, it burrows.
+      if (def.rank === 'boss') return;
       bakeKind(def.asset)
         .then((baked) => {
           if (!live || !group.current) return;
