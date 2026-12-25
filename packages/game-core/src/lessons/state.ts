@@ -19,7 +19,7 @@ export interface LessonsState {
   shown: boolean;
   /** Steps it has been on screen (held steps not counted): its `hold` and `timeout` count these. */
   shownFor: number;
-  /** One of its `done` signals came while it was shown. */
+  /** One of its `done` signals came while it was under way (shown or held back). */
   done: boolean;
   /** The first step a lesson may be on screen again after a warning near the Wayfarer. */
   calmFrom: number;

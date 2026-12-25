@@ -1,6 +1,6 @@
 // Lessons (docs/game/13-ui-ux.md, docs/systems/lessons.md): the first journey teaches by one short line and an arrow,
 // each once per profile. A lesson waits for its signal, shows while no warning stands near the Wayfarer, and is over
-// when one of its `done` signals comes while it shows (or its time runs out). The simulation raises them; the line, the
+// when one of its `done` signals has come and it has shown its `hold` (or its time runs out). The simulation raises them; the line, the
 // arrow and the profile's record are the client's. The signals are primitives the rules read (ADR 0013), never ids.
 import { z } from 'zod';
 import { ContentId, TextKey } from './common';
@@ -79,7 +79,7 @@ export const Lesson = z
     /** A lesson that must be over (this run or before) before this one may begin. */
     after: ContentId.optional(),
     when: LessonWhen,
-    /** Any of these, while it shows, ends it. */
+    /** Any of these, while it is under way, ends it once it has shown its `hold`. */
     done: z.array(LessonWhen).min(1),
     arrow: LessonArrow.optional(),
     /** It shows at least this long, even when done at once. */

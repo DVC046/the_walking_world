@@ -6,7 +6,7 @@
   "after": "answer",
   "when": {
     "signal": "resonator",
-    "amount": 0.3
+    "amount": 0.6
   },
   "done": [
     {
@@ -18,5 +18,5 @@
     "part": "resonator"
   },
   "hold": 180,
-  "timeout": 900
+  "timeout": 2400
 }

@@ -1,8 +1,8 @@
 // The `lessons` system (docs/systems/lessons.md), last in the step: it reads what the others did and writes only its
 // own state and events, so a world with lessons plays exactly as one without. One lesson at a time: the one under way
 // shows while no warning stands near the Wayfarer (`WARNING_NEAR`, then `LESSON_CALM` steps of calm), is over once a
-// `done` signal came while it showed and it has shown its `hold` (or after its `timeout` shown); then the lowest called
-// lesson begins. A lesson is called by its `when` signal once its `after` is over, and stays called.
+// `done` signal came while it was under way (shown or held back) and it has shown its `hold`, or after its `timeout`
+// shown; then the lowest called lesson begins. A lesson is called by its `when` signal once its `after` is over, and stays called.
 import { emit, type World } from '../world';
 import { placeOf, signalled, warningNear } from './signals';
 import type { LessonsState } from './state';
@@ -35,10 +35,8 @@ export function runLessons(world: World): void {
   // The lesson under way: done, timed out, held back or shown again.
   const current = state.list[state.current];
   if (current) {
-    if (state.shown) {
-      state.shownFor++;
-      if (!state.done && current.done.some((d) => signalled(world, d))) state.done = true;
-    }
+    if (state.shown) state.shownFor++;
+    if (!state.done && current.done.some((d) => signalled(world, d))) state.done = true;
     if (
       state.shown &&
       ((state.done && state.shownFor >= current.hold) || state.shownFor >= current.timeout)

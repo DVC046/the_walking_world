@@ -17,6 +17,6 @@
     "to": "button",
     "button": "mark"
   },
-  "hold": 90,
+  "hold": 30,
   "timeout": 900
 }
