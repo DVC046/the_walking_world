@@ -20,6 +20,7 @@ export * from './projectiles';
 export * from './run';
 export * from './scripted';
 export * from './sites';
+export * from './stats';
 export * from './step';
 export * from './wayfarer';
 export * from './world';

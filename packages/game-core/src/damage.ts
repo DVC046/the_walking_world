@@ -61,14 +61,15 @@ function shove(world: World, fromX: number, fromZ: number, distance: number): vo
 
 /**
  * A Hollow's blow on the Wayfarer: refused while it is down or in its mercy; otherwise ×the Wake's `damageTaken` inside
- * it (`colossus/wake.ts`), at most `MAX_HIT_DAMAGE`, the
+ * it (`colossus/wake.ts`) and ×`stats.damageTaken` (boons), at most `MAX_HIT_DAMAGE`, the
  * mercy starts, the knockback starts, `wayfarer_hurt` (its place, the damage, the attack, the ref) and, at no health
  * left, `wayfarer_fell`. Returns the damage dealt.
  */
 export function hurtWayfarer(world: World, blow: Blow): number {
   if (!canHurtWayfarer(world)) return 0;
   const w = world.wayfarer;
-  const dealt = Math.min(dealtDamage(blow.amount, 0, wakeDamageTaken(world)), MAX_HIT_DAMAGE, w.health);
+  const taken = wakeDamageTaken(world) * world.stats.damageTaken;
+  const dealt = Math.min(dealtDamage(blow.amount, 0, taken), MAX_HIT_DAMAGE, w.health);
   if (dealt <= 0) return 0;
   w.health -= dealt;
   w.hurtAt = world.step;

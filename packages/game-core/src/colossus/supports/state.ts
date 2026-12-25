@@ -1,6 +1,6 @@
 // The colossus's supports as state (docs/game/04-colossus.md#supports, docs/systems/colossus.md#supports): each
 // support of its data, in that order, idle or winding up toward a strike whose shape is fixed when the wind-up starts,
-// and its rest. The defs are content, fixed for the run; everything else is whole steps or world m, all in the hash.
+// and its rest. The defs are content with the effects held folded in (`stats.ts`); everything else is whole steps or world m, all in the hash.
 import type { Support } from '@ww/shared/schemas';
 import type { Shape } from '../../attack/shape';
 import { hashShape } from '../../attack/system';
@@ -8,7 +8,8 @@ import type { Hasher } from '../../hash';
 import type { World } from '../../world';
 
 export interface SupportState {
-  readonly def: Support;
+  /** The content's support with the effects held folded in (`stats.ts`). */
+  def: Support;
   /** Steps before it may start again; 0 is ready. */
   cooldown: number;
   /** Steps until it strikes, counting this one; 0: idle. */

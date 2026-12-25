@@ -90,8 +90,8 @@ describe('the step', () => {
   });
 
   it('is pinned: the golden hash of 10,000 scripted steps', () => {
-    expect(RULES_VERSION).toBe(16);
-    expect(play('golden', 10_000)).toBe('55fa5befd59b765f');
+    expect(RULES_VERSION).toBe(17);
+    expect(play('golden', 10_000)).toBe('654428146fd1eacb');
   });
 });
 

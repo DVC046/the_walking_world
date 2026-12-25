@@ -11,6 +11,7 @@ import { cone, inShape, type Shape } from '../attack/shape';
 import { type Health, hitTarget } from '../damage';
 import type { Hasher } from '../hash';
 import type { InputFrame } from '../input';
+import { wayfarerBlowTaken } from '../stats';
 import { emit, stream, type World } from '../world';
 
 /** The Hollow as the weapon sees them: their table's columns, index for index (dead ones have no health left). */
@@ -26,10 +27,13 @@ export interface WeaponTargets {
   readonly armour?: ArrayLike<number>;
   /** The share of a blow each body takes (a boss's open weak points); 1 when left out. */
   readonly taken?: ArrayLike<number>;
+  /** Above 0 for an elite or a boss (they win the mark's ties, `elite_damage` hits them harder); 0 when left out. */
+  readonly priority?: ArrayLike<number>;
 }
 
 export interface WeaponState {
-  readonly def: Weapon;
+  /** The content's weapon with the effects held folded in (`stats.ts`). */
+  def: Weapon;
   /** Steps before it may swing again; 0 is ready (it swings on the first step a target is chosen). */
   cooldown: number;
   /** The chosen target's index in the table; −1 for none. */
@@ -46,7 +50,7 @@ export function createWeaponState(world: Pick<World, 'wayfarerDef' | 'content'>)
   return { def, cooldown: 0, target: -1, swings: 0 };
 }
 
-/** Its part of the world's hash (the def is content, fixed for the run). */
+/** Its part of the world's hash (the def follows from the content and the effects held, which are hashed). */
 export function hashWeapon(h: Hasher, state: WeaponState): void {
   h.int(state.cooldown).int(state.target).int(state.swings);
 }
@@ -163,11 +167,10 @@ export function runWeapon(
   for (const i of hits) {
     scratch.health = targets.health[i] ?? 0;
     const armour = targets.armour?.[i];
-    const taken = targets.taken?.[i];
     hitTarget(world, scratch, i, targets.x[i] ?? 0, targets.z[i] ?? 0, blow, {
       ref: state.def.id,
       ...(armour === undefined ? {} : { armour }),
-      ...(taken === undefined ? {} : { taken }),
+      taken: wayfarerBlowTaken(world, targets, i),
     });
     targets.health[i] = scratch.health;
   }

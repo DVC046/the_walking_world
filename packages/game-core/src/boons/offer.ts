@@ -2,12 +2,14 @@
 // the bar (10, then 6 more each time, `@ww/shared/rules/offer`); each full bar and each shrine's `boon_offer` queue an
 // offer. The `resonator` system, last in the step, opens the next one: three boons drawn by the controlled rules from
 // the stream `offer:<n>`; while it stands `step` runs nothing but the input and this choice and the step count stands
-// still, so no timer runs on. The choice is a frame (`choose` 0..2): the boon is held once more (a rank), `boon_chosen`.
+// still, so no timer runs on. The choice is a frame (`choose` 0..2): the boon is held once more (a rank), its effects are
+// folded into the stats again (`stats.ts`), `boon_chosen`.
 // No boon id in code (ADR 0013).
 import { drawOffer, resonatorBar } from '@ww/shared/rules/offer';
 import type { Boon } from '@ww/shared/schemas';
 import type { InputFrame } from '../input';
 import { fragmentsTaken } from '../pickups/state';
+import { applyStats } from '../stats';
 import { emit, stream, type World } from '../world';
 
 /** The boons in the content, in id order. */
@@ -53,6 +55,7 @@ export function takeChoice(world: World, frame: InputFrame): void {
   const card = world.resonator.offer?.[frame.choose];
   if (!card) return;
   world.boons.push(card.boon);
+  applyStats(world);
   world.resonator.offer = null;
   const w = world.wayfarer;
   emit(world, 'boon_chosen', w.x, w.z, { subject: frame.choose, amount: card.rank, ref: card.boon });

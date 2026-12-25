@@ -1,8 +1,8 @@
 // The skills' part of a step (docs/systems/skills.md), after steering in the `wayfarer` system: rests count
 // down, this step's presses enter the buffer, every slot whose press is waiting fires once it is ready (dash, burst,
-// mark, in that order), then the dash under way moves and the wind-up counts down. A press waits `BUFFER_STEPS` steps
-// beyond its own; holding a button presses it once. A Wayfarer that is down uses nothing: its presses, a dash and a
-// wind-up under way are dropped.
+// mark, in that order), then the dash under way moves, the dashes' lines of light burn (`trail.ts`) and the wind-up
+// counts down. A press waits `BUFFER_STEPS` steps beyond its own; holding a button presses it once. A Wayfarer that is
+// down uses nothing: its presses, a dash and a wind-up under way are dropped (the lines laid still burn).
 
 import type { InputFrame } from '../../input';
 import { Button } from '../../input';
@@ -13,6 +13,7 @@ import { runDash, startDash } from './dash';
 import { placeMark } from './mark';
 import { BUFFER_STEPS, SKILL_SLOTS, type SkillsState } from './state';
 import { NO_TARGETS, type SkillTargets } from './targets';
+import { runTrail } from './trail';
 
 /** Whether a slot could fire now (ready, and nothing of its own under way). */
 function ready(state: SkillsState, slot: (typeof SKILL_SLOTS)[number]): boolean {
@@ -38,6 +39,7 @@ export function runSkills(
     state.dashSteps = 0;
     state.dashLast = -1;
     state.windup = 0;
+    runTrail(world, state, targets);
     return [];
   }
   const pressed = world.input.pressed;
@@ -58,5 +60,6 @@ export function runSkills(
     } else s.buffer--;
   }
   runDash(world, state);
+  runTrail(world, state, targets);
   return runBurst(world, state, targets);
 }

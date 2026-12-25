@@ -22,10 +22,9 @@ export const MARK_GROUP_RADIUS = 3;
 
 /** The radius the colossus answers a mark with: its first support triggered by a mark that has one. */
 export function markGroupRadius(world: World): number {
-  for (const id of world.colossusDef.supports) {
-    const s = Object.hasOwn(world.content.supports, id) ? world.content.supports[id] : undefined;
-    if (s?.trigger.kind === 'mark' && 'radius' in s.action) return s.action.radius;
-  }
+  // The supports' defs with the effects held folded in (stats.ts): a wider Groundbreaker gathers a wider group.
+  for (const { def } of world.supports)
+    if (def.trigger.kind === 'mark' && 'radius' in def.action) return def.action.radius;
   return MARK_GROUP_RADIUS;
 }
 

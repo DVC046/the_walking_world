@@ -36,6 +36,7 @@ import { createObjective, type ObjectiveState } from './objective/state';
 import { createPickups, type PickupsState } from './pickups/state';
 import { createProjectiles, type ProjectileTable } from './projectiles/table';
 import { buildSites, createSitesState, type SimSite, type SitesState } from './sites/state';
+import { foldStats, type Stats, useFolded } from './stats';
 import { createRecallState, type RecallState } from './wayfarer/recall';
 import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
 import { createWeaponState, type WeaponState } from './wayfarer/weapon';
@@ -44,7 +45,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 16;
+export const RULES_VERSION = 17;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -152,7 +153,7 @@ export interface WayfarerState {
 export interface ZoneState {
   readonly zone: Zone;
   integrity: number;
-  readonly maxIntegrity: number;
+  maxIntegrity: number;
   broken: boolean;
 }
 
@@ -200,8 +201,11 @@ export interface World {
   readonly map: SimMap;
   readonly content: Content;
   readonly start: WorldStart;
-  readonly wayfarerDef: Wayfarer;
-  readonly colossusDef: Colossus;
+  /** The content's Wayfarer and colossus with the effects held folded in (`stats.ts`): what the systems read. */
+  wayfarerDef: Wayfarer;
+  colossusDef: Colossus;
+  /** What the effects held change that no def holds (`stats.ts`). */
+  stats: Stats;
   /** The colossus's way: the route with its bends rounded (`colossus/path.ts`). */
   readonly colossusPath: Path;
   /** Steps done; the step being run while systems run. */
@@ -275,10 +279,14 @@ function checkMap(map: SimMap): void {
 /** A new world at step 0. Throws on a start naming content that is not there or a map that cannot be walked. */
 export function createWorld({ map, content, seed, start }: WorldOptions): World {
   checkMap(map);
-  const wayfarerDef = need(content.wayfarers, start.wayfarer, 'wayfarer');
-  const colossusDef = need(content.colossi, start.colossus, 'colossus');
+  need(content.wayfarers, start.wayfarer, 'wayfarer');
+  need(content.colossi, start.colossus, 'colossus');
   for (const id of start.boons ?? []) need(content.boons, id, 'boon');
   for (const id of start.upgrades ?? []) need(content.upgrades, id, 'upgrade');
+  // The effects of the upgrades and boons carried in, folded into the defs (stats.ts).
+  const folded = foldStats(content, start, start.upgrades ?? [], start.boons ?? []);
+  const wayfarerDef = folded.wayfarer;
+  const colossusDef = folded.colossus;
 
   const colossusPath = pathFor(map.route, colossusDef);
   const pose = poseAt(colossusPath, 0);
@@ -298,7 +306,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
       for (const add of phase.adds)
         if (!enemies.some((e) => e.id === add.enemy)) enemies.push(need(content.enemies, add.enemy, 'enemy'));
   const sites = buildSites(map.sites ?? [], content, start.discovered ?? [], enemies);
-  return {
+  const world: World = {
     rulesVersion: RULES_VERSION,
     seed: String(seed),
     map,
@@ -306,6 +314,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     start,
     wayfarerDef,
     colossusDef,
+    stats: folded.stats,
     colossusPath,
     step: 0,
     input: createInputState(),
@@ -372,6 +381,8 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     eventBuffer,
     streams: new Map(),
   };
+  useFolded(world, folded);
+  return world;
 }
 
 /**

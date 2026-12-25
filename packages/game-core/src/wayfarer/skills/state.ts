@@ -1,9 +1,10 @@
 // The three skills' state (docs/game/03-wayfarer.md#skills, docs/systems/skills.md): their data by slot, the
 // steps of rest left, a press waiting in the buffer, and what each has under way (a dash, a wind-up, the last mark).
-// The defs are content, fixed for the run; everything else is whole steps or world m, and all of it is in the hash.
+// The defs are content with the effects held folded in (`stats.ts`); everything else is whole steps or world m, and all of it is in the hash.
 import type { Skill, SkillSlot } from '@ww/shared/schemas';
 import type { Hasher } from '../../hash';
 import type { World } from '../../world';
+import type { TrailLine } from './trail';
 
 /** The slots in their order on screen and in the step (docs/game/03-wayfarer.md#skills). */
 export const SKILL_SLOTS: readonly SkillSlot[] = ['dash', 'burst', 'mark'];
@@ -28,9 +29,10 @@ export interface SlotState {
 }
 
 export interface SkillsState {
-  readonly dash: SkillOf<'dash'>;
-  readonly burst: SkillOf<'burst'>;
-  readonly mark: SkillOf<'mark'>;
+  /** The content's skills with the effects held folded in (`stats.ts`). */
+  dash: SkillOf<'dash'>;
+  burst: SkillOf<'burst'>;
+  mark: SkillOf<'mark'>;
   readonly slots: Record<SkillSlot, SlotState>;
   /** The dash under way: steps it still moves (0: none), its last step (−1: none yet) and its unit direction. */
   dashSteps: number;
@@ -44,6 +46,8 @@ export interface SkillsState {
   markZ: number;
   markAt: number;
   answerAt: number;
+  /** The lines of light dashes laid (`trail.ts`, the `dash_trail` effect), oldest first. */
+  readonly trail: TrailLine[];
 }
 
 function skillFor<K extends SkillSlot>(world: SkillsOwner, slot: K): SkillOf<K> {
@@ -76,6 +80,7 @@ export function createSkillsState(world: SkillsOwner): SkillsState {
     markZ: 0,
     markAt: -1,
     answerAt: -1,
+    trail: [],
   };
 }
 
@@ -87,6 +92,9 @@ export function hashSkills(h: Hasher, state: SkillsState): void {
   }
   h.int(state.dashSteps).int(state.dashLast).f64(state.dashX).f64(state.dashZ).int(state.windup);
   h.f64(state.markX).f64(state.markZ).int(state.markAt).int(state.answerAt);
+  h.u32(state.trail.length);
+  for (const l of state.trail)
+    h.f64(l.x0).f64(l.z0).f64(l.x1).f64(l.z1).int(l.grows).int(l.until).int(l.next);
 }
 
 /** Starts a slot's rest: `steps` rounded to a whole step. */

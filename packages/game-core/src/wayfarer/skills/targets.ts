@@ -5,8 +5,6 @@ import type { WeaponTargets } from '../weapon';
 export interface SkillTargets extends WeaponTargets {
   /** A share 0–1 per body: how little a knockback moves it (`knockDistance`); 0 when left out. */
   readonly mass?: ArrayLike<number>;
-  /** Above 0 for an elite or a breaker (they win the mark's ties); 0 when left out. */
-  readonly priority?: ArrayLike<number>;
   /** Shoves body `index` by (dx, dz) m away from a blow; the table's owner spreads it over its steps. */
   shove?(index: number, dx: number, dz: number): void;
 }

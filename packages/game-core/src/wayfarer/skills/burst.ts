@@ -3,6 +3,7 @@
 // shove of `knockback` m straight away from the Wayfarer, scaled by each body's mass. The cooldown starts at the press.
 import { circle, direction, inShape } from '../../attack/shape';
 import { type Health, hitTarget, knockDistance } from '../../damage';
+import { wayfarerBlowTaken } from '../../stats';
 import { emit, type World } from '../../world';
 import { type SkillsState, startCooldown } from './state';
 import type { SkillTargets } from './targets';
@@ -42,11 +43,10 @@ export function runBurst(world: World, state: SkillsState, targets: SkillTargets
     const z = targets.z[i] ?? 0;
     scratch.health = targets.health[i] ?? 0;
     const armour = targets.armour?.[i];
-    const taken = targets.taken?.[i];
     hitTarget(world, scratch, i, x, z, action.damage, {
       ref: state.burst.id,
       ...(armour === undefined ? {} : { armour }),
-      ...(taken === undefined ? {} : { taken }),
+      taken: wayfarerBlowTaken(world, targets, i),
     });
     targets.health[i] = scratch.health;
     const shoveBy = knockDistance(action.knockback, targets.mass?.[i] ?? 0);
