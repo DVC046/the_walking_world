@@ -1,6 +1,6 @@
 // The music's thinning hook (card M2.C1, docs/game/12-audio.md): when the Wayfarer's band changes, a cue says how
-// thin the music should grow (`musicThin`, look.ts). Nothing plays yet: the audio (M5) listens here; until then the
-// last cue is kept for the dev handle and the e2e (`lastMusicCue`). No three and no DOM.
+// thin the music should grow (`musicThin`, look.ts). The game's audio (audio/game.ts, M5.C1) listens here and thins
+// the music playing; the last cue is kept for the dev handle and the e2e (`lastMusicCue`). No three and no DOM.
 import type { WakeBand } from '@ww/game-core';
 import { musicThin } from './look';
 

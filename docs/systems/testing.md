@@ -110,7 +110,7 @@ Wait on steps or states, never on time.
 
 ## The dev handle
 
-`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), `music()`, and the session's
+`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), `music()`, `audio()` (the sound, docs/systems/audio.md#in-the-game), and the session's
 `play()` (the world's projection), `log()`, `hash()`, `sessions()`, the host's `profile()`, `saves()` (docs/systems/client.md#the-dev-handle), and
 `dev`: `cheats()` (the dev panel's script, `c1 …`), `seen()` (events so far by type), `god()`, `shapes()`. Reading
 only: whatever changes the game goes through the interface, the dev panel's buttons included.

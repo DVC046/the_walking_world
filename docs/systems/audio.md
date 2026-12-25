@@ -59,16 +59,40 @@ two as long as their beats.
 
 `audio/plan.ts` (pure, tested): `envelopePoints` (a voice's loudness ramps), `planMusic` (a pass's notes at a mood:
 `thin` and `rise`), `footfallLayers`, `cuesFor`. `audio/synth.ts` follows it with Web Audio: one context made on the
-first `play` (after a touch), noise buffers seeded by `Rng` (the same every visit), `playCue(cue, { gain, delay, dest })`
-and `playMusic(piece, mood, { dest })` returning a handle to `stop` (a short fade) and, for music, `footfall()`. A looped
-piece schedules its next pass half a second ahead and lets go of the voices that have ended.
+first `play` after the page is touched (a pointer or a key anywhere; before it every play is silent), noise buffers seeded
+by `Rng` (the same every visit), `playCue(cue, { gain, delay, dest })` and `playMusic(piece, mood, { dest })` returning a
+handle to `stop` (a short fade) and, for music, `footfall()` and `setMood(mood)`: every layer plays on its own gain, those
+the mood leaves out silent, so a thinning or a rise is heard at once (a 1.5 s fade) rather than at the next pass. A looped
+piece schedules its next pass half a second ahead and lets go of the voices that have ended. A hidden tab suspends the
+context (`visibilitychange`); shown again, it resumes.
 
 ## In the game (M5.C1)
 
-The buses (music, effects, colossus; the settings' three volumes and mute), positions (pan and fade by the distance
-from the Wayfarer, the cue's `range`), music by moment and band, the loops started and stopped (the hum `in_play`, the
-wind from `wake_left` to `wake_entered`), the hooks already waiting (`game/hollow/growl.ts`, `game/wake/music.ts`,
-`game/boss/roar.ts`), and nothing before the first touch: debt [M5.C1].
+- **The mix** (`mixer.ts`): three buses, `music`, `effects`, `colossus`, through one mute into the output; a cue's
+  group picks its bus (the colossus's to its own, the rest to the effects'). `setVolumes({ music, effects, colossus,
+  muted })` is heard at once, mute never fades; defaults music 0.7, the others 1. The settings keep them: debt [M5.C2].
+- **Where a cue is heard from** (`place.ts`): whole within 6 m of the Wayfarer, then 1 / (1 + (d − 6) / 18), the last
+  quarter of a cue's `range` fading to nothing; panned by where it lies across the follow camera's screen (at most 0.7,
+  reached 24 m aside). A throttle starts one id at most once in 0.06 s and eight cues a frame, a warning never held back
+  by the count: sixty deaths in a frame are one sound.
+- **The game's audio** (`game.ts`, mounted as `GameSound` on the canvas after the session's clock): each frame the
+  hearer stands at the Wayfarer and the session's events call their cues (`cuesFor`, by the distance to where each
+  happened), placed and throttled. The growl and the roar come by their hooks (`game/hollow/growl.ts`,
+  `game/boss/roar.ts`), the music's thinning by its own (`game/wake/music.ts`). **Loops**: a looped cue starts on its
+  trigger and holds: the core's hum from `in_play` (the map's first frame) to the screen's end, following the colossus
+  (a colossus cue's loop does); the wind from `wake_left` to `wake_entered` (and from the start on a map begun outside
+  the Wake). A loop asked for before the first touch starts when sound can.
+- **The map's music** (`score.ts`): the encounter's `phase` picks the piece: `quiet` exploration; `wave`, `elite`,
+  `objective` combat; `boss` the boss's, back to exploration on its fall. `rise` counts the fighting phases before this
+  one (0, 1, 2); `thin` is the band's. The strike motif (`colossus_strike`) plays over it on the Mark's answer (a support
+  firing within 300 steps of `mark_placed`), the boss's fall and a map `completed`. The colossus's footfalls sound the
+  piece's footfall layers.
+- **One piece at a time** (`music.ts`): `setMusic(moment)` cross-fades over 1.2 s; `setMood`, `playSting`. A screen names
+  its own with `useMusic`: the title, a memory, the awakening and the ending. Asked before the first touch, it starts on it.
+- **The interface** (`menu.ts`): a kit button's press is `tap`, `back` when its icon is the back arrow (`data-icon`); a
+  page about sound marks itself `data-quiet` (the listening page); a build in the sanctuary is `upgrade_bought`.
+- **The dev handle**: `window.__game.audio()` (`stats.ts`): touched, the context's state, the volumes, the music playing
+  and asked for, and the session's cues heard (the count, by id, the loops, the moment).
 
 ## Listening
 
@@ -81,4 +105,7 @@ error.
 
 `packages/shared/src/schemas/sound.test.ts` (the rules), `apps/client/src/audio/plan.test.ts` (the plan; every trigger an
 event or a moment with refs that exist; every Hollow a call and a warning, every support a sound; music for every
-moment; the story's two pieces as long as their beats), `pnpm content:validate`, `pnpm e2e ui-gallery`.
+moment; the story's two pieces as long as their beats), `pnpm content:validate`, `pnpm e2e ui-gallery`; `audio/place.test.ts` (distance, pan, the throttle, the map's music),
+`audio/game.test.ts` (every cue an event calls sounds, the loops start and stop, the music by phase and band, a frame of
+200 events under 0.5 ms); `pnpm e2e sound` (silent before a touch, heard after it, a hidden tab suspends, the frame time
+with the sound running within 0.5 ms of the frames before).

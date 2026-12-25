@@ -117,6 +117,7 @@ describe("the game's audio", () => {
     expect(r.music).toHaveLength(told); // nothing changed, nothing said
     audio.frame(world(), [ev('mark_placed'), ev('support_fired')], 1 / 60);
     expect(r.stings).toEqual(['strike']);
+    expect(audioHeard().loops).toContain('wind'); // begun far from the colossus: no `wake_left`, the wind all the same
     audio.dispose();
   });
 

@@ -85,6 +85,7 @@ export class GameAudio {
   private cz = 0;
   private now = 0;
   private started = false;
+  private bandSeen = false;
   private moodShown: MusicMood = { thin: -1, rise: -1 };
   private momentShown = '';
 
@@ -104,6 +105,9 @@ export class GameAudio {
       listenRoars((r) => this.call('boss_roared', r.enemy, r.x, r.z)),
       listenMusic((m) => {
         this.score.thin = m.thin;
+        // A map begun outside the Wake has no `wake_left` to come: its wind blows from the start.
+        if (!this.bandSeen && m.band !== 'wake') this.call('wake_left', undefined, this.hx, this.hz);
+        this.bandSeen = true;
       }),
     ];
   }

@@ -287,3 +287,7 @@ Open from the M0 log (archive/playtest-m0.md):
   vitality on the causeway, and the careless player completes 28 % of expeditions. Slow tests green after the siege's and
   the causeway's were fitted; the guardian stuck once in 200 (M5.A4). `pnpm e2e walk` red at 1 m/s: the driver fell 38 m
   (6.5 min) then 14 m (3.5 min) behind the colossus, under 12 asked; at 1.2 m/s that part passed (M5.A4).
+- 2026-12-25 M5.C1: `pnpm e2e sound` on the upright phone: opened straight into play nothing is made (the hum and the
+  exploration piece asked for), a key starts the context, the music and the hum, footfalls heard; a hidden tab suspends,
+  shown it resumes; frame 15.5 ms silent, 13.3 ms sounding (headless, not listened to by ear: M5.G1's). `ui-gallery`,
+  `smoke`, `story`, `sanctuary` green with the menu taps and the screens' music.

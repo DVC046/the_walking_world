@@ -14,7 +14,8 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
 - **The journey hub** (Continue, quick journeys); **the expedition:** three maps, a rest and a save between; the Hollow fight, the Mark
-  calls Groundbreaker, a siege, the Ashen Maw, a recall, a result.
+  calls Groundbreaker, a siege, the Ashen Maw, a recall, a result. **It is heard** (M5.C1): every cue an event calls,
+  placed by distance, the core's hum and the wind, the music by phase and band, the colossus's theme (audio.md).
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks and fights (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), a map ends won or lost (journey.md), the skills run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned, scripted players measured over 50 seeds by `pnpm balance` (scripted.md); `worldgen` assembles a map by seed (5,000 seeds of each pass) and checks the colossus's feet, the Wayfarer's
   reach and a safe start; `tools/assetkit` builds checked low-poly models from code into

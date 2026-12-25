@@ -46,9 +46,9 @@ if (import.meta.env.DEV) {
     effects: effectStats,
     /** The follow camera: its frame, moments and where the Wayfarer and the last slam fall on screen; the boss frame's hook. */
     camera: cameraHandle,
-    /** The music's last thinning cue by the Wayfarer's band (game/wake/music.ts), for the audio to come. */
+    /** The music's last thinning cue by the Wayfarer's band (game/wake/music.ts), which the audio thins by. */
     music: lastMusicCue,
-    /** The last guard's growl (a roused guard, game/hollow/growl.ts) and how many this session, for the audio to come. */
+    /** The last guard's growl (a roused guard, game/hollow/growl.ts) and how many this session (the audio plays it). */
     growl: lastGrowl,
     /** The boss's last roar and how many (game/boss/roar.ts), and what its actor and the gate drew in the last frame. */
     boss: bossStats,
