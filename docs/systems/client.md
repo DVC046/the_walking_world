@@ -79,6 +79,11 @@ dev stage's field of boxes, every slot in one instanced batch, round a 14 m bloc
 `src/game/sites/` (M2.C3): the sites turned to the route with their columns of light, the pickups, the relic in hand,
 with the HUD's Interact button and discovery card: sites-screen.md.
 
+### The boss
+
+`src/game/boss/` (M3.C2): the boss its own actor (its roar, stagger, burrow and weak points), its bar in the HUD, the
+camera's `boss` frame on it and the colossus, the map's gate: boss-screen.md.
+
 ### The game canvas
 
 `src/game/GameCanvas.tsx`: one lazy canvas; its props are `follow` (read every frame: the Wayfarer, the colossus, the frame,

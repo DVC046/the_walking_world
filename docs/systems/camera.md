@@ -8,8 +8,8 @@ The isometric follow camera (ADR 0024; the look: docs/game/11-art-direction.md#c
 the frames as ground to hold round the aim (`wake` 16 × 24 m, `explore` 13 × 19, `boss` 24 × 34; width × depth), the play
 area and the Wayfarer's place per layout (slightly below centre, right of it when docked), and the share of each frame a
 layout holds (the upright phone 0.65, the sideways phone 0.7: the Wayfarer reads, about 45 and 30 px tall). `frameFor`
-picks the frame by the simulation's band (`wake` inside the Wake, `explore` out of it, `boss` for a mini-boss: a test hook
-until M3). The aim leans toward a colossus within 30 m by 0.3 of the way, at most 5 m.
+picks the frame by the simulation's band (`wake` inside the Wake, `explore` out of it, `boss` while a boss is on the field,
+M3.C2; `cameraHooks.boss` forces it). The aim leans toward a colossus within 30 m by 0.3 of the way, at most 5 m.
 
 `rig.ts` eases the aim (rate 6/s) and the frame's distance (2.5/s), holds a colossus moment (`startMoment`, at most 1.5 s,
 refused or ended while something warns at the Wayfarer), holds points it is shown beside the Wayfarer (`Focus.show`: the
@@ -26,6 +26,8 @@ slam fall on screen (`window.__game.camera.stats()`; `.boss(true)` the boss fram
   blow, the strike and the ground point behind the colossus's fists (5 m ahead of its body, 6 m up, down the line of
   sight) are shown beside the Wayfarer: the Mark's answer, often up the screen from a fight behind the giant, comes into
   the frame by the framing, so a fight's warnings never refuse it.
+- `bossFocus` (M3.C2, boss-screen.md#the-camera): while a boss is on the field, the `boss` frame, and the boss and the
+  colossus within 14 m of the Wayfarer shown beside it, unless a slam's points are.
 
 ## Out of the way
 

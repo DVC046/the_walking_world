@@ -68,7 +68,8 @@ lays it. `MapDef.landmarkSize` is its footprint, along the route and across (its
 `assets/module.test.ts` holds them equal): the open cells whose centres it covers become `prop` (drawn as ash under
 the model, blocking like a wall). The aqueduct (7 × 2 m) blocks a line of 7 cells, the fallen statue (3.4 m) 3 × 3. A
 layout without a size (the samples) blocks nothing. Anchors stand clear of the colossus's feet: `marches_bend_a`'s is
-four cells off the road.
+four cells off the road. `MapDef.gate` names the structure the client stands at the `X` (boss-screen.md#the-gate);
+its doorway is open ground, so worldgen needs nothing of it.
 
 ## Checks
 

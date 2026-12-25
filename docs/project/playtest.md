@@ -178,3 +178,8 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M3.D2: `pnpm e2e perf` green (1): the Maw with up to 19 Hollow on the phone, 13.3 ms a frame, the worst
   211–214 ms (the first contact), 132–134 draws, the step 274–320 µs in the browser (`screenshots/e2e-perf-boss.png`);
   `cost.slow.test.ts` green: the boss fight 45–58 µs a step in Node, worst batch 260–330 µs.
+- 2026-12-25 M3.C2: `pnpm e2e boss --all --workers=1`: the Maw sent onto the Black Gate's map, its bar (two notches),
+  its model, the `boss` frame, a warning's wind with both blisters lit; 121 draws once the gate is culled by the view
+  (141 before), phone 14.5 ms, sideways 15.6 ms (`--workers=1`; 20–23 ms with six workers: the desk, M3.D3). The Maw
+  stands behind the colossus's legs in the shots, half hidden (`screenshots/e2e-boss-warning*.png`): the top risk of
+  the giant hiding the fight; its phases, burrow and fall are unit-tested, not yet seen on screen (no cheat wounds it).

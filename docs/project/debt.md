@@ -50,7 +50,7 @@ ship with it).
   no scripted player dodges a spit either, so `pnpm balance` overstates their damage once the Ravine has them.
 - [M5.A2] A Screamer that is too near backs straight off (hollow/ranged.ts, `keep_distance`): against a wall it stays
   there and spits from too near. Back off down the flow field away from the target, or sideways, if play shows it.
-- [M3.C2] The Maw's phases on screen (M3.A4b): `boss_roared` (`subject` its slot, `amount` the phase) starts the roar
-  (2 s, it stands; its stun clock, so the client must tell the roar from a stun by the event); `world.arena` (`x`, `z`,
-  `stopAt`, −1: none) is where the colossus stands through the fight (the camera's `boss` frame); neither is in the
-  projection yet.
+- [M5.B2] The Maw goes for the colossus's legs, so in the boss frame it stands half behind them (M3.C2,
+  `screenshots/e2e-boss-warning*.png`): the colossus fades its parts only on the line to the Wayfarer, and only the outline
+  shows the Maw through them. Fade them on the line to a boss too, if play finds it hard to read; and the Wayfarer can sit
+  under the stick at the frame's edge while the boss and the colossus are held (bossFocus, 14 m).
