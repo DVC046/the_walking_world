@@ -108,18 +108,26 @@ test('the Wake and the way back: the bands, the ring, the route, the recall by h
 
   // Out ahead of the colossus along its road: the recall offered, the compass exploring, the route ahead drawn.
   const here = await game.state();
-  await game.moveTo(start.colossus.x, here.colossus.z + 34, { within: 1.5 });
+  // The route shows for a few seconds from the crossing: watched while walking.
+  const route = expect
+    .poll(async () => (await drawn(page)).route, { timeout: 30_000, intervals: [100] })
+    .toBeGreaterThan(0);
+  await Promise.all([game.moveTo(start.colossus.x, here.colossus.z + 40, { within: 1.5 }), route]);
+  const there = (await game.state()) as Awaited<ReturnType<typeof game.state>> & { band: string };
+  expect(there.band, JSON.stringify({ wayfarer: there.wayfarer, colossus: there.colossus })).toBe('exploring');
   await expect(hud).toHaveAttribute('data-band', 'exploring');
   await expect(recall).toBeVisible();
   await expect(compass).toHaveAttribute('data-band', 'exploring');
-  const out = await drawn(page);
-  expect(out.route, 'the route ahead').toBeGreaterThan(0);
-  expect(out.music?.band).toBe('exploring');
+  expect((await drawn(page)).music?.band).toBe('exploring');
   await clear(page);
-  await shot('wake-exploring');
 
-  // Held on its button (a thumb on touch, the mouse on the desktop) for a second: the pull into the Wake.
-  await holdOn(page, recall, hasTouch, () => game.waitFor('recalled', 150));
+  // Held on its button (a thumb on touch, the mouse on the desktop) for a second: the ring fills, the tether shows (the
+  // screenshot), then the pull into the Wake.
+  await holdOn(page, recall, hasTouch, async () => {
+    const pulled = game.waitFor('recalled', 240);
+    await shot('wake-exploring');
+    return pulled;
+  });
   await expect(hud).toHaveAttribute('data-band', 'wake');
   await expect(recall).toBeHidden();
   await shot('wake-recalled');
