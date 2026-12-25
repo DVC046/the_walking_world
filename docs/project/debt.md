@@ -27,10 +27,6 @@ ship with it).
   some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
   production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a
   phone (M0.G1); if it holds, the parting and the crowding (`hollow/move.ts`, `behave.ts`) first.
-- [M4.D4] Functional e2e misses (`pnpm e2e --all`, M3.D3, M4.G0): `skills.spec`'s first dash did not leave the Wake
-  (phone, twice, under load; passed alone); `sites.spec`'s workshop walk stalls 45 m short after 3600 steps on the
-  desktop, now alone too (3 of 3, M4.G0); `input.spec`'s mouse walk 0 m on `small` once. The driver's `moveTo`
-  steers by looks: by steps or the route's cells.
 - [M5.B2] The Wayfarer walks through a site's model (M2.C3): the `S` cell and its neighbours are open floor, so it stands
   sunk in the shrine's platform or inside the workshop. Block the model's footprint in the side modules (the reach of
   2.5 m leaves 0.5 m outside a 4 m platform) or lift the Wayfarer onto it.

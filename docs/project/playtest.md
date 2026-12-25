@@ -251,3 +251,8 @@ Open from the M0 log (archive/playtest-m0.md):
   expedition from the hub; the title's Continue opens the hub with Continue focused at map 2 of 3, resumed at the rest
   and mid-map. `journey` (7), `story` (awakening) and `sanctuary` (from the rest) green on the phone. The tiles read
   well on every screen; on the landscape phone the saved journey's panel fills the first view, the list below a scroll.
+- 2026-12-25 M4.D4: `pnpm e2e sites input --all --workers=1` green three times in a row (18 each); `skills -g "first
+  dash"` green 3 of 3 on the phone (its frames over 34 ms only with the desk 67–83 % busy, noted). The workshop's
+  stall: the keys' straight walk east along the joint's row started 1 m south of it and pressed into a ruin cell (eight
+  ways cannot turn 1° back); the first dash's miss: the colossus closes on the Wayfarer 1.2 m/s, so a late tap fell
+  short of 14 m. The mouse's 0 m on `small` did not come back in 11 runs alone; a repeat now prints where it stood.
