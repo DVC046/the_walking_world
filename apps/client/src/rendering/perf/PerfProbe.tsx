@@ -1,18 +1,18 @@
 // Inside the game canvas: counts each frame's draw calls and triangles (the shadow pass included), times
-// the frames, and lets the pixel ratio fall when they run long (`governor.ts`).
+// the frames, and lets the pixel ratio fall and the sun's shadow thin out when they run long (`governor.ts`).
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type * as THREE from 'three/webgpu';
 import { noteFrame } from '../probe/probe-store';
-import { PixelRatioGovernor } from './governor';
+import { FrameGovernor } from './governor';
 import { inventory } from './inventory';
-import { notePerf, noteSceneReader } from './stats';
+import { notePerf, noteSceneReader, perfStats } from './stats';
 
 export function PerfProbe() {
   const gl = useThree((s) => s.gl) as unknown as THREE.WebGPURenderer;
   const setDpr = useThree((s) => s.setDpr);
   const get = useThree((s) => s.get);
-  const governor = useMemo(() => new PixelRatioGovernor(globalThis.devicePixelRatio || 1), []);
+  const governor = useMemo(() => new FrameGovernor(globalThis.devicePixelRatio || 1), []);
   const second = useRef({ start: 0, frames: 0, sum: 0, worst: 0 });
   const last = useRef(0);
   const frames = useRef(0);
@@ -21,13 +21,15 @@ export function PerfProbe() {
     // R3F renders outside three's animation loop, so the counts are read and reset here, once a frame.
     gl.info.autoReset = false;
     setDpr(governor.ratio);
-    notePerf({ pixelRatio: governor.ratio });
+    notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery });
+    // Another canvas (the title's) draws its shadow every frame.
+    return () => notePerf({ shadowEvery: 1 });
   }, [gl, setDpr, governor]);
 
   useEffect(() => {
-    noteSceneReader(() => {
+    noteSceneReader((detail) => {
       const { scene, camera } = get();
-      return inventory(scene as unknown as THREE.Scene, camera as unknown as THREE.Camera);
+      return inventory(scene as unknown as THREE.Scene, camera as unknown as THREE.Camera, detail);
     });
     return () => noteSceneReader(null);
   }, [get]);
@@ -45,10 +47,9 @@ export function PerfProbe() {
       triangles: gl.info.render.triangles,
     });
     gl.info.reset();
-    const ratio = governor.sample(ms);
-    if (ratio !== undefined) {
-      setDpr(ratio);
-      notePerf({ pixelRatio: ratio });
+    if (governor.sample(ms)) {
+      if (governor.ratio !== perfStats().pixelRatio) setDpr(governor.ratio);
+      notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery });
     }
     const s = second.current;
     if (ms > 0 && ms < 250) {

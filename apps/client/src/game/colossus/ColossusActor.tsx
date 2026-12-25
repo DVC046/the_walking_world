@@ -14,10 +14,12 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { gaitOf, LIFT_STEPS, swingAt } from '@ww/game-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { attribute, uniformArray } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
 import { shakes } from '../../settings/settings';
 import { reducedMotion } from '../GameCanvas';
+import { type SkinnedBody, skinBySlot } from '../merge';
 import type { Session } from '../session';
 import { MOMENT_CLIPS, type Moment, momentFrom, momentPhase, momentWeight } from '../skills/look';
 import { Pulse } from './Pulse';
@@ -41,7 +43,8 @@ interface Part {
   node: THREE.Object3D;
   /** Its meshes' box in its own frame, shrunk by `fade.shrink` about its centre. */
   box: THREE.Box3;
-  materials: THREE.Material[];
+  /** Its meshes' places among the merged body's bones (merge.ts): their vertices' opacity is the part's. */
+  bones: number[];
   opacity: number;
 }
 
@@ -55,6 +58,9 @@ interface Rig {
   /** In the data's foot order. */
   limbs: (Limb | undefined)[];
   parts: Part[];
+  /** The body drawn one mesh a material slot (merge.ts), and each bone's opacity (1: whole). */
+  body: SkinnedBody;
+  fades: number[];
 }
 
 interface Dust {
@@ -107,10 +113,10 @@ function limbsOf(root: THREE.Object3D, feet: readonly { x: number; z: number }[]
 }
 
 /**
- * Every moving node (glTF extras `ww.node`) and the body the asset's root carries: the meshes of each, its
- * box in its own frame and its own copies of its materials (to fade one part alone).
+ * Every moving node (glTF extras `ww.node`) and the body the asset's root carries: the meshes of each, as places among
+ * the merged body's `bones`, and its box in its own frame (to fade one part alone).
  */
-function partsOf(root: THREE.Object3D): Part[] {
+function partsOf(root: THREE.Object3D, bones: readonly THREE.Object3D[]): Part[] {
   const moving: THREE.Object3D[] = [];
   root.traverse((o) => {
     if ((o.userData as { ww?: { node?: string } }).ww?.node) moving.push(o);
@@ -121,55 +127,45 @@ function partsOf(root: THREE.Object3D): Part[] {
   const parts: Part[] = [];
   for (const [node, within] of groups) {
     const box = new THREE.Box3();
-    const materials: THREE.Material[] = [];
+    const mine: number[] = [];
     const seen = new Set<THREE.Object3D>();
     const visit = (o: THREE.Object3D) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh || seen.has(mesh)) return;
       seen.add(mesh);
+      const bone = bones.indexOf(mesh);
+      if (bone < 0) return;
       mesh.geometry.computeBoundingBox();
       if (mesh.geometry.boundingBox) box.union(mesh.geometry.boundingBox);
-      const own = (mesh.material as THREE.Material).clone();
-      mesh.material = own;
-      materials.push(own);
+      mine.push(bone);
     };
     for (const o of within) {
       if (o === node && node === base) visit(o);
       else o.traverse(visit);
     }
-    if (!materials.length || box.isEmpty()) continue;
+    if (!mine.length || box.isEmpty()) continue;
     const centre = box.getCenter(new THREE.Vector3());
     box.min.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
     box.max.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
-    parts.push({ node, box, materials, opacity: 1 });
+    parts.push({ node, box, bones: mine, opacity: 1 });
   }
   return parts;
 }
 
 /**
- * Builds the faded parts' GPU pipelines ahead (card M3.D3): a part that first fades mid-run (blended, no depth
- * write) would make WebGPU compile a pipeline for each of its materials then, 50–60 ms apiece, a frame of 200 ms
- * and more at the first contact. A twin of the body (its geometry shared, its materials copied faded) is compiled
- * off screen, asynchronously, and thrown away; the pipelines stay cached by their code and state.
+ * The body drawn one mesh a material slot (card M5.D6: a third of the draws it took a part and a slot each), each
+ * part fading alone by its bones' opacity: a hash of it, never made transparent, so no pipeline is built when a part
+ * first fades mid-run (card M3.D3) and the body keeps its depth.
  */
-function warmFade(root: THREE.Object3D, gl: THREE.WebGPURenderer, camera: THREE.Camera, scene: THREE.Scene) {
-  const twin = root.clone();
-  const copies: THREE.Material[] = [];
-  twin.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const faded = (mesh.material as THREE.Material).clone();
-    faded.transparent = true;
-    faded.depthWrite = false;
-    faded.opacity = M.fade.opacity;
-    mesh.material = faded;
-    copies.push(faded);
-  });
-  gl.compileAsync(twin, camera, scene)
-    .catch(() => undefined)
-    .finally(() => {
-      for (const m of copies) m.dispose();
-    });
+function mergeBody(root: THREE.Object3D): { body: SkinnedBody; fades: number[] } {
+  const body = skinBySlot(root);
+  const fades = body.bones.map(() => 1);
+  const opacity = uniformArray(fades, 'float').element(attribute('skinIndex', 'uvec4').x).toVertexStage();
+  for (const m of body.materials as THREE.MeshStandardNodeMaterial[]) {
+    m.alphaHash = true;
+    m.opacityNode = opacity;
+  }
+  return { body, fades };
 }
 
 export function ColossusActor({ session }: { session: Session }) {
@@ -178,8 +174,6 @@ export function ColossusActor({ session }: { session: Session }) {
   /** The body once loaded: the attachments go on its sockets. */
   const [body, setBody] = useState<THREE.Object3D | null>(null);
   const camera = useThree((s) => s.camera);
-  const gl = useThree((s) => s.gl) as unknown as THREE.WebGPURenderer;
-  const scene = useThree((s) => s.scene);
   const still = useMemo(reducedMotion, []);
   const def = session.world.colossusDef;
   const gait = useMemo(() => gaitOf(def), [def]);
@@ -213,6 +207,7 @@ export function ColossusActor({ session }: { session: Session }) {
         if (!live || !holder.current) return;
         const root = model.root;
         holder.current.add(root);
+        const merged = mergeBody(root);
         const mixer = new THREE.AnimationMixer(root);
         const action = (name: string) => {
           const c = model.clips.find((clip) => clip.name === name);
@@ -236,9 +231,9 @@ export function ColossusActor({ session }: { session: Session }) {
           idle: action('idle'),
           moves,
           limbs: limbsOf(root, def.feet),
-          parts: partsOf(root),
+          parts: partsOf(root, merged.body.bones),
+          ...merged,
         };
-        warmFade(root, gl, camera, scene);
         setBody(root);
       })
       .catch((e) => console.error('the colossus could not be loaded', e));
@@ -250,10 +245,10 @@ export function ColossusActor({ session }: { session: Session }) {
       if (!r) return;
       r.mixer.stopAllAction();
       r.mixer.uncacheRoot(r.root);
-      for (const p of r.parts) for (const m of p.materials) m.dispose();
+      r.body.dispose();
       holder.current?.remove(r.root);
     };
-  }, [def, gl, camera, scene]);
+  }, [def]);
 
   useEffect(
     () => () => {
@@ -411,15 +406,7 @@ export function ColossusActor({ session }: { session: Session }) {
       part.opacity += (want - part.opacity) * k;
       if (Math.abs(part.opacity - want) < 0.01) part.opacity = want;
       if (part.opacity === was) continue;
-      const clear = part.opacity < 1;
-      for (const m of part.materials) {
-        if (m.transparent !== clear) {
-          m.transparent = clear;
-          m.depthWrite = !clear;
-          m.needsUpdate = true;
-        }
-        m.opacity = part.opacity;
-      }
+      for (const b of part.bones) r.fades[b] = part.opacity;
     }
   });
 

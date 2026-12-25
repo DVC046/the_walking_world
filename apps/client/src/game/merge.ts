@@ -102,6 +102,8 @@ export interface SkinnedBody {
   readonly meshes: readonly THREE.SkinnedMesh[];
   /** Their materials: copies of the parts' (to fade the body alone). */
   readonly materials: readonly THREE.Material[];
+  /** The parts in the skeleton's order: a vertex's `skinIndex.x` names its part here. */
+  readonly bones: readonly THREE.Object3D[];
   /** Takes the merged meshes away and shows the parts again. */
   dispose(): void;
 }
@@ -162,6 +164,7 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
   return {
     meshes,
     materials: meshes.map((m) => m.material as THREE.Material),
+    bones: parts,
     dispose() {
       for (const m of meshes) {
         m.removeFromParent();

@@ -11,6 +11,8 @@ export interface SceneGroup {
   readonly instances: number;
   readonly shadows: number;
   readonly transparent: number;
+  /** Its objects one by one (`name/material`, `*` when it casts a shadow), when asked for by its owner. */
+  readonly list?: readonly string[];
 }
 
 export interface SceneInventory {
@@ -44,13 +46,13 @@ function inView(o: THREE.Mesh | THREE.Points | THREE.Line | THREE.Sprite): boole
   return frustum.intersectsObject(o);
 }
 
-/** The objects `scene` draws through `camera` now, grouped by the scene's top-level children. */
-export function inventory(scene: THREE.Scene, camera: THREE.Camera): SceneInventory {
+/** The objects `scene` draws through `camera` now, grouped by the scene's top-level children; `detail` lists that group's. */
+export function inventory(scene: THREE.Scene, camera: THREE.Camera, detail?: string): SceneInventory {
   matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   frustum.setFromProjectionMatrix(matrix);
   const groups = new Map<
     string,
-    { objects: number; instances: number; shadows: number; transparent: number }
+    { objects: number; instances: number; shadows: number; transparent: number; list?: string[] }
   >();
   const materials = new Set<THREE.Material>();
   let objects = 0;
@@ -73,6 +75,12 @@ export function inventory(scene: THREE.Scene, camera: THREE.Camera): SceneInvent
       g.instances += (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1;
       if (o.castShadow) g.shadows++;
       if (clear) g.transparent++;
+      if (owner === detail) {
+        g.list = g.list ?? [];
+        g.list.push(
+          `${o.name || o.type}/${list.map((m) => m.name || m.type).join('+')}${o.castShadow ? '*' : ''}`,
+        );
+      }
       groups.set(owner, g);
       objects++;
       if (o.castShadow) shadows++;

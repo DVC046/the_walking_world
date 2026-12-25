@@ -1,15 +1,19 @@
 // The light and air round whatever the camera looks at (`sky.ts`): the haze as background and fog,
 // the sky's hemisphere light, the low sun with its shadow following the view, and the ash motes. Every
-// canvas of the game (the title too) stands in it.
+// canvas of the game (the title too) stands in it. The shadow is drawn as often as the frame governor allows
+// (rendering/perf/governor.ts): every frame, every other one and whenever the light moves, or not at all.
 import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
+import { shadowEvery } from '../perf/stats';
 import { materials } from './library';
 import { type MOTE_COUNT, motePosition, motes, SKIES, type Sky } from './sky';
 
 /** The shadow covers this much round the view's centre, in m: the widest frame's ground. */
 const SHADOW_REACH = 30;
 const SUN_DISTANCE = 60;
+/** A layer nothing is on: the shadow camera that sees only it draws an empty shadow (no program rebuilt). */
+const NO_CASTERS = 1 << 31;
 
 /** Where the camera's line of sight meets the ground (y = 0); the camera's own position if it looks up. */
 function viewCentre(camera: THREE.Camera, dir: THREE.Vector3, out: THREE.Vector3): number {
@@ -59,6 +63,7 @@ export function Atmosphere({ sky = 'dusk', still = false }: { sky?: Sky; still?:
   const scratch = useMemo(() => new THREE.Vector3(), []);
   const toSun = useMemo(() => new THREE.Vector3(...look.sunDirection).normalize(), [look]);
   const fog = useMemo(() => new THREE.Fog(look.haze, 40, 120), [look]);
+  const drawn = useRef({ frame: 0, off: false });
 
   useLayoutEffect(() => {
     scene.background = new THREE.Color(look.haze);
@@ -76,9 +81,25 @@ export function Atmosphere({ sky = 'dusk', still = false }: { sky?: Sky; still?:
     const light = sun.current;
     if (!light) return;
     // Snapped to whole metres so the shadow's texels do not crawl as the view follows.
-    light.target.position.set(Math.round(centre.x), 0, Math.round(centre.z));
+    const x = Math.round(centre.x);
+    const z = Math.round(centre.z);
+    const moved = x !== light.target.position.x || z !== light.target.position.z;
+    light.target.position.set(x, 0, z);
     light.position.copy(light.target.position).addScaledVector(toSun, SUN_DISTANCE);
     light.target.updateMatrixWorld();
+    // Its casters left out rather than the light's shadow turned off: that would rebuild every program.
+    const every = shadowEvery();
+    const d = drawn.current;
+    const off = every === 0;
+    const shadow = light.shadow;
+    shadow.autoUpdate = false;
+    if (off !== d.off) {
+      d.off = off;
+      // Layer 0 alone: three's shadow camera sees what the view's camera sees.
+      shadow.camera.layers.mask = off ? NO_CASTERS : 1;
+      shadow.needsUpdate = true;
+    } else if (!off) shadow.needsUpdate = every === 1 || moved || d.frame % every === 0;
+    d.frame++;
   });
 
   return (

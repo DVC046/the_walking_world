@@ -1,21 +1,32 @@
-// The pixel ratio that falls when frames run long (docs/systems/client.md#frame-time): the canvas starts at
-// the device's ratio (at most 2), steps down by a quarter while frames average slower than 50 per second,
-// and steps back up only after a long run of quick frames, so it settles instead of swinging. Pure.
+// What the canvas gives up when frames run long (docs/systems/client.md#frame-time, card M5.D6): a ladder, one rung
+// down per window of frames averaging slower than 50 per second, one up only after a long run of quick frames, so
+// it settles instead of swinging. The top rung is the device's pixel ratio (at most 2) with the sun's shadow drawn
+// every frame; then the shadow every other frame (hardly seen: it is redrawn whenever the light moves); then the
+// pixel ratio a quarter lower each rung, down to 1; last, no shadow at all. Pure.
 
 /** Frames per judgement, and the thresholds in ms per frame. */
 export const WINDOW = 30;
 export const SLOW_MS = 20;
 export const QUICK_MS = 12;
-/** Quick windows in a row before the ratio rises again. */
+/** Quick windows in a row before the canvas climbs a rung again. */
 export const QUICK_WINDOWS = 6;
 export const STEP = 0.25;
 /** A gap longer than this (a hidden tab, a breakpoint) is not a frame. */
 export const IGNORE_MS = 250;
 
-export class PixelRatioGovernor {
+/** The sun's shadow drawn every frame (1), every other frame (2), or not at all (0). */
+export type ShadowEvery = 0 | 1 | 2;
+
+interface Rung {
+  readonly ratio: number;
+  readonly shadowEvery: ShadowEvery;
+}
+
+export class FrameGovernor {
   readonly max: number;
   readonly min: number;
-  ratio: number;
+  private readonly rungs: readonly Rung[];
+  private rung = 0;
   private sum = 0;
   private count = 0;
   private quick = 0;
@@ -23,29 +34,46 @@ export class PixelRatioGovernor {
   constructor(deviceRatio: number, min = 1) {
     this.max = Math.max(min, Math.min(2, deviceRatio));
     this.min = Math.min(min, this.max);
-    this.ratio = this.max;
+    const rungs: Rung[] = [{ ratio: this.max, shadowEvery: 1 }];
+    for (let r = this.max; r > this.min; r = Math.max(this.min, r - STEP))
+      rungs.push({ ratio: r, shadowEvery: 2 });
+    rungs.push({ ratio: this.min, shadowEvery: 2 }, { ratio: this.min, shadowEvery: 0 });
+    this.rungs = rungs;
   }
 
-  /** One frame's length in ms; returns the new ratio when it changes. */
-  sample(ms: number): number | undefined {
-    if (!(ms > 0) || ms > IGNORE_MS) return undefined;
+  get ratio(): number {
+    return this.at().ratio;
+  }
+
+  get shadowEvery(): ShadowEvery {
+    return this.at().shadowEvery;
+  }
+
+  private at(): Rung {
+    return this.rungs[this.rung] as Rung;
+  }
+
+  /** One frame's length in ms; true when the ratio or the shadow changes. */
+  sample(ms: number): boolean {
+    if (!(ms > 0) || ms > IGNORE_MS) return false;
     this.sum += ms;
     this.count++;
-    if (this.count < WINDOW) return undefined;
+    if (this.count < WINDOW) return false;
     const mean = this.sum / this.count;
     this.sum = 0;
     this.count = 0;
-    if (mean > SLOW_MS && this.ratio > this.min) {
+    if (mean > SLOW_MS) {
       this.quick = 0;
-      this.ratio = Math.max(this.min, this.ratio - STEP);
-      return this.ratio;
+      if (this.rung === this.rungs.length - 1) return false;
+      this.rung++;
+      return true;
     }
     this.quick = mean < QUICK_MS ? this.quick + 1 : 0;
-    if (this.quick >= QUICK_WINDOWS && this.ratio < this.max) {
+    if (this.quick >= QUICK_WINDOWS && this.rung > 0) {
       this.quick = 0;
-      this.ratio = Math.min(this.max, this.ratio + STEP);
-      return this.ratio;
+      this.rung--;
+      return true;
     }
-    return undefined;
+    return false;
   }
 }

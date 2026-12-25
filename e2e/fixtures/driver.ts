@@ -23,6 +23,8 @@ export interface PerfInfo {
   drawCalls: number;
   triangles: number;
   pixelRatio: number;
+  /** How often the sun's shadow is drawn: every frame (1), every other (2), never (0); the frame governor's. */
+  shadowEvery: number;
   /** The mean and the slowest simulation step of the last second, in ms (the session's clock). */
   stepMs: number;
   stepWorstMs: number;

@@ -1,6 +1,7 @@
 // What the game canvas measures each frame, for `?perf`, the dev handle (`window.__game.perf()`) and the
 // e2e budget check. No three here: the shell reads it without loading the 3D chunk.
 
+import type { ShadowEvery } from './governor';
 import type { SceneInventory } from './inventory';
 
 /** Draw calls per frame, the shadow pass included, on the reference phone (docs/systems/client.md#frame-time). */
@@ -15,6 +16,8 @@ export interface PerfStats {
   drawCalls: number;
   triangles: number;
   pixelRatio: number;
+  /** The sun's shadow drawn every frame (1), every other (2) or not at all (0): the governor's (governor.ts). */
+  shadowEvery: ShadowEvery;
   /** The mean and the slowest simulation step of the last second, in ms (the session times each step, card M3.D2). */
   stepMs: number;
   stepWorstMs: number;
@@ -29,6 +32,7 @@ const stats: PerfStats = {
   drawCalls: 0,
   triangles: 0,
   pixelRatio: 1,
+  shadowEvery: 1,
   stepMs: 0,
   stepWorstMs: 0,
   budget: DRAW_CALL_BUDGET,
@@ -36,6 +40,11 @@ const stats: PerfStats = {
 
 export function perfStats(): PerfStats {
   return { ...stats };
+}
+
+/** How often the sun's shadow is drawn now (read each frame by the light, rendering/materials/Atmosphere.tsx). */
+export function shadowEvery(): ShadowEvery {
+  return stats.shadowEvery;
 }
 
 export function notePerf(patch: Partial<PerfStats>): void {
@@ -61,13 +70,13 @@ export function wantsPerf(search: string): boolean {
 }
 
 /** The game canvas's scene, counted (rendering/perf/inventory.ts): set while the canvas is up. */
-let readScene: (() => SceneInventory) | null = null;
+let readScene: ((detail?: string) => SceneInventory) | null = null;
 
-export function noteSceneReader(read: (() => SceneInventory) | null): void {
+export function noteSceneReader(read: ((detail?: string) => SceneInventory) | null): void {
   readScene = read;
 }
 
-/** What the game canvas draws now, object by object (`window.__game.scene()`), or null off the play screen. */
-export function sceneInventory(): SceneInventory | null {
-  return readScene?.() ?? null;
+/** What the game canvas draws now (`window.__game.scene(owner?)`: that part's objects listed), or null off the play screen. */
+export function sceneInventory(detail?: string): SceneInventory | null {
+  return readScene?.(detail) ?? null;
 }

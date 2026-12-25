@@ -50,6 +50,8 @@ interface Second {
   stepWorstMs: number;
   draws: number;
   hollow: number;
+  /** The frame governor's rung: the pixel ratio and how often the shadow is drawn (governor.ts). */
+  rung: string;
 }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1] ?? Number.NaN;
@@ -84,6 +86,7 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
       stepWorstMs: perf.stepWorstMs,
       draws: perf.drawCalls,
       hollow: now.hollow,
+      rung: `${perf.pixelRatio}/${perf.shadowEvery}`,
     });
     if (k === SECONDS >> 1) await shot('perf-boss');
   }
@@ -95,7 +98,7 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   const stepWorst = Math.max(...seconds.map((s) => s.stepWorstMs));
   const most = Math.max(...seconds.map((s) => s.hollow));
   const draws = Math.max(...seconds.map((s) => s.draws));
-  const description = `${testInfo.project.name} ${renderer.backend}, CPU ${CPU_SLOWDOWN}×: the Maw and up to ${most} Hollow over ${SECONDS} s, frame ${frame.toFixed(1)} ms median of the seconds' means, ${worst.toFixed(1)} ms worst; step ${(step * 1000).toFixed(0)} µs median, ${stepWorst.toFixed(2)} ms worst; ${draws} draws at most`;
+  const description = `${testInfo.project.name} ${renderer.backend}, CPU ${CPU_SLOWDOWN}×: the Maw and up to ${most} Hollow over ${SECONDS} s, frame ${frame.toFixed(1)} ms median of the seconds' means, ${worst.toFixed(1)} ms worst; step ${(step * 1000).toFixed(0)} µs median, ${stepWorst.toFixed(2)} ms worst; ${draws} draws at most; the governor's rungs (ratio/shadow) ${[...new Set(seconds.map((s) => s.rung))].join(' → ')}`;
   // The list reporter prints a test's output, not its annotations.
   console.log(`perf: ${description}`);
   testInfo.annotations.push({ type: 'perf', description });
