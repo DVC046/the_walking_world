@@ -181,6 +181,21 @@ seeds. Pressure, then recovery, from start to end.
 - done when: 60 Hollowlings and 6 Ravagers on the phone project draw under 110; the first dash adds no frame over 33 ms;
   `pnpm e2e combat fight skills --all` green.
 
+### M3.C6 · First draws that stall
+- lane: C · size: S · needs: M3.C5
+- touches: apps/client/src/game/skills/pieces.ts, apps/client/src/rendering/effects/**,
+  apps/client/src/game/hollow/HollowCrowd.tsx, e2e/specs/skills.spec.ts
+- read: docs/systems/effects.md#the-effects · docs/systems/client.md#frame-time
+- do: The debt line of this card. A batch made at the screen's opening and drawn with no instances has its pipeline
+  made, yet the frame of its first real draw still stalls 160–220 ms on WebGPU (not WebGL 2): the dash's streak on the
+  first dash, the Wake's route the first time the Wayfarer leaves it, likely the Hollow's slot meshes (card M3.C5, new
+  programs) when the first come. Drawing one instance of no size, or a black one behind the ground, for the first two
+  frames did not cure it in M3.C5's runs. Find what the first draw does (a Chrome trace of the GPU process), then warm
+  it when the screen opens; record the frames around a first dash in the Wake (rAF times, `--workers=1`: three
+  workers on one GPU add 27–53 ms frames).
+- done when: the first dash, the first leaving of the Wake and the first Hollow add no frame over 33 ms on the phone
+  project (a spec in `skills.spec.ts`); `pnpm e2e skills combat --all` green.
+
 ## Lane D
 
 ### M3.D1 · Save and resume at safe transitions
@@ -217,7 +232,7 @@ seeds. Pressure, then recovery, from start to end.
 ## Gate
 
 ### M3.G1 · Gate: a whole expedition
-- lane: G · size: S · needs: M3.A6, M3.B2, M3.B3, M3.C1, M3.C2, M3.C3, M3.C5, M3.D1, M3.D2, M3.D3
+- lane: G · size: S · needs: M3.A6, M3.B2, M3.B3, M3.C1, M3.C2, M3.C3, M3.C5, M3.C6, M3.D1, M3.D2, M3.D3
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/16-design-guidance.md#what-we-measure · docs/project/playtest.md
 - do: Play the expedition on phones and desktops: the pace (3–5 min a map, quiet share), fairness, the boss. Correct

@@ -5,7 +5,7 @@ the upgrades show on its body; the Crystal Turret from the hidden workshop's len
 fallen; the Living Archive, the awakening, one memory and the Black Gate's ending.
 
 ### M4.G0 · Re-read the plan after the first expedition
-- lane: G · size: S · needs: M3.A6, M3.B2, M3.B3, M3.C1, M3.C2, M3.C3, M3.C5, M3.D1, M3.D2, M3.D3
+- lane: G · size: S · needs: M3.A6, M3.B2, M3.B3, M3.C1, M3.C2, M3.C3, M3.C5, M3.C6, M3.D1, M3.D2, M3.D3
 - touches: docs/milestones/**, docs/game/**
 - read: docs/roadmap.md · docs/project/playtest.md
 - do: Run the machine half of M3.G1 (`pnpm check`, `pnpm e2e --all`), then go through these cards with what it and any
