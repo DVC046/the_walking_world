@@ -5,7 +5,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 **M5.G1 is the MVP gate; chained card work stops there.**
 
 ### M5.G0 · Re-read the plan before the MVP
-- lane: G · size: S · needs: M4.A2, M4.A4, M4.C1, M4.C2, M4.C3, M4.C4, M4.D2
+- lane: G · size: S · needs: M4.A2, M4.A4, M4.C1, M4.C2, M4.C3, M4.C4, M4.C5, M4.D2
 - touches: docs/milestones/**, docs/game/**
 - read: docs/roadmap.md · docs/game/15-scope.md · docs/project/playtest.md
 - do: Run the machine half of M4.G1 (`pnpm check`, `pnpm e2e --all`), walk the MVP list in 15-scope.md and mark what is

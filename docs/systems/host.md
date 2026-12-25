@@ -13,7 +13,7 @@ holds for the visit even when it could not be stored, and the answer says so.
 is kept as `profile.journey` when it stands between two maps (`resumable`: not ended, a map played and one to come),
 else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it. Typed now,
 answering `{ ok: false, reason: 'not_yet' }` until their cards: the materials and finds `finishMap` gives the profile by
-the shared rules (M4.D1, from `journey.played`), `buyUpgrade(id)` (M4), `exportProfile()` and `importProfile(text)` (M4.D1).
+the shared rules (M4.D3, from `journey.played`), `buyUpgrade(id)` (M4.D3), `exportProfile()` and `importProfile(text)` (M4.D1).
 
 `src/base.ts`: what every host shares. Ops run one at a time in the order asked, so two quick changes are stored in
 order. A host says only how a profile is opened and stored.

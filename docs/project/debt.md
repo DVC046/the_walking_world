@@ -16,8 +16,6 @@ ship with it).
 - [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
   table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
   count `world.recall.count` in its measure.
-- [M3.B1] The Ravine's script sends Screamers, which have no model yet: `?play=hollow_ravine` logs "no asset 'screamer' in the
-  manifest" and draws none (the e2e of its start uses `&crowd=1`, `explore` `&crowd=6`, until then).
 - [M5.D2] The browser's step measures 274–320 µs at the Maw's fight with 11–19 Hollow (`pnpm e2e perf`, client.md#frame-time),
   some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
   production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a
@@ -33,7 +31,7 @@ ship with it).
   could take it, by its run's steps.
 - [M5.C1] The guard's growl (`game/hollow/growl.ts`, M2.C3) and the music's thinning (`game/wake/music.ts`, M2.C1)
   are hooks with no sound yet: the audio listens to both.
-- [M3.C2] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
+- [M5.B2] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
   debris shows past its side, `e2e-siege-working.png`). A siege frame (the camera's `boss`-like hold, M2.C2) or the
   body faded while it works would show the boulders falling.
 - [M5.A2] The blade swings at the Hollow only (M3.A2): it cuts a spit its arc happens to cover, never turns to one, so
