@@ -24,7 +24,7 @@ HUD's `ui/hud/BossBar.tsx`. Nothing names a content id: a boss is a rank (ADR 00
   (`WEAK_SHUT`) while shut, pulsing bright (`WEAK_OPEN` ± `WEAK_PULSE`) while open, a flash (`WEAK_FLASH`) fading over
   12 steps when one breaks, then dark through the stun.
 - **Its fall**: `die` where it fell over `FALL_STEPS` (90), then it sinks over 90 more.
-- **The roar's cue** (`cueRoars`): who roars, into which phase, where; nothing plays yet: the audio (M5.B1) listens
+- **The roar's cue** (`cueRoars`): who roars, into which phase, where; nothing plays yet: the audio (M5.C1) listens
   (`listenRoars`). The dev handle's `__game.boss()` gives the last cue and what the actor and the gate drew.
 
 ## The bar

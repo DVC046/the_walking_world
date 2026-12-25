@@ -2,7 +2,7 @@
 // gave that the Archive did not hold plays once, after the map that woke it, before the rest or the result (the flow's
 // `memory`, from the host's answer: app/resume.ts `keepMap`). The story's frame (Story.tsx): three stills of the kit's
 // models under a sepia grade, the memory's lines one per beat, Skip. The Archive's Remember again plays the same scene
-// (`MemoryScene`). The colossus's theme under it is M5.B1's (docs/systems/story.md). A lazy chunk: it reads the data.
+// (`MemoryScene`). The colossus's theme under it is M5.C1's to play (docs/systems/story.md). A lazy chunk: it reads the data.
 import { MEMORIES_BY_ID } from '@ww/game-data';
 import { useEffect, useMemo } from 'react';
 import { useFlow } from '../../app/flow';

@@ -1,5 +1,5 @@
 // The growl's hook (card M2.C3, docs/systems/hollow.md#guards): when a guard is roused (`hollow_roused`) a cue says who
-// growls and where. Nothing plays yet: the audio (M5.B1) listens here; until then the last cue is kept for the dev handle
+// growls and where. Nothing plays yet: the audio (M5.C1) listens here; until then the last cue is kept for the dev handle
 // and the e2e (`lastGrowl`). No three and no DOM.
 import type { SimEvent } from '@ww/game-core';
 

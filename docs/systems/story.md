@@ -48,7 +48,7 @@ stands or walks from and to over the beat; and how bright the colossus's core bu
 
 The memory (amber sky, graded sepia by `story.css`): three stills, every pose held: the colossus mid-stride with the
 keeper far before it; the keeper lifting a Resonator before it, the core lit; the colossus lying, the keeper's hand on
-its flank (its last two lines). The colossus's theme under it, as under the other beats, is M5.B1's.
+its flank (its last two lines). The colossus's theme under it, as under the other beats: the recipes are written (`memory_music`, `awakening_music`, `ending_music`, docs/systems/audio.md#music), M5.C1 plays them.
 
 Reduced motion draws each beat's last pose once. The canvas counts its frames for the renderer probe.
 

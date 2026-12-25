@@ -1,5 +1,5 @@
 // The roar's hook and what the boss drew (card M3.C2, docs/systems/boss-screen.md): when a boss enters a phase
-// (`boss_roared`) a cue says who roars, where and into which phase. Nothing plays yet: the audio (M5.B1) listens here;
+// (`boss_roared`) a cue says who roars, where and into which phase. Nothing plays yet: the audio (M5.C1) listens here;
 // until then the last cue is kept for the dev handle and the e2e (`bossStats`), with what the boss actor and the gate
 // drew in the last frame. No three and no DOM.
 import { defOf, type SimEvent, type World } from '@ww/game-core';

@@ -35,6 +35,8 @@ the tokens.
 - `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons).
 - `format.ts`: numbers and class names.
 
+The gallery also holds the listening page (`ui/screens/GallerySounds.tsx`, docs/systems/audio.md#listening).
+
 Fonts: Cinzel (titles, numbers) and Nunito Sans (text) through `@fontsource` in `main.tsx`. A new piece joins the gallery in
 the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that buttons are at least 44 px.
 

@@ -270,3 +270,5 @@ Open from the M0 log (archive/playtest-m0.md):
   run and completes 17 of 50 seeds (6 % before); the colossus falls in the other 32 while it wanders (the Hollow at the
   legs). Guardian 100 % cleared, careless 0 %, neither recalls; both step out of every spit in a test. The attacks'
   sizes and shoves moved into the data unchanged: golden runs and the slow fairness, scripted and objective tests green.
+- 2026-12-25 M5.B1: `pnpm e2e ui-gallery` on the upright phone: the listening page lists the 50 recipes, a cue and the
+  theme play and stop with no page error (headless: not listened to by ear; that is M5.G1's, or anyone at `/?gallery`).

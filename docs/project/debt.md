@@ -32,8 +32,11 @@ ship with it).
 - [M5.C4] A Ravager's charge runs before its strike (the simulation's last `chargeRunSteps`) while the screen holds
   `charge_wind` through the run and plays `charge` after the strike (`game/hollow/pose.ts`); the leap's `FLIGHT_STEPS`
   could take it, by its run's steps.
-- [M5.C1] The guard's growl (`game/hollow/growl.ts`, M2.C3) and the music's thinning (`game/wake/music.ts`, M2.C1)
-  are hooks with no sound yet: the audio listens to both.
+- [M5.C1] The guard's growl (`game/hollow/growl.ts`, M2.C3), the music's thinning (`game/wake/music.ts`, M2.C1) and
+  the boss's roar (`game/boss/roar.ts`) are hooks with no sound yet: the audio listens to them. The recipes and a
+  synthesiser are there (M5.B1, docs/systems/audio.md): `cuesFor` picks a cue by event, ref and distance; the loops
+  (`core_hum`, `wind`) need starting and stopping; a looped piece's voices are scheduled by timers (a hidden tab must
+  suspend the context); the theme's strike motif has no trigger yet (the Mark's answer, a safe transition).
 - [M5.C4] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
   debris shows past its side, `e2e-siege-working.png`). A siege frame (the camera's `boss`-like hold, M2.C2) or the
   body faded while it works would show the boulders falling.
