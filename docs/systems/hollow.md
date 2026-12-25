@@ -95,7 +95,8 @@ same way (`floorSpeed`, its own `drift`).
 `encounter/director.ts`, the `director` slot. **Phases** start when the colossus has walked their `at` share of its path
 (`phase` at the colossus, `subject` the phase's index, `ref` its kind: the HUD reads its `message` from the def). A
 phase's groups enter on its first step, then every `every` steps of the encounter's `clock` until the next phase: the
-clock runs with the colossus's walk (a waiting colossus's step counts half; exploration.md#a-waiting-colossus). A group sends at most its
+clock runs with the colossus's walk (a waiting colossus's step counts half; exploration.md#a-waiting-colossus). What the
+phases' kinds hold and mark: journey.md#encounters. A group sends at most its
 `count`, never above the cap alive (sites' guards live beside it, exploration.md#sites); a group that cannot enter is skipped until its next turn.
 
 **Where** (10-journey.md#the-director): each group draws from its own stream, `spawn:<phase>:<n>`. The places: the map's

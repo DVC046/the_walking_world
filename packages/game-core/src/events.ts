@@ -33,6 +33,7 @@ export const EVENT_TYPES = [
   'wake_entered',
   'recalled',
   'phase',
+  'elite_entered',
   'objective',
   'map_ended',
   'journey_ended',

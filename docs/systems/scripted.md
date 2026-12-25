@@ -36,18 +36,18 @@ per core but one; each loads the simulation through tsx, `golden/sample.ts`'s `m
 and the aims, and exits 1 when one is missed: **the guardian clears ≥ 90 %, the careless player < 60 %**. 150 runs take
 about 15 s on the dev desktop. `--json` prints the rows and every run.
 
-Measured 2026-12-24, 50 seeds, rules 8 (34 s):
+Measured 2026-12-25, 50 seeds, rules 13 (25 s):
 
 | Player | Cleared | Completed | Fallen | Time | Damage taken | Least vitality (worst) | Marks/min | Zones broken | Outside |
 | ------ | ------: | --------: | -----: | ---: | -----------: | ---------------------: | --------: | -----------: | ------: |
-| guardian | 98 % | 100 % | 0 % | 161 s | 11 | 90 % (83 %) | 2.6 | 0.02 | 0 % |
-| careless | 0 % | 98 % | 2 % | 194 s | 6 | 32 % (0 %) | 0 | 1.00 | 0 % |
-| random | 0 % | 0 % | 0 % | – | 0 | 25 % (5 %) | 0.4 | 1.00 | 97 % |
+| guardian | 100 % | 100 % | 0 % | 161 s | 7 | 94 % (89 %) | 2.7 | 0.00 | 0 % |
+| careless | 0 % | 100 % | 0 % | 194 s | 6 | 44 % (24 %) | 0 | 1.00 | 0 % |
+| random | 0 % | 6 % | 8 % | 469 s | 1 | 22 % (0 %) | 0.5 | 1.00 | 95 % |
 
 What it says (open on M5.A2): ignoring the legs costs the colossus most of its vitality and half a minute, but
-rarely the map; the random player, away from the Wake, never meets the Hollow (the Hollow Stalker's, M2.A5) and, since
-M2.A1, no longer loses the colossus: it holds while the Wayfarer is far (exploration.md#a-waiting-colossus); it never
-completes: no scripted player recalls yet (debt.md, M5.A2). The guardian's marks over a whole map, quiet stretches included, stay under the aim
+not the map; the random player, away from the Wake 95 % of its steps, rarely meets the Hollow (the Hollow Stalker's,
+M2.A5); the colossus holds while the Wayfarer is far (exploration.md#a-waiting-colossus), yet the Hollow at its legs fell
+it in 4 runs of 50 (rules 13), and it completes 3 by chance: no scripted player recalls yet (debt.md, M5.A2). The guardian's marks over a whole map, quiet stretches included, stay under the aim
 of 3 a minute in a fight.
 
 ## Tests

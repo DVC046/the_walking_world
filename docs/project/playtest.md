@@ -107,3 +107,7 @@ Open from the M0 log (archive/playtest-m0.md):
   functional check passed, the explore, sites, wake and camera areas among them. Shots looked at (the guard outside and
   the relic home on the phone): the Stalker reads beside the workshop under the gold column; the Dev button sits over
   the discovery card (dev builds only). M3's cards corrected with it.
+- 2026-12-25 M3.A1: a quiet phase after each wave (rules 13): by the colossus's walk the causeway is quiet 36 %, the
+  Ravine 41 %. `pnpm balance` (25 s): the guardian clears 100 % in 161 s (least vitality 94 %), the careless player
+  completes 100 % with the legs broken (44 %, 194 s), the random player completes 3 and loses the colossus in 4 of 50
+  (scripted.md#pnpm-balance). Causeway slow tests green.

@@ -29,6 +29,10 @@
       ]
     },
     {
+      "at": 0.4,
+      "kind": "quiet"
+    },
+    {
       "at": 0.5,
       "kind": "wave",
       "groups": [
@@ -47,6 +51,10 @@
       ]
     },
     {
+      "at": 0.72,
+      "kind": "quiet"
+    },
+    {
       "at": 0.8,
       "kind": "boss",
       "groups": [
@@ -63,6 +71,10 @@
         }
       ],
       "message": "encounter.the_black_gate.maw"
+    },
+    {
+      "at": 0.98,
+      "kind": "quiet"
     }
   ]
 }

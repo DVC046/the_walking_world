@@ -24,6 +24,10 @@
       ]
     },
     {
+      "at": 0.22,
+      "kind": "quiet"
+    },
+    {
       "at": 0.3,
       "kind": "objective",
       "groups": [
