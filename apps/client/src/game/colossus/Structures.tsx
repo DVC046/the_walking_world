@@ -158,9 +158,11 @@ export function Structures({ session, root }: { session: Session; root: THREE.Ob
     const silenced = st.list.length > 0 && structuresStopped(world);
     const table = world.hollow.table;
     let dimmed = 0;
+    let standing = 0;
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
       if (!t) continue;
+      standing++;
       // The body its last shot flies at; else it looks ahead.
       let want = 0;
       for (let k = st.shots.length - 1; k >= 0; k--) {
@@ -228,7 +230,7 @@ export function Structures({ session, root }: { session: Session; root: THREE.Ob
     drawn.bolts = show(pieces.bolt);
     drawn.flashes = flashes;
     show(pieces.halo);
-    drawn.turrets = list.filter(Boolean).length;
+    drawn.turrets = standing;
     drawn.dimmed = dimmed;
   });
 

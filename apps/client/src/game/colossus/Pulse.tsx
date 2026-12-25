@@ -7,10 +7,10 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three/webgpu';
 import { drawn } from '../../rendering/effects/feed';
-import { fade, HEAL_STEPS, inWave, pulseRing } from '../../rendering/effects/shots';
+import { fade, HEAL_STEPS, inWave, PULSE_STEPS, pulseRing } from '../../rendering/effects/shots';
 import { SCENE } from '../../rendering/palette';
 import type { Session } from '../session';
-import { disposePieces, flat, makePiece, put, show } from '../skills/pieces';
+import { disposePieces, flat, makePiece, type Piece, put, show } from '../skills/pieces';
 
 /** Waves drawn at once; the ring starts this far out (m, the body's edge); the second ring trails by these steps. */
 const WAVES = 3;
@@ -33,6 +33,21 @@ interface Wave {
   x: number;
   z: number;
   radius: number;
+}
+
+/** One ring of a wave `lag` steps behind its strike, put in `piece`; whether it is drawn. */
+function ring(
+  piece: Piece,
+  out: { r: number; k: number },
+  now: number,
+  wave: Wave,
+  lag: number,
+  colour: THREE.Color,
+  k0: number,
+): boolean {
+  const r = pulseRing(now, wave.at + lag, FROM, wave.radius, out);
+  if (r) put(piece, m.compose(p.set(wave.x, 0.08, wave.z), q, s.set(r.r, 1, r.r)), colour, r.k * k0);
+  return r !== null;
 }
 
 export function Pulse({ session }: { session: Session }) {
@@ -67,17 +82,11 @@ export function Pulse({ session }: { session: Session }) {
     }
     let waves = 0;
     for (const wave of state.waves) {
-      for (const [lag, k0, colour] of [
-        [0, 1, core],
-        [LAG, 0.5, teal],
-      ] as const) {
-        const r = pulseRing(now, wave.at + lag, FROM, wave.radius, state.ring);
-        if (!r) continue;
-        put(pieces.ring, m.compose(p.set(wave.x, 0.08, wave.z), q, s.set(r.r, 1, r.r)), colour, r.k * k0);
-        if (lag === 0) waves++;
-      }
+      if (ring(pieces.ring, state.ring, now, wave, 0, core, 1)) waves++;
+      ring(pieces.ring, state.ring, now, wave, LAG, teal, 0.5);
     }
-    state.waves = state.waves.filter((w) => now - w.at < 60);
+    // Spent waves go (the oldest first), nothing made per frame.
+    while ((state.waves[0]?.at ?? now) + PULSE_STEPS + LAG <= now) state.waves.shift();
     // The heal: rings rising round the Wayfarer, one after another.
     const k = fade(now, state.healAt, HEAL_STEPS);
     let heals = 0;
