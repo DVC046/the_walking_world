@@ -158,12 +158,26 @@
 }
 
 .ww-hud-zone {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   inline-size: 24px;
   block-size: 24px;
   border-radius: var(--ww-radius-sm);
   color: var(--ww-text-dim);
+}
+
+/* The hit's glow behind the icon, beating by its opacity alone: the compositor's, no style or paint a frame (M5.D6). */
+.ww-hud-zone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .ww-hud-zone[data-state="worn"] {
@@ -175,8 +189,8 @@
   background: color-mix(in srgb, var(--ww-danger) 22%, transparent);
 }
 
-.ww-hud-zone[data-hit] {
-  animation: ww-hud-zone-hit 0.6s var(--ww-ease) infinite alternate;
+.ww-hud-zone[data-hit]::before {
+  animation: ww-hud-glow 0.6s var(--ww-ease) infinite alternate;
 }
 
 .ww-hud-crack {
@@ -184,10 +198,10 @@
   stroke-width: 1.5;
 }
 
-@keyframes ww-hud-zone-hit {
+/* A beat of a glow (a pseudo-element's opacity): from whole, out. */
+@keyframes ww-hud-glow {
   from {
-    background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
-    color: var(--ww-text);
+    opacity: 1;
   }
 }
 
@@ -311,12 +325,31 @@
 .ww-hud-compass[data-band="lost"] {
   border-color: var(--ww-warning);
   color: var(--ww-warning);
+}
+
+/* Far or lost, the ring pulses: a ring of light around it, beating by its opacity alone (M5.D6). */
+.ww-hud-compass::before,
+.ww-hud-recall::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ww-warning) 35%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ww-hud-compass[data-band="far"]::before,
+.ww-hud-compass[data-band="lost"]::before {
   animation: ww-hud-pulse 0.9s var(--ww-ease) infinite alternate;
 }
 
 /* Lost: the ring thickens and pulses faster; the recall waits for no rest. */
 .ww-hud-compass[data-band="lost"] {
   border-width: 3px;
+}
+
+.ww-hud-compass[data-band="lost"]::before {
   animation-duration: 0.45s;
 }
 
@@ -410,6 +443,9 @@
 
 .ww-hud-recall[data-lost]:not([data-holding]) {
   border-color: var(--ww-warning);
+}
+
+.ww-hud-recall[data-lost]:not([data-holding])::before {
   animation: ww-hud-pulse 0.45s var(--ww-ease) infinite alternate;
 }
 
@@ -550,21 +586,21 @@
 
 @keyframes ww-hud-pulse {
   to {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ww-warning) 35%, transparent);
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ww-hud-zone[data-hit],
-  .ww-hud-compass[data-band="far"],
-  .ww-hud-compass[data-band="lost"],
-  .ww-hud-recall[data-lost],
+  .ww-hud-zone[data-hit]::before,
+  .ww-hud-compass[data-band="far"]::before,
+  .ww-hud-compass[data-band="lost"]::before,
+  .ww-hud-recall[data-lost]::before,
   .ww-hud-chevron[data-kind="spit"] {
     animation: none;
   }
 
-  .ww-hud-zone[data-hit] {
-    background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
+  .ww-hud-zone[data-hit]::before {
+    opacity: 1;
   }
 
   .ww-hud-line {
@@ -581,16 +617,16 @@
 }
 
 /* The same when the settings ask for reduced motion (settings/settings.ts sets `data-motion`). */
-:root[data-motion="reduce"] .ww-hud-zone[data-hit],
-:root[data-motion="reduce"] .ww-hud-compass[data-band="far"],
-:root[data-motion="reduce"] .ww-hud-compass[data-band="lost"],
-:root[data-motion="reduce"] .ww-hud-recall[data-lost],
+:root[data-motion="reduce"] .ww-hud-zone[data-hit]::before,
+:root[data-motion="reduce"] .ww-hud-compass[data-band="far"]::before,
+:root[data-motion="reduce"] .ww-hud-compass[data-band="lost"]::before,
+:root[data-motion="reduce"] .ww-hud-recall[data-lost]::before,
 :root[data-motion="reduce"] .ww-hud-chevron[data-kind="spit"] {
   animation: none;
 }
 
-:root[data-motion="reduce"] .ww-hud-zone[data-hit] {
-  background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
+:root[data-motion="reduce"] .ww-hud-zone[data-hit]::before {
+  opacity: 1;
 }
 
 :root[data-motion="reduce"] .ww-hud-line {

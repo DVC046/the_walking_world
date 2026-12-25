@@ -54,15 +54,19 @@
   opacity: 0.35;
 }
 
-/* Between phases it roars: the frame beats. */
-.ww-hud-boss[data-roaring] {
-  animation: ww-hud-boss-roar 0.5s var(--ww-ease) infinite alternate;
+/* Between phases it roars: the frame beats, a ring of light by its opacity alone (M5.D6). */
+.ww-hud-boss::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ww-danger) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
 }
 
-@keyframes ww-hud-boss-roar {
-  to {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ww-danger) 45%, transparent);
-  }
+.ww-hud-boss[data-roaring]::before {
+  animation: ww-hud-pulse 0.5s var(--ww-ease) infinite alternate;
 }
 
 /* Its weak points while open: a pip each, filled by what is left, and the line to strike them. */
@@ -89,14 +93,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ww-hud-boss[data-roaring] {
+  .ww-hud-boss[data-roaring]::before {
     animation: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ww-danger) 45%, transparent);
+    opacity: 1;
   }
 }
 
 /* The same when the settings ask for reduced motion (settings/settings.ts sets `data-motion`). */
-:root[data-motion="reduce"] .ww-hud-boss[data-roaring] {
+:root[data-motion="reduce"] .ww-hud-boss[data-roaring]::before {
   animation: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ww-danger) 45%, transparent);
+  opacity: 1;
 }

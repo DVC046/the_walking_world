@@ -548,6 +548,10 @@ function Warm({ ref }: { ref: Ref<HTMLDivElement> }) {
         <Icon name="colossus" size={18} />
         <span className="ww-hud-compass-m">15</span>
       </span>
+      {/* The beats drawn by the compositor (hud.css, M5.D6): their layers made before they are first needed. */}
+      <span className="ww-hud-compass" data-band="lost" />
+      <span className="ww-skill ww-hud-recall" data-lost="" />
+      <span className="ww-hud-zone" data-hit="" />
       <span className="ww-hud-bar ww-hud-bar--resonator ww-hud-bar--small" data-full="">
         <span className="ww-hud-track">
           <span className="ww-hud-fill" />
