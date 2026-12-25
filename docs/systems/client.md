@@ -92,9 +92,10 @@ and the find's card: sites-screen.md. `src/game/boss/` (M3.C2): boss-screen.md.
 whether something threatens), an optional `rig`, the `sky`, and its children (the session's map and actors, M0.C3). The
 camera moves first each frame, then the atmosphere follows where it looks. `rendering/perf/`: `PerfProbe` reads the draw
 calls and triangles of each frame (the shadow pass included; three's counters reset by hand, R3F renders outside three's loop),
-times the frames, and `governor.ts` sets the pixel ratio: the device's, at most 2, down a quarter per 30 frames averaging over
-20 ms, to 1 at least; up again after six quick windows (under 12 ms). `stats.ts` (no three) holds the numbers and
-`DRAW_CALL_BUDGET` (150 a frame, shadows included); `?perf` lays them over the canvas, `window.__game.perf()` returns them.
+times the frames, and `governor.ts` gives up the shadow's rate and the pixel ratio when they run long
+(performance.md#the-frame-governor). `stats.ts` (no three) holds the numbers and `DRAW_CALL_BUDGET` (150 a frame, shadows
+included); `?perf` lays them over the canvas, `window.__game.perf()` returns them, `window.__game.scene(part?)` counts the
+objects drawn (`inventory.ts`). An empty instanced batch is hidden once drawn (`instances.ts`).
 
 `/?stage` (development, `ui/screens/Stage.tsx`): the showcase on the game canvas with buttons for the three frames and a
 colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it on both backends.
@@ -133,8 +134,9 @@ nearest its joint) is aimed at its foot as the simulation places it (`pose.ts`):
 from where it left to where it lands and lifted at mid-swing; the limb is rigid, its joint rises or sinks so it reaches.
 The feet never slide (pose.test.ts). A foot that lands (air → standing)
 raises a dust ring (a pool of 8) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
-motion. Each moving node with its own copies of its materials fades when the line from the camera to the Wayfarer crosses
-its box (its fade built ahead), or the line to a boss on the field or to the siege's rocks (`sight.ts`, M5.C4). Every number is in `tuning.ts`.
+motion. The body is drawn one skinned mesh a material slot (`merge.ts`, M5.D6); each moving node fades, by a hash of its
+bones' opacity (never transparent: no pipeline built mid-run), when the line from the camera to the Wayfarer crosses
+its box, or the line to a boss on the field or to the siege's rocks (`sight.ts`, M5.C4). Every number is in `tuning.ts`.
 
 ### The map
 

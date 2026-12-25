@@ -21,6 +21,22 @@ boss **38–40 ms** (worst 133–172), the step 485–490 µs: red, card M5.D6. 
 three's renderer is ~88 % of the frame, its work per drawn object leading (`_renderObjectDirect`, uniform `writeBuffer`),
 the shadow pass ~22 %, the transparent objects ~33 %; the session's step ~1 %.
 
+M5.D6 counted the objects (`window.__game.scene()`): half were empty effect batches, which three readies before it
+skips their draw (hidden now once drawn), and the colossus took 18–22 (a part and a slot each; one a slot now). The
+causeway 107 objects → 45 (27 casting), the boss's 120 → 58; 2026-12-25 on the stand-in: the causeway **15.5 ms**
+(green on a quiet desk), the boss 22–27 ms with the governor at its last rung (ratio 1, no shadow), worst 70–150: red.
+Left (M5.D6): the ground's 24 batches (a role, a variant and a slot each; 11 cast), the boss's worst frames, the
+page's style, paint and commit (~2.4 ms a frame at 4×, traced; React ~2 %), the step at the fight. Each run on the desk
+varies by a fifth.
+
+## The frame governor
+
+`rendering/perf/governor.ts` (M5.D6) climbs down a ladder one rung per 30 frames averaging over 20 ms: the device's ratio
+(at most 2) with the sun's shadow every frame, then the shadow every other frame (and whenever the light moves), then the
+ratio a quarter lower a rung to 1, last no shadow (its camera sees an empty layer: no program rebuilt); up a rung after
+six quick windows (under 12 ms). An instanced batch with nothing to draw is hidden once it has been drawn
+(`instances.ts`): three readies an object's uniforms and pipeline before it skips an empty draw.
+
 ## The first load
 
 `pnpm e2e load` (M5.D2, the upright phone only): a production build that `vite preview` gzips as a static host would

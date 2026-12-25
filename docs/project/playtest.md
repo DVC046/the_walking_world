@@ -352,3 +352,6 @@ Open from the M0 log (archive/playtest-m0.md):
   (sw.js no-cache) loaded it in Chrome on the upright phone, the worker took control, offline it reloaded and played the
   expedition with no request lost, no `window.__game`. A profile build fails `pnpm release scan` (eight findings). Not yet
   run: a deploy (no host); CHECK at M5.G1.
+- 2026-12-25 M5.D6 (under way): `pnpm e2e perf` on the stand-in after each step: the causeway 35 → 17.8 → 15.5 ms (green
+  on a quiet desk), the boss 41 → 30 → 22–27 ms with the governor at ratio 1 and no shadow, worst 70–150 ms (red). `pnpm e2e
+  camera play walk boss` green (9): the colossus's parts in the way fade by a stipple now (`e2e-camera-behind`), not blended.
