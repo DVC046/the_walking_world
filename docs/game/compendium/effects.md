@@ -17,7 +17,8 @@ strike and ends exactly when the hit lands.
 | Arc Burst | A teal ring 3.5 m expanding, knocked-back Hollow flash | A burst of runes |
 | Guardian's Mark | Aimed: its reach, a preview ring snapped to a group (ember if it would fail); placed: a teal sigil, a line from the resonator to it; failed: an ember cross | A rotating glyph and a beam to the colossus's eyes |
 | Hollow warning | Ember-red shapes on the ground (circle, line, cone) filling toward the strike; a violet tell on the creature | The same, with a distortion at the edge |
-| Projectile | A violet glowing ball with a trail and an ember landing ring | A shard of corruption with smoke |
+| Projectile | A violet glowing ball arcing in with a trail of ghosts, an ember ring on its landing circle beating toward the strike; a violet splash where it lands, sparks where it is stopped, a teal flash where it is cut | A shard of corruption with smoke |
+| Scream | Its warned ring (the Hollow warning's), a violet wave out to it as it strikes; the Hollow it hastens burn warm | Visible rings of sound, ash shaken off the ground |
 | Hit on the Wayfarer | A red edge flash, a small knockback | — |
 | Hit on a zone | The zone's plates flash red, cracks glow violet; a broken zone smokes | Chunks fall off |
 | The Wake | A faint teal circle 14 m on the ground round the colossus, brighter at its edge when the Wayfarer crosses it | Dust of light and small flowers growing where it walks |

@@ -14,7 +14,9 @@ energy bar and the three zone icons (`ZoneIcon.tsx`: worn under half reddens, br
 steps) right; pause in the corner; the progress line under them (between the columns when docked or sideways). The
 encounter's line shows 4 s at a third of the height. The compass (the colossus, the distance in m, the colour of the simulation's band
 `world.wake.band`, exploration.md#the-bands: Wake teal, exploring gold, far ember and pulsing, lost ember, thicker and
-pulsing faster) shows when the colossus's feet and middle are both off screen or the Wayfarer is past the Wake; a chevron marks a warning that hurts within 18 m of the Wayfarer whose place is off screen.
+pulsing faster) shows when the colossus's feet and middle are both off screen or the Wayfarer is past the Wake; a chevron marks a warning that hurts within 18 m of the Wayfarer whose place is off screen; a violet beating one marks a
+body winding up a spit off screen (M3.C3; four chevrons at most, the warnings first). While the colossus works a siege's
+rocks, `SiegeBar.tsx` shows its progress under the top (journey.md#the-siege).
 Pause: the button, Esc or P (caught before the input, so Esc cancels an aimed Mark first); the panel offers Resume, Settings (the settings
 screen over the field; Back or Esc return to the pause) and Leave (the journey ends as left: the result screen, client.md#the-shell). The HUD's root carries `data-band`. Outside the Wake the
 recall button stands above the skill buttons (M2.C1, wake-screen.md); the compass keeps above it. A site in reach

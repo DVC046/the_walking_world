@@ -47,7 +47,9 @@ the arena, before its stand there (0.745–0.758 over 20 seeds).
    on does not land twice).
 
 `siegeProgress` (0 to 1: strikes and the swing toward the next) and the rocks go to the client's projection
-(`siege`, null without one) for the HUD's bar and the rocks' break stages (M3.C3, M3.B2).
+(`siege`, null without one) for the HUD's bar and the rocks' break stages (M3.B2). On screen (M3.C3, effects.md#projectiles):
+the bar "The colossus breaks the rocks" under the HUD's top while it works (`ui/hud/SiegeBar.tsx`), a boulder breaking at
+each strike under the colossus's slam, the rubble sinking once broken.
 
 **Tests.** `obstacle.test.ts` (on the Ravine built from the game's modules, with a script that sends nobody): the rocks at the
 slot's middle, the stand a stand-off short on a footfall and within the objective phase's share; none without the slot

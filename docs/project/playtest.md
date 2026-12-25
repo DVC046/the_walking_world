@@ -154,3 +154,9 @@ Open from the M0 log (archive/playtest-m0.md):
   lying at rest beside the panel on all four layouts; sideways the panel scrolls), Continue plays the Hollow Ravine,
   Leave from the second rest gives the journey left. The Ravine's Screamer now has its model (M3.B1): no error let through. The
   rest's lying pose throws one arm forward of the body (the asset's `rest` clip, worth a look in M5.B2's polish).
+- 2026-12-25 M3.C3: `pnpm e2e spits` on the phone: a spit's ember landing ring on the Wayfarer before its ball lands
+  (`screenshots/e2e-spits-landing.png`); 77 Screamers with 30 spits under way within the frame budget
+  (`e2e-spits-many.png`: violet chevrons at the edge toward the Screamers off screen; 60-odd scream rings at once paint
+  the ground ember, a lot in a crowd that big); the Ravine's siege reached in about 80 s, its bar filling
+  (`e2e-siege-working.png`): from the follow camera the colossus's body hides the rocks it strikes (the debris shows
+  past its side; the camera's risk, M2.C2), worth a look in M3.D2.

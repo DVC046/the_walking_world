@@ -40,6 +40,12 @@ ship with it).
   annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
   load a few functional checks miss their window too (`skills.spec` polls past the Mark's wind-up, `fight.spec`'s
   `support_fired` beyond 240 steps on webgl2 (counted from before the press since M2.C2), `combat.spec` sees 10 of 12 attacks sideways): all pass alone.
+- [M3.D3] `spits.spec.ts`'s 30 spits under way depend on how many Screamers live in real time (25 to 30 seen before
+  the crowd was topped up while it polls): spawning by steps (a cheat at a fixed step) would make the count certain. Its
+  frame check is `combat.spec`'s (above).
+- [M3.D2] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
+  debris shows past its side, `e2e-siege-working.png`). A siege frame (the camera's `boss`-like hold, M2.C2) or the
+  body faded while it works would show the boulders falling.
 - [M5.A2] The blade swings at the Hollow only (M3.A2): it cuts a spit its arc happens to cover, never turns to one, so
   against Screamers alone the Wayfarer's answer is to step out of the circle or Arc Burst. Decide in play whether the
   blade should take an incoming projectile within its range as a target (`wayfarer/weapon.ts`, combat.md#projectiles);

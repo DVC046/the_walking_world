@@ -55,8 +55,31 @@ in a dozen instanced batches made once (`pieces.ts`), visible at none. The colos
 `sweep` once over the walk from `support_charged`, timed so the clip's blow (0.7 and 0.6 of it) lands on the strike's step,
 and `stagger` over a stagger's steps; eased in and out, the walk's weight giving way, the arms leaving their feet by its weight.
 
+## Projectiles
+
+Card M3.C3. `rendering/effects/projectiles.ts` (no three) and `SpitEffects.tsx` read `world.projectiles`
+(combat.md#projectiles): each spit a violet ball, in its owner's mouth until `launchAt`, then on its line in an arc (1.1 m
+up, 2.2 m over the middle, down on the landing circle's middle on `landAt`) with a trail of five ghosts 1.8 steps apart;
+an ember ring on its landing circle's edge from its warning's start until it lands, beating faster toward the strike (the
+circle's fill is the warning's, Telegraphs). Each `projectile_ended` by its `amount`: a violet splash where it landed,
+sparks where a wall or a foot stopped it, a teal flash where the blade cut it; one lost with its owner simply goes. A
+scream that strikes sends a violet wave out to its ring (its warned ring is the Telegraphs' ember); the Hollow it
+hastens burn warm while the haste runs (`game/hollow/screamer.ts`: `hasteGlow` from the table's `haste`,
+`hasteUntil`, fading over its last 30 steps). A body winding up a spit off the screen gets a violet beating chevron at
+the edge toward it (hud.md, `spitters`), so each spit is traced back to the one that spat it. `effectStats()` adds
+`projectiles` (balls), `landings`, `screams`, `underWay` and `flying` (the world's spits not yet landed and those
+in flight: each has its ring). Five batches made once.
+
+The siege (journey.md#the-siege): `game/colossus/SiegeRocks.tsx` puts `fallen_rocks` at `world.siege`'s place, its front
+back down the road, its `break` clip held at the strikes landed (a stage a second after each, `siege.ts`), the rubble
+lying 2.5 s once broken then sinking out of sight; `siegeMoment` plays the colossus's `slam` so its blow lands on each
+strike (after a support's own moment), and `BlowEffects` gives each `obstacle_struck` the slam's look at the rocks
+(3.5 m: flash, shock ring, crater, debris, shake). The proof: `e2e/specs/spits.spec.ts`.
+
 ## Frame time
 
 `pnpm e2e combat` (headless Chrome with the GPU, dev desktop), 2026-12-24: 60 Hollowlings on the phone at ratio 2, 125–137
 draws (a kind's parts one draw each, one shadow draw a kind, the effects' batches), some 145k triangles, 13.3 ms a frame (the
 display's rate). A Ravager's nine parts and its shadow bring a mixed fight near the 150 budget (debt.md, M3.D2).
+`pnpm e2e spits`, 2026-12-25: 77 Screamers with 30 spits under way on the phone, 137 draws, 148k triangles, 13.3 ms at
+ratio 1.5 (one run at ratio 1 measured 20.8 ms, the governor at work; the Screamers alone 17.3 ms at 1.25).
