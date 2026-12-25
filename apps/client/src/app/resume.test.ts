@@ -28,7 +28,7 @@ describe('the journey to resume', () => {
 
   it('is saved at the rest and cleared at the journey end', async () => {
     useFlow.setState({ screen: 'play', journey: null });
-    keepMap(between);
+    await keepMap(between);
     useFlow.getState().toRest(between, useFlow.getState().rest as never);
     await settle();
     expect(useSaves.getState().journey).toEqual(between);
@@ -41,7 +41,7 @@ describe('the journey to resume', () => {
   });
 
   it('Continue plays it from its next map; a new journey sets it down', async () => {
-    keepMap(between);
+    await keepMap(between);
     useFlow.getState().toRest(between, useFlow.getState().rest as never);
     useFlow.setState({ screen: 'title' });
     await settle();
@@ -56,7 +56,7 @@ describe('the journey to resume', () => {
   });
 
   it('a map’s end keeps what it gave, a fall too, and clears the save', async () => {
-    keepMap(between);
+    await keepMap(between);
     await settle();
     const fell = {
       ...between,
@@ -85,7 +85,7 @@ describe('the journey to resume', () => {
       fell: 'colossus' as const,
     };
     const before = currentProfile().materials.relic_parts ?? 0;
-    keepMap(fell);
+    await keepMap(fell);
     await settle();
     expect(currentProfile().materials.relic_parts).toBe(before + 2);
     expect(currentProfile()).toMatchObject({ journey: null });

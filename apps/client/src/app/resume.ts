@@ -33,10 +33,11 @@ export function resume(): void {
 
 /**
  * A map of the journey has ended, however (its last, a fall, Leave from the pause too): `journey` is the journey after
- * it (game/journey.ts `afterMap`). The host keeps what the map gave, and the journey when it stands between two maps.
+ * it (game/journey.ts `afterMap`). The host keeps what the map gave, and the journey when it stands between two maps;
+ * the promise settles once it has (the host downloads the content the first time).
  */
-export function keepMap(journey: JourneyState): void {
-  void finishMap(toSave(journey) as SavedJourney);
+export async function keepMap(journey: JourneyState): Promise<void> {
+  await finishMap(toSave(journey) as SavedJourney);
 }
 
 /**

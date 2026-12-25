@@ -123,7 +123,7 @@ export type AfterMap =
 export function afterMap(state: JourneyState, world: World): AfterMap {
   const map = state.maps[state.next] ?? '';
   const journey = finishMap(state, mapResult(world));
-  keepMap(journey);
+  void keepMap(journey);
   const upcoming = nextMap(journey);
   if (journey.end !== null || !upcoming) return { journey, result: journeyResult(journey, world) };
   const s = journey.played.at(-1)?.summary;
