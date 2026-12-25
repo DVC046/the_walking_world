@@ -92,6 +92,18 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - done when: the replayed fight's step down by a third in Node; `perf.spec`'s step check green on a quiet desk or a
   real phone (M0.G1).
 
+### M5.A7 · A Hollow wedged in a corridor of its width
+- lane: A · size: S · needs: M5.A6
+- touches: packages/game-core/src/move/**, packages/game-core/src/hollow/**, packages/game-core/src/golden/**
+- read: docs/systems/simulation.md#movement · docs/systems/hollow.md#chase · docs/project/debt.md
+- do: In the Black Gate's boss fight (`gate-1`, the scripted guardian, `cost.slow.test.ts`) a screamer (radius 0.5)
+  stands the whole fight at (43.5, 40.0) with a velocity north: the flow field leads it up a corridor one cell wide,
+  as wide as its diameter, which the movement never passes (debt [M5.A7]). Let the way fit the body (cells a wide body
+  cannot pass kept out of its field, or a field per width) or let a body that has not moved for a while take another
+  way. The change is meant: re-pin the golden runs in the same commit.
+- done when: no Hollow stands still against a wall for 10 s in the Black Gate's boss fight over 50 seeds (a slow test);
+  the golden runs re-pinned.
+
 ## Lane B
 
 ### M5.B1 · Sound recipes and the colossus's theme
@@ -261,7 +273,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A2, M5.A6, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
+- lane: G · size: S · needs: M5.A2, M5.A6, M5.A7, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a
