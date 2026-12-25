@@ -251,7 +251,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ### M5.D8 · Firefox and Safari: every spec
 - lane: D · size: S · needs: M5.D5
 - touches: e2e/specs/**, e2e/fixtures/**, apps/client/src/**
-- read: docs/systems/testing.md#e2e-by-area · docs/project/debt.md (its [M5.D8] line)
+- read: docs/systems/testing.md#e2e-by-area
 - do: `pnpm e2e --browsers` on every spec (113 of 136 green at M5.D5, the hud since): keep Chrome's own checks to
   Chrome (`perf`'s CPU throttling by its protocol, `play`'s touch walk), make the specs that wait on time wait on steps,
   and find what really differs: WebKit's sound not running after a click, the shrine's card text, a menu's settings

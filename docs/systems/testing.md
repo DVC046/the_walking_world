@@ -54,9 +54,8 @@ generated files (docs/systems/tooling.md#repository-rule-tests).
 ## e2e by area
 
 The `e2e` workspace: Playwright specs in `e2e/specs/<area>.spec.ts`; `pnpm e2e <area>` runs the specs whose file name
-matches, on the `phone` project unless a `--project` is named; `--all` runs the six screen projects, `--browsers` the
-other engines (both: all eight). Three spec files run side by side on one dev server; a spec that measures time runs
-with `-j 1`, and so does `offline` on more than one project (its update rewrites the one build's `sw.js`).
+matches, on `phone` unless `--project` names one; `--all`: the six screens, `--browsers`: two engines. Three spec
+files share one dev server; one that measures time: `-j 1`.
 
 | Project | Is | Layout |
 | ------- | -- | ------ |
@@ -66,15 +65,13 @@ with `-j 1`, and so does `offline` on more than one project (its update rewrites
 | `tablet` | 820 × 1180, touch | `wide` |
 | `desktop` | 1440 × 900, mouse and keyboard | `docked` |
 | `webgl2` | the phone with `gl: 'webgl2'`: every page gets `?gl=webgl2` | `column` |
-| `firefox` · `webkit` | Playwright's Firefox and WebKit (Safari's engine) on WebGL 2, 390 × 844 by mouse and keys (Firefox has no `isMobile`; the driver's touch is Chrome's protocol); one spec at a time each | `column` |
+| `firefox` · `webkit` | 390 × 844, mouse, keys, WebGL 2 | `column` |
 
-`playwright.config.ts` starts its own client on a dedicated port (`5535 + 10 × DEV_SLOT`), so a run never meets
-`pnpm dev`; `offline`, `load`, `perf` preview a build (`fixtures/build.ts`; performance.md);
-`teardown.ts` frees the ports. Locally: the installed Chrome with its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium
-on SwiftShader. Firefox and WebKit reject the loads a page leaves under way: off Chrome the driver's `open` waits for the
-page's requests to settle first, and `fixtures/test.ts` does not count what the old page logs while it is torn down.
+`playwright.config.ts` runs its own client on port `5535 + 10 × DEV_SLOT`, never meeting `pnpm dev`; `offline`,
+`load`, `perf` preview a build (`fixtures/build.ts`; performance.md); `teardown.ts` frees the ports. Locally the
+Chrome installed, its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium on SwiftShader.
 
-`fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed.
+`fixtures/desk.ts`: `expectFrames` reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed.
 
 `fixtures/test.ts`: every spec imports its `test`, which fails on a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` elsewhere). Specs: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the

@@ -12,6 +12,7 @@ const out = buildDir('offline');
 let stop: (() => void) | null = null;
 
 test.use({ baseURL: `http://localhost:${buildPort('offline')}` });
+// Serial, and `-j 1` on two projects: the update rewrites the one build's `sw.js`.
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {

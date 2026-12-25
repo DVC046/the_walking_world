@@ -373,5 +373,5 @@ Open from the M0 log (archive/playtest-m0.md):
   242 and 76), the step 567 and 600 µs warm (debt.md: M5.G1, M5.A6).
 - 2026-12-25 M5.D5: `pnpm e2e smoke journey explore --browsers` green on Firefox and WebKit (26, 2 skipped: once per
   renderer), 8 min; `offline --browsers -j 1` green (4). Every spec on both: 113 of 136 green in 45 min; the hud's
-  compass waited on time (fixed: on steps); the other 13 on M5.D7 (debt.md). Both engines reject a page's loads when it
+  compass waited on time (fixed: on steps); the other 13 on M5.D8 (debt.md). Both engines reject a page's loads when it
   is left (Chrome stops it first): the driver now settles first.
