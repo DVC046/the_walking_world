@@ -82,6 +82,9 @@
   transform-origin: left center;
   transition: transform var(--ww-fast) linear;
   border-radius: inherit;
+  /* Its own layer from the first frame (card M3.D3): the first change's transition would otherwise make the
+     compositor build the pipeline that draws a layer in the track's rounded clip then (120–150 ms on WebGPU). */
+  will-change: transform;
 }
 
 .ww-hud-value {

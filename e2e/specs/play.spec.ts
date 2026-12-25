@@ -3,6 +3,7 @@
 // events; the mouse held where there is no touch), and left and entered again three times without anything left behind: one session at a time, the
 // same draws at the start each time. Screenshots per project (`pnpm e2e play --all`: phone, sideways, desktop…).
 import type { Page } from '@playwright/test';
+import { expectFrames } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
 
 interface Point {
@@ -178,9 +179,6 @@ test('the colossus walks: a sequence of its stride beside the Wayfarer', async (
   expect(now.colossus.distance).toBeGreaterThan(start.colossus.distance + 3);
 });
 
-/** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
-const SLOW_MS = 20;
-
 /**
  * The three maps' starts under their skies, the landmark on its anchor beside the start (card M3.C4). The Black
  * Gate cannot be played until its modules are made: the ravine stands in under its sky (`&sky=`, development).
@@ -205,7 +203,7 @@ test("the maps' starts: each under its sky, the landmark in view, within the fra
     await steps(page, 180);
     const perf = await game.perf(120);
     expect(perf.drawCalls).toBeLessThanOrEqual(perf.budget);
-    expect(perf.frameMs).toBeLessThan(SLOW_MS);
+    expectFrames(testInfo, `${s.name}'s mean frame`, perf.frameMs, perf.desk ?? 0);
     await shot(`play-sky-${s.name}`);
     testInfo.annotations.push({
       type: 'frame',

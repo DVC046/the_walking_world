@@ -139,10 +139,38 @@ function partsOf(root: THREE.Object3D): Part[] {
   return parts;
 }
 
+/**
+ * Builds the faded parts' GPU pipelines ahead (card M3.D3): a part that first fades mid-run (blended, no depth
+ * write) would make WebGPU compile a pipeline for each of its materials then, 50–60 ms apiece, a frame of 200 ms
+ * and more at the first contact. A twin of the body (its geometry shared, its materials copied faded) is compiled
+ * off screen, asynchronously, and thrown away; the pipelines stay cached by their code and state.
+ */
+function warmFade(root: THREE.Object3D, gl: THREE.WebGPURenderer, camera: THREE.Camera, scene: THREE.Scene) {
+  const twin = root.clone();
+  const copies: THREE.Material[] = [];
+  twin.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const faded = (mesh.material as THREE.Material).clone();
+    faded.transparent = true;
+    faded.depthWrite = false;
+    faded.opacity = M.fade.opacity;
+    mesh.material = faded;
+    copies.push(faded);
+  });
+  gl.compileAsync(twin, camera, scene)
+    .catch(() => undefined)
+    .finally(() => {
+      for (const m of copies) m.dispose();
+    });
+}
+
 export function ColossusActor({ session }: { session: Session }) {
   const holder = useRef<THREE.Group>(null);
   const rig = useRef<Rig | null>(null);
   const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl) as unknown as THREE.WebGPURenderer;
+  const scene = useThree((s) => s.scene);
   const still = useMemo(reducedMotion, []);
   const def = session.world.colossusDef;
   const gait = useMemo(() => gaitOf(def), [def]);
@@ -200,6 +228,7 @@ export function ColossusActor({ session }: { session: Session }) {
           limbs: limbsOf(root, def.feet),
           parts: partsOf(root),
         };
+        warmFade(root, gl, camera, scene);
       })
       .catch((e) => console.error('the colossus could not be loaded', e));
     return () => {
@@ -212,7 +241,7 @@ export function ColossusActor({ session }: { session: Session }) {
       for (const p of r.parts) for (const m of p.materials) m.dispose();
       holder.current?.remove(r.root);
     };
-  }, [def]);
+  }, [def, gl, camera, scene]);
 
   useEffect(
     () => () => {

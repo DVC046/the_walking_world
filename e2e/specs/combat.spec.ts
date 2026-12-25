@@ -1,8 +1,10 @@
 // Combat on screen (card M1.C1): the Hollow drawn by instances with their clips, every warning on the ground before
 // its hit, the blade's arcs, the ash of the fallen; a crowd of 60 Hollowlings and 6 Ravagers within the frame budget,
-// under 110 draws on the phone (one draw a material slot of a kind, card M3.C5). Screenshots per project
-// (`pnpm e2e combat --all`): `combat-warning` mid-fight, `combat-crowd` with the crowd.
+// under 110 draws on the phone (one draw a material slot of a kind, card M3.C5); the crowd's first contact with no
+// frame over 50 ms (card M3.D3). Screenshots per project (`pnpm e2e combat --all`): `combat-warning` mid-fight,
+// `combat-crowd` with the crowd. The frame checks read the desk's load (fixtures/desk.ts).
 import type { Page } from '@playwright/test';
+import { deskLoad, expectFrames, HITCH_MS } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
 
 interface Seen {
@@ -37,8 +39,6 @@ const seen = (page: Page) =>
     } satisfies Seen;
   });
 
-/** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
-const SLOW_MS = 20;
 /** A full fight's draws on the upright phone (card M3.C5): room left in the budget for the siege and the Maw. */
 const CROWD_DRAWS = 110;
 
@@ -55,7 +55,8 @@ test('a fight beside the colossus: every warning shows on the ground before its 
   let shotTaken = false;
   let swung = false;
   let fallen = false;
-  const until = now.step + 60 * 75;
+  // Bounded by steps, not by looks: a loaded desk looks fewer times in as many steps (card M3.D3).
+  const until = now.step + 60 * 120;
   while (now.step < until && !(shotTaken && swung && fallen && warned > 12)) {
     now = await game.moveTo(now.colossus.x, now.colossus.z - 2, { within: 2.5, steps: 20 });
     now = await game.steps(8);
@@ -94,7 +95,7 @@ test('a crowd of 60 Hollowlings and 6 Ravagers stays within the frame budget', a
     undefined,
     { timeout: 30_000 },
   );
-  // Measured as they close in, before the fight's first blows (whose hitch, the game's own, docs/project/debt.md).
+  // Measured as they close in; the first contact's frames: the next test.
   await game.steps(20);
   const perf = await game.perf(90);
   const s = await seen(page);
@@ -107,5 +108,56 @@ test('a crowd of 60 Hollowlings and 6 Ravagers stays within the frame budget', a
   expect(s.hollow).toBeGreaterThan(40);
   expect(perf.drawCalls).toBeLessThanOrEqual(perf.budget);
   if (testInfo.project.name === 'phone') expect(perf.drawCalls).toBeLessThan(CROWD_DRAWS);
-  expect(perf.frameMs).toBeLessThan(SLOW_MS);
+  expectFrames(testInfo, 'the mean frame', perf.frameMs, perf.desk ?? 0);
+});
+
+/** The crowd's first contact (`?play&crowd=60`): the colossus reached at step ≈ 260, the Wayfarer hurt at ≈ 276. */
+const CONTACT = { from: 200, to: 420 };
+
+test("the crowd's first contact: no frame over 50 ms (the pipelines built ahead)", async ({
+  page,
+  game,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await game.open({ query: 'play=causeway&seed=e2e-crowd&crowd=60' });
+  // Each frame's time and step, recorded in the page from the first step (no look between frames can miss one).
+  await page.waitForFunction(
+    () => {
+      const w = window as unknown as {
+        __game: { play(): { step: number } | null };
+        __frames?: { dt: number; step: number }[];
+      };
+      if ((w.__game.play()?.step ?? 0) < 1) return false;
+      const frames: { dt: number; step: number }[] = [];
+      w.__frames = frames;
+      let last = performance.now();
+      const look = (t: number) => {
+        frames.push({ dt: t - last, step: w.__game.play()?.step ?? 0 });
+        last = t;
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+      return true;
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+  await game.steps(CONTACT.from - (await game.state()).step);
+  const desk = deskLoad();
+  await game.steps(CONTACT.to - (await game.state()).step);
+  const busy = desk();
+  const hurt = await page.evaluate(
+    () =>
+      (window as unknown as { __game: { dev: { seen(): Record<string, number> | null } } }).__game.dev.seen()
+        ?.wayfarer_hurt ?? 0,
+  );
+  const frames = (
+    await page.evaluate(() => (window as unknown as { __frames: { dt: number; step: number }[] }).__frames)
+  ).filter((f) => f.step > CONTACT.from && f.step <= CONTACT.to);
+  const worst = frames.reduce((w, f) => (f.dt > w.dt ? f : w), { dt: 0, step: 0 });
+  const description = `${testInfo.project.name}: ${frames.length} frames over steps ${CONTACT.from}–${CONTACT.to}, the slowest ${worst.dt.toFixed(0)} ms at step ${worst.step}, the desk ${Math.round(busy * 100)} % busy`;
+  testInfo.annotations.push({ type: 'frame', description });
+  console.log(`[frame] ${description}`);
+  expect(hurt, 'the crowd reached the Wayfarer').toBeGreaterThan(0);
+  expectFrames(testInfo, 'the slowest frame through the first contact', worst.dt, busy, HITCH_MS);
 });

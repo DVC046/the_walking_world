@@ -2,6 +2,7 @@
 // before its ball lands; a crowd of Screamers with 30 spits under way within the frame budget; the siege's bar, rocks
 // and the arms' blow at the rocks. Screenshots: `spits-landing`, `spits-many`, `siege-working`.
 import type { Page } from '@playwright/test';
+import { expectFrames } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
 
 interface Spits {
@@ -15,9 +16,6 @@ interface Spits {
 /** What the spits' effects drew in the last frame (rendering/effects/SpitEffects.tsx). */
 const spits = (page: Page) =>
   page.evaluate(() => (window as unknown as { __game: { effects(): Spits } }).__game.effects());
-
-/** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
-const SLOW_MS = 20;
 
 test('each spit shows its landing ring before it lands; 30 under way within the frame budget', async ({
   page,
@@ -64,7 +62,7 @@ test('each spit shows its landing ring before it lands; 30 under way within the 
   console.log(`[frame] ${testInfo.annotations.at(-1)?.description}`);
   expect(s.landings).toBeGreaterThanOrEqual(Math.min(s.underWay, 96));
   expect(perf.drawCalls).toBeLessThanOrEqual(perf.budget);
-  expect(perf.frameMs).toBeLessThan(SLOW_MS);
+  expectFrames(testInfo, 'the mean frame', perf.frameMs, perf.desk ?? 0);
 });
 
 test('the siege: the colossus at the rocks, the bar filling, a boulder falling at each blow', async ({

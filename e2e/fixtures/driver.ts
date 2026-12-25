@@ -7,6 +7,7 @@
 import type { CDPSession, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { tsImport } from 'tsx/esm/api';
+import { deskLoad } from './desk';
 
 export interface RendererInfo {
   /** `webgpu`, `webgl2`, or `none` when no context could be made. */
@@ -26,6 +27,8 @@ export interface PerfInfo {
   stepMs: number;
   stepWorstMs: number;
   budget: number;
+  /** The share of the desk's CPU busy while the frames were drawn (fixtures/desk.ts), 0–1: set by `perf()`. */
+  desk?: number;
 }
 
 /** The session in brief, as the dev handle's `play()` gives it (apps/client/src/game/session.ts `Projection`). */
@@ -115,6 +118,12 @@ type Handle = {
 /** The longest `waitFor` without a budget of its own: ten seconds of steps. */
 export const WAIT_LIMIT = 600;
 
+/**
+ * The wall-clock bound of a wait for `steps` steps (or frames): a loaded desk runs the game at a fraction of its
+ * pace, so a wait counts steps, and its clock only catches a game that stopped: at a tenth of its pace (card M3.D3).
+ */
+export const wallFor = (steps: number, floor: number) => Math.max(floor, Math.ceil((steps / 60) * 10_000));
+
 export interface OpenOptions {
   /** Development screens and switches: `gallery`, `lang=qps`, `gl=webgl2`. */
   query?: string;
@@ -183,12 +192,13 @@ export class GameDriver {
     const read = () =>
       this.page.evaluate(() => (window as unknown as { __game: { perf(): PerfInfo } }).__game.perf());
     const from = (await read()).frames;
+    const desk = deskLoad();
     await this.page.waitForFunction(
       (target) => (window as unknown as { __game: { perf(): PerfInfo } }).__game.perf().frames >= target,
       from + frames,
-      { timeout: 30_000 },
+      { timeout: wallFor(frames, 30_000) },
     );
-    return read();
+    return { ...(await read()), desk: desk() };
   }
 
   /**
@@ -237,7 +247,7 @@ export class GameDriver {
     await this.page.waitForFunction(
       (target) => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= target,
       from + n,
-      { timeout: 20_000 },
+      { timeout: wallFor(n, 20_000) },
     );
     return this.state();
   }
@@ -295,7 +305,7 @@ export class GameDriver {
         return (game.dev.seen()?.[type] ?? 0) > n || (game.play()?.step ?? 0) >= last;
       },
       [event, base, until] as const,
-      { timeout: 60_000 },
+      { timeout: wallFor(steps, 60_000) },
     );
     if ((await this.seen(event)) <= base) throw new Error(`waitFor(${event}): not within ${steps} steps`);
     return this.state();
