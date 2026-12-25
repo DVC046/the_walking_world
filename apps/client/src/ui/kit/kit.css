@@ -146,7 +146,7 @@ p {
   transform: scale(0.97);
 }
 
-:is(.ww-button, .ww-icon-button, .ww-toggle, .ww-option, .ww-card):focus-visible {
+:is(.ww-button, .ww-icon-button, .ww-toggle, .ww-option, .ww-card, .ww-slider input):focus-visible {
   outline: 3px solid var(--ww-focus);
   outline-offset: 2px;
 }
@@ -182,6 +182,7 @@ p {
   place-items: center;
   inline-size: var(--ww-target);
   block-size: var(--ww-target);
+  flex-shrink: 0;
   border: 1px solid var(--ww-line);
   border-radius: var(--ww-radius-md);
   background: var(--ww-panel);
@@ -445,7 +446,7 @@ p {
   min-inline-size: 0;
   font-size: var(--ww-text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
 }
 
 .ww-card-head {
@@ -460,7 +461,7 @@ p {
 .ww-card-rarity {
   font-size: var(--ww-text-xs);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--ww-text-dim);
 }
 
@@ -479,6 +480,17 @@ p {
   color: var(--ww-energy);
   font-family: var(--ww-font-display);
   font-weight: 700;
+}
+
+.ww-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-gap-2);
+}
+
+.ww-card-title .ww-card-rank {
+  flex-shrink: 0;
 }
 
 .ww-card-name {
@@ -754,9 +766,9 @@ p {
   border-radius: var(--ww-radius-pill);
   background: var(--ww-panel-strong);
   color: var(--ww-accent);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 18px;
   text-align: center;
   pointer-events: none;
 }

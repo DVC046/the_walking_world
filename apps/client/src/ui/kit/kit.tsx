@@ -222,9 +222,12 @@ export function BoonCard({
         <Icon name={icon} />
         <span className="ww-card-target">{targetLabel}</span>
         <span className="ww-card-rarity">{rarityLabel}</span>
+      </span>
+      {/* The rank beside the name: in the head it wrapped to a line of its own in a row of cards (M5.C3). */}
+      <span className="ww-card-title">
+        <span className="ww-card-name">{name}</span>
         {rank ? <span className="ww-card-rank">{rank}</span> : null}
       </span>
-      <span className="ww-card-name">{name}</span>
       <span className="ww-card-hint">{blurb}</span>
     </button>
   );
