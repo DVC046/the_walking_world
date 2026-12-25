@@ -11,9 +11,16 @@ holds for the visit even when it could not be stored, and the answer says so.
 
 `finishMap(journey)` (M3.D1): the journey after a map (game-core's `JourneyState`, its last `played` the map's summary)
 is kept as `profile.journey` when it stands between two maps (`resumable`: not ended, a map played and one to come),
-else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it. Typed now,
-answering `{ ok: false, reason: 'not_yet' }` until their cards: the materials and finds `finishMap` gives the profile by
-the shared rules (M4.D3, from `journey.played`), `buyUpgrade(id)` (M4.D3), `exportProfile()` and `importProfile(text)` (M4.D1).
+else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it. Still to come
+(M4.D3): the materials and finds `finishMap` gives the profile by the shared rules (from `journey.played`), and
+`buyUpgrade(id)`, typed now and answering `{ ok: false, reason: 'not_yet' }`.
+
+`exportProfile()` (M4.D1) gives the profile as a file's text: `{ "game": "the_walking_world.profile", "profile": … }`
+(`PROFILE_FILE`), pretty JSON. `importProfile(text)` puts such a file's profile, of any version, migrated, in the place
+of this one and stores it at once; a file that is not one, or cannot be read, answers `unreadable`, one of a newer game
+`newer`, and the profile is kept as it was. Its journey to resume, if it cannot be read, is left out
+(`journey_set_aside`: the file still holds it); the store's own problem (`full` …) comes first. `readProfileFile(text)`
+is the reading alone. The screens that offer them: settings, M5.C2.
 
 `src/base.ts`: what every host shares. Ops run one at a time in the order asked, so two quick changes are stored in
 order. A host says only how a profile is opened and stored.
@@ -28,18 +35,23 @@ order. A host says only how a profile is opened and stored.
 
 ## The profile
 
-`packages/shared/src/schemas/profile.ts`, one document with `version` (`PROFILE_VERSION`). Version 2: `settings`
-(`language`: a locale code, or null to follow the device), `materials` (by resource id, empty), `archive.discovered`
-(empty), `journey` (`SavedJourney`, the journey to resume, or null; version 1 had none). A settings field that cannot be
-read falls back alone (`.catch`); it never condemns the profile, nor does a journey (below). `newProfile()` is the
-empty one.
+`packages/shared/src/schemas/profile.ts`, one document with `version` (`PROFILE_VERSION`). Version 3: `settings`
+(`language`: a locale code, or null to follow the device), `materials` (by resource id), `upgrades` (the colossus's
+upgrades bought, in order), `archive` (the Living Archive by section, each in the order first met: `colossus`,
+`creatures`, `bosses`, `sites`, `resources`, `memories`, the memories seen; the shared rule's `ArchiveBook`,
+`@ww/shared/rules/archive`; `sites` are the discoveries a journey starts with), `maps` (the maps reached), `awakening`
+(whether its scene has played, M4.C4), `journey` (`SavedJourney`, the journey to resume, or null). A settings field
+that cannot be read falls back alone (`.catch`); it never condemns the profile, nor does a journey (below).
+`newProfile()` is the empty one, `emptyArchive()` the empty Archive. Nothing fills the new fields yet: M4.D3.
 
 ## Migrations
 
 `src/migrate.ts`: `MIGRATIONS[n]` takes a document of version n to n + 1; `migrate(value)` runs the chain and parses the
 result, or says `corrupt` or `newer`. Version 0 is the settings alone, as M0.C1 kept them (`ww.settings` in localStorage):
-the browser host reads them when no profile exists yet. Version 1 → 2 adds the journey (null). A released migration is never edited; a new version adds a
-migration and its test (`host.test.ts` checks that every version has one).
+the browser host reads them when no profile exists yet. Version 1 → 2 adds the journey (null). 2 → 3: version 2's
+`archive.discovered` become the Archive's `sites`; nothing bought, reached or seen yet. A released migration is never
+edited (version 0's once read today's `newProfile()`; it now spells out version 1's); a new version adds a migration,
+its test and its new profile to the table of `host.test.ts`, which checks that every version's becomes today's.
 
 ## Keeping a save safe
 
@@ -77,5 +89,7 @@ settings store takes the profile's settings over (docs/systems/client.md#setting
 `packages/host/src/host.test.ts`: a new profile, the order of changes, an old profile of every version, corrupt ones
 (reported, kept aside, recovered from the other store, left alone when it cannot be set aside), a newer one, full and
 missing storage, the memory host; the journey saved between maps, cleared at its end, never before its first map nor
-ended, and one that cannot be read set aside with the profile kept. `journey.spec.ts`: the page closed at the rest and
+ended, and one that cannot be read set aside with the profile kept; the profile as a file (export then import, stored at
+once; an older file migrated; bad files, one of a newer game, refused with the profile kept; a journey that cannot be
+read left out; full storage); the Archive the shared rule's book. `journey.spec.ts`: the page closed at the rest and
 mid-map resumes at the next map; a corrupt saved journey is reported and set aside in IndexedDB. `e2e/specs/smoke.spec.ts`: the settings survive a reload; `?fresh` starts empty.

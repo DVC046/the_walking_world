@@ -12,7 +12,11 @@ ship with it).
   with it, the simulation unchanged.
 - [M4.D3] The sites (M2.A2) take the profile's found discoveries as `start.discovered`, but nothing passes them yet: the
   client's session starts every run with none known (a once-per-profile site gives its lens every time). The map's
-  summary carries what was found (M4.A5); the host passes the Archive's `sites` as `start.discovered`.
+  summary carries what was found (M4.A5); the host passes the Archive's `sites` as `start.discovered`. game-core's
+  comments still name the profile's `archive.discovered` (world.ts, sites/state.ts, journey/state.ts): since profile v3
+  (M4.D1) it is `archive.sites`.
+- [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
+  them yet: the settings' data section adds them there with the file picker and the download.
 - [M5.A2] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
   table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
   count `world.recall.count` in its measure.
