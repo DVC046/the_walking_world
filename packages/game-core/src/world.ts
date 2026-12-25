@@ -23,7 +23,7 @@ import type { AttackState } from './attack/system';
 import { type ArenaState, createArena } from './colossus/arena';
 import { placeFeet } from './colossus/gait';
 import { createSiege, type SiegeState } from './colossus/obstacle';
-import { buildPath, type Path, poseAt } from './colossus/path';
+import { type Path, pathFor, poseAt } from './colossus/path';
 import { createSupports, type SupportState } from './colossus/supports/state';
 import { bandAt, createWakeState, type WakeState } from './colossus/wake';
 import { createEncounterState, type EncounterState } from './encounter/director';
@@ -77,7 +77,7 @@ export interface SimMap {
   readonly start: Vec2;
   /** The colossus's way, a polyline from the start of the map to its end (at least two points). */
   readonly route: readonly Vec2[];
-  /** A worldgen `FLOOR` per cell, row by row from the south (`floor(z) * width + floor(x)`); cliff, ruin and tree block. */
+  /** A worldgen `FLOOR` per cell, row by row from the south (`floor(z) * width + floor(x)`); cliff, ruin, tree, prop block. */
   readonly cells: Uint8Array;
   /** The places groups enter from (`e` cells; worldgen's `spawns`); none: the director makes a place on a ring. */
   readonly spawns?: readonly { readonly at: Vec2 }[];
@@ -274,8 +274,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
   for (const id of start.boons ?? []) need(content.boons, id, 'boon');
   for (const id of start.upgrades ?? []) need(content.upgrades, id, 'upgrade');
 
-  // It walks its bends on a circle of its walking speed over its turn rate.
-  const colossusPath = buildPath(map.route, colossusDef.walkSpeed / ((colossusDef.turnRate * Math.PI) / 180));
+  const colossusPath = pathFor(map.route, colossusDef);
   const pose = poseAt(colossusPath, 0);
   const feet: FootState[] = [];
   placeFeet(colossusPath, colossusDef, 0, false, feet);

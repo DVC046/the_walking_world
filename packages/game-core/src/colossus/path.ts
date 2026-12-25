@@ -2,6 +2,7 @@
 // walks at its turn rate, so its pose (place and heading) is a function of the distance walked alone. The gait plants
 // feet at poses ahead of the body; a pure pose makes every foot land where it was going, on every machine.
 import { datan2, dcos, dsin, type Vec2 } from '@ww/shared';
+import type { Colossus } from '@ww/shared/schemas';
 
 /** A place and a heading (radians from north, +z, towards east, +x). */
 export interface Pose {
@@ -115,6 +116,11 @@ export function buildPath(route: readonly Vec2[], radius: number): Path {
     }
   }
   return { pieces, length: at };
+}
+
+/** A colossus's path along a route: it walks its bends on a circle of its walking speed over its turn rate. */
+export function pathFor(route: readonly Vec2[], def: Pick<Colossus, 'walkSpeed' | 'turnRate'>): Path {
+  return buildPath(route, def.walkSpeed / ((def.turnRate * Math.PI) / 180));
 }
 
 /**
