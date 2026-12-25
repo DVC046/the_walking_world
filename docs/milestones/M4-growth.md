@@ -122,7 +122,8 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - touches: packages/host/src/**, packages/shared/src/schemas/profile.ts
 - read: docs/systems/host.md · docs/adr/0023-a-versioned-profile-behind-the-host-seam.md
 - do: Profile v3 (v2 is M3.D1's saved journey): materials, upgrades bought, the Archive, memories seen, the lens found;
-  `finishMap` applies the shared rules (from `journey.played`, docs/systems/host.md); `buyUpgrade`; `exportProfile` and
+  `finishMap` applies the shared rules (from `journey.played`, docs/systems/host.md; `app/resume.ts` calls it only at
+  the rest now: every map's end, the last too); `buyUpgrade`; `exportProfile` and
   `importProfile` with problems reported; the migration from v2.
 - done when: Tests for each op, the migration, an import of a bad file; materials survive a failed journey.
 
