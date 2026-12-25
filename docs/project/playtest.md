@@ -272,3 +272,9 @@ Open from the M0 log (archive/playtest-m0.md):
   sizes and shoves moved into the data unchanged: golden runs and the slow fairness, scripted and objective tests green.
 - 2026-12-25 M5.B1: `pnpm e2e ui-gallery` on the upright phone: the listening page lists the 50 recipes, a cue and the
   theme play and stop with no page error (headless: not listened to by ear; that is M5.G1's, or anyone at `/?gallery`).
+- 2026-12-25 M5.B2: sheets looked at (`pnpm asset` for the Last Pilgrim, the Wayfarer, the three sites, the Screamer, the
+  Stalker, the Maw; `module.test.ts`'s maps, causeway and ravine): the colossus's `rest` threw its near arm at the camera,
+  now both arms lie forward side by side (`e2e-journey-rest.png`); the maps read low in contrast under their skies, and
+  the Hollow's bodies stood at the ash's own lightness (contrast 1.02), now darker (1.4, shells 1.6). A site's model blocks
+  3 m round its mark: `e2e sites` on the phone, the Wayfarer at the shrine's foot, in reach (`e2e-sites-reach.png`);
+  `explore story journey` green (12); worldgen and game-core slow tests green, golden runs unchanged.

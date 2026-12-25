@@ -64,4 +64,6 @@ fill toward their strike. Clip names are the contract (`MOTION_KINDS`); a rework
 
 At 360×640 the Wayfarer, every Hollow and every telegraph read at once; effects never hide a warning; screen shake is
 light and can be turned off (13-ui-ux.md#settings). The colossus's body may cover the field: the Wayfarer and the Hollow
-behind it show through as outlines.
+behind it show through as outlines. Sunlight on a phone washes hue out, so what must read on the ash differs from it
+in lightness: the Hollow's bodies darker by a contrast of 1.4 or more, the Wayfarer's cloak, ember and gold lighter
+by 3 or more (`rendering/materials/looks.test.ts`).

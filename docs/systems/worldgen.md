@@ -37,7 +37,7 @@ or not; `orient.ts` reads cells, doors and route through it).
    cell of a module is a **mismatched door**, reported with the module's rows (from the north) or columns, and sealed.
    The map's south and north edges stay open where the route enters and leaves.
 3. The modules' routes (flipped with their module) join into one polyline; a gap between two slots is reported.
-4. Spots, sites and the start are collected, the landmark's footprint blocks (below); then the checks run.
+4. Spots, sites and the start are collected, the landmark's and the sites' footprints block (below); then the checks run.
 
 **By seed** (`seeded.ts`): `assembleMap({ map, modules, seed, wayfarer, colossus })` draws from
 `new Rng(seed).fork('map:<id>').fork('try:<t>')`, over the region's modules of weight above 0 sorted by id (the same
@@ -71,6 +71,13 @@ layout without a size (the samples) blocks nothing. Anchors stand clear of the c
 four cells off the road. `MapDef.gate` names the structure the client stands at the `X` (boss-screen.md#the-gate);
 its doorway is open ground, so worldgen needs nothing of it.
 
+## Sites
+
+A site's model stands on its `S` cell: that cell and the eight round it (`SITE_BLOCK`, units.ts) become `prop`, a
+3 m square, so the Wayfarer stands at its edge, 1.9 m from the centre, within `INTERACT_RADIUS` (2.5 m), never sunk in
+the shrine's platform (M5.B2). A module keeps those eight cells plain ash (`moduleProblems`): no guard post or wall
+under the model. The workshop (6 × 5 m) and the camp (8 × 8 m) reach past the square (debt [M8]).
+
 ## Checks
 
 `checks.ts`, for the `Bodies` passed in (the Wayfarer's `radius`, the colossus's `feet`):
@@ -79,10 +86,10 @@ its doorway is open ground, so worldgen needs nothing of it.
   segment) stay on open ground all along it, walked in 0.25 m steps; feet beyond the south and north edges are not
   checked. This is "the route clear for the colossus's width": its stance, foot by foot.
 - **Reachability** (`reach.ts`, after evobloom's): a circle of the Wayfarer's radius flooded from its start over
-  points a quarter of a cell apart. It must fit at the start, cover every site, cover the whole route, and cover every
-  open cell (no open ground cut off).
-- **Every site can be left** (`returnProblems`, `siteWalks`): the shortest walk from the route to each site, over the
-  cells the Wayfarer stands on (diagonals at 1.5 m), out and back in at most `MAX_SITE_RETURN` (45 s) at its speed.
+  points a quarter of a cell apart. It must fit at the start, stand within 2 m of every site's centre (the reach less half a metre: one
+  of the four cells two out from its own), cover the whole route, and cover every open cell (no open ground cut off).
+- **Every site can be left** (`returnProblems`, `siteWalks`): the shortest walk from the route to within 2 m of each
+  site, over the cells the Wayfarer stands on (diagonals at 1.5 m), out and back in at most `MAX_SITE_RETURN` (45 s) at its speed.
   The Ravine's far workshop is the longest, ≈ 80 m out.
 - **The start is safe** (`startProblems`): no guard's post (`g`) and no boss arena (`B`) within
   `MIN_SPAWN_DISTANCE` (14 m) of the Wayfarer's start; the Wayfarer starts inside the colossus's Wake

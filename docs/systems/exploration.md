@@ -78,7 +78,8 @@ The hash covers the progress, the cooldown's end and the count. The screen's but
 A site whose discovery the content lacks is left out (worldgen's sample causeway names placeholders); a guard the content
 lacks throws.
 
-- **Interaction**: the nearest site not yet found within `INTERACT_RADIUS` (2.5 m) of its `at` is the one in reach
+- **Interaction**: the nearest site not yet found within `INTERACT_RADIUS` (2.5 m, units.ts) of its `at` is the one in reach
+  (its model blocks 1.5 m round: the Wayfarer reaches it from its edge, worldgen.md#sites)
   (`world.sites.channel`, −1 for none; the one being channelled keeps it while in reach). Holding `interact` adds a step
   to its `progress`; at the discovery's `channel` it is **found**. Letting go or stepping out keeps the progress; a hit
   (`wayfarer.hurtAt` this step) on an `interruptible` site in reach **restarts** it from 0. The fallen interact with nothing.

@@ -26,9 +26,9 @@ ship with it).
   some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
   production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a
   phone (M0.G1); if it holds, the parting and the crowding (`hollow/move.ts`, `behave.ts`) first.
-- [M5.B2] The Wayfarer walks through a site's model (M2.C3): the `S` cell and its neighbours are open floor, so it stands
-  sunk in the shrine's platform or inside the workshop. Block the model's footprint in the side modules (the reach of
-  2.5 m leaves 0.5 m outside a 4 m platform) or lift the Wayfarer onto it.
+- [M8] A site blocks a 3 m square under its model (worldgen.md#sites): the shrine (4 m) fits it, but the Wayfarer still
+  walks into the workshop's outer walls (6 × 5 m) and between the camp's tents (8 × 8 m). The rework fits those models
+  round a 3 m core, or a footprint per discovery with the reach measured from its edge.
 - [M5.C4] A Ravager's charge runs before its strike (the simulation's last `chargeRunSteps`) while the screen holds
   `charge_wind` through the run and plays `charge` after the strike (`game/hollow/pose.ts`); the leap's `FLIGHT_STEPS`
   could take it, by its run's steps.

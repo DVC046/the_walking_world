@@ -16,7 +16,7 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
   back (`ruin`, `gold` trim), a teal crystal on each shoulder, a `glow_core` octahedron in the chest that pulses. `walk`:
   the lateral gait, left hind, left front, right hind, right front, the body swaying 4° and bobbing with each fall.
   `slam`: both fists rise over 45 steps and fall. `pulse`: the core flares, the body straightens. `sweep`: one arm
-  swings low across 9 m. `stagger`: it sags to one knee. `fall` / `rise`: it lies down and climbs back; `rest`: lying, breathing slowly; the
+  swings low across 9 m. `stagger`: it sags to one knee. `fall` / `rise`: it lies down and climbs back; `rest`: lying like a resting hound, the arms laid forward side by side, breathing slowly; the
   core swells in `idle`. The shrine stands over the shoulders, `back_1` and `back_2` in a row on the hindquarters.
 - **Redesign:** an ancient guardian grown from a mountain. Weathered basalt plates fitted like armour over a body of
   root and living stone, deep cracks glowing faintly teal; moss and small white flowers along the spine; a ruined
