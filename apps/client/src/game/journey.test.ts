@@ -1,4 +1,5 @@
 import { createWorld, type JourneyState, NEUTRAL_FRAME, step, type World } from '@ww/game-core';
+import { emptyArchive } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import { applyCheat, createCheatState } from '../dev/cheats';
 import { afterMap, beginJourney, defaultJourney, journeySample, stonesOf } from './journey';
@@ -35,6 +36,16 @@ describe('a journey on screen', () => {
     expect(j.seed).toBe('journey/2');
     expect(begun('?seed=mine').seed).toBe('mine');
     expect(begun('?journey=quick_ravine').maps).toEqual(['hollow_ravine']);
+  });
+
+  it('begins with the profile’s upgrades and the discoveries it found', () => {
+    const profile = {
+      upgrades: ['stone_knuckles'],
+      archive: { ...emptyArchive(), sites: ['hidden_workshop'] },
+    };
+    const j = beginJourney('', 1, profile);
+    if ('problems' in j) throw new Error(j.problems.join('; '));
+    expect(j.carry).toMatchObject({ upgrades: ['stone_knuckles'], discovered: ['hidden_workshop'] });
   });
 
   it('plays its next map built by the map’s seed, with its name and look', () => {

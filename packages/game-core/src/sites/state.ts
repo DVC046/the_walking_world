@@ -46,7 +46,7 @@ export interface SitesState {
   readonly list: SiteState[];
   /** The site the Wayfarer channels now (an index into `list`), −1: none. */
   channel: number;
-  /** Discovery ids found on this map, in order (the profile's `archive.discovered` takes them). */
+  /** Discovery ids found on this map, in order (the profile's `archive.sites` takes them). */
   readonly found: string[];
   /** Memory ids the sites gave, in order. */
   readonly memories: string[];

@@ -1,8 +1,8 @@
 import type { JourneyState } from '@ww/game-core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { useSaves } from '../platform/host';
+import { currentProfile, useSaves } from '../platform/host';
 import { type JourneyResult, useFlow } from './flow';
-import { keepJourney, resume, resumeAt } from './resume';
+import { keepJourney, keepMap, resume, resumeAt } from './resume';
 
 const between: JourneyState = {
   journey: 'ashen_expedition',
@@ -28,6 +28,7 @@ describe('the journey to resume', () => {
 
   it('is saved at the rest and cleared at the journey end', async () => {
     useFlow.setState({ screen: 'play', journey: null });
+    keepMap(between);
     useFlow.getState().toRest(between, useFlow.getState().rest as never);
     await settle();
     expect(useSaves.getState().journey).toEqual(between);
@@ -40,6 +41,7 @@ describe('the journey to resume', () => {
   });
 
   it('Continue plays it from its next map; a new journey sets it down', async () => {
+    keepMap(between);
     useFlow.getState().toRest(between, useFlow.getState().rest as never);
     useFlow.setState({ screen: 'title' });
     await settle();
@@ -51,5 +53,44 @@ describe('the journey to resume', () => {
     await settle();
     expect(useSaves.getState().journey).toBeNull();
     stop();
+  });
+
+  it('a map’s end keeps what it gave, a fall too, and clears the save', async () => {
+    keepMap(between);
+    await settle();
+    const fell = {
+      ...between,
+      next: 2,
+      played: [
+        {
+          map: 'hollow_ravine',
+          seed: 'journey/1/map:1',
+          summary: {
+            outcome: 'fallen' as const,
+            fell: 'colossus' as const,
+            steps: 600,
+            defeated: 3,
+            lifted: 0,
+            zonesBroken: 1,
+            vitality: 0,
+            fragments: 3,
+            materials: { relic_parts: 2 },
+            defeatedKinds: { ashen_maw: 1 },
+            found: ['hidden_workshop'],
+            memories: [],
+          },
+        },
+      ],
+      end: 'fallen' as const,
+      fell: 'colossus' as const,
+    };
+    const before = currentProfile().materials.relic_parts ?? 0;
+    keepMap(fell);
+    await settle();
+    expect(currentProfile().materials.relic_parts).toBe(before + 2);
+    expect(currentProfile()).toMatchObject({ journey: null });
+    expect(currentProfile().maps).toContain('hollow_ravine');
+    expect(currentProfile().archive).toMatchObject({ bosses: ['ashen_maw'], sites: ['hidden_workshop'] });
+    expect(useSaves.getState().journey).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
-// The journey to resume (card M3.D1, ADR 0025, docs/systems/expedition.md#saved-between-maps): the flow's journey saved
-// at the rest between two maps and cleared when it ends, and the title's Continue that plays it again from its next
-// map's start. A save is game-core's `JourneyState` as it is (types only here: the title's chunk stays light).
+// The journey to resume (card M3.D1, ADR 0025, docs/systems/expedition.md#saved-between-maps): every map's end handed
+// to the host (what it gave joins the profile, M4.D3; the journey saved at the rest between two maps), the save cleared
+// when the journey ends, and the title's Continue that plays it again from its next map's start. A save is game-core's
+// `JourneyState` as it is (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { SavedJourney } from '@ww/shared/schemas';
 import { finishJourney, finishMap, useSaves } from '../platform/host';
@@ -31,14 +32,20 @@ export function resume(): void {
 }
 
 /**
- * Keeps the save in step with the flow, for the visit: the journey at the rest is saved; a journey's end (its last
- * map, a fall, Leave) and a new journey begun clear it. Returns the unsubscribe.
+ * A map of the journey has ended, however (its last, a fall, Leave from the pause too): `journey` is the journey after
+ * it (game/journey.ts `afterMap`). The host keeps what the map gave, and the journey when it stands between two maps.
+ */
+export function keepMap(journey: JourneyState): void {
+  void finishMap(toSave(journey) as SavedJourney);
+}
+
+/**
+ * Keeps the save in step with the flow, for the visit: a journey's end (its last map, a fall, Leave) and a new journey
+ * begun clear it. Returns the unsubscribe.
  */
 export function keepJourney(): () => void {
   return useFlow.subscribe((now, before) => {
-    if (now.screen === 'rest' && now.journey && now.journey !== before.journey) {
-      void finishMap(toSave(now.journey) as SavedJourney);
-    } else if (now.screen === 'result' && before.screen !== 'result' && before.journey) {
+    if (now.screen === 'result' && before.screen !== 'result' && before.journey) {
       const outcome: JourneyOutcome = now.result?.outcome ?? 'left';
       void finishJourney({ journey: before.journey.journey, outcome: HOST_OUTCOME[outcome] });
     } else if (now.journeys !== before.journeys) {

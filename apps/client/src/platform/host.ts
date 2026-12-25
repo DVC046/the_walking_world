@@ -1,10 +1,13 @@
 // The host of this visit (docs/systems/host.md) and what the interface shows of it: whether the profile
 // is saved, what went wrong with it, and the journey to resume. Nothing else in the client touches storage.
 import {
+  type Bought,
   BrowserHost,
   type Changed,
+  type ContentSource,
   type Host,
   type JourneyOutcome,
+  type Kept,
   MemoryHost,
   type SaveProblem,
 } from '@ww/host';
@@ -12,10 +15,21 @@ import { newProfile, type Profile, type SavedJourney, type Settings } from '@ww/
 import { create } from 'zustand';
 import { databaseStore, localStore } from './storage';
 
+/**
+ * What the host's rules read of the data, downloaded the first time a map ends or an upgrade is bought (the game's
+ * chunk has the registry by then): the title's chunk stays light.
+ */
+const content: ContentSource = () =>
+  import('@ww/game-data').then((data) => ({
+    enemies: data.ENEMIES_BY_ID,
+    resources: data.RESOURCES_BY_ID,
+    upgrades: data.UPGRADES_BY_ID,
+  }));
+
 /** `/?fresh`: a new profile in memory; the one on the device is neither read nor written. */
 export function createHost(search: string): Host {
-  if (new URLSearchParams(search).has('fresh')) return new MemoryHost();
-  return new BrowserHost([databaseStore, localStore], newSaveId);
+  if (new URLSearchParams(search).has('fresh')) return new MemoryHost(newProfile(), content);
+  return new BrowserHost([databaseStore, localStore], newSaveId, content);
 }
 
 /** Not `randomUUID`: a phone on the desk opens the game over plain http, where it does not exist. */
@@ -60,9 +74,21 @@ export async function saveSettings(settings: Settings): Promise<void> {
   apply(await host.saveSettings(settings));
 }
 
-/** A map has ended: the journey after it, saved between two maps, else the save cleared. */
-export async function finishMap(journey: SavedJourney): Promise<void> {
-  apply(await host.finishMap(journey));
+/**
+ * A map has ended, however: what it gave joins the profile (materials, the Archive, the map reached), and the journey
+ * after it is saved between two maps, else the save cleared. The answer says what the Archive gained.
+ */
+export async function finishMap(journey: SavedJourney): Promise<Kept> {
+  const answer = await host.finishMap(journey);
+  apply(answer);
+  return answer;
+}
+
+/** An upgrade bought with the profile's materials (the sanctuary, M4.C2), or why not. */
+export async function buyUpgrade(upgrade: string): Promise<Bought> {
+  const answer = await host.buyUpgrade(upgrade);
+  if (answer.ok) apply(answer);
+  return answer;
 }
 
 /** A journey has ended, or is set down for a new one: the save cleared. */

@@ -100,7 +100,7 @@ export interface WorldStart {
   readonly boons?: readonly string[];
   /** The colossus's vitality carried from the last map; full when left out. */
   readonly vitality?: number;
-  /** The discovery ids the profile found before (`archive.discovered`): a once-per-profile site keeps its rare rewards. */
+  /** The discovery ids the profile found before (`archive.sites`): a once-per-profile site keeps its rare rewards. */
   readonly discovered?: readonly string[];
 }
 

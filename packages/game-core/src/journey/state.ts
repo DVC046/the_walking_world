@@ -54,7 +54,7 @@ export interface JourneyState {
   readonly fell?: MapFall;
 }
 
-/** The journey of `def` on `seed`, before its first map; `discovered` is the profile's (`archive.discovered`). */
+/** The journey of `def` on `seed`, before its first map; `discovered` is the profile's (`archive.sites`). */
 export function startJourney(
   def: Pick<Journey, 'id' | 'kind' | 'maps'>,
   seed: string | number,

@@ -21,8 +21,10 @@ import {
   RESOURCES_BY_ID,
   WAYFARERS,
 } from '@ww/game-data';
-import { STEPS_PER_SECOND } from '@ww/shared/schemas';
+import { type Profile, STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { type JourneyResult, journeySeed, type RestView, type Stone } from '../app/flow';
+import { keepMap } from '../app/resume';
+import { currentProfile } from '../platform/host';
 import { isIconName } from '../ui/kit/icons';
 import { GAME_CONTENT, type Sample } from './sample';
 
@@ -37,9 +39,14 @@ export function defaultJourney(): string | undefined {
 
 /**
  * The `n`th journey begun this visit: the default (development: `&journey=<id>` another) on `&seed=` or the visit's
- * nth seed, before its first map; or the problems that stopped it.
+ * nth seed, before its first map, with the profile's upgrades and the discoveries it found (a once-per-profile site
+ * keeps its rare reward); or the problems that stopped it.
  */
-export function beginJourney(search: string, n: number): JourneyState | { problems: string[] } {
+export function beginJourney(
+  search: string,
+  n: number,
+  profile: Pick<Profile, 'upgrades' | 'archive'> = currentProfile(),
+): JourneyState | { problems: string[] } {
   const params = new URLSearchParams(search);
   const asked = import.meta.env.DEV ? params.get('journey') : null;
   const id = asked || defaultJourney();
@@ -49,7 +56,12 @@ export function beginJourney(search: string, n: number): JourneyState | { proble
   if (!def) return { problems: [`no journey '${id ?? ''}'`] };
   if (!wayfarer || !colossus) return { problems: ['the content has no wayfarer or no colossus'] };
   const seed = params.get('seed') || journeySeed(n) || 'journey';
-  return startJourney(def, seed, { wayfarer: wayfarer.id, colossus: colossus.id });
+  return startJourney(def, seed, {
+    wayfarer: wayfarer.id,
+    colossus: colossus.id,
+    upgrades: profile.upgrades,
+    discovered: profile.archive.sites,
+  });
 }
 
 /** The journey's next map as the play screen's sample: built by its seed, its look and name, the start it carries. */
@@ -104,12 +116,14 @@ export type AfterMap =
   | { readonly journey: JourneyState; readonly result: JourneyResult };
 
 /**
- * The journey after the map `world` played: ended (the map's end) or not (left from the pause); completed with a map
- * still to come, the rest's view of what it counted and what comes next; else the journey's result.
+ * The journey after the map `world` played: ended (the map's end) or not (left from the pause), handed to the host
+ * (app/resume.ts `keepMap`); completed with a map still to come, the rest's view of what it counted and what comes
+ * next; else the journey's result.
  */
 export function afterMap(state: JourneyState, world: World): AfterMap {
   const map = state.maps[state.next] ?? '';
   const journey = finishMap(state, mapResult(world));
+  keepMap(journey);
   const upcoming = nextMap(journey);
   if (journey.end !== null || !upcoming) return { journey, result: journeyResult(journey, world) };
   const s = journey.played.at(-1)?.summary;
