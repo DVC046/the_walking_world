@@ -333,7 +333,9 @@ export class GameDriver {
    * energy full or empty, the Wayfarer's fall or brought low, the colossus arrived with the Wayfarer beside it (the map completed), the Resonator full.
    * Recorded like `spawn`.
    */
-  async cheat(kind: 'energy' | 'drain' | 'fall' | 'low' | 'arrive' | 'resonate' | 'slay'): Promise<PlayState> {
+  async cheat(
+    kind: 'energy' | 'drain' | 'fall' | 'low' | 'arrive' | 'resonate' | 'slay',
+  ): Promise<PlayState> {
     return this.devAction(`dev-${kind}`);
   }
 
