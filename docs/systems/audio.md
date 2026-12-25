@@ -70,7 +70,7 @@ context (`visibilitychange`); shown again, it resumes.
 
 - **The mix** (`mixer.ts`): three buses, `music`, `effects`, `colossus`, through one mute into the output; a cue's
   group picks its bus (the colossus's to its own, the rest to the effects'). `setVolumes({ music, effects, colossus,
-  muted })` is heard at once, mute never fades; defaults music 0.7, the others 1. The settings keep them: debt [M5.C2].
+  muted })` is heard at once, mute never fades; defaults music 0.7, the others 1. The settings keep them (settings.md).
 - **Where a cue is heard from** (`place.ts`): whole within 6 m of the Wayfarer, then 1 / (1 + (d − 6) / 18), the last
   quarter of a cue's `range` fading to nothing; panned by where it lies across the follow camera's screen (at most 0.7,
   reached 24 m aside). A throttle starts one id at most once in 0.06 s and eight cues a frame, a warning never held back

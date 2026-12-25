@@ -40,8 +40,7 @@ the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that
 
 ## Settings
 
-`src/settings/settings.ts`: the profile's settings in a zustand store, taken from the host before the first render;
-`updateSettings(patch)` hands them back to it (docs/systems/host.md#in-the-client). Today: `language`.
+`src/settings/settings.ts` and the settings screen: docs/systems/settings.md.
 
 ## Platform
 

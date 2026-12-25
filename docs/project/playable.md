@@ -23,9 +23,9 @@ boon choice: three cards (a tap selects, a second tap or Choose takes it; keys 1
 the Wayfarer's or the colossus's side of the HUD (the dev panel's **Fill the Resonator** opens one; `&boons=first` takes
 the first card at once). A journey ends on the result screen (an expedition completed after the Black Gate's **ending**: the colossus
 stops at the gate, the Resonator hums, the gate opens unasked and it walks through, Skip; completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
-the colossus's vitality and zones), then Walk again or the title. **Settings** sets the language, kept on the device across reloads
+the colossus's vitality and zones), then Walk again or the title. **Settings** sets the volumes and mute, the stick's side, the Mark by tap or drag, auto-aim, screen shake, reduced motion, colour-blind warnings, text size and the language, kept on the device across reloads, and exports, imports or resets the progress
 (`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,
-meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
+meters, panels, boon cards, toggles, a slider, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
 renderer. `/?stage` shows the game canvas: a field of boxes in every material slot round a 14 m block under
 the dusk sun, ash motes drifting, the camera following a stand-in Wayfarer walking round it; buttons switch the frame
 (Wake, exploring, boss) and start a colossus moment; `&frame=boss` starts in a frame. `?perf` lays the frame time, draw

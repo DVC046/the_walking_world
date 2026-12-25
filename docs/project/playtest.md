@@ -291,3 +291,7 @@ Open from the M0 log (archive/playtest-m0.md):
   exploration piece asked for), a key starts the context, the music and the hum, footfalls heard; a hidden tab suspends,
   shown it resumes; frame 15.5 ms silent, 13.3 ms sounding (headless, not listened to by ear: M5.G1's). `ui-gallery`,
   `smoke`, `story`, `sanctuary` green with the menu taps and the screens' music.
+- 2026-12-25 M5.C2: `pnpm e2e settings --all` green on the six projects (each setting changed, kept after a reload and
+  seen: the mix's volumes and mute, the root's text at 20 px and motion reduced, the buttons left with the stick right, a
+  mark's Groundbreaker winding up in a grid, `e2e-settings-grid-warning.png`; export, import, reset by its word; the
+  notice with `?fresh`). `smoke journey input ui-gallery sound combat` green on the phone.

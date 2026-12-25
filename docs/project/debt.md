@@ -15,8 +15,6 @@ ship with it).
   landing ring drawn over it; the follow camera eases after it (6/s: most of the way in half a second, M2.C2). The GDD's
   "short flight" wants the Wayfarer drawn along the streak (its actor in game/actors.tsx) and the camera's glide timed
   with it, the simulation unchanged.
-- [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
-  them yet: the settings' data section adds them there with the file picker and the download.
 - [M5.A4] The scripted guardian stands still while the colossus walks on: `balance-185`'s expedition stops on the Ravine
   at step 14,400 (one in 200, the map unfinished at 36,000), `cross-1`'s causeway 82 steps just past the Wake's edge
   (`causeway.slow.test.ts` allows 1 % of the steps outside until then). It measures the balance, so it skews a row a little.
@@ -32,9 +30,6 @@ ship with it).
 - [M5.C4] A Ravager's charge runs before its strike (the simulation's last `chargeRunSteps`) while the screen holds
   `charge_wind` through the run and plays `charge` after the strike (`game/hollow/pose.ts`); the leap's `FLIGHT_STEPS`
   could take it, by its run's steps.
-- [M5.C2] The settings' three volumes and mute have no field yet: the audio takes them by `setVolumes` (`audio/mixer.ts`,
-  docs/systems/audio.md#in-the-game; defaults music 0.7, effects and colossus 1). Add them to `Settings` and call it on
-  adopting the profile and on each change.
 - [M5.C4] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
   debris shows past its side, `e2e-siege-working.png`). A siege frame (the camera's `boss`-like hold, M2.C2) or the
   body faded while it works would show the boulders falling.

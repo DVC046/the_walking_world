@@ -41,7 +41,7 @@ for tests that buy nothing.
 of this one and stores it at once; a file that is not one, or cannot be read, answers `unreadable`, one of a newer game
 `newer`, and the profile is kept as it was. Its journey to resume, if it cannot be read, is left out
 (`journey_set_aside`: the file still holds it); the store's own problem (`full` …) comes first. `readProfileFile(text)`
-is the reading alone. The screens that offer them: settings, M5.C2.
+is the reading alone. The settings offer them (docs/systems/settings.md).
 
 `src/base.ts`: what every host shares. Ops run one at a time in the order asked, so two quick changes are stored in
 order. A host says only how a profile is opened and stored.
@@ -57,7 +57,7 @@ order. A host says only how a profile is opened and stored.
 ## The profile
 
 `packages/shared/src/schemas/profile.ts`, one document with `version` (`PROFILE_VERSION`). Version 3: `settings`
-(`language`: a locale code, or null to follow the device), `materials` (by resource id), `upgrades` (the colossus's
+(the fields: settings.md), `materials` (by resource id), `upgrades` (the colossus's
 upgrades bought, in order), `archive` (the Living Archive by section, each in the order first met: `colossus`,
 `creatures`, `bosses`, `sites`, `resources`, `memories`, the memories seen; the shared rule's `ArchiveBook`,
 `@ww/shared/rules/archive`; `sites` are the discoveries a journey starts with), `maps` (the maps reached), `awakening`
@@ -101,8 +101,8 @@ can throw in a private window.
 
 `apps/client/src/platform/host.ts`: the host of the visit (`/?fresh`: a `MemoryHost`; the one on the device is neither
 read nor written), `openProfile()` before the first render (`main.tsx`), `saveSettings`, `currentProfile()`, and
-`finishMap` (its answer says what the Archive gained), `finishJourney`, `buyUpgrade` (the sanctuary, M4.C2), and `useSaves` (`saved`, the `problem` the player should know of: the interface that
-shows it comes with M5.C2; the `journey` to resume, docs/systems/expedition.md#saved-between-maps). The
+`finishMap` (its answer says what the Archive gained), `finishJourney`, `buyUpgrade` (the sanctuary, M4.C2), `downloadProfile`, `importProfile(file)`, `resetProfile()` (the settings' progress, settings.md), and `useSaves` (`saved`, the `problem` the player should know of: the settings' notice
+shows it; the `journey` to resume, docs/systems/expedition.md#saved-between-maps). The
 settings store takes the profile's settings over (docs/systems/client.md#settings). The dev handle reads `profile()` and
 `saves()`.
 

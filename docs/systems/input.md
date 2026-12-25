@@ -29,7 +29,7 @@ The session (M0.C3) owns one `InputState`, attaches it to the game's surface, mo
   1.5 m); the right button holds dash (docs/game/14-controls.md; ADR 0010's "right button for Arc Burst" is older).
   The skill buttons click.
 - **Touch:** the floating stick starts anywhere on its side's two thirds of the surface (left by default; `side`
-  mirrors it and the buttons, a setting from M5.C2); a dead zone of 8 px, full strength at 56 px, past which the base
+  mirrors it and the buttons, the settings' `stick`); a dead zone of 8 px, full strength at 56 px, past which the base
   trails the thumb. The skill buttons under the other thumb; a stick and a button at once is two thumbs, never one.
 - Screen directions are turned into map directions by the view: under the follow camera, screen up is map +X +Z (north-east: the route runs up the screen).
   Keys, stick and mouse add up and are clamped to a full stick, so every device gives the same frame for the same
@@ -43,6 +43,8 @@ The session (M0.C3) owns one `InputState`, attaches it to the game's surface, mo
 - **E with the mouse over the game:** aims at the cursor while held, marks on release.
 - **Mouse click on the button** arms it; the next left click on the game marks there (and does not move); a second
   click on the button marks with no aim; a right click or Esc disarms.
+- The settings (settings.md): `mark: tap` never aims from a touch (every release marks the best group); `aim:
+  strong` first draws an aimed mark to the nearest Hollow within 3 m (`markStrongSnap`, the view's `nearestHollow`).
 - The aim is clamped to 9 m; a mark aimed exactly at the Wayfarer becomes half a metre north, since (0, 0) means "no aim".
 
 ## Buffering, release, the device

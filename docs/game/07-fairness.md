@@ -31,7 +31,8 @@ Hollow entering within 14 m, nobody stuck and the colossus never blocked (docs/s
 - **Direction:** a charge shows its line from the start; a spit shows a small target circle where it will land.
 - **Sound:** a rising cue per attack family, the same everywhere (12-audio.md).
 - **Off screen:** an ember chevron at the screen edge for any warning aimed at the Wayfarer that started off screen.
-- **The colossus's blows** wind up in teal, never in the warning colour: teal is help, ember is harm.
+- **The colossus's blows** wind up in teal, never in the warning colour: teal is help, ember is harm. With the
+  colour-blind safe setting, help fills with a grid and harm with stripes: told apart without colour.
 
 The reach of an attack is fixed when its warning starts; moving out of the shown area is always enough.
 

@@ -22,7 +22,8 @@ Touch, mouse and keyboard from one input boundary (ADR 0004, ADR 0010): devices 
   be set left or right. Holding the stick while pressing a button uses two thumbs at most, never a gesture of two
   fingers on one spot.
 - **Auto-aim is generous:** the Mark picks the largest group within range of the Wayfarer, then the nearest; the
-  aimed mark snaps to a group within 1.5 m. A tap is always enough.
+  aimed mark snaps to a group within 1.5 m (auto-aim set strong: first to the nearest Hollow within 3 m). A tap is always
+  enough; the Mark can be set to tap only, a touch never aiming.
 - **No precision required:** no input needs a frame-perfect press; dash and skills buffer for 6 steps.
 - **Keyboard and mouse are complete:** every screen works with both; focus rings in the kit; no hover-only.
 - Controllers after the MVP (Electron, M7).

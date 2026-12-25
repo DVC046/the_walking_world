@@ -40,7 +40,8 @@ opacity) for 24 steps after `wayfarer_hurt`, drawn at 0.01 the screen's first 60
 stays visible with no instances (a draw of none is skipped and not counted), so no pipeline is built mid-fight. A first-draw stall with no new three pipeline is likely the DOM's (hud.md: the warm).
 `effectStats()` counts what was drawn (the dev handle's `effects()`: also `marks`, `blows`, `fists`, below; `ring`, `route`, `tether`:
 wake-screen.md). The supports'
-wind-ups are warnings too: Telegraphs draws each support winding up (`world.supports`, its `shape`) teal, filled from its
+wind-ups are warnings too (with the settings' colour-blind `patterns`, help fills with a grid of lines, a third batch per
+shape, and harm keeps its stripes: `gridded` counts them): Telegraphs draws each support winding up (`world.supports`, its `shape`) teal, filled from its
 `support_charged` (`windupFill`) to its strike, Groundbreaker's circle at the mark and the sweep's strip alike.
 
 ## Skills
