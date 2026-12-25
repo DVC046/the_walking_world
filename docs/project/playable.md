@@ -5,8 +5,11 @@ boon, site, upgrade, screen or dev parameter).
 
 `pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
 diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
-pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** begins the
-Ashen Marches expedition (each journey on a new seed; the first on a device opens on the **awakening**: the colossus
+pillars passing, embers), the version, the renderer and where saves live. The first time, **Begin the journey** begins the
+Ashen Marches expedition; after that it opens the **journey hub** (**Continue** when a journey waits between maps): Continue
+the saved journey at its next map, the expedition, or a quick journey of one map for each map reached (the causeway from
+the start; the ravine and the gate locked, naming the map that opens them, until an expedition reaches them); Again on
+the result plays the same journey anew (each journey on a new seed; the first on a device opens on the **awakening**: the colossus
 lying in the ash, the Wayfarer at its flank, the core lit, it rises and walks, about 12 s, Skip): the Broken Causeway, the Hollow Ravine, the Black Gate built from
 their modules; a map on which the Forgotten Shrine was woken first plays its memory (The Keeper's Hands: three sepia
 stills of the colossus and the keeper, its four lines, Skip; once per profile); a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map

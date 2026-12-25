@@ -9,7 +9,7 @@ phone, the reference), **sideways** (a phone on its side), **docked** (tablet, s
 
 | Screen | What | From |
 | ------ | ---- | ---- |
-| Title | The colossus walking across the ash; Begin the journey · Continue · Living Archive · Settings | M0 (skeleton), M1.C4 |
+| Title | The colossus walking across the ash; Begin the journey (the first time; then Journeys, or Continue when one waits) · Sanctuary · Living Archive · Settings | M0 (skeleton), M1.C4 |
 | Journey hub | Quick journey (a map) or expedition; resume a saved expedition | M4.D2 |
 | Play | The map, the HUD, the boon choice, pause | M0.C3, M1 |
 | Sanctuary | Between maps: summary, upgrades on the colossus's zones, next map | M4.C2 |

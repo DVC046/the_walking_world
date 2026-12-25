@@ -246,3 +246,8 @@ Open from the M0 log (archive/playtest-m0.md):
   Skip to the rest; a second journey's shrine ends on its rest alone; Remember again in the Archive plays the scene and
   ends by itself. The screenshot: the colossus standing in sepia, the keeper small before it, the line fading in above
   the beat marks and Skip. Without `&boons=first` the shrine's boon offer holds the step (a scripted test's trap).
+- 2026-12-25 M4.D2: `pnpm e2e journey --all -g "hub|saved between maps"` green (12): the hub with the ravine reached
+  (the gate locked, naming the Black Gate), Back and Escape, the ravine's quick journey begun and Again on it, the
+  expedition from the hub; the title's Continue opens the hub with Continue focused at map 2 of 3, resumed at the rest
+  and mid-map. `journey` (7), `story` (awakening) and `sanctuary` (from the rest) green on the phone. The tiles read
+  well on every screen; on the landscape phone the saved journey's panel fills the first view, the list below a scroll.

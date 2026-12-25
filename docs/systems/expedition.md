@@ -61,9 +61,13 @@ section on every screen and replays the memory (`screenshots/e2e-archive*.png`);
 
 ### On screen
 
-The client (M3.C1, `apps/client/src/game/journey.ts`, `ui/screens/Rest.tsx`). The title's Begin the journey (and Again)
-begins the default journey, the first expedition open from the start (`ashen_expedition`; the hub chooses with M4.D2;
-development: `&journey=<id>`), on the visit's next seed (`journey/<n>`, a link's `&seed=` wins). The flow store holds the
+The client (M3.C1, `apps/client/src/game/journey.ts`, `ui/screens/Rest.tsx`). The title's first Begin the journey begins the
+default journey, the first expedition open from the start (`ashen_expedition`), with the awakening; after it the title
+opens the **journey hub** (M4.D2, `ui/screens/Journeys.tsx`, a lazy chunk; `journeys` in the flow): Continue a saved
+journey (`app/resume.ts`, focused, its stones and map; Begin of another sets it down), the long journeys, then the quick
+ones in the order the expeditions walk their maps, each open from the start or once the profile's `maps` holds the map
+its `unlock` names, else dimmed and dashed with that map's name (`journeys-view.ts`). The one begun is `flow.chosen`;
+Again begins it anew (development: `&journey=<id>` wins), on the visit's next seed (`journey/<n>`, a link's `&seed=` wins). The flow store holds the
 `JourneyState` (`journey`, types only: the title's chunk stays light); the play screen builds the next map from it
 (`journeySample`: `mapOptions` with the map's look and name). A map's end, or the pause's Leave, goes through
 `afterMap` (`finishMap` on `mapResult`): completed with a map still to come, the field fades to dark over the end's beat

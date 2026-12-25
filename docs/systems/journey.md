@@ -99,8 +99,8 @@ replays to its hash.
 
 ### On screen
 
-The client (M1.C4, `apps/client`). **The round trip:** the title's Begin the journey (`flow.begin()`) → `play`, the
-expedition's first map on the next seed (`journeySeed`: `journey/<n>`, the nth this visit; a link's `&seed=` wins; between
+The client (M1.C4, `apps/client`). **The round trip:** the title's Begin the journey (`flow.begin()`; after the awakening the journey
+hub's, `flow.begin(id)`: expedition.md#on-screen) → `play`, the journey's first map on the next seed (`journeySeed`: `journey/<n>`, the nth this visit; a link's `&seed=` wins; between
 maps the rest: expedition.md#on-screen) → the map ends (after
 `END_BEAT_MS`, 2.4 s, to see the arrival or the fall) or the pause's Leave → `flow.finish(result)` → `result`
 (`ui/screens/Result.tsx`: completed, fallen by the colossus or by the Wayfarer, or left, in one warm sentence; Hollow
