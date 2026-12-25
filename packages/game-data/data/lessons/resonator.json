@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "resonator",
+  "text": "lesson.resonator.text",
+  "order": 6,
+  "after": "answer",
+  "when": {
+    "signal": "resonator",
+    "amount": 0.3
+  },
+  "done": [
+    {
+      "signal": "resonator_full"
+    }
+  ],
+  "arrow": {
+    "to": "hud",
+    "part": "resonator"
+  },
+  "hold": 180,
+  "timeout": 900
+}

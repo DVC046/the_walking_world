@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "recall",
+  "text": "lesson.recall.text",
+  "order": 9,
+  "after": "channel",
+  "when": {
+    "signal": "outside"
+  },
+  "done": [
+    {
+      "signal": "recalled"
+    }
+  ],
+  "arrow": {
+    "to": "button",
+    "button": "recall"
+  },
+  "hold": 120,
+  "timeout": 1200
+}

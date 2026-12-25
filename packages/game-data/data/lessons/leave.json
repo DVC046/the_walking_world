@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "leave",
+  "text": "lesson.leave.text",
+  "order": 7,
+  "after": "resonator",
+  "when": {
+    "signal": "quiet"
+  },
+  "done": [
+    {
+      "signal": "left_wake"
+    }
+  ],
+  "arrow": {
+    "to": "place",
+    "place": "site"
+  },
+  "hold": 120,
+  "timeout": 1200
+}

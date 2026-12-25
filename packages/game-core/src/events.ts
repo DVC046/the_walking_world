@@ -45,6 +45,9 @@ export const EVENT_TYPES = [
   'objective',
   'map_ended',
   'journey_ended',
+  'lesson_shown',
+  'lesson_held',
+  'lesson_over',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

@@ -52,6 +52,7 @@ describe('the step', () => {
       'director',
       'objective',
       'resonator',
+      'lessons',
     ]);
   });
 

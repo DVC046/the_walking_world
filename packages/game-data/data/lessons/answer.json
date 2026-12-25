@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "answer",
+  "text": "lesson.answer.text",
+  "order": 5,
+  "after": "mark",
+  "when": {
+    "signal": "marked"
+  },
+  "done": [
+    {
+      "signal": "answered"
+    }
+  ],
+  "arrow": {
+    "to": "place",
+    "place": "mark"
+  },
+  "hold": 120,
+  "timeout": 600
+}

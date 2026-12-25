@@ -12,6 +12,7 @@ import { runEncounter } from './encounter/director';
 import { clearEvents } from './events';
 import { runHollow } from './hollow/behave';
 import { applyFrame, type InputFrame, sanitizeFrame } from './input';
+import { runLessons } from './lessons/system';
 import { moveBodies } from './move/system';
 import { runObjective } from './objective/system';
 import { runPickups } from './pickups/system';
@@ -82,6 +83,7 @@ export const SYSTEMS: readonly System[] = [
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)
   { name: 'objective', run: runObjective }, // the summary, the fall and the lift, the map's end (M1.A6)
   { name: 'resonator', run: runResonator }, // fragments fill the bar; a full bar or a shrine opens a boon offer (M4.A1)
+  { name: 'lessons', run: runLessons }, // the first journey's lessons: read the step, write only their own (M5.A1)
 ];
 
 /**

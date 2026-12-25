@@ -12,6 +12,7 @@ export * from './hash';
 export * from './hollow';
 export * from './input';
 export * from './journey';
+export * from './lessons';
 export * from './log';
 export * from './move';
 export * from './objective';

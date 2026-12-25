@@ -11,6 +11,7 @@ import { hashWake } from './colossus/wake';
 import { hashEncounter } from './encounter/director';
 import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
+import { hashLessons } from './lessons/state';
 import { hashObjective } from './objective/state';
 import { hashPickups } from './pickups/state';
 import { hashProjectiles } from './projectiles/table';
@@ -128,6 +129,8 @@ export function hashWorld(world: World): string {
   hashObjective(h, world.objective);
   hashResonator(h, world.resonator);
   h.bool(world.ended);
+  // A world without lessons adds nothing, so the runs before them keep their hashes.
+  if (world.lessons.list.length > 0) hashLessons(h, world.lessons);
 
   // Streams by name, so the order they were first used in does not matter.
   const names = [...world.streams.keys()].sort();

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "move",
+  "text": "lesson.move.text",
+  "order": 1,
+  "when": {
+    "signal": "start"
+  },
+  "done": [
+    {
+      "signal": "moving"
+    }
+  ],
+  "arrow": {
+    "to": "place",
+    "place": "colossus"
+  },
+  "hold": 90,
+  "timeout": 600
+}

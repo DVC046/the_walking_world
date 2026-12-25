@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "dash",
+  "text": "lesson.dash.text",
+  "order": 3,
+  "after": "blade",
+  "when": {
+    "signal": "hollow_near",
+    "amount": 12
+  },
+  "done": [
+    {
+      "signal": "dashed"
+    }
+  ],
+  "arrow": {
+    "to": "button",
+    "button": "dash"
+  },
+  "hold": 90,
+  "timeout": 900
+}

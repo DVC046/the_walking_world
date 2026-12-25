@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "blade",
+  "text": "lesson.blade.text",
+  "order": 2,
+  "after": "move",
+  "when": {
+    "signal": "hollow_near",
+    "amount": 10
+  },
+  "done": [
+    {
+      "signal": "blade_hit"
+    }
+  ],
+  "arrow": {
+    "to": "place",
+    "place": "hollow"
+  },
+  "hold": 120,
+  "timeout": 900
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "mark",
+  "text": "lesson.mark.text",
+  "order": 4,
+  "after": "dash",
+  "when": {
+    "signal": "hollow_near",
+    "amount": 12
+  },
+  "done": [
+    {
+      "signal": "marked"
+    }
+  ],
+  "arrow": {
+    "to": "button",
+    "button": "mark"
+  },
+  "hold": 90,
+  "timeout": 900
+}

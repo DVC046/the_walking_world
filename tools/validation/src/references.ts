@@ -11,6 +11,7 @@ import type {
   Encounter,
   Enemy,
   Journey,
+  Lesson,
   MapDef,
   MapModule,
   Upgrade,
@@ -49,6 +50,7 @@ export function referenceProblems(): Problem[] {
     encounter: ids('encounters'),
     map: ids('maps'),
     region: ids('regions'),
+    lesson: ids('lessons'),
   };
   const need = (file: string, what: keyof typeof known, id: string | undefined) => {
     if (id !== undefined && !known[what].has(id)) problems.push({ file, problem: `unknown ${what} "${id}"` });
@@ -83,6 +85,7 @@ export function referenceProblems(): Problem[] {
     }
   for (const { file, entry } of load<Encounter>('encounters'))
     for (const p of entry.phases ?? []) for (const g of p.groups ?? []) need(file, 'enemy', g.enemy);
+  for (const { file, entry } of load<Lesson>('lessons')) need(file, 'lesson', entry.after);
   for (const { file, entry } of load<Journey>('journeys')) {
     need(file, 'region', entry.region);
     for (const m of entry.maps ?? []) need(file, 'map', m);

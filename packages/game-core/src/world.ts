@@ -8,6 +8,7 @@ import type {
   Discovery,
   Encounter,
   Enemy,
+  Lesson,
   Memory,
   Resource,
   Skill,
@@ -32,6 +33,7 @@ import { createEncounterState, type EncounterState } from './encounter/director'
 import { createEventBuffer, type EventBuffer, type EventType, pushEvent, type SimEvent } from './events';
 import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
+import { createLessons, type LessonsState } from './lessons/state';
 import { createObjective, type ObjectiveState } from './objective/state';
 import { createPickups, type PickupsState } from './pickups/state';
 import { createProjectiles, type ProjectileTable } from './projectiles/table';
@@ -64,6 +66,8 @@ export interface Content {
   readonly discoveries: ById<Discovery>;
   readonly memories: ById<Memory>;
   readonly encounters: ById<Encounter>;
+  /** The first journey's lessons; none: nothing is taught (docs/systems/lessons.md). */
+  readonly lessons?: ById<Lesson>;
 }
 
 /**
@@ -102,6 +106,8 @@ export interface WorldStart {
   readonly vitality?: number;
   /** The discovery ids the profile found before (`archive.sites`): a once-per-profile site keeps its rare rewards. */
   readonly discovered?: readonly string[];
+  /** The lesson ids the profile has seen: they are not taught again. */
+  readonly lessonsSeen?: readonly string[];
 }
 
 export interface WorldOptions {
@@ -252,6 +258,8 @@ export interface World {
   readonly objective: ObjectiveState;
   /** The map has ended (`map_ended` was emitted; `objective.summary` says how). */
   ended: boolean;
+  /** The lessons this run may teach and the one under way (`lessons/`). */
+  readonly lessons: LessonsState;
   /** This step's events (read them after `step`). */
   readonly events: SimEvent[];
   readonly eventBuffer: EventBuffer;
@@ -377,6 +385,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     pickups: createPickups(content.resources),
     objective: createObjective(),
     ended: false,
+    lessons: createLessons(content.lessons, start.lessonsSeen ?? []),
     events: eventBuffer.list,
     eventBuffer,
     streams: new Map(),

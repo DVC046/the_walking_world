@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "channel",
+  "text": "lesson.channel.text",
+  "order": 8,
+  "after": "leave",
+  "when": {
+    "signal": "site_near",
+    "amount": 8
+  },
+  "done": [
+    {
+      "signal": "site_found"
+    }
+  ],
+  "arrow": {
+    "to": "button",
+    "button": "interact"
+  },
+  "hold": 120,
+  "timeout": 1200
+}

@@ -8,6 +8,7 @@ import {
   Encounter,
   Enemy,
   Journey,
+  Lesson,
   LocaleMeta,
   MapDef,
   MapModule,
@@ -72,6 +73,7 @@ export const KINDS: Kind[] = [
   kind('maps', 'MapDef', MapDef, 'MAPS', 'map'),
   kind('regions', 'Region', Region, 'REGIONS', 'region'),
   kind('journeys', 'Journey', Journey, 'JOURNEYS', 'journey'),
+  kind('lessons', 'Lesson', Lesson, 'LESSONS', 'lesson'),
 ];
 
 /** Extra JSON Schemas for files that are not content kinds. */
