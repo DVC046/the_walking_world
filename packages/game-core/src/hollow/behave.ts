@@ -18,7 +18,7 @@ import { wakeBand } from '../colossus/wake';
 import { addSpit, hasRoom } from '../projectiles/system';
 import { emit, type World } from '../world';
 import { bossBegan, chooseBossAttack, runBosses } from './boss';
-import { aimFlow, createFlowField, type FlowField, flowAt, seesStraight } from './flow';
+import { aimFlow, createFlowField, type FlowField, flowAt, flowAwayAt, seesStraight } from './flow';
 import { bucketRange, fillSpatialHash } from './grid';
 import { postAim, steerOutOfWake } from './guard';
 import { hasteOf, keepOf, keepPull, kinWithin, runScreams, screamOf, spitOf } from './ranged';
@@ -37,6 +37,8 @@ export const SEPARATION = 1.6;
 export const NEAR = 0.9;
 /** A body looks again whether it sees its goal every this many steps (each on its own step), and when its aim changes. */
 export const LOOK_EVERY = 8;
+/** How far behind it a body backing off looks for a wall, in m: one there, it backs off up the flow field instead. */
+const BACK_LOOK = 1.5;
 /** A bite starts when its target is within this share of its lunge and reach. */
 const BITE_START = 0.9;
 /** A charge starts when its target is within this share of its length, seen straight. */
@@ -398,7 +400,7 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
   }
 
   // The way: straight when it sees the goal, else down the flow field, else straight; a body keeping its distance
-  // backs straight off when too near.
+  // backs straight off when too near, or up the field away from its goal when a wall stands behind it.
   const keep = hunting ? keepOf(def) : undefined;
   const away = keep !== undefined && reach < keep.min;
   let wx = apart > 0 ? gx / apart : 0;
@@ -409,6 +411,19 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
   if (away) {
     wx = -wx;
     wz = -wz;
+    if (!seesStraight(world.map, x, z, x + wx * BACK_LOOK, z + wz * BACK_LOOK, r)) {
+      const field = fieldFor(state, world, aim, i);
+      aimFlow(
+        field,
+        world.map,
+        aim === AIM.colossus ? world.colossus.x : goal.x,
+        aim === AIM.colossus ? world.colossus.z : goal.z,
+      );
+      if (flowAwayAt(field, world.map, x, z, wx, wz, dir)) {
+        wx = dir.x;
+        wz = dir.z;
+      }
+    }
   } else if (gap > NEAR && t.sees[i] === 0) {
     const field = fieldFor(state, world, aim, i);
     aimFlow(

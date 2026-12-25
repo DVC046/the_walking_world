@@ -121,6 +121,46 @@ export function flowAt(
 }
 
 /**
+ * The way up the field from (x, z), away from its target, as a unit vector into `out`: toward the neighbour cell's
+ * centre that lies farther from the target by the field and nearest the way (ax, az), never into a wall or across a
+ * blocked corner; false where no neighbour lies farther (a dead end: the caller backs straight off).
+ */
+export function flowAwayAt(
+  field: FlowField,
+  grid: Grid,
+  x: number,
+  z: number,
+  ax: number,
+  az: number,
+  out: { x: number; z: number },
+): boolean {
+  const x0 = Math.floor(x);
+  const z0 = Math.floor(z);
+  if (x0 < 0 || z0 < 0 || x0 >= grid.width || z0 >= grid.height) return false;
+  const here = field.cost[z0 * grid.width + x0] as number;
+  if (here < 0) return false;
+  let best = Number.NEGATIVE_INFINITY;
+  for (let k = 0; k < 8; k++) {
+    const x1 = x0 + (DX[k] as number);
+    const z1 = z0 + (DZ[k] as number);
+    if (x1 < 0 || z1 < 0 || x1 >= grid.width || z1 >= grid.height) continue;
+    if (k >= 4 && (cellBlocks(grid, x1, z0) || cellBlocks(grid, x0, z1))) continue;
+    if ((field.cost[z1 * grid.width + x1] as number) <= here) continue;
+    const dx = x1 + 0.5 - x;
+    const dz = z1 + 0.5 - z;
+    const d = Math.sqrt(dx * dx + dz * dz);
+    if (d === 0) continue;
+    const along = (dx * ax + dz * az) / d;
+    if (along > best) {
+      best = along;
+      out.x = dx / d;
+      out.z = dz / d;
+    }
+  }
+  return best > Number.NEGATIVE_INFINITY;
+}
+
+/**
  * Whether a body of radius `r` sees (tx, tz) from (x, z): no blocked cell under the line or under its two edges,
  * sampled every half metre, within `SIGHT` m.
  */

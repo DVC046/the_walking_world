@@ -115,6 +115,17 @@ describe('keep_distance', () => {
       expect(Math.abs(Math.abs(t.facing[i] ?? 0) - Math.PI)).toBeLessThan(0.05);
     }
   });
+
+  it('backs off along a wall behind it, up the flow field, instead of standing against it', () => {
+    // The cliff starts at x 4: straight away from a Wayfarer at (12, 26) is into it, 7 m off.
+    const world = screamerWorld('keep-wall');
+    const i = place(world, KEEPER.id, 5, 26);
+    runSteps(world, 300, still);
+    const t = world.hollow.table;
+    expect(cellBlocks(world.map, Math.floor(t.x[i] ?? 0), Math.floor(t.z[i] ?? 0))).toBe(false);
+    expect(distance(world, i)).toBeGreaterThanOrEqual(10 - 0.05);
+    expect(distance(world, i)).toBeLessThanOrEqual(14 + 0.05);
+  });
 });
 
 describe('the spit', () => {
