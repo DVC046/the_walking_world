@@ -119,7 +119,8 @@ test("the crowd's first contact: no frame over 50 ms (the pipelines built ahead)
   game,
 }, testInfo) => {
   test.setTimeout(120_000);
-  await game.open({ query: 'play=causeway&seed=e2e-crowd&crowd=60' });
+  // (A full Resonator's offer would hold the steps: its first card is taken at once.)
+  await game.open({ query: 'play=causeway&seed=e2e-crowd&crowd=60&boons=first' });
   // Each frame's time and step, recorded in the page from the first step (no look between frames can miss one).
   await page.waitForFunction(
     () => {

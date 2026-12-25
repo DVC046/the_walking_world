@@ -3,16 +3,20 @@
 // dash carries it (card M1.C2; the colossus: colossus/). Its parts are drawn one mesh a slot, skinned to their nodes
 // (merge.ts, card M3.C5), and the ghost is a hashed fade of the opacity alone: no pipeline is built mid-fight. The
 // session's clock runs first in each frame (`SessionClock`), then the camera, then the actors. A fallen Wayfarer kneels
-// (`fall`) under a column of the core's light that brightens until the lift; lifted, it is set down from the colossus's
-// back and rises (`rise`; card M1.C4, docs/systems/journey.md#the-end-of-a-map).
+// (`fall`) under a column of the core's light that brightens until the lift; lifted, it is carried down from the colossus's
+// back to where the simulation set it beside the body (`landingSpot`) and rises (`rise`; cards M1.C4, M4.C6,
+// docs/systems/journey.md#the-end-of-a-map). Trail of Light's lines glow on the ground while they last (`TrailLight`).
 import { useFrame } from '@react-three/fiber';
-import { dashShields, LIFT_STEPS } from '@ww/game-core';
+import { dashShields, LIFT_STEPS, TRAIL_WIDTH } from '@ww/game-core';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
+import { drawn } from '../rendering/effects/feed';
+import { trailGlow } from '../rendering/effects/shots';
 import { actorModel } from '../rendering/map/models';
 import { SCENE } from '../rendering/palette';
 import { type SkinnedBody, skinBySlot } from './merge';
 import type { Session } from './session';
+import { disposePieces, flat, makePiece, put, show } from './skills/pieces';
 
 /** The run clip's period at full speed, and the idle's (s); below `RUN_FROM` m/s the Wayfarer stands. */
 const RUN_PERIOD = 0.62;
@@ -20,9 +24,10 @@ const IDLE_PERIOD = 2.4;
 const RUN_FROM = 0.6;
 /** The Wayfarer's opacity while a dash shields it. */
 const GHOST = 0.45;
-/** Lifted: set down from this share of the colossus's height over `SET_DOWN` s. */
+/** Lifted: carried down from this share of the colossus's height on its back over `SET_DOWN` s, over an arc this high (m). */
 const BACK = 0.6;
-const SET_DOWN = 0.7;
+const SET_DOWN = 0.9;
+const ARC = 1.2;
 /** The lift's column of light: its radius and height (m), and its opacity at the fall and at the lift. */
 const COLUMN = { radius: 0.9, height: 9, from: 0.12, to: 0.55 };
 
@@ -115,12 +120,15 @@ export function WayfarerActor({ session }: { session: Session }) {
   }, [world]);
 
   useFrame((_, dt) => {
-    const w = session.view().wayfarer;
+    const view = session.view();
+    const w = view.wayfarer;
     const g = holder.current;
     if (!g) return;
     const m = mixer.current;
     const step = session.paused ? 0 : Math.min(dt, 0.1);
+    let x = w.x;
     let y = 0;
+    let z = w.z;
     if (m) {
       const down = world.wayfarer.health <= 0;
       if (down !== m.down) {
@@ -142,8 +150,12 @@ export function WayfarerActor({ session }: { session: Session }) {
       if (!down && m.rising <= 0 && m.rise?.isScheduled()) m.rise.stop();
       if (m.setDown > 0) {
         m.setDown = Math.max(0, m.setDown - step);
+        // From its back (the colossus's centre, high) to where it stands now, beside the body.
         const k = m.setDown / SET_DOWN;
-        y = world.colossusDef.height * BACK * k * k;
+        const e = k * k * (3 - 2 * k);
+        x += (view.colossus.x - w.x) * e;
+        z += (view.colossus.z - w.z) * e;
+        y = world.colossusDef.height * BACK * k * k + ARC * Math.sin(Math.PI * k);
       }
       const over = down || m.rising > 0 ? 1 : 0;
       const top = world.wayfarerDef.speed;
@@ -157,7 +169,7 @@ export function WayfarerActor({ session }: { session: Session }) {
       m.idle?.setEffectiveTimeScale(1 / IDLE_PERIOD);
       m.mixer.update(step);
     }
-    g.position.set(w.x, y, w.z);
+    g.position.set(x, y, z);
     g.rotation.y = w.facing;
     if (!m) return;
     const ghost = dashShields(world.skills, world.step - 1);
@@ -167,7 +179,12 @@ export function WayfarerActor({ session }: { session: Session }) {
     }
   });
 
-  return <group ref={holder} name="wayfarer" />;
+  return (
+    <>
+      <group ref={holder} name="wayfarer" />
+      <TrailLight session={session} />
+    </>
+  );
 }
 
 /** The core's light over a fallen Wayfarer while the lift is under way: brighter as the lift nears. */
@@ -214,4 +231,69 @@ export function LiftLight({ session }: { session: Session }) {
     material.opacity = COLUMN.from + (COLUMN.to - COLUMN.from) * k;
   });
   return <mesh ref={mesh} name="lift-light" geometry={geometry} material={material} visible={false} />;
+}
+
+/** Trail of Light's lines drawn at once (older ones give way), and how high over the ground (m). */
+const TRAIL_LINES = 6;
+const TRAIL_Y = 0.07;
+const trailColour = new THREE.Color(SCENE.core);
+const tm = new THREE.Matrix4();
+const tq = new THREE.Quaternion();
+const tp = new THREE.Vector3();
+const ts = new THREE.Vector3();
+const tup = new THREE.Vector3(0, 1, 0);
+
+/**
+ * Trail of Light (card M4.C6): each line a dash laid (`world.skills.trail`) glows on the ground while it lasts, as wide
+ * as it burns, flaring at each burn and fading at its end (rendering/effects/shots.ts `trailGlow`). Two batches made
+ * once (the strip and its round ends), visible at none.
+ */
+export function TrailLight({ session }: { session: Session }) {
+  const pieces = useMemo(
+    () => ({
+      strip: makePiece('trail-strips', flat(new THREE.PlaneGeometry(1, 1)), TRAIL_LINES, {
+        glow: true,
+        order: 2,
+      }),
+      ends: makePiece('trail-ends', flat(new THREE.CircleGeometry(0.5, 20)), TRAIL_LINES * 2, {
+        glow: true,
+        order: 2,
+      }),
+    }),
+    [],
+  );
+  useEffect(() => () => disposePieces([pieces.strip, pieces.ends]), [pieces]);
+  useFrame(() => {
+    const { world } = session;
+    const lines = world.skills.trail;
+    const every = world.stats.trail?.every ?? 0;
+    const now = session.now;
+    let shown = 0;
+    for (let i = Math.max(0, lines.length - TRAIL_LINES); i < lines.length; i++) {
+      const l = lines[i];
+      if (!l) continue;
+      const k = trailGlow(l, every, now);
+      if (k <= 0) continue;
+      const dx = l.x1 - l.x0;
+      const dz = l.z1 - l.z0;
+      const len = Math.hypot(dx, dz);
+      tq.setFromAxisAngle(tup, Math.atan2(dx, dz) + Math.PI / 2);
+      tm.compose(tp.set((l.x0 + l.x1) / 2, TRAIL_Y, (l.z0 + l.z1) / 2), tq, ts.set(len, 1, TRAIL_WIDTH));
+      put(pieces.strip, tm, trailColour, k * 0.45);
+      tq.identity();
+      ts.set(TRAIL_WIDTH, 1, TRAIL_WIDTH);
+      put(pieces.ends, tm.compose(tp.set(l.x0, TRAIL_Y, l.z0), tq, ts), trailColour, k * 0.45);
+      put(pieces.ends, tm.compose(tp.set(l.x1, TRAIL_Y, l.z1), tq, ts), trailColour, k * 0.45);
+      shown++;
+    }
+    show(pieces.strip);
+    show(pieces.ends);
+    drawn.lines = shown;
+  });
+  return (
+    <>
+      <primitive object={pieces.strip.mesh} />
+      <primitive object={pieces.ends.mesh} />
+    </>
+  );
 }

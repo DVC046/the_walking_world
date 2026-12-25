@@ -5,18 +5,22 @@
 // that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade.
 // A support winding up plays its clip once over the walk (`slam`, `sweep`), its blow landing on the strike's step,
 // and a stagger plays `stagger` (card M1.C2, game/skills/look.ts); the arms leave their feet for the arm clips. While
-// the core lifts a fallen Wayfarer it flares: `pulse` over the lift's steps (card M1.C4).
+// the core lifts a fallen Wayfarer it flares: `pulse` over the lift's steps (card M1.C4); the Resonance Pulse's own
+// wind-up plays it too, and the body wears what the upgrades held show, its turrets firing (Structures.tsx, Pulse.tsx;
+// card M4.C6).
 // It only reads the world. The numbers live in tuning.ts.
 
 import { useFrame, useThree } from '@react-three/fiber';
 import { gaitOf, LIFT_STEPS, swingAt } from '@ww/game-core';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
 import { reducedMotion } from '../GameCanvas';
 import type { Session } from '../session';
 import { MOMENT_CLIPS, type Moment, momentFrom, momentPhase, momentWeight } from '../skills/look';
+import { Pulse } from './Pulse';
 import { aimLimb, footAt, segmentHitsBox, toBody, type V3 } from './pose';
+import { Structures } from './Structures';
 import { siegeMoment } from './siege';
 import { COLOSSUS_MOTION as M } from './tuning';
 
@@ -168,6 +172,8 @@ function warmFade(root: THREE.Object3D, gl: THREE.WebGPURenderer, camera: THREE.
 export function ColossusActor({ session }: { session: Session }) {
   const holder = useRef<THREE.Group>(null);
   const rig = useRef<Rig | null>(null);
+  /** The body once loaded: the attachments go on its sockets. */
+  const [body, setBody] = useState<THREE.Object3D | null>(null);
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl) as unknown as THREE.WebGPURenderer;
   const scene = useThree((s) => s.scene);
@@ -229,12 +235,14 @@ export function ColossusActor({ session }: { session: Session }) {
           parts: partsOf(root),
         };
         warmFade(root, gl, camera, scene);
+        setBody(root);
       })
       .catch((e) => console.error('the colossus could not be loaded', e));
     return () => {
       live = false;
       const r = rig.current;
       rig.current = null;
+      setBody(null);
       if (!r) return;
       r.mixer.stopAllAction();
       r.mixer.uncacheRoot(r.root);
@@ -404,6 +412,8 @@ export function ColossusActor({ session }: { session: Session }) {
     <>
       <group ref={holder} name="colossus" />
       <primitive object={dust.group} />
+      <Structures session={session} root={body} />
+      <Pulse session={session} />
     </>
   );
 }

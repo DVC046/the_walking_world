@@ -85,6 +85,16 @@ describe('the giant answers', () => {
     expect(momentFrom({ type: 'hit', step: 1, x: 0, z: 0 }, world)).toBeNull();
   });
 
+  it('plays the pulse for the Resonance Pulse, its wave leaving on the strike (card M4.C6)', () => {
+    const world = { supports: [{ def: { action: { kind: 'pulse' } } }] } as unknown as Parameters<
+      typeof momentFrom
+    >[1];
+    const e = { type: 'support_charged', step: 100, x: 0, z: 0, subject: 0, amount: 40 } as const;
+    const m = momentFrom(e, world);
+    expect(m).toMatchObject({ clip: 'pulse', arms: false, subject: 0 });
+    expect(momentPhase(m as NonNullable<typeof m>, 140)).toBeCloseTo(0.4, 6);
+  });
+
   it('eases a moment in and out', () => {
     expect(momentWeight(0)).toBe(0);
     expect(momentWeight(0.5)).toBe(1);

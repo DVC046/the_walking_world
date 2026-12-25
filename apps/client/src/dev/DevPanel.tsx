@@ -65,6 +65,9 @@ export default function DevPanel({ session }: { session: Session }) {
             <Button data-testid="dev-fall" onClick={() => cheats.ask({ kind: 'fall' })}>
               {t('ui.dev.fall')}
             </Button>
+            <Button data-testid="dev-low" onClick={() => cheats.ask({ kind: 'low' })}>
+              {t('ui.dev.low')}
+            </Button>
           </div>
           <Button data-testid="dev-arrive" onClick={() => cheats.ask({ kind: 'arrive' })}>
             {t('ui.dev.arrive')}

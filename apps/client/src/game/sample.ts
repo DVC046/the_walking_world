@@ -120,9 +120,22 @@ export function playSample(search: string, seed?: string): Sample | { problems: 
           }
         : GAME_CONTENT,
       seed: given || `play/${name}`,
-      start: { wayfarer: wayfarer.id, colossus: colossus.id },
+      start: {
+        wayfarer: wayfarer.id,
+        colossus: colossus.id,
+        upgrades: heldOf(params.get('upgrades'), UPGRADES_BY_ID),
+        boons: heldOf(params.get('held'), BOONS_BY_ID),
+      },
     },
   };
+}
+
+/**
+ * `&upgrades=<id>,…` and `&held=<boon id>,…` (development, card M4.C6): the run starts holding them, as a journey carries
+ * a profile's upgrades (a turret on the colossus's back, Trail of Light); an id not in the content is left out.
+ */
+function heldOf(value: string | null, known: Readonly<Record<string, unknown>>): string[] {
+  return (value ?? '').split(',').filter((id) => id !== '' && Object.hasOwn(known, id));
 }
 
 /** The most bodies a crowd sends (an encounter's group holds at most 60). */

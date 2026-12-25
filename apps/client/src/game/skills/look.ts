@@ -62,6 +62,8 @@ export function paintSkills(world: World, out: SkillsPaint): SkillsPaint {
 export const MOMENT_CLIPS: Readonly<Record<string, { clip: string; hit: number; arms: boolean }>> = {
   slam: { clip: 'slam', hit: 0.7, arms: true },
   sweep: { clip: 'sweep', hit: 0.6, arms: true },
+  // The Resonance Pulse (card M4.C6): the body rises and the core swells, the wave leaving at its height.
+  pulse: { clip: 'pulse', hit: 0.4, arms: false },
 };
 
 /** A clip the colossus plays once over the walk: started on `start` (a step), `rate` of the clip a step. */

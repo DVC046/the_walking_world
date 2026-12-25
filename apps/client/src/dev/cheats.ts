@@ -30,6 +30,8 @@ export type Cheat =
   | { readonly kind: 'energy' }
   /** The Wayfarer falls (no health): the core lifts it if it can spare the energy, else the map is lost (card M1.C4). */
   | { readonly kind: 'fall' }
+  /** The Wayfarer brought low (`LOW_SHARE` of its health): inside the Wake the Resonance Pulse answers (card M4.C6). */
+  | { readonly kind: 'low' }
   /** The colossus's core energy empty. */
   | { readonly kind: 'drain' }
   /**
@@ -60,6 +62,8 @@ export interface CheatEntry {
 export const CHEAT_FORMAT = 'c1';
 /** A group the panel sends: as many as the encounter's cap allows. */
 export const SPAWN_COUNT = 6;
+/** The share of its health the Wayfarer is left with when brought low. */
+export const LOW_SHARE = 0.2;
 
 function encodeCheat(c: Cheat): string {
   switch (c.kind) {
@@ -73,6 +77,7 @@ function encodeCheat(c: Cheat): string {
       return `away:${c.metres}`;
     case 'energy':
     case 'fall':
+    case 'low':
     case 'drain':
     case 'arrive':
     case 'resonate':
@@ -114,6 +119,7 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (
       kind === 'energy' ||
       kind === 'fall' ||
+      kind === 'low' ||
       kind === 'drain' ||
       kind === 'arrive' ||
       kind === 'resonate' ||
@@ -158,6 +164,10 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
       break;
     case 'fall':
       if (world.wayfarer.health > 0) world.wayfarer.health = 0;
+      break;
+    case 'low':
+      if (world.wayfarer.health > 0)
+        world.wayfarer.health = Math.max(1, Math.floor(world.wayfarer.maxHealth * LOW_SHARE));
       break;
     case 'drain':
       world.colossus.energy = 0;

@@ -47,6 +47,18 @@ export interface EffectStats {
   /** The world's spits not yet landed (in a mouth or flying) and those flying: each should have its landing ring. */
   underWay: number;
   flying: number;
+  /**
+   * The colossus's growth (card M4.C6): attachments worn on the walking body, turrets standing and dimmed (their zone
+   * broken), turret bolts in flight and flashes on their sockets, pulse rings spreading and heals shown, trail lines glowing.
+   */
+  worn: number;
+  turrets: number;
+  dimmed: number;
+  bolts: number;
+  flashes: number;
+  pulses: number;
+  heals: number;
+  lines: number;
 }
 
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
@@ -71,6 +83,14 @@ export const drawn: EffectStats = {
   screams: 0,
   underWay: 0,
   flying: 0,
+  worn: 0,
+  turrets: 0,
+  dimmed: 0,
+  bolts: 0,
+  flashes: 0,
+  pulses: 0,
+  heals: 0,
+  lines: 0,
 };
 
 export function effectStats(): EffectStats {
