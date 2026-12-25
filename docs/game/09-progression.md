@@ -19,7 +19,7 @@ when the journey is lost.
 ## Boons
 
 Collecting fragments fills the **Resonator**; when full, the game pauses and offers **three boons** (`boons/*.json`).
-The bar needs 10 fragments, then 6 more each time (10, 16, 22, …). A shrine also offers one.
+The bar needs 10 fragments, then 6 more each time (10, 16, 22, …), and starts empty on each map. A shrine also offers one.
 
 - A boon strengthens the **Wayfarer** (blue cards) or the **colossus** (teal cards); the player sometimes chooses
   between improving themselves and improving the giant.

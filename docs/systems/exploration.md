@@ -85,7 +85,7 @@ lacks throws.
 - **Found**: `site_found` at `at` (`subject` the map's site index, `ref` the discovery), its id joins
   `world.sites.found` (for the profile's `archive.discovered`), then its rewards in order: a resource's amount drawn
   from `min`..`max` on the stream `site:<index>` into the site's `gained` (dropped as pickups at the site, below),
-  a memory into `world.sites.memories` (once), a boon offer counted in `boonOffers` (the Resonator's offer: M4), a heal
+  a memory into `world.sites.memories` (once), a boon offer counted in `boonOffers` (the Resonator's offer: progression.md#the-resonator), a heal
   of `share` × the most health. A site is found once per map.
 - **Once per profile**: `start.discovered` (`WorldStart`, so a replay carries it) holds the discovery ids the profile
   found before. A `once: profile` site among them (`known`) leaves out its **rare** rewards: relics (a resource of kind
@@ -118,7 +118,7 @@ code, ADR 0013).
   counted in `taken`, its id in `delivered`, `relic_delivered` at the Wayfarer (`ref`, `amount`).
 - **The summary**: the map's end writes `fragments` (taken) and `materials` (by id: materials taken and relics
   delivered) into `objective.summary` however it ends (journey.md#the-end-of-a-map); a relic still carried is not
-  delivered. The Resonator reads the fragments (M4.A1); boons' `pickup_radius` (M4) is not applied yet.
+  delivered. The Resonator reads the fragments (progression.md#the-resonator); boons' `pickup_radius` (M4) is not applied yet.
 
 The hash covers what lies (place, resource, amount, drifting), the counts, the relic carried and the delivered ids.
 

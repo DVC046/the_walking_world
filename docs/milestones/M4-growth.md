@@ -31,7 +31,7 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - lane: A · size: M · needs: M4.A1
 - touches: packages/game-core/src/boons/effects.ts, packages/game-core/src/stats.ts
 - read: docs/game/09-progression.md#boons · docs/adr/0013-effects-behaviours-and-attacks-by-primitive.md ·
-  docs/systems/combat.md#from-the-data
+  docs/systems/combat.md#from-the-data · docs/systems/progression.md
 - do: The world holds `boons` and `upgrades` (journeys carry them) but nothing applies them yet: fold every effect
   primitive of both into derived stats at the start and when a boon is taken (a later rank replaces the earlier):
   `wayfarer_stat`, `colossus_stat`, `skill_mod`, `support_mod`, `dash_trail` (a burning line); `structure` is
@@ -97,8 +97,9 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - lane: C · size: M · needs: M4.A1
 - touches: apps/client/src/ui/screens/BoonChoice.tsx, apps/client/src/game/session.ts
 - read: docs/game/13-ui-ux.md#the-boon-choice · docs/systems/client.md#the-kit · docs/systems/hud.md ·
-  docs/systems/input.md
-- do: The pause with three `BoonCard`s rising; select then confirm (tap twice, Choose, keys 1–3 and Enter); the chosen
+  docs/systems/input.md · docs/systems/progression.md#the-resonator
+- do: Replace the session's stand-in that takes an offer's first card at once (M4.A1); the session need not step while
+  the choice is on screen. The pause with three `BoonCard`s rising (`world.resonator.offer`, `resonatorBar` for the HUD); select then confirm (tap twice, Choose, keys 1–3 and Enter); the chosen
   card flies to its target; the Resonator bar on the HUD glows when full. New layers warmed ahead (hud.md, M3.C6: a
   first gradient or clip stalls WebGPU); time frames with `--workers=1`.
 - done when: e2e chooses a boon on every screen by touch, mouse and keys; screenshots; `?lang=qps` fits.

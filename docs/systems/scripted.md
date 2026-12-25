@@ -9,7 +9,8 @@ simulation.md#golden-runs.
 reads the world as it stands, as a player sees it on screen (the Wayfarer, the colossus and its Wake, the Hollow by
 role, the warnings), never writes it, and keeps nothing but its own seeded `Rng` and the stick it holds between
 decisions. The same seed gives the same frames, so every run it plays is a log that replays to its hash. No content
-id: they go by roles (ADR 0013).
+id: they go by roles (ADR 0013). In `PLAYERS` each is wrapped in `choosing`: while a boon offer stands it takes the
+first card at once (progression.md#the-resonator).
 
 | Player | Plays |
 | ------ | ----- |

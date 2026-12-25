@@ -21,7 +21,7 @@ route outside the map): those are programming errors, not player states.
 
 State now: `step` (steps done), `input`, `wayfarer` (position, velocity, facing, health, mercy, knockback), `colossus` (position,
 heading, distance along its path, speed, arrived, feet, vitality, core energy, zones; colossus.md), `colossusPath`, `weapon`,
-`attacks` (combat.md), `hollow` and `encounter` (hollow.md), `sites` (exploration.md), the boons and upgrades held, `ended` (the map has ended), `events`, the named streams.
+`attacks` (combat.md), `hollow` and `encounter` (hollow.md), `sites` (exploration.md), the boons and upgrades held, `resonator` (progression.md), `ended` (the map has ended), `events`, the named streams.
 Angles are radians from north (+z) towards east (+x), from `datan2(dx, dz)`.
 
 **Randomness:** `stream(world, name)` gives a named `Stream`, seeded from `<seed>/<name>`: adding a stream never shifts
@@ -31,8 +31,8 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → recall → pickups → wake → director →
-objective. `input`, `wayfarer` (steering, the weapon: combat.md#the-weapon, the skills:
-skills.md), `colossus` (its walk, footfalls, body, supports: colossus.md), `hollow` (hollow.md), `movement` (below), `projectiles`, `attacks` and `damage` (combat.md), `recall`, `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
+objective → resonator; while a boon offer stands, only the input and the choice (progression.md#the-resonator). `input`, `wayfarer` (steering, the weapon: combat.md#the-weapon, the skills:
+skills.md), `colossus` (its walk, footfalls, body, supports: colossus.md), `hollow` (hollow.md), `movement` (below), `projectiles`, `attacks` and `damage` (combat.md), `recall`, `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director), `objective` (journey.md#the-end-of-a-map) and `resonator` (progression.md) run. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests).
 
@@ -90,7 +90,7 @@ the area a `warned` attack will strike (combat.md). `emit(world, …)`
 stamps the current step. `world.events` after `step` holds that step's events only; past `MAX_EVENTS_PER_STEP` (512)
 events are dropped and counted in `world.eventBuffer.dropped` (a bug, never a rule). Rendering, sound and the HUD read
 them; nothing outside `game-core` writes the world. The Hollow's (`hollow_*`, `phase`): hollow.md; `weak_point_*`, `boss_roared`: boss.md; `elite_entered`, `objective`: journey.md; `projectile_*`: combat.md#projectiles.
-The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md.
+The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md. `resonator_full`, `boon_chosen`: progression.md.
 
 ## The hash
 
@@ -101,8 +101,8 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 15
-(M3.A3). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 16
+(M4.A1). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -131,12 +131,12 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
 the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends | Hash (rules 15) |
+| File | Player | Steps | Ends | Hash (rules 16) |
 | ---- | ------ | ----- | ---- | -------------- |
-| `causeway_follow.json` | follower | 9,775 | yes | `18ad17687d1053c6` |
-| `causeway_wander.json` | random | 3,600 | no | `a14fb096c0d07384` |
-| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `0373004919ba0bfc` |
-| `causeway_careless.json` | careless | 11,246 | yes, the legs broken | `7c3db445f023e9d0` |
+| `causeway_follow.json` | follower | 9,775 | yes | `4b4faf8995819ae7` |
+| `causeway_wander.json` | random | 3,600 | no | `2bb1f41c0258b900` |
+| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `9e8e2a5b0d814d15` |
+| `causeway_careless.json` | careless | 11,246 | yes, the legs broken | `5c42f7a3a3da21f2` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with
