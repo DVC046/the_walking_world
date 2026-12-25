@@ -330,6 +330,8 @@ export const Support = z
           kind: z.literal('pulse'),
           radius: metres,
           damage: bigDamage,
+          /** How far the wave shoves the Hollow out from the colossus; the Wayfarer it heals is never shoved. */
+          knockback: metres,
           heal: z.number().int().min(0).max(100),
         })
         .strict(),

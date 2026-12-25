@@ -2,7 +2,7 @@
 
 `packages/game-core/src/colossus/`: the colossus walking its route (M0.A4, ADR 0016) and fighting (M1.A5: `combat/`,
 `supports/`). The design is in docs/game/04-colossus.md; the step and the hash in simulation.md. Structures: M4; the
-Resonance Pulse: M4.A4; the colossus falling at no vitality and the map's end: journey.md#the-end-of-a-map.
+Resonance Pulse below (M4.A4); the colossus falling at no vitality and the map's end: journey.md#the-end-of-a-map.
 
 ## The path
 
@@ -105,7 +105,13 @@ there; one at a time each.
   a strip of its `length` × `width` (9 × 3 m) along the body on the side with more of them (a tie: the left), its inner
   edge on the feet's mean line, 60 damage, 4 m outward.
 - **A crowd** (`crowd`): at least `count` Hollow within `radius` of its centre (no MVP support uses it).
-- `wayfarer_low` (the Resonance Pulse) never starts here: M4.A4. A slam not from the mark falls on its centre.
+- **The Wayfarer low** (`wayfarer_low`, M4.A4, `supports/pulse.ts`): standing inside the Wake (`wakeBand`) below `below`
+  of its health (`wayfarerLow`). **The Resonance Pulse** (`pulse`): a circle of its `radius` (12 m) round the centre,
+  40 damage, 2 m outward (the Wayfarer never shoved: `sparesWayfarer`), and a standing Wayfarer in it healed `heal` (30,
+  up to its health; `healInPulse`). **The lift is its wave:** at a fall the objective pays (journey.md#the-end-of-a-map),
+  `chargeLift` winds the pulse up for `LIFT_STEPS` round the centre, no energy of its own, whatever its rest, taking
+  over a wind-up of its own; it strikes as the lift lands and rests after. A stagger or a silencing zone stops the wave,
+  never the lift; a colossus without a pulse lifts without one. A slam not from the mark falls on its centre.
 
 ## Structures
 
@@ -144,5 +150,9 @@ back. `supports/supports.test.ts`: Groundbreaker's energy at the mark, its strik
 (damage, stun, shove, the Wayfarer pushed not hurt), a stunned body held, a maul under way interrupted, the failure
 without energy (half the rest back), a broken arm forbidding it before and during the wind-up; the sweep on the side with
 three at the legs (shape, energy, wind-up, the three hit, its rest), none for two, waiting for its energy; equal hashes
-for a run of marks against waves. `structures/structures.test.ts`: the sockets, the target rule, the rate
+for a run of marks against waves. `supports/pulse.test.ts`: the pulse for a Wayfarer low in the Wake (its energy, the
+wave round the centre, the strike after its wind-up, the Hollow burnt and shoved, the Wayfarer healed and not moved, its
+rest), none at the share, outside the Wake, without the energy or while resting; a fall winding it up for the lift
+whatever its rest, only the lift's energy paid, the wave as the lift lands beside the colossus; a lift beside it with
+no pulse; equal hashes. `structures/structures.test.ts`: the sockets, the target rule, the rate
 (the twin alternating), a shot's hit or loss, the broken back, equal hashes.

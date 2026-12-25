@@ -1,13 +1,15 @@
 // The objective system (docs/systems/journey.md#the-end-of-a-map), last in the step: it counts what the map's summary
-// holds, lifts a fallen Wayfarer with the colossus's core energy (docs/game/03-wayfarer.md#falling) and ends the map:
-// completed when the colossus has reached its route's end with the Wayfarer standing in the Wake (and the script's boss
-// fallen), fallen when the
-// colossus has no vitality left or the Wayfarer falls with no energy to be lifted. Ending sets `world.ended`, writes
-// the summary and emits `map_ended` (`ref` the outcome) once.
+// holds, lifts a fallen Wayfarer with the colossus's core energy and its Resonance Pulse's wave
+// (docs/game/03-wayfarer.md#falling) and ends the map: completed when the colossus has reached its route's end with the
+// Wayfarer standing in the Wake (and the script's boss fallen), fallen when the colossus has no vitality left or the
+// Wayfarer falls with no energy to be lifted. Ending sets `world.ended`, writes the summary and emits `map_ended` (`ref`
+// the outcome) once.
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
+import { chargeLift } from '../colossus/supports/pulse';
 import { wakeBand } from '../colossus/wake';
 import { bossBeaten } from '../encounter/director';
 import { fragmentsTaken, keptTaken } from '../pickups/state';
+import { landingSpot } from '../wayfarer/recall';
 import { emit, type World } from '../world';
 import type { MapFall } from './state';
 
@@ -35,13 +37,18 @@ function endMap(world: World, fell?: MapFall): void {
   emit(world, 'map_ended', c.x, c.z, { ref: o.summary.outcome });
 }
 
-/** The colossus lifts the Wayfarer onto its back: at its centre, `LIFT_HEALTH` of its health, a fresh mercy. */
+/**
+ * The pulse's wave lifts the Wayfarer and sets it down beside the colossus (the recall's free place, `landingSpot`; its
+ * centre, on its back, when none is free), with `LIFT_HEALTH` of its health and a fresh mercy, facing its way.
+ */
 function lift(world: World): void {
   const o = world.objective;
   const w = world.wayfarer;
   const c = world.colossus;
-  w.x = c.x;
-  w.z = c.z;
+  const spot = landingSpot(world) ?? { x: c.x, z: c.z };
+  w.x = spot.x;
+  w.z = spot.z;
+  w.facing = c.heading;
   w.vx = 0;
   w.vz = 0;
   w.kx = 0;
@@ -80,6 +87,7 @@ export function runObjective(world: World): void {
     }
     c.energy -= cost;
     o.liftAt = world.step + LIFT_STEPS;
+    chargeLift(world, LIFT_STEPS);
   }
   if (o.liftAt >= 0 && world.step >= o.liftAt) lift(world);
 

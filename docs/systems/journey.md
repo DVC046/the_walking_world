@@ -84,8 +84,9 @@ replays to its hash.
 - **It counts** from the step's events what the summary holds: `hollow_died` (defeated), `zone_broken` (zones broken,
   a zone mended and broken again twice).
 - **The fall.** A Wayfarer at 0 health lies where it fell (`steerWayfarer` holds it still; the Hollow never aim at it).
-  At once the core pays `coreEnergy.lift` (40) and the lift lands `LIFT_STEPS` (180, 3 s) later: the Wayfarer at the
-  colossus's centre (onto its back), `LIFT_HEALTH` (half) its health, a fresh mercy, `wayfarer_lifted` (`amount` the
+  At once the core pays `coreEnergy.lift` (40) and the lift lands `LIFT_STEPS` (180, 3 s) later as the Resonance Pulse's wave
+  (colossus.md#supports, M4.A4): the Wayfarer set down beside the colossus on the recall's free place (`landingSpot`,
+  exploration.md#the-recall; its centre when none is free) facing its way, `LIFT_HEALTH` (half) its health, a fresh mercy, `wayfarer_lifted` (`amount` the
   cost). Less energy than the lift: the map is lost.
 - **The end**, once: **completed** when the colossus has arrived (the walk only stops it) and the Wayfarer stands
   within `wake.radius` of it; **fallen** when the colossus has no vitality (`fell: 'colossus'`) or the Wayfarer falls

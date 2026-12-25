@@ -7,7 +7,8 @@
 //   or when no support answers marks, the mark fails (`support_failed`) and half its rest comes back.
 // - `zone_attacked`: at least `count` Hollow at that zone (`attackersAt`); it strikes the side with the most of them.
 // - `crowd`: at least `count` Hollow within `radius` of its centre.
-// - `wayfarer_low`: the Resonance Pulse, M4.A4 (never starts here).
+// - `wayfarer_low`: the Wayfarer in the Wake below `below` of its health (`wayfarerLow`); the Resonance Pulse's wave
+//   round the centre heals it (pulse.ts, which also winds it up for a fallen Wayfarer's lift).
 import { dcos, dsin } from '@ww/shared';
 import type { Support } from '@ww/shared/schemas';
 import { circle, line, type Shape } from '../../attack/shape';
@@ -16,6 +17,7 @@ import { refundCooldown } from '../../wayfarer/skills/state';
 import { emit, type World } from '../../world';
 import { forbids } from '../combat/state';
 import { strikeBlow } from '../combat/strike';
+import { healInPulse, wayfarerLow } from './pulse';
 import type { SupportState } from './state';
 
 /** A body this near a zone (a foot's edge for the legs, the body's reach for the rest) attacks it, in m. */
@@ -89,17 +91,11 @@ export function crowdAround(world: World, radius: number, out: Sides = sides): S
   return out;
 }
 
-/** Whether a support's action is one this card strikes with (the pulse is M4.A4's). */
-function acts(def: Support): boolean {
-  return def.action.kind === 'slam' || def.action.kind === 'sweep';
-}
-
 /** Whether it may start now: idle, rested, its action allowed, the energy there. */
 function ready(world: World, s: SupportState): boolean {
   return (
     s.windup === 0 &&
     s.cooldown === 0 &&
-    acts(s.def) &&
     !forbids(world, s.def.action.kind) &&
     world.colossus.energy >= s.def.energy
   );
@@ -164,8 +160,10 @@ function fire(world: World, s: SupportState, index: number): void {
     pushZ: s.pushZ,
     stun: a.kind === 'slam' ? a.stun : 0,
     interrupts: a.kind === 'slam' && a.interrupts,
+    sparesWayfarer: a.kind === 'pulse',
     ref: s.def.id,
   });
+  if (a.kind === 'pulse') healInPulse(world, shape, a.heal);
   emit(world, 'support_fired', shape.x, shape.z, { subject: index, amount: hits, ref: s.def.id, shape });
   s.cooldown = s.def.cooldown;
   s.fired++;
@@ -203,6 +201,7 @@ function triggered(world: World, def: Support): boolean {
     const n = crowdAround(world, t.radius);
     return n.left + n.right >= t.count;
   }
+  if (t.kind === 'wayfarer_low') return wayfarerLow(world, t.below);
   return false;
 }
 

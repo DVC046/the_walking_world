@@ -1,7 +1,7 @@
 // The colossus's combat tests: a post (a Hollow that never moves, never hurts and goes for the legs) and worlds on
 // `TEST_MAP` holding posts, with the test colossus's Groundbreaker and sweep. Not exported from the package.
-import type { Encounter, Enemy } from '@ww/shared/schemas';
-import { testOptions } from '../../fixtures';
+import type { Encounter, Enemy, Support } from '@ww/shared/schemas';
+import { TEST_COLOSSUS, testOptions } from '../../fixtures';
 import { HOLLOW_CONTENT, place, TEST_HOLLOWLING } from '../../hollow/fixtures';
 import { type InputFrame, NEUTRAL_FRAME } from '../../input';
 import { createWorld, type World } from '../../world';
@@ -37,14 +37,20 @@ const POSTS: Encounter = {
   ],
 };
 
-/** A world on the test strip that can hold posts; the Wayfarer at its start, 6 m from the colossus. */
-export function postWorld(seed = 'posts'): World {
+/**
+ * A world on the test strip that can hold posts; the Wayfarer at its start, 6 m from the colossus. `more` supports
+ * follow the test colossus's own (the Resonance Pulse's tests).
+ */
+export function postWorld(seed = 'posts', more: readonly Support[] = []): World {
   const options = testOptions(seed);
+  const colossus = { ...TEST_COLOSSUS, supports: [...TEST_COLOSSUS.supports, ...more.map((s) => s.id)] };
   return createWorld({
     ...options,
     map: { ...options.map, encounter: POSTS.id },
     content: {
       ...HOLLOW_CONTENT,
+      colossi: { [colossus.id]: colossus },
+      supports: { ...HOLLOW_CONTENT.supports, ...Object.fromEntries(more.map((s) => [s.id, s])) },
       enemies: {
         ...HOLLOW_CONTENT.enemies,
         [TEST_POST.id]: TEST_POST,

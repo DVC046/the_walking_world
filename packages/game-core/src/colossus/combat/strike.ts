@@ -17,6 +17,8 @@ export interface ColossusBlow {
   readonly stun: number;
   /** It cancels the warning of every body hit (a breaker's maul among them). */
   readonly interrupts: boolean;
+  /** It never shoves the Wayfarer (the pulse, which heals it). */
+  readonly sparesWayfarer?: boolean;
   /** The data's id, carried on the `hit` events. */
   readonly ref: string;
 }
@@ -56,7 +58,12 @@ export function strikeBlow(world: World, blow: ColossusBlow): number {
     }
   }
   const w = world.wayfarer;
-  if (blow.knockback > 0 && w.health > 0 && inShape(s, w.x, w.z, world.wayfarerDef.radius)) {
+  if (
+    blow.knockback > 0 &&
+    !blow.sparesWayfarer &&
+    w.health > 0 &&
+    inShape(s, w.x, w.z, world.wayfarerDef.radius)
+  ) {
     if (fixed) pushWayfarer(world, w.x - blow.pushX, w.z - blow.pushZ, blow.knockback);
     else pushWayfarer(world, s.x, s.z, blow.knockback);
   }

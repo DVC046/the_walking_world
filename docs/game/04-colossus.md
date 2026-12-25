@@ -56,7 +56,7 @@ The colossus fights by itself and when asked (`supports/*.json`). Every blow win
 | Support | Trigger | Energy · cooldown | What it does |
 | ------- | ------- | ----------------- | ------------ |
 | **Groundbreaker** | Guardian's Mark | 25 · the mark's | A fist on the marked place: radius 4 m, 120 damage, knockback 3 m, stun 1 s; **interrupts a breaker's blow** |
-| **Resonance Pulse** | The Wayfarer inside the Wake below 40 % health | 30 · 20 s | A wave of 12 m from the core: heals the Wayfarer 30, burns the Hollow 40 |
+| **Resonance Pulse** | The Wayfarer inside the Wake below 40 % health | 30 · 20 s | A wave of 12 m from the core: heals the Wayfarer 30, burns the Hollow 40 and shoves them 2 m; a fallen Wayfarer's lift is its wave |
 | **Defensive Sweep** | Three or more Hollow attacking its legs | 10 · 8 s | An arm sweeps 9 × 3 m along the side with the most attackers: 60 damage, knockback 4 m |
 | Footfall | Every step | — | 25 damage, knockback 2 m, radius 2.2 m at the landing foot |
 

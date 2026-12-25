@@ -1,12 +1,13 @@
 // The end of a map (card M1.A6, docs/systems/journey.md#the-end-of-a-map): completed when the colossus has arrived with
 // the Wayfarer in its Wake, fallen when the colossus has no vitality or the Wayfarer falls with no core energy to be
-// lifted; a fallen Wayfarer lies still and is lifted onto the colossus's back; `map_ended` once, with a summary.
+// lifted; a fallen Wayfarer lies still and is lifted and set down beside the colossus (M4.A4); `map_ended` once, with a summary.
 import { describe, expect, it } from 'vitest';
 import { testOptions } from '../fixtures';
 import { hashWorld } from '../hash';
 import { hollowWorld, place, TEST_HOLLOWLING } from '../hollow/fixtures';
 import { NEUTRAL_FRAME } from '../input';
 import { runSteps, step } from '../step';
+import { LANDING_RINGS } from '../wayfarer/recall';
 import { createWorld, type World } from '../world';
 import { LIFT_HEALTH, LIFT_STEPS } from './system';
 
@@ -64,7 +65,7 @@ describe('the end of a map', () => {
     expect(world.objective.summary).toMatchObject({ outcome: 'fallen', fell: 'colossus', vitality: 0 });
   });
 
-  it('lifts a fallen Wayfarer onto the colossus with core energy: it lies still, then stands with half its health', () => {
+  it('lifts a fallen Wayfarer with core energy: it lies still, then stands beside the colossus with half its health', () => {
     const world = createWorld(testOptions('lift'));
     runSteps(world, 30, still);
     const w = world.wayfarer;
@@ -93,13 +94,13 @@ describe('the end of a map', () => {
     const lifted = world.events.find((e) => e.type === 'wayfarer_lifted');
     expect(lifted?.amount).toBe(cost);
     expect(w.health).toBe(Math.ceil(w.maxHealth * LIFT_HEALTH));
-    expect(w.x).toBe(c.x);
-    expect(w.z).toBe(c.z);
+    expect(Math.hypot(w.x - c.x, w.z - c.z)).toBeGreaterThan(LANDING_RINGS[0] - 1e-6);
     expect(w.mercyUntil).toBe(world.step - 1 + world.wayfarerDef.mercy);
     expect(world.objective).toMatchObject({ fellAt: -1, liftAt: -1, lifted: 1 });
     // On its feet again, it moves.
+    const landed = w.x;
     step(world, push());
-    expect(w.x).toBeGreaterThan(c.x - 1e-9);
+    expect(w.x).toBeGreaterThan(landed);
   });
 
   it('is fallen when the Wayfarer falls with no core energy to lift them', () => {

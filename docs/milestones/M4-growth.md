@@ -140,15 +140,20 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
   delivered, M4.A5's rule), in the awakening's frame; seen once.
 - done when: e2e sees the memory after the lens is delivered (the explore spec's Ravine), skippable; every screen.
 
-### M4.C6 · The upgrades and the turret in the run
-- lane: C · size: S · needs: M4.A3, M4.B1
-- touches: apps/client/src/game/colossus/**, apps/client/src/rendering/effects/shots.ts
-- read: docs/systems/colossus.md#structures · docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md
+### M4.C6 · The upgrades, the turret and the pulse in the run
+- lane: C · size: S · needs: M4.A3, M4.A4, M4.B1
+- touches: apps/client/src/game/colossus/**, apps/client/src/rendering/effects/shots.ts,
+  apps/client/src/game/skills/look.ts, apps/client/src/game/actors.tsx
+- read: docs/systems/colossus.md#structures · docs/systems/colossus.md#supports · docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md
 - do: The walking colossus wears the attachments of the upgrades held (each `shows` on its sockets), as the sanctuary
   does; a turret's shot (`world.structures.shots`) a teal bolt from its socket to its body, `structure_fired` a flash
-  on the socket, the turret dim while the back is broken. M4.A3 left the turret firing unseen.
-- done when: e2e with the turret held (a development start) sees `structure_fired` and the bolt; screenshots; the frame
-  checks hold.
+  on the socket, the turret dim while the back is broken. M4.A3 left the turret firing unseen. The Resonance Pulse
+  (M4.A4) fires unseen too: its own wind-up plays the colossus's `pulse` clip (`MOMENT_CLIPS` has only the slam and
+  the sweep; the lift's override stays), its `support_fired` a teal ring spreading to its radius and the Wayfarer's
+  heal shown; a lifted Wayfarer is now set down beside the colossus (`landingSpot`), not on its back: the set-down
+  reads from there.
+- done when: e2e with the turret held (a development start) sees `structure_fired` and the bolt, and a pulse (the
+  Wayfarer brought low through the dev handle); screenshots; the frame checks hold.
 
 ## Lane D
 
