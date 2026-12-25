@@ -36,7 +36,3 @@ ship with it).
 - [M5.G1] Two tabs: one taking an update at the title drops the old version's cache under a tab still in a map (offline,
   its later fetches fail; client.md#offline); rare. A server of our own (rsync) must send the cache headers itself
   (release.md#hosts); Netlify and Cloudflare Pages read the release's `_headers`.
-- [M5.D8] On Firefox and WebKit (`pnpm e2e --browsers`, M5.D5): `perf` asks Chrome's protocol (CPU throttling);
-  `play` walks by touch and waits 20 s on time; WebKit's sound stays `none` after a click (Safari's audio unlock?);
-  `sites` finds no shrine card text on WebKit; `readability` leaves a settings change behind on Firefox; `story`'s
-  memory loses its session on both; `play`'s draw calls after a re-entry differ by 27 on Firefox.

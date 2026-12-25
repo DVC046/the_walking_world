@@ -386,3 +386,8 @@ Open from the M0 log (archive/playtest-m0.md):
   Wayfarer standing on it, 14 seeds), none after. game-core's tests and every slow test green (fairness, lessons,
   colossus, journey, objective, scripted, cost); the boss fight now 100 s for gate-1 (129 s before: the Maw no longer
   pinned); the step cost alike on a busy desk.
+- 2026-12-25 M5.D8: `pnpm e2e --browsers` on every spec: 120 of 136 green in 36 min, 8 skipped by project; the eight
+  failures: frame budgets on WebKit (counted on Chrome only now), `perf`'s CDP (Chrome only), WebKit's missing Web Audio
+  in Playwright's Windows build (`sound` skipped there; the game stays silent, no error), Firefox tabbing to the
+  settings' scroll box without a ring (a ring added in the kit). The re-run of the four: green (5 skipped). `play`,
+  `sites`, `story` passed on both engines as they stand.

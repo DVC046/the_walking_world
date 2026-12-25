@@ -70,6 +70,9 @@ files share one dev server; one that measures time: `-j 1`.
 `playwright.config.ts` runs its own client on port `5535 + 10 × DEV_SLOT`, never meeting `pnpm dev`; `offline`,
 `load`, `perf` preview a build (`fixtures/build.ts`; performance.md); `teardown.ts` frees the ports. Locally the
 Chrome installed, its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium on SwiftShader.
+On `firefox` and `webkit` every spec runs (`pnpm e2e --browsers`, about 36 min): `perf` is left to Chrome (its CPU
+throttling), `sound` to an engine with Web Audio (Playwright's WebKit on Windows has none), and a frame budget missed
+there is noted, not failed (`expectFrames`: the budgets are Chrome's with its GPU).
 
 `fixtures/desk.ts`: `expectFrames` reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed.
 
