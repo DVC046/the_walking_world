@@ -60,8 +60,9 @@ fighting, the colossus's support and the place.
 
 1. **Above 60 %:** it mauls the legs (60, stability 25, warn 75) and rings the ground round itself (22 in 5 m, warn 60).
    A Groundbreaker landing during a maul's warning **interrupts** it and stuns the Maw.
-2. **Below 60 %:** it rears before each maul and opens **two glowing sacs** for 3 s (150 health each): breaking one
-   interrupts the maul and stuns it; harder mauls.
+2. **Below 60 %:** it rears before each maul and opens **two glowing sacs** for 3 s (150 health each; the rear is the
+   maul's warning): it takes half again from every blow meanwhile, and breaking one interrupts the maul and stuns it
+   for 2 s; harder mauls.
 3. **Below 30 %:** it burrows and erupts under the Wayfarer's place (leap 30 in 4 m, warn 90), then mauls faster.
 
 Hollowlings keep coming in small groups. The colossus's sweep and footfalls matter here; the arena (`B`) is open.

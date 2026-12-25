@@ -16,7 +16,8 @@ way; `world.weapon` the blade (combat.md#the-weapon). The golden runs play the c
 ## The table
 
 `hollow/table.ts`: one slot per body in typed arrays (`x`, `z`, `vx`, `vz`, `facing`, `radius`, `health`, `armour`,
-`mass`, `priority`, `aim`, `sees`, `attack` with its `motion` (bite, charge, leap, spit, scream) and `nextSpecial`,
+`taken` (boss.md), `mass`, `priority`, `aim`, `sees`, `attack` with its `motion` (bite, charge, leap, spit, scream,
+maul, ring) and `nextSpecial`,
 `stunUntil` (the last step of a stun, −1: none), a shove's `kx`, `kz`, `knockSteps`, the post `postX`, `postZ` (where it
 spawned), `rousedAt`, a scream's `haste` through `hasteUntil`, the `kind` index into `defs` and a `serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
 by it, the weapon its target); a body that falls frees it, and `addHollow` takes the lowest free slot, so nothing moves.
@@ -60,7 +61,7 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
 - **The spit** (the first `spit`): when nothing of its own runs, the goal is within its `range`, seen straight and the
   projectiles' table has room: the landing circle where the goal stands (on the colossus its zone), and the projectile
   that carries it (combat.md#projectiles). It stands until the strike and rests its full `cooldown`.
-- **The bite** (the first `bite` of its attacks; the maul comes with its card): when nothing of its own runs and
+- **The bite** (the first `bite` of its attacks; a boss's own: boss.md): when nothing of its own runs and
   the goal is within 90 % of `lunge + reach` (the Wayfarer's centre, a foot's edge), `planAttack` from where it stands
   at the goal; on the colossus the zone it attacks (the legs by the foot in the shape). It keeps its `aim` (the sweep
   counts the legs' attackers by it).

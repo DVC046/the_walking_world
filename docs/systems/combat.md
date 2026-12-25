@@ -23,7 +23,8 @@ Every hit goes through `damage.ts`:
 - **The colossus never hurts the Wayfarer:** its blows call `pushWayfarer(world, fromX, fromZ, distance)`, a knockback
   with no damage and no mercy, skipped while an invulnerable dash runs.
 - **The Hollow: `hitTarget(world, target, subject, x, z, amount, { armour, taken, ref })`** on anything with `health`:
-  no cap, no mercy; `hit` with the target's index. The caller removes what fell.
+  no cap, no mercy; `hit` with the target's index. The caller removes what fell. The blade, Arc Burst and the
+  colossus's blows pass each body's `armour` and `taken` (a boss's open weak points, boss.md).
 
 ### Knockback
 
