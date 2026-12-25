@@ -127,7 +127,7 @@ describe('the rig', () => {
     expect(Math.abs((-side.x + side.z) / Math.SQRT2)).toBeLessThan(30 * Math.SQRT2);
   });
 
-  it("glides close behind a recall's flight", () => {
+  it("is carried along a recall's flight, step for step", () => {
     const soft = new CameraRig();
     const glide = new CameraRig();
     soft.update(1 / 60, focus, 'column', PHONE);
@@ -136,6 +136,7 @@ describe('the rig', () => {
     const a = soft.update(1 / 60, there, 'column', PHONE).target.x;
     const b = glide.update(1 / 60, { ...there, glide: true }, 'column', PHONE).target.x;
     expect(b).toBeGreaterThan(a);
+    expect(b).toBeCloseTo(14, 6);
   });
 
   it('holds a colossus moment at most 1.5 s, and never while something warns', () => {

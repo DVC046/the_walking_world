@@ -49,6 +49,8 @@ export interface EffectStats {
   /** The world's spits not yet landed (in a mouth or flying) and those flying: each should have its landing ring. */
   underWay: number;
   flying: number;
+  /** Hollow drawn running a charge (card M5.C4): its strike clip over the simulation's run, ending on the strike. */
+  runs: number;
   /**
    * The colossus's growth (card M4.C6): attachments worn on the walking body, turrets standing and dimmed (their zone
    * broken), turret bolts in flight and flashes on their sockets, pulse rings spreading and heals shown, trail lines glowing.
@@ -86,6 +88,7 @@ export const drawn: EffectStats = {
   screams: 0,
   underWay: 0,
   flying: 0,
+  runs: 0,
   worn: 0,
   turrets: 0,
   dimmed: 0,

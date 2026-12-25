@@ -1,8 +1,9 @@
 // The Wake and the way back on screen (card M2.C1): the band is the simulation's (the HUD's `data-band`, the compass's
 // colour), the Wake's ring on the ground, the route ahead after leaving it, the recall button outside the Wake held by
 // a thumb (touch projects) or the mouse until it pulls the Wayfarer back, its rest after, and R on the keyboard beyond
-// the lost band (no rest there); the music's cue by the band; the run replays in Node with the dev panel's cheats.
-// Screenshots per project (`pnpm e2e wake --all`): `wake-in`, `wake-exploring`, `wake-recalled`, `wake-far`, `wake-lost`.
+// the lost band (no rest there), drawn as a short flight (card M5.C4); the music's cue by the band; the run replays in
+// Node with the dev panel's cheats. Screenshots per project (`pnpm e2e wake --all`): `wake-in`, `wake-exploring`,
+// `wake-recalled`, `wake-far`, `wake-lost`, `wake-flight`.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 
@@ -25,6 +26,17 @@ const drawn = (page: Page): Promise<Drawn> =>
     ).__game;
     const e = g.effects();
     return { ring: e.ring, route: e.route, tether: e.tether, music: g.music() };
+  });
+
+/** The follow camera: gliding behind a recall's flight, and where the Wayfarer falls on the screen. */
+const glide = (page: Page) => () =>
+  page.evaluate(() => {
+    const s = (
+      window as unknown as {
+        __game: { camera: { stats(): { glide: boolean; wayfarer: { x: number; y: number } } } };
+      }
+    ).__game.camera.stats();
+    return { glide: s.glide, wayfarer: s.wayfarer };
   });
 
 async function centre(locator: Locator): Promise<{ x: number; y: number }> {
@@ -157,7 +169,11 @@ test('the Wake and the way back: the bands, the ring, the route, the recall by h
   await shot('wake-lost');
   await page.keyboard.down('KeyR');
   try {
-    await game.waitFor('recalled', 150);
+    const pulled = game.waitFor('recalled', 150);
+    // The pull drawn as a short flight along its streak, the camera gliding behind it (card M5.C4): caught mid-air.
+    await expect.poll(glide(page), { timeout: 10_000, intervals: [16] }).toMatchObject({ glide: true });
+    await shot('wake-flight');
+    await pulled;
   } finally {
     await page.keyboard.up('KeyR');
   }

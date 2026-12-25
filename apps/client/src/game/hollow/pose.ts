@@ -80,10 +80,12 @@ export interface HollowPose {
   tell: number;
   /** A hit's flash, 1 at the hit fading to 0. */
   flash: number;
+  /** In a charge's run: the strike clip over the simulation's last steps of the warning. */
+  running: boolean;
 }
 
 export function createPose(): HollowPose {
-  return { clip: -1, phase: 0, tell: 0, flash: 0 };
+  return { clip: -1, phase: 0, tell: 0, flash: 0, running: false };
 }
 
 /**
@@ -101,6 +103,7 @@ export function hollowPose(
   const since = now - hurtAt;
   out.flash = since >= 0 && since < HURT_STEPS ? 1 - since / HURT_STEPS : 0;
   out.tell = 0;
+  out.running = false;
   const own = attack?.kind ? clips.attacks[attack.kind] : undefined;
   if (attack && own) {
     const span = Math.max(1, attack.strikeAt - attack.warned);
@@ -115,6 +118,7 @@ export function hollowPose(
         out.clip = own.strike;
         out.phase = (now - start) / run;
         out.tell = 1;
+        out.running = true;
         return out;
       }
       if (now < start) {

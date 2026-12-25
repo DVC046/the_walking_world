@@ -1,8 +1,8 @@
 // Combat on screen (card M1.C1): the Hollow drawn by instances with their clips, every warning on the ground before
 // its hit, the blade's arcs, the ash of the fallen; a crowd of 60 Hollowlings and 6 Ravagers within the frame budget,
 // under 110 draws on the phone (one draw a material slot of a kind, card M3.C5); the crowd's first contact with no
-// frame over 50 ms (card M3.D3). Screenshots per project (`pnpm e2e combat --all`): `combat-warning` mid-fight,
-// `combat-crowd` with the crowd. The frame checks read the desk's load (fixtures/desk.ts).
+// frame over 50 ms (card M3.D3); a Ravager's charge clip over its run (card M5.C4). Screenshots per project
+// (`pnpm e2e combat --all`): `combat-warning` mid-fight, `combat-crowd` with the crowd, `combat-charge` mid-run. The frame checks read the desk's load (fixtures/desk.ts).
 import type { Page } from '@playwright/test';
 import { deskLoad, expectFrames, HITCH_MS } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
@@ -79,6 +79,39 @@ test('a fight beside the colossus: every warning shows on the ground before its 
   expect(shotTaken).toBe(true);
   expect(swung, 'the blade swung').toBe(true);
   expect(fallen, 'a Hollow fell to ash').toBe(true);
+});
+
+test("a Ravager's charge: its run played over the simulation's run, not after the strike", async ({
+  page,
+  game,
+  shot,
+}) => {
+  test.setTimeout(180_000);
+  let now = await game.play('causeway', 'e2e-charge');
+  await game.god();
+  const runs = () =>
+    page.evaluate(
+      () => (window as unknown as { __game: { effects(): { runs: number } } }).__game.effects().runs,
+    );
+  // Ravagers go for the colossus's legs and charge them from their line: sent beside it until one runs, the camera
+  // pulled back (its boss frame's hook) to hold the legs and the ground round them.
+  await page.evaluate(() =>
+    (window as unknown as { __game: { camera: { boss(on: boolean): void } } }).__game.camera.boss(true),
+  );
+  let ran = false;
+  const until = now.step + 60 * 90;
+  for (let k = 0; !ran && now.step < until; k++) {
+    if (k % 20 === 0) await game.spawn('ravager');
+    now = await game.moveTo(now.colossus.x - 5, now.colossus.z + 5, { within: 3, steps: 10 });
+    for (let j = 0; j < 20 && !ran; j++) ran = (await runs()) > 0;
+    if (ran) await shot('combat-charge');
+    now = await game.state();
+  }
+  await game.release();
+  await page.evaluate(() =>
+    (window as unknown as { __game: { camera: { boss(on: boolean): void } } }).__game.camera.boss(false),
+  );
+  expect(ran, 'a Ravager ran its charge').toBe(true);
 });
 
 test('a crowd of 60 Hollowlings and 6 Ravagers stays within the frame budget', async ({

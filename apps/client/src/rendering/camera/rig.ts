@@ -1,6 +1,6 @@
 // The follow camera's motion (ADR 0024): it eases toward the Wayfarer (leaning toward the colossus) and
 // between frames, holds points it is shown beside the Wayfarer (the Mark's slam: card M2.C2; a boss, a siege's rocks)
-// without letting the Wayfarer near the frame's edge where the thumbs are (card M5.C4), glides close behind a recall's
+// without letting the Wayfarer near the frame's edge where the thumbs are (card M5.C4), is carried along a recall's
 // flight, and holds a colossus moment for up to 1.5 s when nothing warns at the Wayfarer. Reduced motion cuts between
 // frames and moments instead of easing. Pure: `FollowCamera.tsx` applies its pose.
 import type { Layout } from '../../app/screen-class';
@@ -18,7 +18,10 @@ export interface Focus {
   show?: readonly { x: number; z: number }[];
   /** An attack warns at the Wayfarer: no colossus moment starts, and one under way ends. */
   threatened?: boolean;
-  /** A recall's flight is drawn (game/session.ts): the aim follows it closely (`GLIDE_RATE`), landing with it. */
+  /**
+   * A recall's flight is drawn (game/session.ts): the aim is carried with the Wayfarer's motion, step for step, and
+   * eases only the rest (the lean toward the colossus), so the view glides with the flight and lands with it.
+   */
   glide?: boolean;
 }
 
@@ -31,8 +34,6 @@ export interface CameraPose {
 /** How fast the view catches up, per second: the aim quickly, the frame's distance slowly. */
 export const FOLLOW_RATE = 6;
 export const FRAME_RATE = 2.5;
-/** The aim's rate while a recall's flight is drawn: most of the way in a tenth of a second, so it lands with it. */
-export const GLIDE_RATE = 20;
 /** The longest a colossus moment holds, in s. */
 export const MOMENT_MAX = 1.5;
 /**
@@ -96,6 +97,7 @@ export class CameraRig {
   private aim: { x: number; z: number } | undefined;
   private distance = 0;
   private lastFrame: Frame | undefined;
+  private readonly lastWayfarer = { x: 0, z: 0 };
   private moment: { at: { x: number; z: number }; left: number } | undefined;
 
   constructor(options: { reducedMotion?: boolean } = {}) {
@@ -139,13 +141,18 @@ export class CameraRig {
       this.aim = { ...want };
       this.distance = wantDistance;
     } else {
-      const rate = focus.glide ? GLIDE_RATE : FOLLOW_RATE;
-      this.aim.x = ease(this.aim.x, want.x, rate, dt);
-      this.aim.z = ease(this.aim.z, want.z, rate, dt);
+      if (focus.glide && !this.moment) {
+        this.aim.x += focus.wayfarer.x - this.lastWayfarer.x;
+        this.aim.z += focus.wayfarer.z - this.lastWayfarer.z;
+      }
+      this.aim.x = ease(this.aim.x, want.x, FOLLOW_RATE, dt);
+      this.aim.z = ease(this.aim.z, want.z, FOLLOW_RATE, dt);
       const frameCut = this.cut && frame !== this.lastFrame;
       this.distance = frameCut ? wantDistance : ease(this.distance, wantDistance, FRAME_RATE, dt);
     }
     this.lastFrame = frame;
+    this.lastWayfarer.x = focus.wayfarer.x;
+    this.lastWayfarer.z = focus.wayfarer.z;
 
     const { x, z } = this.aim;
     const d = this.distance;

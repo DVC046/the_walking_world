@@ -94,6 +94,13 @@ test('the siege: the colossus at the rocks, the bar filling, a boulder falling a
   await expect(page.getByTestId('hud-siege')).toBeVisible();
   await game.waitFor('obstacle_struck', 400);
   await game.steps(20);
+  // The rocks held in the frame beside the Wayfarer (the boss frame), the colossus faded before them (card M5.C4).
+  const camera = await page.evaluate(() =>
+    (
+      window as unknown as { __game: { camera: { stats(): { frame: string; showing: boolean } } } }
+    ).__game.camera.stats(),
+  );
+  expect(camera).toMatchObject({ frame: 'boss', showing: true });
   await shot('siege-working');
   const struck = await page.evaluate(
     () => (window as unknown as { __game: { effects(): { blows: number } } }).__game.effects().blows,

@@ -12,6 +12,7 @@ import { useFrame } from '@react-three/fiber';
 import type { HollowTable } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
+import { drawn as effects } from '../../rendering/effects/feed';
 import { materials } from '../../rendering/materials/library';
 import type { Session } from '../session';
 import { STEP } from '../session';
@@ -167,6 +168,7 @@ export function HollowCrowd({ session }: { session: Session }) {
     const step = session.paused ? 0 : Math.min(dt, 0.1);
 
     const all = batches.current;
+    let runs = 0;
     for (let k = 0; k < all.length; k++) {
       const batch = all[k];
       if (!batch) continue;
@@ -186,6 +188,7 @@ export function HollowCrowd({ session }: { session: Session }) {
           (s.cycle[i] ?? 0) + step * Math.max(IDLE_RATE, speed / (STRIDE_RADII * (t.radius[i] ?? 0.5)));
         const a = s.attackOf[i] ?? -1;
         hollowPose(clips, a >= 0 ? attacks[a] : undefined, now, s.hurtAt[i] ?? 0, s.cycle[i] ?? 0, pose);
+        if (pose.running) runs++;
         if (pose.flash > 0) {
           const f = 1 + (FLASH - 1) * pose.flash;
           tint.setRGB(f, f, f);
@@ -223,6 +226,7 @@ export function HollowCrowd({ session }: { session: Session }) {
       batch.buffers.place.needsUpdate = true;
       batch.buffers.turn.needsUpdate = true;
     }
+    effects.runs = runs;
   });
 
   return <group ref={group} name="hollow" />;

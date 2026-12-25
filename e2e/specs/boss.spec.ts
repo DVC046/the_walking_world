@@ -71,6 +71,16 @@ test('the Maw: its bar and phase marks, its model, the boss frame, its warnings,
   expect(drawn.clip).toMatch(/_wind$/);
   expect(drawn.weak.length).toBe(2);
   await shot('boss-warning');
+  // The Wayfarer kept clear of the stick at the frame's bottom while the boss and the colossus are held (card M5.C4):
+  // no lower than a fifth of the window below its centre (rendering/camera/rig.ts `KEEP_LOW`; NDC −0.4), a little slack.
+  const seen = await page.evaluate(
+    () =>
+      (
+        window as unknown as { __game: { camera: { stats(): { wayfarer: { x: number; y: number } } } } }
+      ).__game.camera.stats().wayfarer,
+  );
+  expect(seen.y, JSON.stringify(seen)).toBeGreaterThan(-0.5);
+  expect(Math.abs(seen.x), JSON.stringify(seen)).toBeLessThan(0.7);
   const perf = await game.perf(60);
   testInfo.annotations.push({
     type: 'frame',
