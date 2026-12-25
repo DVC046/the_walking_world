@@ -56,6 +56,15 @@ describe('the projection', () => {
     expect(s.projection().line?.key).toMatch(/^encounter\./);
   });
 
+  it('carries the siege on a map with an obstacle, and none without', () => {
+    expect(session().projection().siege).toBeNull();
+    const s = session('?play=hollow_ravine&layout=fixed');
+    const siege = s.projection().siege;
+    expect(siege).not.toBeNull();
+    expect(siege).toMatchObject({ working: false, broken: false, progress: 0 });
+    expect(siege?.z).toBe(s.world.siege.z);
+  });
+
   it('a pause holds the steps and says so', () => {
     const s = session();
     s.setPaused(true);

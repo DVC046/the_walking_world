@@ -100,8 +100,8 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 14
-(M3.A2). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 15
+(M3.A3). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -130,12 +130,12 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
 the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends | Hash (rules 14) |
+| File | Player | Steps | Ends | Hash (rules 15) |
 | ---- | ------ | ----- | ---- | -------------- |
-| `causeway_follow.json` | follower | 9,775 | yes | `ae3efe21958a9c31` |
-| `causeway_wander.json` | random | 3,600 | no | `16c2c660f139bc09` |
-| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `9a42ca3fed8b967c` |
-| `causeway_careless.json` | careless | 11,246 | yes, the legs broken | `b01f384b52c59365` |
+| `causeway_follow.json` | follower | 9,775 | yes | `18ad17687d1053c6` |
+| `causeway_wander.json` | random | 3,600 | no | `a14fb096c0d07384` |
+| `causeway_guardian.json` | guardian | 9,639 | yes, the colossus whole | `0373004919ba0bfc` |
+| `causeway_careless.json` | careless | 11,246 | yes, the legs broken | `7c3db445f023e9d0` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with

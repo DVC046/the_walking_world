@@ -26,6 +26,8 @@ export const EVENT_TYPES = [
   'support_failed',
   'mark_placed',
   'staggered',
+  'siege_began',
+  'obstacle_struck',
   'pickup',
   'resonator_full',
   'boon_chosen',

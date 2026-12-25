@@ -17,6 +17,14 @@ export const Encounter = z
     variation: z.enum(['ambush', 'siege', 'pursuit', 'exploration', 'boss', 'rescue', 'ritual', 'hunt']),
     /** The most Hollow alive at once. */
     cap: z.number().int().min(1).max(160),
+    /**
+     * A siege's obstacle (docs/game/10-journey.md#the-siege): at the map's `obstacle` slot the colossus stops and
+     * strikes it every `every` steps; the last of its `strikes` breaks it and the colossus walks on. None: it walks through.
+     */
+    obstacle: z
+      .object({ every: steps.min(1), strikes: z.number().int().min(1).max(60) })
+      .strict()
+      .optional(),
     phases: z
       .array(
         z

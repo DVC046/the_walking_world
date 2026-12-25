@@ -2,7 +2,7 @@
 // director). The script is the data's: phases start by the share of the route the colossus has walked (`phase`), and a
 // phase's groups enter at once, then every `every` steps of the encounter's clock until the next phase, never above the
 // cap alive. The clock is the colossus's walk: a step at walking speed counts one, a step while it waits for a far
-// Wayfarer counts its share, a stagger or the route's end none; so a waiting colossus meets no more Hollow on its way
+// Wayfarer counts its share, a stagger or the route's end none (a siege's work at its obstacle one); so a waiting colossus meets no more Hollow on its way
 // than a walking one (docs/systems/exploration.md#a-waiting-colossus). The director only
 // decides where: a spawn spot on the group's edge (relative to the colossus's way), at least `MIN_SPAWN_DISTANCE` from
 // the Wayfarer, off screen where it can, drawn from the stream `spawn:<phase>:<n>`; a map without such a spot gets a
@@ -15,6 +15,7 @@
 // (`elite_entered`, `marked`), and such a body that cannot enter tries again `RETRY` steps later.
 import { datan2, dcos, dsin, type Vec2 } from '@ww/shared';
 import { type Encounter, MIN_SPAWN_DISTANCE } from '@ww/shared/schemas';
+import { besieging } from '../colossus/obstacle';
 import type { Hasher } from '../hash';
 import { addHollow } from '../hollow/table';
 import { overlapsBlocked } from '../move/collide';
@@ -272,7 +273,8 @@ export function runEncounter(world: World): void {
   const def = state.def;
   if (!def) return;
   const walk = world.colossusDef.walkSpeed;
-  state.clock += walk > 0 ? Math.min(world.colossus.speed / walk, 1) : 1;
+  // At work on a siege's obstacle the colossus stands, but the siege's waves keep their time.
+  state.clock += besieging(world) ? 1 : walk > 0 ? Math.min(world.colossus.speed / walk, 1) : 1;
   watchMarked(world);
   const length = world.colossusPath.length;
   const share = length > 0 ? world.colossus.distance / length : 1;

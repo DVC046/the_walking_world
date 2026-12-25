@@ -5,6 +5,10 @@
   "hint": "encounter.ravine_siege.hint",
   "variation": "siege",
   "cap": 80,
+  "obstacle": {
+    "every": 180,
+    "strikes": 13
+  },
   "phases": [
     {
       "at": 0,
@@ -44,9 +48,9 @@
         },
         {
           "enemy": "ravager",
-          "count": 1,
+          "count": 2,
           "edge": "sides",
-          "every": 900
+          "every": 720
         }
       ],
       "message": "encounter.ravine_siege.blocked"

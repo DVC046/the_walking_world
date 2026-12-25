@@ -21,6 +21,7 @@ import type {
 import type { Shape } from './attack/shape';
 import type { AttackState } from './attack/system';
 import { placeFeet } from './colossus/gait';
+import { createSiege, type SiegeState } from './colossus/obstacle';
 import { buildPath, type Path, poseAt } from './colossus/path';
 import { createSupports, type SupportState } from './colossus/supports/state';
 import { bandAt, createWakeState, type WakeState } from './colossus/wake';
@@ -40,7 +41,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 14;
+export const RULES_VERSION = 15;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -83,6 +84,8 @@ export interface SimMap {
   readonly encounter?: string;
   /** The places worth leaving the colossus for (worldgen's `sites`); none: no sites. */
   readonly sites?: readonly SimSite[];
+  /** The route's slots south to north (worldgen's `slots`): a role and the z of its south edge; none: no siege. */
+  readonly slots?: readonly { readonly role: string; readonly z: number }[];
 }
 
 /** The state a map starts from: who walks it and what the journey carried in (docs/game/10-journey.md). */
@@ -217,6 +220,8 @@ export interface World {
   readonly hollow: HollowState;
   /** The map's script under way (`encounter/director.ts`). */
   readonly encounter: EncounterState;
+  /** The siege's obstacle on the route, if the map has one (`colossus/obstacle.ts`). */
+  readonly siege: SiegeState;
   /** The attacks warning, striking or resting, in the order they started (`attack/system.ts`). */
   readonly attacks: AttackState[];
   /** The id the next attack gets. */
@@ -337,6 +342,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     supports: createSupports({ colossusDef, content }),
     hollow: createHollowState(map, enemies, (encounter?.cap ?? 0) + sites.guards),
     encounter: createEncounterState(encounter),
+    siege: createSiege(map, colossusPath, encounter, colossusDef),
     attacks: [],
     nextAttackId: 0,
     projectiles: createProjectiles((encounter?.cap ?? 0) + sites.guards),

@@ -6,7 +6,10 @@ import {
   RECALL_HOLD,
   recallCooldown,
   recallOffered,
+  SIEGE_BROKEN,
+  SIEGE_WORKING,
   type SimEvent,
+  siegeProgress,
   type WakeBand,
   type World,
 } from '@ww/game-core';
@@ -28,6 +31,8 @@ export const HUD_EVENTS: ReadonlySet<SimEvent['type']> = new Set([
   'wake_left',
   'recalled',
   'site_found',
+  'siege_began',
+  'obstacle_struck',
 ]);
 
 /** What the session remembers of its events for the HUD (state alone does not say when a zone was hit). */
@@ -129,6 +134,11 @@ export interface Projection {
   carrying: string | null;
   /** The last site found: its discovery, name and hint (text keys), the step, what it gave; null before any. */
   discovery: { id: string; name: string; hint: string; at: number; rewards: RewardLine[] } | null;
+  /**
+   * The siege's obstacle (docs/systems/colossus.md#the-siege), null on a map without one: where the rocks lie, whether
+   * the colossus works at them or has broken through, and the work done 0 to 1 (the HUD's bar, M3.C3).
+   */
+  siege: { x: number; z: number; working: boolean; broken: boolean; progress: number } | null;
   /** The Hollow alive, and the attacks still warning (struck ones are not counted). */
   hollow: number;
   warnings: number;
@@ -211,6 +221,16 @@ export function project(world: World, memory: HudMemory, extras: ProjectionExtra
           rewards: rewardLines(found, world),
         }
       : null,
+    siege:
+      world.siege.stopAt < 0
+        ? null
+        : {
+            x: world.siege.x,
+            z: world.siege.z,
+            working: world.siege.stage === SIEGE_WORKING,
+            broken: world.siege.stage === SIEGE_BROKEN,
+            progress: siegeProgress(world.siege),
+          },
     hollow: world.hollow.table.alive,
     warnings: world.attacks.reduce((n, a) => (a.struck ? n : n + 1), 0),
     ended: world.ended,
