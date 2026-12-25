@@ -152,5 +152,5 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M3.C1: `pnpm e2e journey --all` green (20, ≈ 4.5 min) on every screen: the title's journey now the expedition;
   the causeway crossed by the dev panel's arrive fades to the rest (`screenshots/e2e-journey-rest*.png`: the colossus
   lying at rest beside the panel on all four layouts; sideways the panel scrolls), Continue plays the Hollow Ravine,
-  Leave from the second rest gives the journey left. The Ravine logs the Screamer's missing model (M3.B1, debt.md); the
+  Leave from the second rest gives the journey left. The Ravine's Screamer now has its model (M3.B1): no error let through. The
   rest's lying pose throws one arm forward of the body (the asset's `rest` clip, worth a look in M5.B2's polish).

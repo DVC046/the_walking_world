@@ -125,7 +125,6 @@ test('between maps: the causeway crossed, the rest, Continue to the ravine, then
   page,
   game,
   shot,
-  errors,
 }) => {
   test.setTimeout(150_000);
   await game.open();
@@ -168,9 +167,6 @@ test('between maps: the causeway crossed, the rest, Continue to the ravine, then
   await expect(screen(page)).toHaveAttribute('data-screen', 'result');
   await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'left');
   expect((await sessions(page)).live).toBe(0);
-  // The ravine's Screamer has no model until card M3.B1 makes it (debt.md): the only error let through.
-  const missing = /no asset 'screamer' in the manifest/;
-  errors.splice(0, errors.length, ...errors.filter((e) => !missing.test(e)));
 });
 
 test('ten round trips leave nothing behind', async ({ page, game }, testInfo) => {
