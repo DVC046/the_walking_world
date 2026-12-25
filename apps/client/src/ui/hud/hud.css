@@ -380,9 +380,10 @@
 
 .ww-hud-discovery {
   position: absolute;
-  inset: 22% var(--ww-gap-4) auto;
+  inset: 20% var(--ww-gap-4) auto;
   margin: 0 auto;
-  max-inline-size: min(var(--ww-measure), 100% - 2 * var(--ww-gap-4));
+  /* Narrow enough to leave the controls clear on a sideways phone. */
+  max-inline-size: min(26rem, 100% - 2 * var(--ww-gap-4));
   padding: var(--ww-gap-3) var(--ww-gap-4);
   border: 1px solid color-mix(in srgb, var(--ww-relic) 70%, transparent);
   border-radius: var(--ww-radius-md);

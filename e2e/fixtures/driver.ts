@@ -41,6 +41,12 @@ export interface PlayState {
   band: string;
   /** The recall: offered, the hold 0 to 1, the steps of rest left, the recalls this map. */
   recall: { offered: boolean; hold: number; cooldown: number; count: number };
+  /** The map's sites (card M2.C3): the discovery, where it stands, found, the channel held so far (steps). */
+  sites: (MapPoint & { discovery: string; found: boolean; progress: number })[];
+  /** What the Interact button offers and the channel's share. */
+  interact: { offered: 'site' | 'relic' | null; hold: number };
+  /** The last site found and what it gave (text keys), or null. */
+  discovery: { id: string; name: string; at: number; rewards: { key: string }[] } | null;
   ended: boolean;
   paused: boolean;
   logged: number;

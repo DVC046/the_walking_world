@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { devHandle } from './dev/live';
+import { lastGrowl } from './game/hollow/growl';
 import { currentSession, sessionCount } from './game/live';
 import { lastMusicCue } from './game/wake/music';
 import { currentProfile, openProfile, useSaves } from './platform/host';
@@ -43,6 +44,8 @@ if (import.meta.env.DEV) {
     camera: cameraHandle,
     /** The music's last thinning cue by the Wayfarer's band (game/wake/music.ts), for the audio to come. */
     music: lastMusicCue,
+    /** The last guard's growl (a roused guard, game/hollow/growl.ts) and how many this session, for the audio to come. */
+    growl: lastGrowl,
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
     profile: currentProfile,
     saves: () => useSaves.getState(),

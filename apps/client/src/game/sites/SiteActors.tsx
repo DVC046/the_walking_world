@@ -19,8 +19,8 @@ import { burstPhase, columnGlow, reachGlow, routeFacing, SPENT_CLIP, siteMood, W
 const COLUMN_H = 34;
 const COLUMN_R = 0.7;
 const CORE_R = 0.22;
-const COLUMN_K = 0.32;
-const CORE_K = 0.75;
+const COLUMN_K = 0.24;
+const CORE_K = 0.45;
 /** The nodes a column stands on, in the order looked for (the assets' contract: docs/game/compendium/ashen-marches.md). */
 const LIGHT_NODES = ['glow', 'fire'] as const;
 /** Without its model yet: the column's foot over the site (m). */
