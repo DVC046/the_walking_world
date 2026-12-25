@@ -241,3 +241,8 @@ Open from the M0 log (archive/playtest-m0.md):
   `journey` and `sanctuary` green on the phone (the first Begin and Again on a fresh profile pass the awakening). The
   screenshots: the colossus lying with the core lit and the Wayfarer small at its flank; the gate open behind the
   colossus in red light, the line in a panel above the beat marks and Skip; the Wayfarer reads small on the phone.
+- 2026-12-25 M4.C5: `pnpm e2e story --all -g memory` green (6) and `pnpm e2e archive --all` green (12): the shrine
+  woken on the first map (Beside a site, the channel held), arrive, the memory before the rest with its name and lines,
+  Skip to the rest; a second journey's shrine ends on its rest alone; Remember again in the Archive plays the scene and
+  ends by itself. The screenshot: the colossus standing in sepia, the keeper small before it, the line fading in above
+  the beat marks and Skip. Without `&boons=first` the shrine's boon offer holds the step (a scripted test's trap).

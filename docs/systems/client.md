@@ -11,7 +11,7 @@ input pad (`/?input`), and the session: the Wayfarer walking a sample map beside
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
 `src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, the `journey` under way, `rest`, `result`). Screens: `title`, `settings`, `gallery`, `stage`,
-`input` (development: `/?<name>`), `play` (development: `/?play=<sample>`), `rest`, `sanctuary` and `archive` (expedition.md), `awakening` and `ending` (story.md), `result`.
+`input` (development: `/?<name>`), `play` (development: `/?play=<sample>`), `rest`, `sanctuary` and `archive` (expedition.md), `awakening`, `ending` and `memory` (story.md), `result`.
 One line per screen; the round trip: journey.md#on-screen.
 
 ## Screen classes

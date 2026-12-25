@@ -8,13 +8,14 @@ diorama from primitives: knuckle-walking, the shrine on its back, the core pulsi
 pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** begins the
 Ashen Marches expedition (each journey on a new seed; the first on a device opens on the **awakening**: the colossus
 lying in the ash, the Wayfarer at its flank, the core lit, it rises and walks, about 12 s, Skip): the Broken Causeway, the Hollow Ravine, the Black Gate built from
-their modules; a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
+their modules; a map on which the Forgotten Shrine was woken first plays its memory (The Keeper's Hands: three sepia
+stills of the colossus and the keeper, its four lines, Skip; once per profile); a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
 counted and gathered, the vitality rested, the next map's name, Continue, the sanctuary or Leave); the **Sanctuary** (from
 the title and the rest) shows the colossus at rest with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
 Fists, the Crystal Turret and Twin Turrets with the materials carried home, worn on the model at once and on the walking colossus in the run, its turrets turning to fire teal bolts from its
 back and dimming while the back is broken;
 the **Living Archive** (from the title) shows its six sections with their counts, what the profile has met by name
-and words, the rest as silhouettes with a hint, and replays a memory known line by line. Fragments fill the Resonator's bar under the health; full (or a shrine found), it glows and the game waits on the
+and words, the rest as silhouettes with a hint, and plays a memory known again in its scene (Remember again). Fragments fill the Resonator's bar under the health; full (or a shrine found), it glows and the game waits on the
 boon choice: three cards (a tap selects, a second tap or Choose takes it; keys 1–3 and Enter), the chosen one flying to
 the Wayfarer's or the colossus's side of the HUD (the dev panel's **Fill the Resonator** opens one; `&boons=first` takes
 the first card at once). A journey ends on the result screen (an expedition completed after the Black Gate's **ending**: the colossus
@@ -68,6 +69,6 @@ chevron at the edge marking a Screamer off screen as it winds up; a scream warms
 rocks the colossus slams each strike while a bar under the HUD fills; a boulder falls at each blow. The Ashen Maw has its model (`pnpm asset ashen_maw`), not yet a map to fight on.
 In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
 a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus, Arrive, Fill the Resonator, Fell every Hollow (the Maw's map won
-without its fight).
+without its fight), Beside a site (the Wayfarer set down within reach of any of the map's sites).
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

@@ -103,7 +103,8 @@ cheats at their steps when given) and gives the hash; `replayFileInNode(text)` p
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
 panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel; `cheat(kind)` presses the panel's
-`energy`, `drain`, `fall`, `low`, `arrive`, `resonate` or `slay` (dev/cheats.ts); `phase(n)` starts the encounter's phase `n` by the panel.
+`energy`, `drain`, `fall`, `low`, `arrive`, `resonate` or `slay` (dev/cheats.ts); `phase(n)` starts the encounter's phase `n` by the panel;
+`visit(discovery)` sets the Wayfarer within reach of that site by the panel (`interact()` then holds its channel).
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
