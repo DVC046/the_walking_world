@@ -152,11 +152,9 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
   (M4.A4) fires unseen too: its own wind-up plays the colossus's `pulse` clip (`MOMENT_CLIPS` has only the slam and
   the sweep; the lift's override stays), its `support_fired` a teal ring spreading to its radius and the Wayfarer's
   heal shown; a lifted Wayfarer is now set down beside the colossus (`landingSpot`), not on its back: the set-down
-  reads from there. Trail of Light (M4.A2) burns unseen as well: each line in `world.skills.trail` a thin glowing
-  line on the ground from its start to its end while it lasts, flaring at each burn (its `hit`s carry the boon's id).
+  reads from there. Trail of Light's lines (`world.skills.trail`, M4.A2) glow on the ground while they last.
 - done when: e2e with the turret held (a development start) sees `structure_fired` and the bolt, and a pulse (the
-  Wayfarer brought low through the dev handle), and a dash's trail with Trail of Light held; screenshots; the frame
-  checks hold.
+  Wayfarer brought low through the dev handle), and a trail; screenshots; the frame checks hold.
 
 ## Lane D
 
