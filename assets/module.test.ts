@@ -5,7 +5,8 @@
 // for review, with the Wayfarer alone at 48 px. Then the Broken Causeway's slots (card M1.B2) laid twice side by
 // side, from the first and the second module of each role, to `.build/sheets/causeway.png`; the Hollow Ravine's
 // sample and its modules close (card M2.B3) to `.build/sheets/ravine.png`. The three maps under their skies, each
-// with its landmark on its anchors (card M3.B3), to `.build/sheets/maps.png`.
+// with its landmark on its anchors (card M3.B3), to `.build/sheets/maps.png`. The Black Gate seen from its arena, the
+// colossus standing there, in each gate module (card M3.B2), to `.build/sheets/black_gate_arena.png`.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type BuiltAsset, buildAsset, rotate, socketRotation, type Vec3 } from '@ww/assetkit';
@@ -55,6 +56,8 @@ beforeAll(async () => {
     'dead_tree',
     'fallen_statue',
     'broken_aqueduct',
+    'black_gate',
+    'last_pilgrim',
     'wayfarer',
     'wayfarers_blade',
   ]) {
@@ -372,6 +375,8 @@ const mixRgb = (a: number, b: number, t: number) => {
   const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s;
   return ch(16) | ch(8) | ch(0);
 };
+/** The Black Gate stands across the route (the road's middle, x = 12) at its `X` mark's row (card M3.B2). */
+const gateAt = (at: (i: number, j: number, y?: number) => Vec3, j: number): Vec3 => at(SIZE / 2 - 0.5, j);
 
 describe('the three maps under their skies', () => {
   it('names a sky and a landmark of the kit for every map, and draws the maps to their sheet', async () => {
@@ -386,8 +391,8 @@ describe('the three maps under their skies', () => {
     }
     const looks = await loadSheetLooks();
     const view = { ...VIEWS.game, yaw: 225, label: 'game angle' };
-    // The n-th map takes the n-th module of each role, round (the gate's, until it is made: a road's): the
-    // causeway the first ones, the ravine the second ones of its sample.
+    // The n-th map takes the n-th module of each role, round (a road's for a role with none): the causeway the
+    // first ones, the ravine the second ones of its sample.
     const moduleFor = (role: string, n: number) => {
       const all = MODULES.filter((x) => x.role === role);
       const list = all.length ? all : MODULES.filter((x) => x.role === 'road');
@@ -407,6 +412,8 @@ describe('the three maps under their skies', () => {
         m.cells.forEach((row, j) => {
           [...row].forEach((c, i) => {
             if (c === 'L') anchors.push(at(k)(i, j));
+            // The gate across the route at its row, facing the south (gateAt).
+            if (c === 'X') tris.push(...place('black_gate', gateAt(at(k), j), 0, Math.PI));
           });
         });
       });
@@ -443,5 +450,80 @@ describe('the three maps under their skies', () => {
     }
     mkdirSync(paths.sheets, { recursive: true });
     writeFileSync(join(paths.sheets, 'maps.png'), encodePng(sheet));
+  }, 240_000);
+});
+
+describe('the Black Gate from its arena', () => {
+  const gates = MODULES.filter((m) => m.role === 'gate');
+
+  it('stands on every gate module: its towers on blocked cells, its opening the road', () => {
+    expect(gates.length).toBeGreaterThanOrEqual(2);
+    const [width, , depth] = built.black_gate?.info.size ?? [];
+    for (const m of gates) {
+      const j = m.cells.findIndex((row) => row.includes('X'));
+      expect(m.cells[j]?.indexOf('X'), `${m.id}: the X on the road`).toBeGreaterThanOrEqual(8);
+      // Every cell the model's footprint touches, rows j ± depth/2 and columns 12 ± width/2.
+      const half = Math.ceil((depth as number) / 2);
+      for (let y = j - half; y <= j + half; y++)
+        for (let x = SIZE / 2 - (width as number) / 2; x < SIZE / 2 + (width as number) / 2; x++) {
+          const c = m.cells[y]?.[x];
+          const opening = x >= 8 && x < 16;
+          expect(
+            c === '#',
+            `${m.id} (${x}, ${y}): ${opening ? 'the opening is open' : 'a tower stands on cliff'}`,
+          ).toBe(!opening);
+        }
+    }
+  });
+
+  it('reads as the region’s end from the arena, and draws its sheet', async () => {
+    const looks = await loadSheetLooks();
+    const { haze, sun } = SKY_COLOURS.gate as { haze: number; sun: number };
+    const view = { ...VIEWS.game, yaw: 225, label: 'game angle' };
+    const arena = MODULES.find((m) => m.role === 'arena') as (typeof MODULES)[0];
+    const panels = gates.map((gate) => {
+      const at =
+        (k: number) =>
+        (i: number, j: number, y = 0) =>
+          [i + 0.5, y, k * SIZE + SIZE - 1 - j + 0.5] as Vec3;
+      const tris: Tri[] = [];
+      [arena, gate].forEach((m, k) => {
+        tris.push(...modulePieces(m.cells, at(k), new Rng(`sheet/black_gate/${gate.id}/${k}`)));
+        m.cells.forEach((row, j) => {
+          if (row.includes('X')) tris.push(...place('black_gate', gateAt(at(k), j), 0, Math.PI));
+        });
+      });
+      // The colossus standing in the arena's middle, facing the gate; the Wayfarer on the road before it.
+      tris.push(
+        ...place('last_pilgrim', [SIZE / 2, 0, SIZE / 2]),
+        ...armed([SIZE / 2 + 2.5, 0, SIZE / 2 + 9]),
+      );
+      const target: Vec3 = [SIZE / 2, 0, SIZE * 1.2];
+      const frame = new Frame(new Camera(view, target, SIZE * 0.8, 1000, 1300), haze);
+      drawSolid(frame, tris, (tri) => {
+        const c = tri.p.reduce((s, p) => [s[0] + p[0] / 3, s[1] + p[2] / 3], [0, 0]);
+        const far = Math.hypot(c[0] - target[0], c[1] - target[2]);
+        return mixRgb(
+          mixRgb(shadeOf(tri, looks), sun, 0.3),
+          haze,
+          Math.min(0.8, 0.15 + Math.max(0, (far - 12) / 40)),
+        );
+      });
+      return { id: gate.id, image: frame.img.downsample(2) };
+    });
+    const sheet = new Image(
+      panels.reduce((w, p) => w + p.image.width + 10, 0),
+      90 + 650,
+      looks.ui.panel,
+    );
+    drawText(sheet, 12, 12, 'the black gate from its arena, gate sky, game angle', looks.ui.text, 2);
+    let x = 0;
+    for (const p of panels) {
+      drawText(sheet, x + 8, 52, `${arena.id} + ${p.id}`, looks.ui.label, 2);
+      sheet.blit(p.image, x, 90);
+      x += p.image.width + 10;
+    }
+    mkdirSync(paths.sheets, { recursive: true });
+    writeFileSync(join(paths.sheets, 'black_gate_arena.png'), encodePng(sheet));
   }, 240_000);
 });

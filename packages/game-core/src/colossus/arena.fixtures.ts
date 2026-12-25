@@ -12,11 +12,8 @@ import { createWorld, type World, type WorldOptions } from '../world';
 
 /** The Black Gate by `seed` (its layout and the run's), with its own script or `encounter`. */
 export function blackGate(seed: string, encounter?: string): WorldOptions {
-  const def = MAPS_BY_ID.the_black_gate;
-  if (!def) throw new Error('no Black Gate');
-  // Until the region has a gate module (M3.B2) a road stands in for the last slot.
-  const gate = MODULES.some((m) => m.region === def.region && m.kind === 'route' && m.role === 'gate');
-  const map = gate ? def : { ...def, slots: def.slots.map((s) => (s === 'gate' ? 'road' : s)) };
+  const map = MAPS_BY_ID.the_black_gate;
+  if (!map) throw new Error('no Black Gate');
   const wayfarer = WAYFARERS_BY_ID[SAMPLE_START.wayfarer];
   const colossus = COLOSSI_BY_ID[SAMPLE_START.colossus];
   if (!wayfarer || !colossus) throw new Error('no Wayfarer or colossus');

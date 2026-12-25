@@ -1,7 +1,6 @@
 // The journey's tests (card M3.A5): the game's expedition from its data, played map by map by a scripted player. Not
 // exported from the package (ADR 0013: test ids).
 import { JOURNEYS_BY_ID, MAPS_BY_ID, MODULES } from '@ww/game-data';
-import type { MapDef } from '@ww/shared/schemas';
 import { GAME_CONTENT, PLAYERS, SAMPLE_START } from '../golden/sample';
 import { hashWorld } from '../hash';
 import { run } from '../run';
@@ -10,16 +9,8 @@ import { type JourneyWorld, mapOptions } from './build';
 import { finishMap, mapResult } from './play';
 import { hashJourney, type JourneyState, startJourney } from './state';
 
-/** The region's maps; until it has a gate module (M3.B2) a road stands in for the Black Gate's last slot. */
-function journeyMaps(): Record<string, MapDef> {
-  const gate = MODULES.some((m) => m.kind === 'route' && m.role === 'gate');
-  const maps: Record<string, MapDef> = {};
-  for (const [id, def] of Object.entries(MAPS_BY_ID))
-    maps[id] = gate ? def : { ...def, slots: def.slots.map((s) => (s === 'gate' ? 'road' : s)) };
-  return maps;
-}
-
-export const JOURNEY_WORLD: JourneyWorld = { maps: journeyMaps(), modules: MODULES };
+/** The region's maps and modules, the Black Gate's gate module among them (M3.B2). */
+export const JOURNEY_WORLD: JourneyWorld = { maps: MAPS_BY_ID, modules: MODULES };
 
 /** The game's three-map expedition on `seed`. */
 export function expedition(seed: string): JourneyState {

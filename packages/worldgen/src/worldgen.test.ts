@@ -55,7 +55,8 @@ describe('every module', () => {
       it(`${m.id}${mirrored ? ' (mirrored)' : ''}: its route joins itself and its doors meet a second copy`, () => {
         const layout: Layout = { id: 'stack', slots: [flat(m, mirrored), flat(m, mirrored)], sides: [] };
         const { map, problems } = assembleLayout(layout, bodies);
-        expect(problems).toEqual([]);
+        // A map marks one gate (X): two gate modules in a row are told so, and join all the same.
+        expect(problems).toEqual(m.role === 'gate' ? ['the map marks 2 gates (X), not one'] : []);
         expect(map?.route[0]?.z).toBe(0);
         expect(map?.route.at(-1)?.z).toBe(2 * N);
         // Its side doors meet nothing here: each is sealed, and nothing else is.
@@ -287,7 +288,8 @@ describe('problems, not throws', () => {
 
   it('gives no map when a role has no module, and names it', () => {
     const def = { id: 'empty', region, slots: ['start' as const, 'gate' as const], sites: [] };
-    const { map, problems } = assembleMap({ map: def, modules: MODULES, ...bodies });
+    const modules = MODULES.filter((m) => m.role !== 'gate');
+    const { map, problems } = assembleMap({ map: def, modules, ...bodies });
     expect(map).toBeNull();
     expect(problems).toEqual([`slot 1: no gate module in ${region}`]);
   });
