@@ -95,7 +95,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ### M5.A7 · A Hollow wedged in a corridor of its width
 - lane: A · size: S · needs: M5.A6
 - touches: packages/game-core/src/move/**, packages/game-core/src/hollow/**, packages/game-core/src/golden/**
-- read: docs/systems/simulation.md#movement · docs/systems/hollow.md#chase · docs/project/debt.md
+- read: docs/systems/simulation.md#movement · docs/systems/hollow.md#the-step · docs/project/debt.md
 - do: In the Black Gate's boss fight (`gate-1`, the scripted guardian, `cost.slow.test.ts`) a screamer (radius 0.5)
   stands the whole fight at (43.5, 40.0) with a velocity north: the flow field leads it up a corridor one cell wide,
   as wide as its diameter, which the movement never passes (debt [M5.A7]). Let the way fit the body (cells a wide body

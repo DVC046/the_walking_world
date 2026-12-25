@@ -45,7 +45,8 @@ its own. The effects' batches are hidden while empty, so merging them (a blow's 
 batch or two only while they show: left as they are. M5.D6 closed with the last runs on a desk 58 % busy (not
 counted): the causeway **16.2–19.5 ms**, the boss **23–31 ms** (worst 76–242), the step 567–734 µs warm. Left: the
 frame read on the reference phone (M0.G1, M5.G1; debt.md), React's HUD (~3 % of the frame). M5.A6 cut the step in Node by
-over a third (simulation.md#the-cost).
+over a third: the boss fight replayed from its frames, the step alone, **34–41 → 21–25 µs** on a busy desk (the flow
+fields' fills led; now lazy, and the spatial hash's searches skip empty buckets: hollow.md), every hash unchanged.
 Each run on the desk varies by a fifth, and a desk busy with other work (60–80 %) makes the stand-in's numbers
 useless: `pnpm e2e perf` says so.
 

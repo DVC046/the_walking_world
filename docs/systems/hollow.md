@@ -27,10 +27,9 @@ shove over `KNOCKBACK_STEPS`. `hashHollow` covers every slot in use, in order.
 
 ## The spatial hash
 
-`hollow/grid.ts`: the bodies by 1 m buckets (`BUCKET`), refilled from the table when asked (no allocation), chained in
+`hollow/grid.ts`: the bodies by 1 m buckets (`BUCKET`), refilled when asked (no allocation), chained in
 slot order; `bucketRange` gives the buckets a circle touches. Crowding and parting read neighbours from it, bounded by the
-widest kind (`widestOf`); a refill clears only the buckets it filed, and a search narrows each row to its filed columns
-(`rowFrom`, `rowTo`): the same bodies in the same order, the empty buckets skipped (M5.A6).
+widest kind (`widestOf`), empty buckets skipped.
 
 ## The step
 
@@ -69,13 +68,12 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
 - **Chase**: straight at the goal when it sees it (`seesStraight`: no blocked cell under the line or its edges within
   `SIGHT`, 16 m; looked again every `LOOK_EVERY` (8) steps, each body on its own step, and when its aim changes;
   closer than `NEAR`, 0.9 m, always straight), else down a flow field (`hollow/flow.ts`: costs 2 straight, 3 diagonal from
-  every open cell to the target's, never cutting a blocked corner, filled again only when the target stands in another
-  cell; filled lazily, a bucket per cost, each cell settled once and only as far as a reader asks (`flowAt`,
-  `flowAwayAt`), from each cell's ways made once per map (M5.A6); one toward the Wayfarer, one toward the colossus, one per withdrawing body toward its post), else straight.
+  every open cell to the target's, never cutting a blocked corner, filled again (lazily) when the target stands in
+  another cell; one toward the Wayfarer, one toward the colossus, one per withdrawing body toward its post), else straight.
 - **Swarm**: the chase, and kin keep `spacing` apart: the push from every kin closer than both radii and the spacing
   (`SEPARATION` 1.6 against a pull of 1) turns the crowd round its goal, so a swarm surrounds. Any behaviour keeps at
   least `MIN_SPACING` (0.15 m). `burrow` is chased until its card; `flank` is in the schema only (dropped from the
-  Ravager: nothing read it).
+  Ravager: unread).
 - **Keep distance** (`keep_distance`, `hollow/ranged.ts`): hunting, it closes in beyond `max`, backs
   off nearer than `min` (up the flow field with a wall behind: `flowAwayAt`), stands between, easing over the last
   0.5 m (`keepPull`); it faces its goal.

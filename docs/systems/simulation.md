@@ -151,9 +151,4 @@ which records each run again with its player and rewrites its file; say why in t
 up to 3× on a busy desk; a mid phone is 4–6× slower: the whole aim. With the colossus's blows, fewer stand: 46–58 µs. **The boss
 fight** (M3.D2): the guardian on the Black Gate (`gate-1`) to the Maw's entrance, then each step to its fall (133 s, at
 most 15 Hollow): **median 45–58 µs, worst batch of 250 260–330 µs** (after the entrance), slowest step 3.4 ms.
-M5.A6 (2026-12-25) profiled the fight replayed from its recorded frames (the step alone, 128 s, 7,672 steps): the flow
-fields' fills led (a full fill of the 48 × 144 map each time the Wayfarer changed cell), then the Hollow's moving and
-crowding; the fill by cost buckets, lazy, and the spatial hash's searches skipping empty buckets took it from **34–41 to
-21–25 µs a step** on a busy desk, every hash unchanged. A screamer wedged the whole fight in a corridor as wide as it
-(card M5.A7) keeps one field reading 75 m off.
 The browser: client.md#frame-time.
