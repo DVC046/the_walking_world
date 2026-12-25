@@ -31,7 +31,7 @@ The route never crosses a blocked cell (checked by walking it); the colossus's f
 | `g` | A guard's post (the site's guard waits here) |
 | `L` | A landmark's anchor (a statue, a tower): its footprint (the map's `landmarkSize`) blocks; keep it clear of the colossus's feet |
 | `B` | The boss's arena centre |
-| `X` | The gate (gate modules) |
+| `X` | The gate (one, in a gate module): the Black Gate (16 m) stands across the route at this row, its towers on the cliff of cells 4–7 and 16–19 for two rows either side, its opening the road |
 
 ## Maps
 

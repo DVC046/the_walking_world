@@ -65,8 +65,7 @@ ease as for a siege, and stands there with every foot down and speed 0. While it
 encounter's clock runs one a step, so the boss phase's groups keep their time. The boss's fall releases it: it walks on
 to the gate, and the map is completed there as any other. **The objective is the boss's defeat:** a map whose script
 has a boss is completed only once `bossBeaten` holds, so on a map without an arena the colossus arrives and the map
-waits for the fall. Fixed by the map and its script: not hashed. Until the region has a gate module (M3.B2) the tests
-build the Black Gate with a road in its last slot.
+waits for the fall. Fixed by the map and its script: not hashed.
 
 **Tests.** `arena.test.ts`: on the Black Gate with the Maw alone, the stand on a footfall; held there with the feet
 down, speed 0 and the clock running; the Maw's fall releases it to the gate and the map is completed; no arena for a

@@ -137,3 +137,8 @@ Open from the M0 log (archive/playtest-m0.md):
   reaching its end. On the way: the landmark footprint first met the colossus's feet on `marches_bend_a`, whose
   anchor stood beside the road (moved four cells off it); a careless player far away keeps the colossus waiting at
   its end, by design.
+- 2026-12-25 M3.B2: the Black Gate's map from its gate modules (no rules change). Worldgen's tests green, the slow
+  `fairness.slow.test.ts` (≈ 3 min) now over the three maps: 5,000 seeds of the Black Gate pass every check. Game-core's
+  six fairness shards, `arena.slow.test.ts` and `expedition.slow.test.ts` green (≈ 5 min) with the real gate module in
+  place of the road that stood in. The sheet `.build/sheets/black_gate_arena.png`: from the arena, the colossus standing
+  in it, the gate closes the ravine as a red-lit wall with violet cracks; not yet on screen (M3.C2).

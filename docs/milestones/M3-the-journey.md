@@ -139,7 +139,10 @@ seeds. Pressure, then recovery, from start to end.
 - read: docs/game/08-enemies.md#the-ashen-maw · docs/game/13-ui-ux.md#the-hud · docs/systems/camera.md · docs/systems/hud.md
 - do: The Maw's model with its clips; the boss bar with phase marks (it follows `encounter.marked` from `elite_entered`,
   journey.md#encounters); weak points glowing when open; the roar between
-  phases; the camera's `boss` frame (M2.C2) held on the Maw and the colossus through the fight.
+  phases; the camera's `boss` frame (M2.C2) held on the Maw and the colossus through the fight. The `black_gate` (M3.B2)
+  at the map's `gate`: across the route (x on it, z the `X` row's), turned to face the south; its `open` played as the
+  Maw falls. Its doorway is open ground (the colossus walks it, the reach check covers it): the Wayfarer can pass the
+  shut slabs, so keep them drawn faded or open them early if that reads wrong.
 - done when: A recorded boss fight on the phone project reads clearly; frame time within budget.
 
 ### M3.C3 · Projectiles and areas on screen

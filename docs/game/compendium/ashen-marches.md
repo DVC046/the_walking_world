@@ -195,7 +195,8 @@ builders once carried water across the marches.
 
 The siege's obstacle (10-journey.md#the-siege).
 
-- **Now:** three big faceted boulders; `break`: they crack and fall apart in three stages.
+- **Now:** three big faceted boulders, the biggest in the middle, ash drifted at their feet; `break`: in each third of
+  the clip one cracks (a jolt), tips over and sinks into the ash as rubble, the middle one last.
 - **Redesign:** a rockfall across the road, cracked slabs and boulders, ash sliding off.
 - **Image prompt:** A rockfall of huge cracked boulders blocking an ancient road in a ravine, isometric view.
 - **3D prompt:** A stylized pile of three large separate boulders 6 units wide and 2.5 high. Under 1,500 triangles.
@@ -206,7 +207,9 @@ The siege's obstacle (10-journey.md#the-siege).
 
 The end of the Ashen Marches (02-story.md).
 
-- **Now:** two tall dark towers and a gate of two slabs with violet cracks; `open`: the slabs part and teal light shows.
+- **Now:** two tall dark towers with pyramid crowns and teal runes, a gate of two slabs 10 m high banded in bronze,
+  the colossus walking in bronze relief on each, violet cracks across them; no lintel (the colossus is 14 m tall);
+  `open`: the slabs shudder, then swing back on their outer edges and the teal line on the threshold shows.
 - **Redesign:** a vast gate of black stone and corroded bronze, older than the Hollow, sealed with violet corruption,
   carvings of the colossus walking through it.
 - **Image prompt:** A vast gate of black stone and corroded bronze between two towers in a ravine, violet corruption in
