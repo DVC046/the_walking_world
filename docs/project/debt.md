@@ -10,17 +10,14 @@ ship with it).
   landing ring drawn over it; the follow camera eases after it (6/s: most of the way in half a second, M2.C2). The GDD's
   "short flight" wants the Wayfarer drawn along the streak (its actor in game/actors.tsx) and the camera's glide timed
   with it, the simulation unchanged.
-- [M4.D3] The sites (M2.A2) take the profile's found discoveries as `start.discovered`, but nothing passes them yet: the
-  client's session starts every run with none known (a once-per-profile site gives its lens every time). The map's
-  summary carries what was found (M4.A5); the host passes the Archive's `sites` as `start.discovered`. game-core's
-  comments still name the profile's `archive.discovered` (world.ts, sites/state.ts, journey/state.ts): since profile v3
-  (M4.D1) it is `archive.sites`.
 - [M5.C2] The host's `exportProfile` and `importProfile` work (M4.D1) but the client's `platform/host.ts` does not offer
   them yet: the settings' data section adds them there with the file picker and the download.
-  summary carries what was found (M4.A5); the host passes the Archive's `sites` as `start.discovered`.
-- [M4.A5] The sites (M2.A2) take the profile's found discoveries as `start.discovered` and leave `world.sites.found` and
-  `memories`, but nothing passes them yet: the client's session starts every run with none known (a once-per-profile
-  site gives its lens every time) and the map's summary does not carry what was found. Wire both with the Archive rule.
+- [M4.C2] The host's `buyUpgrade` (M4.D3) adds the upgrade to the saved journey's `carry.upgrades`, but not to the flow's
+  journey at the rest (`useFlow`'s `journey`): a purchase at the rest reaches the next map only after a reload. The
+  sanctuary's Buy at the rest sets the flow's journey's `carry.upgrades` from the answer's `profile.journey`.
+- [M4.C5] The host's `finishMap` answers the memories a map triggers (`Kept.memories`), and the platform's `finishMap`
+  returns it, but `app/resume.ts`'s `keepMap` drops it: the memory scene reads it there (the Archive holds the memory
+  as seen from the map's end on).
 - [M5.A2] Boons now work (M4.A2) and the guardian takes every offer's first card: the expedition (exp-1) is through in
   9.5 min, under the 10–20 of 10-journey.md#sessions (the Ravine 45 s and the Black Gate 62 s shorter than with boons
   inert; exp-2 11.1); `expedition.slow.test.ts` holds 9 min until the balance sets it back to 10. On siege-1 the guardian

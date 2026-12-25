@@ -71,7 +71,9 @@ rest's view, the results.
 ### Saved between maps
 
 Card M3.D1, ADR 0025: `apps/client/src/app/resume.ts` keeps the host's save in step with the flow store
-(`keepJourney`, from `main.tsx`). The rest's journey is saved (`finishMap`: the profile's `journey`, the schema
+(`keepJourney`, from `main.tsx`). Every map's end, however it ended, is handed to the host (`keepMap`, from
+`game/journey.ts` `afterMap`; what it gave joins the profile: docs/systems/host.md#what-a-map-gives), and the rest's
+journey is saved (`finishMap`: the profile's `journey`, the schema
 `SavedJourney` in `packages/shared/src/schemas/profile.ts`, the same shape as `JourneyState`, a type check in
 `resume.ts`); a journey's end (its last map, a fall, Leave from the pause or the rest) and a new journey begun clear it
 (`finishJourney`). With one saved the title shows **Continue** first (`resume`: `play` with the saved journey, its next

@@ -207,3 +207,6 @@ Open from the M0 log (archive/playtest-m0.md):
   steps, guardian and careless keep theirs, new hashes). `test:slow` (58) found two balance edges the working boons
   cross: the guardian's expedition exp-1 in 9.5 min (11.3 with boons inert), and siege-1's legs broken after the siege
   ends; both tests eased with the finding in debt [M5.A2], then green. Not on screen: Trail of Light's lines are M4.C6's.
+- 2026-12-25 M4.D3: `pnpm e2e journey` (6) green with every map's end now handed to the host from `afterMap` (the rest
+  resumes as before). What a map gives and buying are unit tests (`kept.test.ts`, `resume.test.ts`); not seen on screen:
+  the sanctuary (M4.C2) and the Archive (M4.C3) show them.
