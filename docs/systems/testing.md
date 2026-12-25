@@ -145,5 +145,5 @@ report carrying the replay waits for one (debt.md).
 
 ## CI
 
-`.github/workflows/ci.yml`: `check:fast` and the smoke on every project, run by hand until the MVP gate turns pushes on
-(M5.D4). Until then the pre-push hook guards `main`; it runs the same checks for what changed.
+`.github/workflows/ci.yml`: `check:fast` and the smoke on every project, by hand until M5.G1 turns pushes
+on; the pre-push hook guards `main` with the same checks for what changed. Release: release.md#ci.

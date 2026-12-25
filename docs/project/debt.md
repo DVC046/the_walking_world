@@ -35,8 +35,8 @@ ship with it).
 - [M1.G1] The blade swings at the Hollow only (M3.A2): it cuts a spit its arc happens to cover, never turns to one, so
   against Screamers alone the Wayfarer's answer is to step out of the circle or Arc Burst. Decide in play whether the
   blade should take an incoming projectile within its range as a target (`wayfarer/weapon.ts`, combat.md#projectiles).
-- [M5.D4] The static host must serve `/sw.js`, `/index.html` and the manifests with `Cache-Control: no-cache` (hashed
-  files may be immutable), else a new version reaches players a day late (client.md#offline). Two tabs: one taking an
-  update at the title drops the old version's cache under a tab still in a map (offline, its later fetches fail); rare.
+- [M5.G1] Two tabs: one taking an update at the title drops the old version's cache under a tab still in a map (offline,
+  its later fetches fail; client.md#offline); rare. A server of our own (rsync) must send the cache headers itself
+  (release.md#hosts); Netlify and Cloudflare Pages read the release's `_headers`.
 - [M5.D5] `offline.spec` asks Chrome's DevTools protocol whether the app installs (`Page.getInstallabilityErrors`): skip
   that check on Firefox and WebKit; their offline load and update need the same run.

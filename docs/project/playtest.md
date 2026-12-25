@@ -348,3 +348,7 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M5.D3: `pnpm e2e settings -g "each setting"` green on the upright phone (17 s): the playtest numbers' switch
   kept after a reload, their list shown, "nothing leaves the device" with no address in the e2e build. Not yet run: a build
   with `VITE_METRICS_URL` set against a real collector (the summaries arriving); CHECK at M5.G1 with the host.
+- 2026-12-25 M5.D4: `pnpm release --checks none` packed 0.1.0 (127 files, 14.5 MB); `pnpm release serve` with its headers
+  (sw.js no-cache) loaded it in Chrome on the upright phone, the worker took control, offline it reloaded and played the
+  expedition with no request lost, no `window.__game`. A profile build fails `pnpm release scan` (eight findings). Not yet
+  run: a deploy (no host); CHECK at M5.G1.
