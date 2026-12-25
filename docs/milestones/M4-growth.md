@@ -139,6 +139,16 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
   delivered, M4.A5's rule), in the awakening's frame; seen once.
 - done when: e2e sees the memory after the lens is delivered (the explore spec's Ravine), skippable; every screen.
 
+### M4.C6 · The upgrades and the turret in the run
+- lane: C · size: S · needs: M4.A3, M4.B1
+- touches: apps/client/src/game/colossus/**, apps/client/src/rendering/effects/shots.ts
+- read: docs/systems/colossus.md#structures · docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md
+- do: The walking colossus wears the attachments of the upgrades held (each `shows` on its sockets), as the sanctuary
+  does; a turret's shot (`world.structures.shots`) a teal bolt from its socket to its body, `structure_fired` a flash
+  on the socket, the turret dim while the back is broken. M4.A3 left the turret firing unseen.
+- done when: e2e with the turret held (a development start) sees `structure_fired` and the bolt; screenshots; the frame
+  checks hold.
+
 ## Lane D
 
 ### M4.D1 · Profile v3, export and import
