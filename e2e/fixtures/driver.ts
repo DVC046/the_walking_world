@@ -22,6 +22,9 @@ export interface PerfInfo {
   drawCalls: number;
   triangles: number;
   pixelRatio: number;
+  /** The mean and the slowest simulation step of the last second, in ms (the session's clock). */
+  stepMs: number;
+  stepWorstMs: number;
   budget: number;
 }
 
@@ -313,6 +316,11 @@ export class GameDriver {
    */
   async cheat(kind: 'energy' | 'drain' | 'fall' | 'arrive'): Promise<PlayState> {
     return this.devAction(`dev-${kind}`);
+  }
+
+  /** The encounter's phase `n` (from 0) started now by the dev panel: its groups are due at once. Recorded like `spawn`. */
+  async phase(n: number): Promise<PlayState> {
+    return this.devAction(`dev-phase-${n}`);
   }
 
   /**

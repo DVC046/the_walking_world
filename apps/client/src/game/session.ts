@@ -18,6 +18,7 @@ import {
   type World,
   type WorldOptions,
 } from '@ww/game-core';
+import { noteStep } from '../rendering/perf/stats';
 import { createHudMemory, type HudMemory, noteEvents, type Projection, project } from './projection';
 
 export type { Projection } from './projection';
@@ -149,7 +150,10 @@ export class Session {
     if (this.world.step >= this.until) return;
     const frame = sanitizeFrame(this.source(this.world));
     recordFrame(this.log, frame);
+    const t0 = performance.now();
     step(this.world, frame);
+    const t1 = performance.now();
+    noteStep(t1 - t0, t1);
     for (const e of this.world.events) this.events.push(e);
     noteEvents(this.memory, this.world, this.world.events);
     const was = this.previous;

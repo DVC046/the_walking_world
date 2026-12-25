@@ -1,0 +1,71 @@
+// The cost of a full fight in the browser (card M3.D2, docs/systems/client.md#frame-time): the Black Gate's boss
+// phase started by the dev panel, the Ashen Maw with the Hollowlings it brings and a group each of Ravagers and
+// Hollowlings for its adds, god mode on, the boss frame held. Each second's frame time and simulation step are
+// recorded through the fight (an annotation; the numbers go to the docs). Screenshot: `perf-boss`.
+import { expect, test } from '../fixtures/test';
+
+/** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
+const SLOW_MS = 20;
+/** The simulation's aim on a mid phone (docs/systems/simulation.md#the-cost): the desk is held to it too. */
+const STEP_AIM_MS = 0.5;
+/** The Black Gate's boss phase (encounters/the_black_gate.json: quiet, wave, quiet, wave, quiet, boss). */
+const BOSS_PHASE = 5;
+/** Seconds recorded through the fight, a second (60 frames) each. */
+const SECONDS = 20;
+
+interface Second {
+  frameMs: number;
+  worstMs: number;
+  stepMs: number;
+  stepWorstMs: number;
+  draws: number;
+  hollow: number;
+}
+
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[xs.length >> 1] ?? Number.NaN;
+
+test('the Ashen Maw with its adds: frame times and the step through the fight', async ({
+  page,
+  game,
+  shot,
+}, testInfo) => {
+  test.setTimeout(240_000);
+  await game.play('the_black_gate', 'e2e-boss');
+  await game.god();
+  await game.phase(BOSS_PHASE);
+  await game.waitFor('elite_entered', 600);
+  await page.evaluate(() =>
+    (window as unknown as { __game: { camera: { boss(on: boolean): void } } }).__game.camera.boss(true),
+  );
+  await game.spawn('ravager');
+  await game.spawn('hollowling');
+  const seconds: Second[] = [];
+  for (let k = 0; k < SECONDS; k++) {
+    const perf = await game.perf(60);
+    const now = await game.state();
+    seconds.push({
+      frameMs: perf.frameMs,
+      worstMs: perf.worstMs,
+      stepMs: perf.stepMs,
+      stepWorstMs: perf.stepWorstMs,
+      draws: perf.drawCalls,
+      hollow: now.hollow,
+    });
+    if (k === SECONDS >> 1) await shot('perf-boss');
+  }
+  const renderer = await game.renderer();
+  const frame = median(seconds.map((s) => s.frameMs));
+  const worst = Math.max(...seconds.map((s) => s.worstMs));
+  const step = median(seconds.map((s) => s.stepMs));
+  const stepWorst = Math.max(...seconds.map((s) => s.stepWorstMs));
+  const most = Math.max(...seconds.map((s) => s.hollow));
+  const draws = Math.max(...seconds.map((s) => s.draws));
+  const description = `${testInfo.project.name} ${renderer.backend}: the Maw and up to ${most} Hollow over ${SECONDS} s, frame ${frame.toFixed(1)} ms median of the seconds' means, ${worst.toFixed(1)} ms worst; step ${(step * 1000).toFixed(0)} µs median, ${stepWorst.toFixed(2)} ms worst; ${draws} draws at most`;
+  // The list reporter prints a test's output, not its annotations.
+  console.log(`perf: ${description}`);
+  testInfo.annotations.push({ type: 'perf', description });
+  expect(most).toBeGreaterThan(10);
+  expect(draws).toBeLessThanOrEqual((await game.perf(1)).budget);
+  expect(step).toBeLessThan(STEP_AIM_MS);
+  expect(frame).toBeLessThan(SLOW_MS);
+});

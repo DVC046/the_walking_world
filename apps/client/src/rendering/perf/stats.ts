@@ -13,6 +13,9 @@ export interface PerfStats {
   drawCalls: number;
   triangles: number;
   pixelRatio: number;
+  /** The mean and the slowest simulation step of the last second, in ms (the session times each step, card M3.D2). */
+  stepMs: number;
+  stepWorstMs: number;
   /** `DRAW_CALL_BUDGET`, for whoever reads the numbers from outside. */
   budget: number;
 }
@@ -24,6 +27,8 @@ const stats: PerfStats = {
   drawCalls: 0,
   triangles: 0,
   pixelRatio: 1,
+  stepMs: 0,
+  stepWorstMs: 0,
   budget: DRAW_CALL_BUDGET,
 };
 
@@ -33,6 +38,19 @@ export function perfStats(): PerfStats {
 
 export function notePerf(patch: Partial<PerfStats>): void {
   Object.assign(stats, patch);
+}
+
+const steps = { start: 0, count: 0, sum: 0, worst: 0 };
+
+/** One simulation step took `ms` (at `now`): folded into the second's mean and worst, published once a second. */
+export function noteStep(ms: number, now: number): void {
+  steps.count++;
+  steps.sum += ms;
+  steps.worst = Math.max(steps.worst, ms);
+  if (now - steps.start < 1000) return;
+  stats.stepMs = steps.sum / steps.count;
+  stats.stepWorstMs = steps.worst;
+  Object.assign(steps, { start: now, count: 0, sum: 0, worst: 0 });
 }
 
 /** `?perf` shows the numbers over the game. */
