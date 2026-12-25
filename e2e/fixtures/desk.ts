@@ -38,8 +38,9 @@ export function deskLoad(): () => number {
 }
 
 /**
- * Expects `ms` under `budget` unless the desk was `desk` busy (≥ `LOADED`) through the window: then the miss is
- * noted on the test (`load`) and in its output, and not failed.
+ * Expects `ms` under `budget` unless the desk was `desk` busy (≥ `LOADED`) through the window, or the engine is not
+ * Chrome: the budgets are set on Chrome with its GPU, and Playwright's Firefox and WebKit builds draw far slower here (card
+ * M5.D8). Then the miss is noted on the test (`load`) and in its output, and not failed.
  */
 export function expectFrames(
   testInfo: TestInfo,
@@ -49,8 +50,11 @@ export function expectFrames(
   budget = SLOW_MS,
 ): void {
   const busy = `${Math.round(desk * 100)} %`;
-  if (ms >= budget && desk >= LOADED) {
-    const note = `${what}: ${ms.toFixed(1)} ms, over ${budget} ms with the desk ${busy} busy: not counted`;
+  const engine = testInfo.project.use.browserName ?? 'chromium';
+  if (ms >= budget && (desk >= LOADED || engine !== 'chromium')) {
+    const why =
+      engine === 'chromium' ? `the desk ${busy} busy` : `${engine}, whose frames the budgets do not measure`;
+    const note = `${what}: ${ms.toFixed(1)} ms, over ${budget} ms with ${why}: not counted`;
     testInfo.annotations.push({ type: 'load', description: note });
     console.log(`[load] ${note}`);
     return;

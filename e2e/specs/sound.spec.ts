@@ -37,6 +37,12 @@ test('silent before a touch, heard after it, suspended in a hidden tab, the fram
   expect(before.state).toBe('none');
   expect(before.music.wanted).toBe('exploration');
   expect(before.heard.loops).toEqual(['core_hum']);
+  // Playwright's WebKit on Windows is built without Web Audio (Safari has it): the game plays on silent there.
+  const webAudio = await page.evaluate(() => typeof AudioContext === 'function');
+  test.skip(
+    !webAudio,
+    'no Web Audio in this build of the engine (Playwright WebKit on Windows): nothing to hear',
+  );
   const quiet: number[] = [];
   for (let k = 0; k < 3; k++) quiet.push((await game.perf(60)).frameMs);
 

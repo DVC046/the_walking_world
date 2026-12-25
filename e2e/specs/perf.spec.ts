@@ -19,6 +19,8 @@ const CAUSEWAY_MS = 1000 / 60;
 let stop: (() => void) | null = null;
 
 test.use({ baseURL: `http://localhost:${buildPort('profile')}` });
+// The reference phone's CPU is slowed through Chrome's own protocol, and the budgets are Chrome's (card M5.D8).
+test.skip(({ browserName }) => browserName !== 'chromium', "Chrome's CPU throttling and Chrome's budgets");
 
 test.beforeAll(async () => {
   test.setTimeout(300_000);

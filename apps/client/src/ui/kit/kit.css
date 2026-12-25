@@ -151,6 +151,12 @@ p {
   outline-offset: 2px;
 }
 
+/* Firefox puts a box that scrolls in the tab order: its ring is drawn inside, where no edge clips it. */
+.ww-scroll:focus-visible {
+  outline: 3px solid var(--ww-focus);
+  outline-offset: -3px;
+}
+
 .ww-button:disabled {
   opacity: 0.55;
   filter: saturate(0.25);
