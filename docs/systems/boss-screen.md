@@ -38,7 +38,9 @@ line to strike them (`ui.hud.boss_weak`). An elite's bar is red and has no notch
 ## The camera
 
 While a boss is on the field (`bossFocus`) the frame is `boss` and the boss and the colossus, those within
-`SHOW_REACH` (14 m) of the Wayfarer, are shown beside it (camera.md); a slam's points take their place while it lands.
+`SHOW_REACH` (14 m) of the Wayfarer, are shown beside it (camera.md), the Wayfarer kept clear of the stick at the window's bottom (`keepInView`, M5.C4); a
+slam's points take their place while it lands. The colossus fades its parts on the line to the boss too (it goes for the
+legs and stands half behind them; `game/colossus/sight.ts`).
 
 ## The gate
 
@@ -54,5 +56,5 @@ open (`open`) over 3.5 s.
 `look.test.ts` (the bar on a world with the Maw sent in, its roar into the next phase, the clips, the burrow, the
 roar, the stagger, the fall, the weak points' light, the camera's points, the gate's place and the slabs' fade);
 e2e `boss` (`pnpm e2e boss --all`): the Maw sent onto the Black Gate's map, its bar with two notches, its model shown,
-the `boss` frame, a warning's wind on its body with both weak points lit, the gate placed and shut, within the frame
+the `boss` frame, a warning's wind on its body with both weak points lit, the Wayfarer clear of the window's bottom, the gate placed and shut, within the frame
 budget; screenshots `boss-bar`, `boss-warning`.

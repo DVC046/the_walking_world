@@ -131,7 +131,7 @@ from where it left to where it lands and lifted at mid-swing; the limb is rigid,
 The feet never slide (pose.test.ts). A foot that lands (air → standing)
 raises a dust ring (a pool of 8) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
 motion. Each moving node with its own copies of its materials fades when the line from the camera to the Wayfarer crosses
-its box (its fade built ahead). Every number is in `tuning.ts`.
+its box (its fade built ahead), or the line to a boss on the field or to the siege's rocks (`sight.ts`, M5.C4). Every number is in `tuning.ts`.
 
 ### The map
 

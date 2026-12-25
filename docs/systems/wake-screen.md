@@ -13,8 +13,11 @@ writing it: `apps/client/src/game/wake/` (`look.ts`, pure and tested: the number
   outer edge; held by a thumb or the mouse it presses the input's `recall` control, R through the input itself
   (14-controls.md). A ring fills with `progress / RECALL_HOLD`; after a pull its rest empties round it as a skill's
   (`data-cooling`); beyond the lost band it pulses ember (`data-lost`), ready at once. On the ground a teal tether runs
-  from the Wayfarer to the colossus while the hold counts; after `recalled` a bright streak from where it stood to where
-  it landed and a ring there, 30 steps. The pull itself is instant (debt.md, M2.C2).
+  from the Wayfarer to the colossus while the hold counts; the pull (`recalled`) is instant in the simulation, and drawn as a **flight** (M5.C4): the session
+  (`session.flight`, `view()`) carries the Wayfarer from where it stood to where it landed over `RECALL_FLIGHT` (36 steps),
+  eased at both ends, over an arc `FLIGHT_ARC` (2.5 m) high (`game/actors.tsx`), facing the way it flies; the camera is
+  carried with it (camera.md). A bright streak grows behind it, then a ring where it landed, both fading over
+  `PULL_STEPS` (30).
 - **The music's cue**: `BandWatch` in the HUD's frame cues `listenMusic`'s listeners when the band changes, with
   `musicThin(band)` (wake 0, exploring 0.35, far 0.7, lost 1); nothing plays it until the audio (M5.C1). The dev
   handle's `music()` gives the last cue.
@@ -25,4 +28,4 @@ writing it: `apps/client/src/game/wake/` (`look.ts`, pure and tested: the number
 `pnpm e2e wake --all` (`e2e/specs/wake.spec.ts`): the ring in the Wake, the route and the button out of it, the hold by
 a thumb or the mouse to the pull, the rest after it in the far band, R in the lost band with no rest, the music's cues,
 the run and its cheats replayed in Node; screenshots `wake-in`, `wake-exploring` (held), `wake-recalled`, `wake-far`,
-`wake-lost` on every project.
+`wake-lost`, `wake-flight` (mid-air, the camera gliding) on every project.

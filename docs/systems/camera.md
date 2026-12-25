@@ -13,7 +13,10 @@ M3.C2; `cameraHooks.boss` forces it). The aim leans toward a colossus within 30 
 
 `rig.ts` eases the aim (rate 6/s) and the frame's distance (2.5/s), holds a colossus moment (`startMoment`, at most 1.5 s,
 refused or ended while something warns at the Wayfarer), holds points it is shown beside the Wayfarer (`Focus.show`: the
-aim to the middle of the box round them all, the `boss` frame), and with reduced motion cuts instead of easing frames and
+aim to the middle of the box round them all, the `boss` frame, M5.C4: never so far that the Wayfarer comes nearer the
+window's bottom than `KEEP_LOW` (0.2 of it below the centre: the stick and the skill buttons), its top than `KEEP_HIGH`
+(0.3) or a side than `KEEP_SIDE` (0.3), `keepInView`), is carried along a recall's flight step for step (`Focus.glide`: the
+Wayfarer's motion added to the aim, only the lean eased), and with reduced motion cuts instead of easing frames and
 moments. `FollowCamera.tsx` applies it each frame and, in development, notes in `stats.ts` where the Wayfarer and the last
 slam fall on screen (`window.__game.camera.stats()`; `.boss(true)` the boss frame's hook).
 
@@ -28,17 +31,23 @@ slam fall on screen (`window.__game.camera.stats()`; `.boss(true)` the boss fram
   the frame by the framing, so a fight's warnings never refuse it.
 - `bossFocus` (M3.C2, boss-screen.md#the-camera): while a boss is on the field, the `boss` frame, and the boss and the
   colossus within 14 m of the Wayfarer shown beside it, unless a slam's points are.
+- `siegeFocus` (M5.C4, `game/colossus/sight.ts`): while the siege works, the rocks within `SIEGE_REACH` (24 m) of the
+  Wayfarer shown beside it (the `boss` frame), unless a slam's or a boss's points are.
+- `glide`: while the session draws a recall's flight (`session.flight`, wake-screen.md).
 
 ## Out of the way
 
-The colossus fades its own parts on the line from the camera to the Wayfarer (client.md#the-colossus). `Outlines.tsx`
+The colossus fades its own parts on the line from the camera to the Wayfarer (client.md#the-colossus), and on the lines
+to a boss on the field and to the siege's rocks while it works at them (`game/colossus/sight.ts` `sightsBeyond`, by rank
+and stage; M5.C4). `Outlines.tsx`
 outlines the Wayfarer (the core's colour) and every Hollow (theirs) wherever anything opaque stands between them and the
 camera: a capsule ring turned to the camera, set past the body toward it and drawn last with a `greater` depth test, so it
 shows only where something nearer was drawn. Two draws (the Hollow instanced), nothing allocated per frame.
 
 ## Tests
 
-`rig.test.ts` (the frames, the holds, the lean, the easing, moments and shown points), `cues.test.ts`; e2e `camera`
+`rig.test.ts` (the frames, the holds, the lean, the easing, moments and shown points, the keep shares, the glide),
+`cues.test.ts`, `game/colossus/sight.test.ts`; e2e `camera`
 (`pnpm e2e camera --all`): a walk from the Wake to 40 m ahead and back with the Wayfarer on screen throughout, the frame by
 the band, the boss hook, the slam's strike and fists on screen; screenshots `camera-wake`, `-explore`, `-behind`, `-boss`,
 `-slam`.

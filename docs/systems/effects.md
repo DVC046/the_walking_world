@@ -24,7 +24,8 @@ the kind's shadow (the shadow pass draws the same position). The Wayfarer is dra
 each part a bone of itself (`game/merge.ts`), its clips as before; its dash ghost fades by a hash of its opacity
 (`alphaHash`), never transparent, so the dash builds no pipeline. `pose.ts` (no three) picks each body's clip from the state: its move clip looped by the distance walked,
 `<attack>_wind` stretched over exactly the warning (the attack's kind found by the shape it shows: no content id),
-`<attack>` for 18 steps after the strike, `hurt` and a white flash for 12 steps after a `hit`; the wind tints the body
+`<attack>` for 18 steps after the strike (a charge: over its run instead, the simulation's last `chargeRunSteps` of the
+warning, ending on the strike, M5.C4; `effects().runs` counts the bodies running), `hurt` and a white flash for 12 steps after a `hit`; the wind tints the body
 violet (the tell). A fallen body stays where it fell (a ring of 24 a kind): `die` over 36 steps, then it sinks for 24.
 
 ## The effects

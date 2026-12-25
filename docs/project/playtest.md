@@ -305,3 +305,9 @@ Open from the M0 log (archive/playtest-m0.md):
   game-core's slow tier 60 of 60. `pnpm e2e walk` was green on the phone before any change (it is a flake: twice red at
   M5.A2); the spec now goes round by the way finder when 6 m behind: green 3 of 3 on the phone alone; `--all` (six
   browsers) red on the phone and the desktop, pinned 6.5 m from a point of the way for 3,600 steps with the detours (M5.A5).
+- 2026-12-25 M5.C4: `pnpm e2e wake boss camera --all` green on the six projects; `spits -g siege` and `combat -g charge`
+  green on the phone (the siege lives in `spits.spec`: no spec is named `siege`). Looked at: `e2e-wake-flight.png`, the
+  Wayfarer mid-air in the middle of the screen over its streak (before the camera was carried with it, it sat at the
+  window's left edge, 8 m ahead of an eased aim); `e2e-siege-working.png`, the rocks right of the colossus with the near
+  arm faded before them; `e2e-boss-warning.png`, the Maw clear of the legs, the Wayfarer near the middle; `e2e-combat-charge.png`,
+  a Ravager mid-run on its charge strip. The compass still reads the simulation through the flight (5 m while flying).

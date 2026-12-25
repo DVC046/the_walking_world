@@ -59,7 +59,7 @@ The Wake and the way back (M2.C1): a faint teal ring of 14 m round the colossus 
 leaving it draws the route ahead as faint dashes for 4 s (always outside it in a quiet phase); the compass takes the
 band's colour (exploring gold, far ember pulsing, lost ember thicker and faster); outside the Wake a recall button
 stands above the skill buttons: held a second (thumb, mouse, or R) its ring fills, a tether runs to the colossus, and
-the Wayfarer lands beside it in the Wake with a streak and a ring; then it rests 60 s (none beyond 70 m).
+the Wayfarer flies back to it along a streak in 0.6 s, the camera gliding with it, and lands in the Wake with a ring; then it rests 60 s (none beyond 70 m).
 The sites (M2.C3): on `?play=broken_causeway` the Forgotten Shrine and the Ancient Workshop stand off the road, turned to it,
 each under a tall gold column of light; coming near, a gold ring marks the reach and the shrine's stone lifts (the
 workshop's door opens); in reach an Interact button (a star, F) shows beside the recall: held, its gold ring fills over the
