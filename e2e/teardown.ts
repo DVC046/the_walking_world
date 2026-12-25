@@ -23,7 +23,8 @@ function listeners(port: number): number[] {
 
 export default function teardown(): void {
   const slot = Number(process.env.DEV_SLOT ?? 0) || 0;
-  for (const port of [5535 + 10 * slot]) {
+  // The dev client, and offline.spec.ts's preview of a build.
+  for (const port of [5535 + 10 * slot, 5537 + 10 * slot]) {
     for (const pid of new Set(listeners(port))) {
       try {
         if (process.platform === 'win32') execSync(`taskkill /pid ${pid} /t /f`, { stdio: 'ignore' });

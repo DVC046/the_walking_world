@@ -19,6 +19,7 @@ import { lastGrowl } from './game/hollow/growl';
 import { currentSession, sessionCount } from './game/live';
 import { lastMusicCue } from './game/wake/music';
 import { currentProfile, openProfile, useSaves } from './platform/host';
+import { serveOffline } from './platform/offline';
 import { platform } from './platform/platform';
 import { cameraHandle } from './rendering/camera/stats';
 import { effectStats } from './rendering/effects/feed';
@@ -70,6 +71,8 @@ armMenuSounds();
 useFlow.setState({ awakened: profile.awakening });
 // The journey saved at the rest between maps, cleared at its end (ADR 0025).
 keepJourney();
+// Offline play and updates at the title (card M5.D1): a production build on the web only.
+serveOffline();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');

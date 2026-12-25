@@ -1,8 +1,42 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin, transformWithOxc } from 'vite';
 import { assetsPlugin } from '../../tools/pipeline/src/vite.ts';
+
+/**
+ * The service worker (card M5.D1, src/platform/sw.ts): once the build is written (the models copied in by
+ * `ww-assets`'s writeBundle), /sw.js is the worker with the build's files and a hash of them before it. The
+ * sourcemaps stay online only.
+ */
+function offlinePlugin(): Plugin {
+  let outDir = '';
+  return {
+    name: 'ww-offline',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    async closeBundle() {
+      const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
+        .filter((f) => f.isFile())
+        .map((f) => relative(outDir, join(f.parentPath, f.name)).replaceAll('\\', '/'))
+        .filter((f) => !f.endsWith('.map') && f !== 'sw.js')
+        .sort();
+      const hash = createHash('sha256');
+      for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
+      const source = resolve(import.meta.dirname, 'src', 'platform', 'sw.ts');
+      const { code } = await transformWithOxc(readFileSync(source, 'utf8'), source, { lang: 'ts' });
+      const head = [
+        `const PRECACHE = ${JSON.stringify(files.map((f) => `/${f}`))};`,
+        `const VERSION = '${hash.digest('hex').slice(0, 12)}';`,
+      ].join('\n');
+      // A classic worker: its one module marker goes.
+      writeFileSync(join(outDir, 'sw.js'), `${head}\n${code.replace(/^export \{\s*\};?\s*$/m, '')}`);
+    },
+  };
+}
 
 // Ports follow DEV_SLOT so parallel clones on one machine never collide (docs/project/collaboration.md).
 export default defineConfig(({ command, mode }) => {
@@ -21,7 +55,7 @@ export default defineConfig(({ command, mode }) => {
   return {
     envDir: root,
     // The models: built by tools/pipeline, served at /models/ and copied into the build (docs/systems/assets.md).
-    plugins: [react(), assetsPlugin({ root })],
+    plugins: [react(), assetsPlugin({ root }), offlinePlugin()],
     define: { __APP_VERSION__: JSON.stringify(version) },
     server: {
       port: clientPort,
