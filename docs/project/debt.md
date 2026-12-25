@@ -10,8 +10,6 @@ ship with it).
   flight, a stat fold) or a pipeline built then. Trace it as M3.D3 did; the spec stays red until then.
 - [M5.D6] `growth.spec`'s Trail of Light (M4.C6) counts 110 draw calls on the desktop against its bound of under 110
   (M5.G0, alone as well; the phone passes): the wide view draws more of the map. Trim the draws or set the bound by layout.
-- [M5.D3] M2.D1's card asks that a bug report include the run's replay: no bug report exists yet. When the opt-in reports
-  come, attach `replayOf(session, sample)` (apps/client/src/dev/replay/SaveReplay.tsx, development only now) to one.
 - [M5.A4] The scripted guardian stands still while the colossus walks on: `balance-185`'s expedition stops on the Ravine
   at step 14,400 (one in 200, the map unfinished at 36,000), `cross-1`'s causeway 82 steps just past the Wake's edge
   (`causeway.slow.test.ts` allows 1 % of the steps outside until then). It measures the balance, so it skews a row a little.

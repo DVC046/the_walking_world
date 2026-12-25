@@ -345,3 +345,6 @@ Open from the M0 log (archive/playtest-m0.md):
   screens and WASD on the desktop; the dash's line its button on a touch screen, Space on the desktop; the dash's arrow
   stands above its button on every screen (asserted now; the sideways shot that once lacked it was taken before the line's
   arrow was checked: it shows it). CHECK on a phone: a phone with a keyboard attached switches the line at the first key.
+- 2026-12-25 M5.D3: `pnpm e2e settings -g "each setting"` green on the upright phone (17 s): the playtest numbers' switch
+  kept after a reload, their list shown, "nothing leaves the device" with no address in the e2e build. Not yet run: a build
+  with `VITE_METRICS_URL` set against a real collector (the summaries arriving); CHECK at M5.G1 with the host.
