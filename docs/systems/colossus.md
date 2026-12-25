@@ -105,13 +105,12 @@ there; one at a time each.
   a strip of its `length` × `width` (9 × 3 m) along the body on the side with more of them (a tie: the left), its inner
   edge on the feet's mean line, 60 damage, 4 m outward.
 - **A crowd** (`crowd`): at least `count` Hollow within `radius` of its centre (no MVP support uses it).
-- **The Wayfarer low** (`wayfarer_low`, M4.A4, `supports/pulse.ts`): standing inside the Wake (`wakeBand`) below `below`
-  of its health (`wayfarerLow`). **The Resonance Pulse** (`pulse`): a circle of its `radius` (12 m) round the centre,
-  40 damage, 2 m outward (the Wayfarer never shoved: `sparesWayfarer`), and a standing Wayfarer in it healed `heal` (30,
-  up to its health; `healInPulse`). **The lift is its wave:** at a fall the objective pays (journey.md#the-end-of-a-map),
-  `chargeLift` winds the pulse up for `LIFT_STEPS` round the centre, no energy of its own, whatever its rest, taking
-  over a wind-up of its own; it strikes as the lift lands and rests after. A stagger or a silencing zone stops the wave,
-  never the lift; a colossus without a pulse lifts without one. A slam not from the mark falls on its centre.
+- **The Wayfarer low** (`wayfarer_low`, `supports/pulse.ts`): inside the Wake below `below` of its health. **The
+  Resonance Pulse** (`pulse`): a circle of its `radius` (12 m) round the centre, 40 damage, 2 m outward (never the
+  Wayfarer: `sparesWayfarer`), a standing Wayfarer in it healed `heal` (30). **The lift is its wave:** at a fall paid
+  for (journey.md#the-end-of-a-map) `chargeLift` winds it up for `LIFT_STEPS`, free and whatever its rest, so it
+  strikes as the lift lands. A stagger or a silencing zone stops the wave, never the lift. A slam not from the mark
+  falls on its centre.
 
 ## Structures
 
@@ -135,24 +134,16 @@ the hash; `RULES_VERSION` 15.
 
 ## Tests
 
-`path.test.ts`: a straight route is itself and goes on past its ends; a bend becomes an arc of the radius (continuous,
-no turn sharper than the circle, shorter, ≈ R(1 − cos θ/2) off the route); a short segment gets a tighter arc.
-`walk.test.ts`: on the sample causeway with the game's colossus (the Wayfarer kept beside it) it arrives in ⌈length ÷
-speed⌉ steps (± 1), its centre within 1 m of the route, no foot (standing or its target) on a blocked cell, footfalls in
-the data's order a half step apart, one `map_ended`, and it walks no further. On the test strip with a 12 m leash: half
-speed when far, never zero, full speed when the Wayfarer comes; at the end it waits for the Wayfarer before
-`map_ended`. A restless Wayfarer about the feet never enters a standing foot or a wall; feet land on it and it never
-stays under one more than 4 steps. One foot in the air at most; a standing foot never moves.
-`combat/combat.test.ts`: a footfall strikes the Hollow round the landing foot (not beyond) and pushes the Wayfarer
-without hurting it, never through an invulnerable dash; a stagger at exactly the threshold stops the walk and a mark's
-answer, then refills; broken legs walk at 0.6; quiet brings vitality, integrity (a mended zone works again) and energy
-back. `supports/supports.test.ts`: Groundbreaker's energy at the mark, its strike at `answerAt` on the marked circle
-(damage, stun, shove, the Wayfarer pushed not hurt), a stunned body held, a maul under way interrupted, the failure
-without energy (half the rest back), a broken arm forbidding it before and during the wind-up; the sweep on the side with
-three at the legs (shape, energy, wind-up, the three hit, its rest), none for two, waiting for its energy; equal hashes
-for a run of marks against waves. `supports/pulse.test.ts`: the pulse for a Wayfarer low in the Wake (its energy, the
-wave round the centre, the strike after its wind-up, the Hollow burnt and shoved, the Wayfarer healed and not moved, its
-rest), none at the share, outside the Wake, without the energy or while resting; a fall winding it up for the lift
-whatever its rest, only the lift's energy paid, the wave as the lift lands beside the colossus; a lift beside it with
-no pulse; equal hashes. `structures/structures.test.ts`: the sockets, the target rule, the rate
-(the twin alternating), a shot's hit or loss, the broken back, equal hashes.
+Each file's header says what it proves. `path.test.ts`: straight routes, a bend's arc of the radius (continuous, never
+sharper, ≈ R(1 − cos θ/2) off), a tighter arc on a short segment. `walk.test.ts`: on the sample causeway it arrives in
+⌈length ÷ speed⌉ steps (± 1) within 1 m of the route, no foot on a blocked cell, footfalls a half step apart, one
+`map_ended`; on the test strip half speed when far (never zero), waiting at the end for the Wayfarer; a restless
+Wayfarer never inside a standing foot or a wall, never under one over 4 steps; one foot in the air at most.
+`combat/combat.test.ts`: a footfall strikes round the landing foot and pushes the Wayfarer unhurt (never through a
+dash); a stagger at the threshold stops the walk and a mark's answer; broken legs at 0.6; quiet mends.
+`supports/supports.test.ts`: Groundbreaker's energy, strike at `answerAt` (damage, stun, shove), a maul interrupted, the
+failure (half the rest back), a broken arm forbidding it; the sweep on the side with three at the legs, none for two;
+equal hashes. `supports/pulse.test.ts`: the pulse's trigger (the share, the Wake, the energy, its rest), its wave, burn,
+shove and heal; the lift's wave and the Wayfarer beside the colossus, with or without a pulse; equal hashes.
+`structures/structures.test.ts`: the sockets, the target rule, the rate (the twin alternating), a shot's hit or loss,
+the broken back, equal hashes.
