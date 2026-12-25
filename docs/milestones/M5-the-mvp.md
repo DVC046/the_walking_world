@@ -57,14 +57,17 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 
 ### M5.A4 · The guardian pinned in place
 - lane: A · size: S · needs: M5.A2
-- touches: packages/game-core/src/scripted/**, packages/game-core/src/golden/**
-- read: docs/systems/scripted.md · docs/project/debt.md
+- touches: packages/game-core/src/scripted/**, packages/game-core/src/golden/**, e2e/specs/walk.spec.ts, e2e/fixtures/driver.ts
+- read: docs/systems/scripted.md · docs/project/debt.md · docs/systems/testing.md#the-gamedriver
 - do: The scripted guardian sometimes stands still while the colossus walks on (debt [M5.A4]): on the expedition's
   `balance-185` it stops on the Hollow Ravine at step 14,400 and never moves again (the map unfinished at 36,000), and
   on the causeway's `cross-1` it stands 82 steps just past the Wake's edge. Find why (a wall, a crowd pressing it, its
-  target unreachable) and make it walk on or round, as a player would.
+  target unreachable) and make it walk on or round, as a player would. The same at 1 m/s in the browser: `e2e walk`'s
+  GameDriver, keeping within 3 m of the colossus, fell 38 m and 14 m behind in two runs (it asks under 12; at 1.2 m/s it
+  passed), while a like player in Node keeps within 4.5 m.
 - done when: `pnpm balance --expedition --seeds 200 --players guardian` completes every expedition;
-  `objective/causeway.slow.test.ts` asks the guardian never outside the Wake again; golden runs re-pinned if moved.
+  `objective/causeway.slow.test.ts` asks the guardian never outside the Wake again; `pnpm e2e walk` green; golden runs
+  re-pinned if moved.
 
 ## Lane B
 
