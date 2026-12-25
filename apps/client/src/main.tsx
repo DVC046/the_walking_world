@@ -38,6 +38,20 @@ if (import.meta.env.DEV) {
     perf: perfStats,
     /** The session on screen in brief (game/session.ts `Projection`), or null off the play screen. */
     play: () => currentSession()?.projection() ?? null,
+    /** The first journey's lessons in the session on screen (card M5.C5): taught, called, over, the one under way. */
+    lessons: () => {
+      const l = currentSession()?.world.lessons;
+      if (!l) return null;
+      const ids = (marks: Uint8Array) => l.list.filter((_, i) => marks[i]).map((x) => x.id);
+      return {
+        list: l.list.map((x) => x.id),
+        called: ids(l.called),
+        over: ids(l.over),
+        current: l.list[l.current]?.id ?? null,
+        shown: l.shown,
+        seen: [...l.seen],
+      };
+    },
     /** The session's input log as text, and the hash of its world now: with the sample they replay the run. */
     log: () => currentSession()?.logText() ?? null,
     hash: () => currentSession()?.hash() ?? null,
