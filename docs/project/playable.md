@@ -12,7 +12,10 @@ counted and gathered, the vitality rested, the next map's name, Continue, the sa
 the title and the rest) shows the colossus at rest with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
 Fists, the Crystal Turret and Twin Turrets with the materials carried home, worn on the model at once (in the run: M4.C6);
 the **Living Archive** is closed
-(M4.C3). A journey ends on the result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
+(M4.C3). Fragments fill the Resonator's bar under the health; full (or a shrine found), it glows and the game waits on the
+boon choice: three cards (a tap selects, a second tap or Choose takes it; keys 1–3 and Enter), the chosen one flying to
+the Wayfarer's or the colossus's side of the HUD (the dev panel's **Fill the Resonator** opens one; `&boons=first` takes
+the first card at once). A journey ends on the result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
 the colossus's vitality and zones), then Walk again or the title. **Settings** sets the language, kept on the device across reloads
 (`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,
 meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback

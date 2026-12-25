@@ -17,7 +17,8 @@ rules: ADR 0022.
   counts as made and opens nothing.
 - **The pause**: while an offer stands, `step` applies the frame to the input (the buttons held stay true) and takes a
   choice, nothing else: no system runs and `world.step` stands still, so no timer runs on and a log may hold more
-  frames than steps. The client need not step while its choice is on screen: one frame carrying `choose` is enough.
+  frames than steps. The client need not step while its choice is on screen: one frame carrying `choose` is enough (the play screen waits so,
+  hud.md#the-boon-choice).
 - **The choice** is a frame: `choose` 0..2 takes that card if there is one (anything else waits): its boon id is pushed
   on `world.boons` (once per rank: the rank held is how often the id is there) and `boon_chosen` is emitted (`subject`
   the card, `amount` the rank, `ref` the boon). The next frame steps again.

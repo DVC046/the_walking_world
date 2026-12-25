@@ -221,3 +221,8 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M4.C2: `pnpm e2e sanctuary --all` green (12), `journey -g "between maps"` green on the phone. The
   screenshots: the colossus at rest above the panel on every screen, the five hotspots on its body (locked ones dashed),
   the knuckles visible on both fists once built; on 360×640 the panel scrolls and the body stays in view.
+- 2026-12-25 M4.C1: `pnpm e2e boons --all` (13 green, 5 skipped: the timing runs on the phone only): the choice opens
+  by the dev panel's Fill the Resonator, the steps stand, a tap or click selects and takes nothing, the second (or Choose)
+  takes it, 3 then Enter the next; the card flies to its side, the run replays in Node. Sideways the panel covers the HUD's
+  top; the rank chip wraps to its own line in a row of cards; the pseudo-locale scrolls the panel on the small phone.
+  `hud`, `sites` and `journey` (phone) green with the driver's `&boons=first`.

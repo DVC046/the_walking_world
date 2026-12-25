@@ -108,8 +108,8 @@ contact, fixed: M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's 
 log. Each rendered frame hands it the time that passed (`advance(dt)`); it runs whole 60 Hz steps, one `InputFrame` each from
 its source (the input through the camera; a scripted player in tests), records each in the log, and after a long frame
 catches up at most five steps, then drops the rest (`dropped` counts those frames). It keeps the last two states:
-`view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab or a pause (`setPaused`) stops it; the
-time away is never caught up. A replay's session (card M2.D1, testing.md#replays) runs `speed` steps per clock step and stops at its `until`. `projection()`: hud.md; `logText()` and `hash()` replay the run with the map, the content, the seed and the
+`view()` gives the actors between them by `alpha`. A hidden tab or a pause (`setPaused`) stops it; the
+time away is never caught up. A replay's session (card M2.D1, testing.md#replays) runs `speed` steps per clock step and stops at its `until`. A boon offer: hud.md#the-boon-choice. `projection()`: hud.md; `logText()` and `hash()` replay the run with the map, the content, the seed and the
 start.
 
 `sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's

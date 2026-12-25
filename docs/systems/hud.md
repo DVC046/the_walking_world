@@ -21,5 +21,21 @@ rocks, `SiegeBar.tsx` shows its progress under the top (journey.md#the-siege); t
 Pause: the button, Esc or P (caught before the input, so Esc cancels an aimed Mark first); the panel offers Resume, Settings (the settings
 screen over the field; Back or Esc return to the pause) and Leave (the journey ends as left: the result screen, client.md#the-shell). The HUD's root carries `data-band`. Outside the Wake the
 recall button stands above the skill buttons (M2.C1, wake-screen.md); the compass keeps above it. A site in reach
-brings the Interact button beside it, and a find the discovery's card (M2.C3, sites-screen.md). A paint first drawn mid-run makes Chrome's raster build its GPU pipeline then (160–420 ms on WebGPU, card M3.C6): for the screen's first 60 frames `Warm` draws copies of the recall, Interact and compass a speck at full opacity, their rings half filled then empty, then hides them; a new HUD piece that first shows mid-run joins it (`skills.spec.ts` times the first dash, leaving and Hollow). The bars' fills keep a layer of their own (`will-change`): a first hit's transition built the rounded clip's pipeline (M3.D3). The Resonator bar comes with M4.A1. `pnpm e2e hud --all` keeps it off the controls and
+brings the Interact button beside it, and a find the discovery's card (M2.C3, sites-screen.md). A paint first drawn mid-run makes Chrome's raster build its GPU pipeline then (160–420 ms on WebGPU, card M3.C6): for the screen's first 60 frames `Warm` draws copies of the recall, Interact and compass a speck at full opacity, their rings half filled then empty, then hides them; a new HUD piece that first shows mid-run joins it (`skills.spec.ts` times the first dash, leaving and Hollow). The bars' fills keep a layer of their own (`will-change`): a first hit's transition built the rounded clip's pipeline (M3.D3). The Resonator's bar (M4.C1) is a small one under the health: the fragments into the bar filling (`resonator` in the
+projection), full and glowing while an offer stands. The boon choice over the field (`ui/screens/BoonChoice.tsx`,
+boon.css) is below. `pnpm e2e hud --all` keeps it off the controls and
 inside the screen, and the pseudo-locale fitting.
+
+## The boon choice
+
+Card M4.C1, docs/game/13-ui-ux.md#the-boon-choice. While an offer stands the play screen's session waits
+(`Session` `choice: 'wait'`, client.md#the-session): no steps, and the input lets go of what it holds as the cards rise
+(`onChoosing`). Three `BoonCard`s (the target in its colour and word, the rarity, the icon, the name, the line, the
+rank I–III) over the dimmed field, below the HUD's top (`--ww-hud-top`, measured with the markers' room; sideways the
+panel covers it, as the pause does); stacked on the upright phone, a row where there is width. A tap or click selects;
+a second on the same card, Choose, or Enter (Space too) takes it; keys 1–3 select and the arrows move, caught before the
+input. `Session.choose(i)` runs one step with the card in its frame, so the log holds it and replays. The chosen card
+then flies to its target's side of the top (520 ms, `FLY_MS`) as the panel gives way; a second offer waiting shows at
+once. The pause opens over it (its keys off meanwhile). `Warm` draws the dimmed field, a lifted card's glow and the
+full bar as the screen opens. `pnpm e2e boons --all`: a choice by the project's pointer and one by the keys, the steps
+standing until then, the run replayed in Node; the pseudo-locale; on the phone the opening and the flight timed.

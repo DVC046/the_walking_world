@@ -71,7 +71,7 @@ by side on one dev server; a spec that measures time runs with `-j 1`.
 pnpm's children). Locally it drives the installed Chrome with its GPU, always headless (`E2E_HEADED=1` to watch); CI
 drives Chromium on SwiftShader.
 
-`fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed. The driver's waits count steps (their clock allows a tenth of the pace).
+`fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed. The driver's waits count steps.
 
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
@@ -84,12 +84,12 @@ walks beside the colossus to the causeway's end, about 2.8 min of steps, and the
 hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md), `sites` (the shrine found by
 Interact, its card, the workshop's pickups: sites-screen.md), `explore` (on the Ravine's fixed layout, god mode and a crowd: the
 Wake left, the hidden workshop found, its Crystal Lens carried home by one recall and delivered; its Hollow Stalker roused
-beyond the Wake, giving up in it and roused again out there; both replayed in Node: exploration.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below).
+beyond the Wake, giving up in it and roused again out there; both replayed in Node: exploration.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below), `boons` (hud.md#the-boon-choice).
 
 ## The GameDriver
 
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames);
-`play(sample, seed, layout = 'fixed', crowd?)` opens `/?play=<sample>&seed=<seed>&layout=<layout>` (`&crowd=<n>` with one) once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session,
+`play(sample, seed, layout = 'fixed', crowd?, offers = 'first')` opens `/?play=<sample>&seed=<seed>&layout=<layout>` (`&crowd=<n>` with one; `&boons=first` unless `offers` is `shown`) once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session,
 `moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
 events on touch projects, WASD on the desktop; with `steps` it returns still holding, to steer on); `moveTo(site)` (a discovery's id
 or a site of `state()`) walks the corners of a way round the map's walls (`fixtures/path.ts`: a breadth-first search over
@@ -103,7 +103,7 @@ cheats at their steps when given) and gives the hash; `replayFileInNode(text)` p
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
 panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel; `cheat(kind)` fills or empties the core,
-fells the Wayfarer or has the colossus arrive; `phase(n)` starts the encounter's phase `n` by the panel. The boon choice comes with its card.
+fells the Wayfarer, has the colossus arrive or fills the Resonator (`resonate`); `phase(n)` starts the encounter's phase `n` by the panel.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
@@ -117,19 +117,19 @@ only: whatever changes the game goes through the interface, the dev panel's butt
 ## The dev panel
 
 Development builds only (card M1.D2, `apps/client/src/dev/`): the play screen loads it lazily behind
-`import.meta.env.DEV`, so a production build holds none of its code (only its ten `ui.dev.*` strings, in the
+`import.meta.env.DEV`, so a production build holds none of its code (only its `ui.dev.*` strings, in the
 catalogue like the gallery's). A **Dev** button at the left edge opens it: god mode (the Wayfarer's mercy held and
 both refilled each step), show shapes (the bodies' circles and the attacks' shapes while they warn, drawn over the
 scene), fill or empty core energy, a fall (the Wayfarer at no health: lifted if the core can pay, else the
-map is lost; the GameDriver's `cheat('fall')`), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
+map is lost), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
 skip to a phase (its groups due at once; the colossus keeps its place), away from the colossus (the Wayfarer set down
 50 or 75 m from it, ahead first then round it, on the first place it could land: the far and lost bands without the
-walk; the GameDriver's `away`), arrive (the colossus at its route's end and the Wayfarer 6 m from it: the map completed
-but a boss's, for the rest between maps; `cheat('arrive')`). Each cheat goes through `Cheats`
+walk), arrive (the colossus at its route's end and the Wayfarer 6 m from it: the map completed
+but a boss's, for the rest between maps; `cheat('arrive')`), fill the Resonator (`cheat('resonate')`). Each cheat goes through `Cheats`
 (`dev/cheats.ts`), which sits between the input and the session: it takes effect before the next step and is
 recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)
 in Node to the same hash. The same layer counts the events of every step for `waitFor`. Shapes are drawing only and
-not recorded. Events a cheat emits (a group's `hollow_spawned`) are cleared by the step that follows, unseen.
+not recorded. A cheat's events (a group's `hollow_spawned`) are cleared, unseen, by the next step.
 
 ## Replays
 

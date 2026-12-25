@@ -55,7 +55,9 @@ The session (M0.C3) owns one `InputState`, attaches it to the game's surface, mo
   menu. The skill buttons do the same.
 - **The last used device** (`touch`, `mouse`, `keyboard`) is `lastDevice`; `subscribe` tells the HUD when it changes
   (key hints or touch controls).
-- **The offer:** `choose(i)` puts a boon choice in the next frame, once (the boon screen, M1).
+- **The offer:** `choose(i)` puts a boon choice in the next frame, once. The boon screen (M4.C1) goes through the
+  session instead (`Session.choose`: one step with the card, the session not stepping meanwhile); its keys (1–3, the
+  arrows, Enter, Space) are caught before the input while it shows (hud.md#the-boon-choice).
 
 ## Tests
 
