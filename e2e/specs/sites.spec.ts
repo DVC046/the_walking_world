@@ -81,10 +81,10 @@ test('the shrine: its column from afar, Interact in reach, the channel held to t
   await game.moveTo(shrine.x - 6.5, shrine.z - 4, { within: 1 });
   await expect(interact).toBeHidden();
   await shot('sites-column');
-  // Up its steps (its front turned to the road), within its reach.
+  // To its foot (its front turned to the road): its model blocks 1.5 m round, its reach is 2.5 m.
   // (A Hollow's shove can carry it off: it steps back in.)
   for (let tries = 0; tries < 3; tries++) {
-    const here = await game.moveTo(shrine.x, shrine.z, { within: 1.6 });
+    const here = await game.moveTo(shrine.x, shrine.z, { within: 2 });
     if (here.interact.offered === 'site' || (await game.state()).interact.offered === 'site') break;
   }
 
