@@ -226,6 +226,11 @@ Open from the M0 log (archive/playtest-m0.md):
   takes it, 3 then Enter the next; the card flies to its side, the run replays in Node. Sideways the panel covers the HUD's
   top; the rank chip wraps to its own line in a row of cards; the pseudo-locale scrolls the panel on the small phone.
   `hud`, `sites` and `journey` (phone) green with the driver's `&boons=first`.
+- 2026-12-25 M4.C6: `pnpm e2e growth` green (3, phone): both turrets on the back fire and flash, a bolt drawn; the
+  Wayfarer brought low (dev panel) at 20 health is mended to 50 under the pulse's ring, a fall set down beside the body;
+  a dash's Trail of Light line glows (`screenshots/e2e-growth-*.png`). `skills` green. `combat`: the crowd's first
+  contact stalled on main since M4.C1 (the Resonator's offer held the steps: now `&boons=first`); it then shows a 160 ms
+  frame at step 349, the same on main without this card (debt.md, M5.D2).
 - 2026-12-25 M4.C3: `pnpm e2e archive --all` green (12), `sanctuary` green on the phone (its profile seeding now the
   shared `e2e/fixtures/profile.ts`). The screenshots: the six tabs in two rows on phones and one on the desktop, the
   words beside the tiles sideways and on tablet and desktop, below them upright; the unknown entries dim silhouettes

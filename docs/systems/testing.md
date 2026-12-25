@@ -103,7 +103,7 @@ cheats at their steps when given) and gives the hash; `replayFileInNode(text)` p
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
 panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel; `cheat(kind)` presses the panel's
-`energy`, `drain`, `fall`, `arrive`, `resonate` or `slay` (dev/cheats.ts); `phase(n)` starts the encounter's phase `n` by the panel.
+`energy`, `drain`, `fall`, `low`, `arrive`, `resonate` or `slay` (dev/cheats.ts); `phase(n)` starts the encounter's phase `n` by the panel.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
@@ -121,11 +121,11 @@ Development builds only (card M1.D2, `apps/client/src/dev/`): the play screen lo
 catalogue like the gallery's). A **Dev** button at the left edge opens it: god mode (the Wayfarer's mercy held and
 both refilled each step), show shapes (the bodies' circles and the attacks' shapes while they warn, drawn over the
 scene), fill or empty core energy, a fall (the Wayfarer at no health: lifted if the core can pay, else the
-map is lost), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
+map is lost), low (20 % health), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
 skip to a phase (its groups due at once; the colossus keeps its place), away from the colossus (the Wayfarer set down
 50 or 75 m from it, ahead first then round it, on the first place it could land: the far and lost bands without the
 walk), arrive (the colossus at its route's end and the Wayfarer 6 m from it: the map completed
-but a boss's, for the rest between maps; `cheat('arrive')`), fill the Resonator (`cheat('resonate')`). Each cheat goes through `Cheats`
+but a boss's, for the rest between maps), fill the Resonator. Each cheat goes through `Cheats`
 (`dev/cheats.ts`), which sits between the input and the session: it takes effect before the next step and is
 recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)
 in Node to the same hash. The same layer counts the events of every step for `waitFor`. Shapes are drawing only and

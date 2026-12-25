@@ -11,7 +11,8 @@ lying in the ash, the Wayfarer at its flank, the core lit, it rises and walks, a
 their modules; a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
 counted and gathered, the vitality rested, the next map's name, Continue, the sanctuary or Leave); the **Sanctuary** (from
 the title and the rest) shows the colossus at rest with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
-Fists, the Crystal Turret and Twin Turrets with the materials carried home, worn on the model at once (in the run: M4.C6);
+Fists, the Crystal Turret and Twin Turrets with the materials carried home, worn on the model at once and on the walking colossus in the run, its turrets turning to fire teal bolts from its
+back and dimming while the back is broken;
 the **Living Archive** (from the title) shows its six sections with their counts, what the profile has met by name
 and words, the rest as silhouettes with a hint, and replays a memory known line by line. Fragments fill the Resonator's bar under the health; full (or a shrine found), it glows and the game waits on the
 boon choice: three cards (a tap selects, a second tap or Choose takes it; keys 1–3 and Enter), the chosen one flying to
@@ -36,7 +37,10 @@ coming closer out of the Wake, pulling back to show the Mark's slam beside the W
 with the Wayfarer in the Wake, or is lost when the colossus or an unlifted Wayfarer falls (M1.A6), and 2.4 s later the result shows. A fallen
 Wayfarer kneels 3 s under a column of the core's light while the colossus's core flares, then is set down beside it
 with half its health for 40 core energy, the core's 12 m ring shown on the ground and its wave burning the Hollow round it; hurt below
-40 % in the Wake, the Wayfarer is mended 30 by the same wave (30 energy, 20 s rest; the wave itself not drawn yet: M4.C6). The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
+40 % in the Wake, the Wayfarer is mended 30 by the same wave (30 energy, 20 s rest): the colossus rises, its core swells and a teal ring
+spreads 12 m, rings of light rising round the Wayfarer it mends; a lifted one is carried down from its back. Trail of
+Light's line glows on the ground after each dash (`&upgrades=turret_mount,twin_turrets`, `&held=trail_of_light` start a
+`?play` run holding them). The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
 rearing over each bite while its ember line fills on the ground, flashing when the blade's teal arc or the burst hits them,
 crumbling to ash with a violet wisp; a Ravager makes for the legs, winds up over a 6 m ember line and charges along it
 (a Wayfarer in its way is charged); the screen's edge reddens when one bites the Wayfarer. `&crowd=60` sends sixty at once (`&pursuers=6` adds six Ravagers).

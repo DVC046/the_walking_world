@@ -9,11 +9,12 @@ strike and ends exactly when the hit lands.
 | Footfall | A dust ring the size of the footfall's radius, a short camera shake, cracks decal fading in 3 s | Layered dust, stones bouncing, ash rolling outward |
 | Groundbreaker wind-up | A teal circle at the mark filling in stripes over the wind-up (the warnings' look), the fists glow | Runes circling in the ring, light gathering up the arms |
 | Groundbreaker impact | A white-teal flash, a shock ring to its radius, debris cubes, a crater decal | Shattered ground plates lifting, a glowing crater |
-| Resonance Pulse | A teal sphere expanding from the core to 12 m; pale blue sparkles on the Wayfarer | Waves of light rolling over the ground, flowers blooming briefly |
+| Resonance Pulse | The body rises and the core swells; a core-white ring and a teal one behind it spreading on the ground to 12 m; rings of light rising round the Wayfarer it mends | Waves of light rolling over the ground, flowers blooming briefly |
 | Defensive Sweep | A 9 × 3 m teal strip filling along the arm's path (the colossus's help), then dust rolling outward | A trail of stone dust and ember sparks |
-| Crystal Turret shot | A thin teal beam and a spark | A focused beam with lens flare |
+| Crystal Turret shot | The turret turns to its target; a teal bolt with a halo from its crystal to the body, a flash on the crystal; dim while the back is broken | A focused beam with lens flare |
 | Blade arc | A teal crescent trail on each swing, brighter on a critical | A layered trail with sparks |
 | Dash | A short teal streak, the Wayfarer semi-transparent while invulnerable | Afterimages of light |
+| Trail of Light | A 1 m teal line with round ends glowing on the ground along the dash, flaring at each burn, fading at its end | Light pooling in the cracks, embers rising |
 | Arc Burst | A teal ring 3.5 m expanding, knocked-back Hollow flash | A burst of runes |
 | Guardian's Mark | Aimed: its reach, a preview ring snapped to a group (ember if it would fail); placed: a teal sigil, a line from the resonator to it; failed: an ember cross | A rotating glyph and a beam to the colossus's eyes |
 | Hollow warning | Ember-red shapes on the ground (circle, line, cone) filling toward the strike; a violet tell on the creature | The same, with a distortion at the edge |

@@ -82,6 +82,23 @@ lying 2.5 s once broken then sinking out of sight; `siegeMoment` plays the colos
 strike (after a support's own moment), and `BlowEffects` gives each `obstacle_struck` the slam's look at the rocks
 (3.5 m: flash, shock ring, crater, debris, shake). The proof: `e2e/specs/spits.spec.ts`.
 
+## Growth
+
+Card M4.C6: what the colossus has grown, in the run (`rendering/effects/shots.ts` pure, `game/colossus/Structures.tsx`,
+`Pulse.tsx`; the trail in `game/actors.tsx`). `wornOf` puts each upgrade held (`world.upgrades`) on the sockets its `shows`
+names, as the sanctuary does, and finds the structure on each as game-core builds them (colossus.md#structures). A turret
+turns its `head` and `crystal` to the body its last shot flies at, plays `fire` and flashes on its socket at each
+`structure_fired` (14 steps), and dims to 40 % (its glow 15 %) while `structuresStopped`. Each shot in flight is a teal
+bolt with a halo: the simulation flies it from the centre, `boltAt` draws it from the socket to the body at 0.8 m, the
+socket's offset shrinking with the share flown. The Resonance Pulse's wind-up plays the colossus's `pulse` (`MOMENT_CLIPS`,
+the wave leaving at 0.4 of it; the lift keeps its own override), its `support_fired` a core-white ring and a teal one 7 steps
+behind, spreading from 2.5 m to its radius over 40 steps; a standing Wayfarer in the wave (`inWave`) gets three rings
+rising round it (45 steps). A lifted Wayfarer is carried down from the colossus's back to where the simulation set it
+(`landingSpot`) over 0.9 s on an arc. Trail of Light's lines (`world.skills.trail`) glow 1 m wide with round ends, flaring
+at each burn and fading over their last 18 steps (`trailGlow`). Six batches, made once, visible at none. `effectStats()`
+adds `worn`, `turrets`, `dimmed`, `bolts`, `flashes`, `pulses`, `heals`, `lines`. Development: `?play&upgrades=<id>,…` and
+`&held=<boon>,…` start the run holding them. The proof: `e2e/specs/growth.spec.ts`.
+
 ## Frame time
 
 `pnpm e2e combat` (headless Chrome with the GPU, dev desktop), 2026-12-24: 60 Hollowlings on the phone at ratio 2, 125–137
