@@ -125,3 +125,7 @@ Open from the M0 log (archive/playtest-m0.md):
   missing gate module, M3.B2) the guardian, now hunting a breaker as it hunts pursuers, beats the Maw and completes the
   map in 3.5–4.3 min (the Maw enters at ~80 s, falls at ~180–210 s; the colossus held at the arena from ~92 s); before
   it hunted the breaker it lost the colossus on 2 seeds of 4. Not on screen yet (M3.C2).
+- 2026-12-25 M3.A5: the expedition (no rules change). `journey.test.ts` green; the slow `expedition.slow.test.ts`
+  (~45 s) green: on seeds exp-1 and exp-2 the guardian completes the three maps in a row in 11.4 and 12.0 minutes
+  (484 and 499 Hollow, no lift, 2 zones broken, 2114 and 2028 vitality left), each map replaying to its hash. A road
+  stands in for the missing gate module (M3.B2). Not on screen yet (M3.C1).
