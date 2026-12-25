@@ -14,6 +14,8 @@ export const cameraStats = {
   /** A colossus moment holds the view; points beside the Wayfarer (a slam) hold it. */
   moment: false,
   showing: false,
+  /** The aim glides close behind a recall's flight (card M5.C4). */
+  glide: false,
   /** The Wayfarer's middle on the screen. */
   wayfarer: { x: 0, y: 0 } as Screen,
   /** The last slam (cues.ts) in the world and on the screen this frame: its strike on the ground and the fists. */

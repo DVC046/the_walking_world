@@ -23,6 +23,7 @@ import {
 } from '@ww/game-core';
 import { noteStep } from '../rendering/perf/stats';
 import { createHudMemory, type HudMemory, noteEvents, type Projection, project } from './projection';
+import { flightShare, flightTime } from './wake/look';
 
 export type { Projection } from './projection';
 
@@ -102,6 +103,8 @@ export class Session {
   private readonly choice: OfferChoice;
   /** The card `choose` asked for, carried by the next step's frame; −1: none. */
   private chosen = -1;
+  /** The last recall: the step of its pull (−1: none) and where the Wayfarer stood before it (the flight's start). */
+  private readonly pull = { at: -1, x: 0, z: 0 };
 
   /**
    * `source` gives each step's frame (the input, a scripted player, a replay); it is called once per step. `speed`
@@ -198,7 +201,14 @@ export class Session {
     step(this.world, frame);
     const t1 = performance.now();
     noteStep(t1 - t0, t1);
-    for (const e of this.world.events) this.events.push(e);
+    for (const e of this.world.events) {
+      this.events.push(e);
+      if (e.type === 'recalled') {
+        this.pull.at = e.step;
+        this.pull.x = this.current.wayfarer.x;
+        this.pull.z = this.current.wayfarer.z;
+      }
+    }
     noteEvents(this.memory, this.world, this.world.events);
     const was = this.previous;
     this.previous = this.current;
@@ -233,7 +243,23 @@ export class Session {
     d.colossus.heading = lerpAngle(p.colossus.heading, c.colossus.heading, a);
     d.colossus.distance = lerp(p.colossus.distance, c.colossus.distance, a);
     d.colossus.speed = lerp(p.colossus.speed, c.colossus.speed, a);
+    // The recall's flight (card M5.C4): the simulation set it down in one step; drawn along the way from where it stood.
+    const k = this.flight;
+    if (k >= 0) {
+      const e = flightShare(k);
+      const dx = d.wayfarer.x - this.pull.x;
+      const dz = d.wayfarer.z - this.pull.z;
+      d.wayfarer.x = this.pull.x + dx * e;
+      d.wayfarer.z = this.pull.z + dz * e;
+      if (dx !== 0 || dz !== 0) d.wayfarer.facing = Math.atan2(dx, dz);
+      d.wayfarer.speed = 0;
+    }
     return d;
+  }
+
+  /** How far through the recall's flight the screen is, 0 to 1 (wake/look.ts `flightTime`); −1: no flight now. */
+  get flight(): number {
+    return this.pull.at < 0 ? -1 : flightTime(this.now - this.pull.at);
   }
 
   /** The world in brief (projection.ts), freshly written. */

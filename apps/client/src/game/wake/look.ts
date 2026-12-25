@@ -21,8 +21,30 @@ export const ROUTE_FADE = 30;
 /** How far ahead of the colossus the route is drawn (m), and a dash every `ROUTE_DASH` m along it. */
 export const ROUTE_AHEAD = 40;
 export const ROUTE_DASH = 2.5;
-/** The recall's tether and landing flash after a pull, in steps. */
+/** The recall's streak and landing flash after the flight, in steps. */
 export const PULL_STEPS = 30;
+/**
+ * The recall's flight on screen, in steps (card M5.C4): the simulation sets the Wayfarer down beside the colossus in one
+ * step; the screen draws it along its streak over these, over an arc `FLIGHT_ARC` m high at its middle, and the camera
+ * glides with it.
+ */
+export const RECALL_FLIGHT = 36;
+export const FLIGHT_ARC = 2.5;
+
+/** How far through the flight the screen is `since` steps after the pull, 0 to 1; −1 outside it. */
+export function flightTime(since: number): number {
+  return since >= 0 && since < RECALL_FLIGHT ? since / RECALL_FLIGHT : -1;
+}
+
+/** The share of the way flown at `k` of the flight's time: smooth at both ends (it leaves and lands softly). */
+export function flightShare(k: number): number {
+  return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+}
+
+/** The flight's height over the ground at `k` of its time (m). */
+export function flightHeight(k: number): number {
+  return k > 0 && k < 1 ? FLIGHT_ARC * Math.sin(Math.PI * k) : 0;
+}
 
 /** The ring's brightness at `now` (steps, drawn time), the Wake's edge last crossed at `crossedAt` (−1: never). */
 export function ringGlow(now: number, crossedAt: number): number {

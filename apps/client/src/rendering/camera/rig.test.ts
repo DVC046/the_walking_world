@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aimPoint, distanceFor, FOV, frameFor, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
-import { CameraRig, type Focus, MOMENT_MAX } from './rig';
+import { CameraRig, type Focus, KEEP_LOW, keepInView, MOMENT_MAX } from './rig';
 
 const PHONE = 390 / 844;
 const DESKTOP = 1440 / 900;
@@ -109,6 +109,33 @@ describe('the rig', () => {
     expect(pose.target.z).toBeCloseTo(4, 2);
     for (let i = 0; i < 120; i++) pose = rig.update(1 / 60, { ...focus, show: [] }, 'column', PHONE);
     expect(pose.target.z).toBeCloseTo(-2, 2);
+  });
+
+  it("keeps the Wayfarer clear of the frame's edges while points are shown (the stick under it)", () => {
+    const d = distanceFor('boss', 'column', PHONE);
+    // A boss 40 m up the screen: the middle would leave the Wayfarer at the window's bottom; it stops at KEEP_LOW.
+    const wayfarer = { x: 0, z: 0 };
+    const far = keepInView({ x: 20 / Math.SQRT2, z: 20 / Math.SQRT2 }, wayfarer, d, 'column', PHONE);
+    const tall = 2 * d * Math.tan((FOV * Math.PI) / 360);
+    const up = (far.x + far.z) / Math.SQRT2;
+    expect(up).toBeLessThan(20);
+    expect(0.08 + (up * Math.sin(PITCH)) / tall).toBeCloseTo(KEEP_LOW, 6);
+    // Near points are held as they are.
+    expect(keepInView({ x: 1, z: 1 }, wayfarer, d, 'column', PHONE)).toEqual({ x: 1, z: 1 });
+    // Across: never further aside than the keep share either way.
+    const side = keepInView({ x: -30, z: 30 }, wayfarer, d, 'column', PHONE);
+    expect(Math.abs((-side.x + side.z) / Math.SQRT2)).toBeLessThan(30 * Math.SQRT2);
+  });
+
+  it("glides close behind a recall's flight", () => {
+    const soft = new CameraRig();
+    const glide = new CameraRig();
+    soft.update(1 / 60, focus, 'column', PHONE);
+    glide.update(1 / 60, focus, 'column', PHONE);
+    const there = { ...focus, wayfarer: { x: 14, z: -2 } };
+    const a = soft.update(1 / 60, there, 'column', PHONE).target.x;
+    const b = glide.update(1 / 60, { ...there, glide: true }, 'column', PHONE).target.x;
+    expect(b).toBeGreaterThan(a);
   });
 
   it('holds a colossus moment at most 1.5 s, and never while something warns', () => {

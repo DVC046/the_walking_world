@@ -42,6 +42,7 @@ import { bossFocus } from './boss/look';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
 import { SiegeRocks } from './colossus/SiegeRocks';
+import { siegeFocus } from './colossus/sight';
 import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
 import { afterMap, beginJourney, journeySample } from './journey';
@@ -251,6 +252,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     };
     const slams = new SlamCue();
     const fight: { x: number; z: number }[] = [];
+    const rocks: { x: number; z: number }[] = [];
     cameraStats.slam = null;
     cameraStats.slamScreen = null;
     return () => {
@@ -266,7 +268,11 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       focus.frame = frameFor(world.wake.band, cameraHooks.boss || boss);
       focus.threatened = threatened(world, v.wayfarer.x, v.wayfarer.z);
       const slam = slams.update(session.events, world, session.now, v.colossus);
-      focus.show = slam.length > 0 || !boss ? slam : fight;
+      // At a siege (card M5.C4): the rocks the colossus strikes held beside the Wayfarer, the body faded before them.
+      const siege = !boss && siegeFocus(world, v.wayfarer, rocks);
+      focus.show = slam.length > 0 ? slam : boss ? fight : siege ? rocks : slam;
+      // A recall's flight (game/session.ts): the aim glides close behind it.
+      focus.glide = session.flight >= 0;
       cameraStats.slam = slams.last;
       return focus;
     };

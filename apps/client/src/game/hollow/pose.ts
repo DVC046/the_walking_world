@@ -3,7 +3,7 @@
 // `<attack>` at the strike, `hurt`, `die`. The simulation publishes the state; a clip of normalized length is
 // stretched over it: the wind over exactly the warning, so the pose and the ground marking end together. No three
 // here and no content id: the attack's kind is the data's, carried on the attack under way.
-import { type AttackState, LEAP_STEPS, planAttack } from '@ww/game-core';
+import { type AttackState, chargeRunSteps, LEAP_STEPS, planAttack } from '@ww/game-core';
 import type { Attack, Enemy } from '@ww/shared/schemas';
 
 /** The ways of moving a Hollow's model may have, in the order one is chosen. */
@@ -39,6 +39,11 @@ export interface KindClips {
   readonly die: number;
   /** By the attack's kind: its wind and strike clips. */
   readonly attacks: Partial<Record<Attack['kind'], { readonly wind: number; readonly strike: number }>>;
+  /**
+   * By the attack's kind: the steps it runs over the ground at the end of a warning `span` steps long (a charge: its
+   * length at its speed, the simulation's `chargeRunSteps`). The strike clip plays over that run and ends on the strike.
+   */
+  readonly runs: Partial<Record<Attack['kind'], (span: number) => number>>;
 }
 
 /** The clips of a kind, found by name among its model's (`names`, in the model's order). */
@@ -61,7 +66,10 @@ export function kindClips(def: Enemy, names: readonly string[]): KindClips {
     const strike = at(attack.kind);
     attacks[attack.kind] = { wind: borrowed.wind, strike: strike >= 0 ? strike : borrowed.strike };
   }
-  return { move, hurt: at('hurt'), die: at('die'), attacks };
+  const runs: Partial<Record<Attack['kind'], (span: number) => number>> = {};
+  for (const attack of def.attacks)
+    if (attack.kind === 'charge') runs.charge = (span) => chargeRunSteps(attack, span);
+  return { move, hurt: at('hurt'), die: at('die'), attacks, runs };
 }
 
 export interface HollowPose {
@@ -96,8 +104,26 @@ export function hollowPose(
   const own = attack?.kind ? clips.attacks[attack.kind] : undefined;
   if (attack && own) {
     const span = Math.max(1, attack.strikeAt - attack.warned);
-    const flight = own.strike >= 0 ? Math.min(FLIGHT_STEPS[attack.kind as Attack['kind']] ?? 0, span - 1) : 0;
-    if (flight > 0) {
+    const kind = attack.kind as Attack['kind'];
+    const run = own.strike >= 0 ? Math.min(clips.runs[kind]?.(span) ?? 0, span - 1) : 0;
+    const flight = own.strike >= 0 && run === 0 ? Math.min(FLIGHT_STEPS[kind] ?? 0, span - 1) : 0;
+    if (run > 0) {
+      // The wind-up until the run, then the strike clip over the run (the simulation's last steps of the warning),
+      // ending on the strike: the body arrives as the blow lands, then moves again.
+      const start = attack.strikeAt - run;
+      if (now >= start && now < attack.strikeAt) {
+        out.clip = own.strike;
+        out.phase = (now - start) / run;
+        out.tell = 1;
+        return out;
+      }
+      if (now < start) {
+        out.clip = own.wind;
+        out.phase = Math.min(1, Math.max(0, (now - attack.warned) / (start - attack.warned)));
+        out.tell = Math.min(1, Math.max(0, (now - attack.warned) / span));
+        return out;
+      }
+    } else if (flight > 0) {
       // The crouch over the warning until the flight, the flight over its steps, the landing after the strike.
       const lift = attack.strikeAt - flight;
       if (now >= lift && now < attack.strikeAt + LAND_STEPS) {
@@ -121,7 +147,7 @@ export function hollowPose(
       out.tell = out.phase;
       return out;
     }
-    if (flight === 0 && now < attack.strikeAt + STRIKE_STEPS && own.strike >= 0) {
+    if (flight === 0 && run === 0 && now < attack.strikeAt + STRIKE_STEPS && own.strike >= 0) {
       out.clip = own.strike;
       out.phase = (now - attack.strikeAt) / STRIKE_STEPS;
       return out;

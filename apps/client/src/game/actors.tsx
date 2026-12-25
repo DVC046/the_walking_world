@@ -5,7 +5,8 @@
 // session's clock runs first in each frame (`SessionClock`), then the camera, then the actors. A fallen Wayfarer kneels
 // (`fall`) under a column of the core's light that brightens until the lift; lifted, it is carried down from the colossus's
 // back to where the simulation set it beside the body (`landingSpot`) and rises (`rise`; cards M1.C4, M4.C6,
-// docs/systems/journey.md#the-end-of-a-map). Trail of Light's lines glow on the ground while they last (`TrailLight`).
+// docs/systems/journey.md#the-end-of-a-map). A recall flies it along its streak, over an arc (card M5.C4). Trail of
+// Light's lines glow on the ground while they last (`TrailLight`).
 import { useFrame } from '@react-three/fiber';
 import { dashShields, LIFT_STEPS, TRAIL_WIDTH } from '@ww/game-core';
 import { useEffect, useMemo, useRef } from 'react';
@@ -17,6 +18,7 @@ import { SCENE } from '../rendering/palette';
 import { type SkinnedBody, skinBySlot } from './merge';
 import type { Session } from './session';
 import { disposePieces, flat, makePiece, put, show } from './skills/pieces';
+import { flightHeight } from './wake/look';
 
 /** The run clip's period at full speed, and the idle's (s); below `RUN_FROM` m/s the Wayfarer stands. */
 const RUN_PERIOD = 0.62;
@@ -169,7 +171,8 @@ export function WayfarerActor({ session }: { session: Session }) {
       m.idle?.setEffectiveTimeScale(1 / IDLE_PERIOD);
       m.mixer.update(step);
     }
-    g.position.set(x, y, z);
+    // The recall's flight carries it over an arc (session.ts draws it along the way; card M5.C4).
+    g.position.set(x, y + flightHeight(session.flight), z);
     g.rotation.y = w.facing;
     if (!m) return;
     const ghost = dashShields(world.skills, world.step - 1);

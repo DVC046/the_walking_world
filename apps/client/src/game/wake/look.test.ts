@@ -3,11 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { playSample } from '../sample';
 import { Session } from '../session';
 import {
+  FLIGHT_ARC,
+  flightHeight,
+  flightShare,
+  flightTime,
   makeCrossings,
   makeRecallPaint,
   musicThin,
   noteCrossings,
   quietPhase,
+  RECALL_FLIGHT,
   RING_GLOW_STEPS,
   RING_REST,
   ROUTE_FADE,
@@ -112,6 +117,51 @@ describe('the recall button', () => {
     w.x = session.world.colossus.x;
     tick(1);
     expect(recallPaint(session.world, paint)).toMatchObject({ offered: true, cooldown: 0, lost: true });
+  });
+});
+
+describe("the recall's flight", () => {
+  it('leaves and lands softly over its steps, over an arc', () => {
+    expect(flightTime(-1)).toBe(-1);
+    expect(flightTime(0)).toBe(0);
+    expect(flightTime(RECALL_FLIGHT / 2)).toBeCloseTo(0.5, 9);
+    expect(flightTime(RECALL_FLIGHT)).toBe(-1);
+    expect(flightShare(0)).toBe(0);
+    expect(flightShare(0.5)).toBeCloseTo(0.5, 9);
+    expect(flightShare(1)).toBe(1);
+    expect(flightShare(0.1)).toBeLessThan(0.1);
+    expect(flightHeight(0)).toBe(0);
+    expect(flightHeight(0.5)).toBeCloseTo(FLIGHT_ARC, 9);
+    expect(flightHeight(1)).toBe(0);
+  });
+
+  it('draws the Wayfarer along the way from where it stood, the simulation set down in one step', () => {
+    const { session, held, seen, tick } = causeway();
+    tick(1);
+    const w = session.world.wayfarer;
+    const from = { x: session.world.colossus.x + 20, z: session.world.colossus.z + 10 };
+    w.x = from.x;
+    w.z = from.z;
+    tick(1);
+    expect(session.flight).toBe(-1);
+    held.frame = { ...NEUTRAL_FRAME, buttons: Button.recall };
+    for (let i = 0; i < RECALL_HOLD * 2 && !seen.some((e) => e.type === 'recalled'); i++) tick(1);
+    held.frame = NEUTRAL_FRAME;
+    const to = { x: w.x, z: w.z };
+    expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(10);
+    // The pull's step drawn: where it stood.
+    expect(session.flight).toBe(0);
+    expect(session.view().wayfarer).toMatchObject({ x: from.x, z: from.z, speed: 0 });
+    // Halfway through the flight: halfway along the way (it stands where it was set down).
+    tick(RECALL_FLIGHT / 2);
+    expect(session.flight).toBeCloseTo(0.5, 9);
+    const mid = session.view().wayfarer;
+    expect(mid.x).toBeCloseTo((from.x + to.x) / 2, 1);
+    expect(mid.z).toBeCloseTo((from.z + to.z) / 2, 1);
+    // Landed: drawn where the simulation has it.
+    tick(RECALL_FLIGHT / 2);
+    expect(session.flight).toBe(-1);
+    expect(session.view().wayfarer.x).toBeCloseTo(w.x, 9);
   });
 });
 

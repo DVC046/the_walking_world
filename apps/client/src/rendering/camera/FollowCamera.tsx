@@ -45,6 +45,7 @@ export function FollowCamera({ rig, follow }: { rig: CameraRig; follow: () => Fo
     const s = cameraStats;
     s.moment = rig.inMoment;
     s.showing = (focus.show?.length ?? 0) > 0;
+    s.glide = focus.glide === true;
     s.frame = s.moment || s.showing ? 'boss' : focus.frame;
     v.set(focus.wayfarer.x, WAYFARER_MIDDLE, focus.wayfarer.z).project(camera);
     s.wayfarer.x = v.x;

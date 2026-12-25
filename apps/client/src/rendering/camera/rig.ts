@@ -1,8 +1,10 @@
 // The follow camera's motion (ADR 0024): it eases toward the Wayfarer (leaning toward the colossus) and
-// between frames, holds points it is shown beside the Wayfarer (the Mark's slam: card M2.C2), and holds a colossus moment for up to 1.5 s when nothing warns at the Wayfarer. Reduced
-// motion cuts between frames and moments instead of easing. Pure: `FollowCamera.tsx` applies its pose.
+// between frames, holds points it is shown beside the Wayfarer (the Mark's slam: card M2.C2; a boss, a siege's rocks)
+// without letting the Wayfarer near the frame's edge where the thumbs are (card M5.C4), glides close behind a recall's
+// flight, and holds a colossus moment for up to 1.5 s when nothing warns at the Wayfarer. Reduced motion cuts between
+// frames and moments instead of easing. Pure: `FollowCamera.tsx` applies its pose.
 import type { Layout } from '../../app/screen-class';
-import { aimPoint, distanceFor, type Frame, VIEW_DIRECTION } from './framing';
+import { aimPoint, distanceFor, FOV, type Frame, LAYOUT_FRAMING, PITCH, VIEW_DIRECTION } from './framing';
 
 export interface Focus {
   wayfarer: { x: number; z: number };
@@ -16,6 +18,8 @@ export interface Focus {
   show?: readonly { x: number; z: number }[];
   /** An attack warns at the Wayfarer: no colossus moment starts, and one under way ends. */
   threatened?: boolean;
+  /** A recall's flight is drawn (game/session.ts): the aim follows it closely (`GLIDE_RATE`), landing with it. */
+  glide?: boolean;
 }
 
 export interface CameraPose {
@@ -27,8 +31,51 @@ export interface CameraPose {
 /** How fast the view catches up, per second: the aim quickly, the frame's distance slowly. */
 export const FOLLOW_RATE = 6;
 export const FRAME_RATE = 2.5;
+/** The aim's rate while a recall's flight is drawn: most of the way in a tenth of a second, so it lands with it. */
+export const GLIDE_RATE = 20;
 /** The longest a colossus moment holds, in s. */
 export const MOMENT_MAX = 1.5;
+/**
+ * While points are shown beside it, the Wayfarer is kept within these shares of the window from its centre: no lower
+ * than `KEEP_LOW` (the stick and the skill buttons live under it), no higher than `KEEP_HIGH` (the HUD's top), no
+ * further aside than `KEEP_SIDE`. The shown points give way first.
+ */
+export const KEEP_LOW = 0.2;
+export const KEEP_HIGH = 0.3;
+export const KEEP_SIDE = 0.3;
+
+/** Screen-up and screen-right on the ground (world x, z), unit vectors (yaw 225°: up is +X +Z). */
+const UP = { x: Math.SQRT1_2, z: Math.SQRT1_2 };
+const RIGHT = { x: -Math.SQRT1_2, z: Math.SQRT1_2 };
+
+/**
+ * Moves `aim` (in place) back toward `base`, the Wayfarer's own aim, as far as the Wayfarer at `wayfarer` needs to
+ * stay within the keep shares of a window of `aspect` seen from `distance` in `layout`.
+ */
+export function keepInView(
+  aim: { x: number; z: number },
+  wayfarer: { x: number; z: number },
+  distance: number,
+  layout: Layout,
+  aspect: number,
+): { x: number; z: number } {
+  const area = LAYOUT_FRAMING[layout];
+  const tall = 2 * distance * Math.tan((FOV * Math.PI) / 360);
+  // The window's ground up the screen (foreshortened by the pitch) and across it, in m.
+  const depth = tall / Math.sin(PITCH);
+  const width = tall * aspect;
+  const ox = aim.x - wayfarer.x;
+  const oz = aim.z - wayfarer.z;
+  // The Wayfarer sits `area.y` below the centre and `area.x` right of it; the aim moving up moves it down.
+  const wantUp = ox * UP.x + oz * UP.z;
+  const wantAcross = ox * RIGHT.x + oz * RIGHT.z;
+  const up = Math.min((KEEP_LOW - area.y) * depth, Math.max(-(KEEP_HIGH + area.y) * depth, wantUp));
+  const across = Math.min((KEEP_SIDE + area.x) * width, Math.max(-(KEEP_SIDE - area.x) * width, wantAcross));
+  if (up === wantUp && across === wantAcross) return aim;
+  aim.x = wayfarer.x + UP.x * up + RIGHT.x * across;
+  aim.z = wayfarer.z + UP.z * up + RIGHT.z * across;
+  return aim;
+}
 
 /** The middle of the box round `first` and `more` (in the world's axes). */
 function middleOf(first: { x: number; z: number }, more: readonly { x: number; z: number }[]) {
@@ -75,19 +122,26 @@ export class CameraRig {
     if (this.moment) this.moment.left -= dt;
     const showing = !this.moment && focus.show !== undefined && focus.show.length > 0;
     const frame: Frame = this.moment || showing ? 'boss' : focus.frame;
+    const wantDistance = distanceFor(frame, layout, aspect);
     const want = this.moment
       ? this.moment.at
       : showing
-        ? middleOf(aimPoint(focus.wayfarer, focus.colossus), focus.show ?? [])
+        ? keepInView(
+            middleOf(aimPoint(focus.wayfarer, focus.colossus), focus.show ?? []),
+            focus.wayfarer,
+            wantDistance,
+            layout,
+            aspect,
+          )
         : aimPoint(focus.wayfarer, focus.colossus);
-    const wantDistance = distanceFor(frame, layout, aspect);
 
     if (!this.aim) {
       this.aim = { ...want };
       this.distance = wantDistance;
     } else {
-      this.aim.x = ease(this.aim.x, want.x, FOLLOW_RATE, dt);
-      this.aim.z = ease(this.aim.z, want.z, FOLLOW_RATE, dt);
+      const rate = focus.glide ? GLIDE_RATE : FOLLOW_RATE;
+      this.aim.x = ease(this.aim.x, want.x, rate, dt);
+      this.aim.z = ease(this.aim.z, want.z, rate, dt);
       const frameCut = this.cut && frame !== this.lastFrame;
       this.distance = frameCut ? wantDistance : ease(this.distance, wantDistance, FRAME_RATE, dt);
     }

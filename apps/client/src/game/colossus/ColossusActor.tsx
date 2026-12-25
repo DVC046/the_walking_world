@@ -2,7 +2,8 @@
 // read from the session each frame by reference. The body walks the interpolated pose; the `walk` clip is keyed
 // to the distance walked (its sway and bob land with the simulation's footfalls) and blends into `idle` as it
 // stops; each limb is aimed at its foot as the simulation places it (pose.ts), so the feet never slide. A foot
-// that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade.
+// that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade, and
+// those in front of a boss on the field or of the rocks at a siege (sight.ts, card M5.C4).
 // A support winding up plays its clip once over the walk (`slam`, `sweep`), its blow landing on the strike's step,
 // and a stagger plays `stagger` (card M1.C2, game/skills/look.ts); the arms leave their feet for the arm clips. While
 // the core lifts a fallen Wayfarer it flares: `pulse` over the lift's steps (card M1.C4); the Resonance Pulse's own
@@ -23,6 +24,7 @@ import { Pulse } from './Pulse';
 import { aimLimb, footAt, segmentHitsBox, toBody, type V3 } from './pose';
 import { Structures } from './Structures';
 import { siegeMoment } from './siege';
+import { makeSights, sightsBeyond } from './sight';
 import { COLOSSUS_MOTION as M } from './tuning';
 
 /** The limbs of the contract (docs/game/compendium/colossus.md): each stands on the data's foot nearest it. */
@@ -193,6 +195,7 @@ export function ColossusActor({ session }: { session: Session }) {
       eye: new THREE.Vector3(),
       sight: new THREE.Vector3(),
       to: new THREE.Vector3(),
+      beyond: makeSights(),
       moment: null as Moment | null,
       playing: null as THREE.AnimationAction | null,
       /** The fall whose lift the core has flared for (−1: none yet). */
@@ -384,14 +387,25 @@ export function ColossusActor({ session }: { session: Session }) {
       }
     });
 
-    // Parts on the line from the camera to the Wayfarer fade.
+    // Parts on the line from the camera to the Wayfarer fade, and to a boss or the siege's rocks (sight.ts).
     g.updateMatrixWorld();
-    scratch.sight.set(view.wayfarer.x, M.sightHeight, view.wayfarer.z);
+    const beyond = sightsBeyond(session.world, scratch.beyond);
     const k = 1 - Math.exp(-M.fade.rate * frameDt);
     for (const part of r.parts) {
       const eye = part.node.worldToLocal(scratch.eye.copy(camera.position));
-      const to = part.node.worldToLocal(scratch.to.copy(scratch.sight));
-      const hides = segmentHitsBox(eye, to, part.box.min, part.box.max);
+      scratch.sight.set(view.wayfarer.x, M.sightHeight, view.wayfarer.z);
+      let hides = segmentHitsBox(
+        eye,
+        part.node.worldToLocal(scratch.to.copy(scratch.sight)),
+        part.box.min,
+        part.box.max,
+      );
+      for (let b = 0; b < beyond && !hides; b++) {
+        const at = scratch.beyond[b];
+        if (!at) continue;
+        const to = part.node.worldToLocal(scratch.to.set(at.x, at.y, at.z));
+        hides = segmentHitsBox(eye, to, part.box.min, part.box.max);
+      }
       const want = hides ? M.fade.opacity : 1;
       const was = part.opacity;
       part.opacity += (want - part.opacity) * k;

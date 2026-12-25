@@ -1,4 +1,4 @@
-import { LEAP_STEPS, line } from '@ww/game-core';
+import { chargeRunSteps, LEAP_STEPS, line } from '@ww/game-core';
 import { ENEMIES_BY_ID } from '@ww/game-data';
 import { describe, expect, it } from 'vitest';
 import { warningFill } from '../../rendering/effects/telegraph';
@@ -42,6 +42,31 @@ describe('the clip a Hollow plays', () => {
     expect(clips.move).toBe(0);
     expect(clips.attacks.charge).toEqual({ wind: 1, strike: 2 });
     expect(clips.attacks.bite).toEqual({ wind: 1, strike: 3 });
+  });
+
+  it("plays a Ravager's charge over the simulation's run, ending on the strike, not after it", () => {
+    const ravager = ENEMIES_BY_ID.ravager;
+    const charge = ravager?.attacks.find((a) => a.kind === 'charge');
+    if (!ravager || charge?.kind !== 'charge') throw new Error('no ravager charge in the content');
+    const clips = kindClips(ravager, ['run', 'charge_wind', 'charge', 'bite', 'climb', 'hurt', 'die']);
+    const attack = { kind: 'charge', warned: 100, strikeAt: 100 + charge.warn } as const;
+    const run = chargeRunSteps(charge, charge.warn);
+    expect(run).toBeGreaterThan(0);
+    expect(run).toBeLessThan(charge.warn);
+    const start = attack.strikeAt - run;
+    const pose = createPose();
+    // The crouch over the warning until the run.
+    hollowPose(clips, attack, (100 + start) / 2, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose.clip).toBe(1);
+    expect(pose.phase).toBeCloseTo(0.5, 9);
+    // The run: the charge clip from its start to the strike.
+    hollowPose(clips, attack, start, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose).toMatchObject({ clip: 2, phase: 0, tell: 1 });
+    hollowPose(clips, attack, start + run / 2, Number.NEGATIVE_INFINITY, 0, pose);
+    expect(pose.phase).toBeCloseTo(0.5, 9);
+    // After the strike: moving again, the charge not played a second time.
+    hollowPose(clips, attack, attack.strikeAt + 1, Number.NEGATIVE_INFINITY, 0.5, pose);
+    expect(pose.clip).toBe(0);
   });
 
   it('winds up over exactly the warning, as the ground marking fills, then strikes and moves again', () => {

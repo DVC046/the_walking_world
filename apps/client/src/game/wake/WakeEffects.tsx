@@ -16,6 +16,7 @@ import {
   noteCrossings,
   PULL_STEPS,
   quietPhase,
+  RECALL_FLIGHT,
   ROUTE_AHEAD,
   ROUTE_DASH,
   ringGlow,
@@ -126,21 +127,26 @@ export function WakeEffects({ session }: { session: Session }) {
       const dz = col.z - w.z;
       put(line, at(w.x, w.z, Math.atan2(dx, dz), TETHER_W, Math.hypot(dx, dz), TETHER_Y), teal, k);
     }
-    // After a pull: the streak it flew and a ring where it landed, fading.
+    // After a pull: the streak drawn behind the Wayfarer as it flies (session.ts), then a ring where it landed, fading.
     const since = now - c.pulledAt;
-    if (c.pulledAt >= 0 && since >= -1 && since < PULL_STEPS) {
-      const t = Math.max(0, since) / PULL_STEPS;
+    if (c.pulledAt >= 0 && since >= -1 && since < RECALL_FLIGHT + PULL_STEPS) {
+      const flying = since < RECALL_FLIGHT;
+      const t = flying ? 0 : (since - RECALL_FLIGHT) / PULL_STEPS;
       const fade = 1 - t;
-      const dx = c.px - made.fromX;
-      const dz = c.pz - made.fromZ;
+      const tx = flying ? w.x : c.px;
+      const tz = flying ? w.z : c.pz;
+      const dx = tx - made.fromX;
+      const dz = tz - made.fromZ;
       put(
         line,
         at(made.fromX, made.fromZ, Math.atan2(dx, dz), TETHER_W * 2, Math.hypot(dx, dz), TETHER_Y),
         bright,
         fade,
       );
-      const r = LAND_FROM + (LAND_TO - LAND_FROM) * t;
-      put(landing, at(c.px, c.pz, 0, r, r, TETHER_Y), bright, fade);
+      if (!flying) {
+        const r = LAND_FROM + (LAND_TO - LAND_FROM) * t;
+        put(landing, at(c.px, c.pz, 0, r, r, TETHER_Y), bright, fade);
+      }
     }
     made.lastX = w.x;
     made.lastZ = w.z;
