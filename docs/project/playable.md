@@ -35,7 +35,12 @@ and Groundbreaker lands with a flash, a shock ring, debris, a crater and a shake
 cross. The sweep raises dust along its strip. The HUD (M1.C3): health, the colossus's vitality, energy and three zone
 icons that redden and crack, the route's progress, the encounter's line, the compass past the Wake, ember chevrons for
 warnings off screen; pause (the button, Esc, P) offers Resume, Settings and Leave, which ends the journey as left; `?perf` shows the numbers.
+The Wake and the way back (M2.C1): a faint teal ring of 14 m round the colossus brightens when the Wayfarer crosses it;
+leaving it draws the route ahead as faint dashes for 4 s (always outside it in a quiet phase); the compass takes the
+band's colour (exploring gold, far ember pulsing, lost ember thicker and faster); outside the Wake a recall button
+stands above the skill buttons: held a second (thumb, mouse, or R) its ring fills, a tether runs to the colossus, and
+the Wayfarer lands beside it in the Wake with a streak and a ring; then it rests 60 s (none beyond 70 m).
 In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
-a group of any of the map's Hollow, a jump to any phase of its encounter.
+a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

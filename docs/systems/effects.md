@@ -32,7 +32,8 @@ colour on a critical), a ring running out for a blow round the Wayfarer. `Partic
 violet wisp from two pools (`pool.ts`). `HurtEdge.tsx`: a red edge (a DOM layer of its own; the canvas writes only its
 opacity) for 24 steps after `wayfarer_hurt`. Nothing is allocated per frame; every batch is made when the screen opens and
 stays visible with no instances (a draw of none is skipped and not counted), so no pipeline is built mid-fight.
-`effectStats()` counts what was drawn (the dev handle's `effects()`: also `marks`, `blows`, `fists`, below). The supports'
+`effectStats()` counts what was drawn (the dev handle's `effects()`: also `marks`, `blows`, `fists`, below; `ring`, `route`, `tether`:
+wake-screen.md). The supports'
 wind-ups are warnings too: Telegraphs draws each support winding up (`world.supports`, its `shape`) teal, filled from its
 `support_charged` (`windupFill`) to its strike, Groundbreaker's circle at the mark and the sweep's strip alike.
 

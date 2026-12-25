@@ -145,7 +145,7 @@ map's sites with their guards on the `WalkMap`; the `interact` (F) and `recall` 
 - read: docs/adr/0024-an-isometric-follow-camera.md · docs/game/11-art-direction.md#camera-and-light ·
   docs/systems/client.md#the-camera
 - do: The play screen holds the `wake` frame only (`Play.tsx`): blend to `explore` and `boss` (a test hook) by the band
-  (`ui/hud/look.ts`'s `bandOf` until M2.A1's band, then that); the camera leans toward the colossus; the colossus's
+  (the simulation's `world.wake.band`, as the HUD reads it since M2.C1); the camera leans toward the colossus; the colossus's
   parts between camera and Wayfarer fade; the Wayfarer and Hollow behind it outlined. From M1 (debt.md): the Mark's
   slam at the giant's front is off the phone's screen (a colossus moment, `CameraRig.startMoment`, or the framing),
   and the sideways phone needs a `hold` below 1.

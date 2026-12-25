@@ -1,4 +1,4 @@
-// The Wake and the way back as numbers for the screen (card M2.C1, docs/systems/exploration.md#on-screen): how bright
+// The Wake and the way back as numbers for the screen (card M2.C1, docs/systems/wake-screen.md): how bright
 // the Wake's ring is after a crossing, when the route ahead shows, what the recall button paints and how thin the
 // music grows by the band. No three and no DOM: the ring, the route and the tether (WakeEffects.tsx), the recall button
 // (ui/hud/RecallButton.tsx) and the HUD read these. The band is the simulation's (`world.wake.band`), never measured here.

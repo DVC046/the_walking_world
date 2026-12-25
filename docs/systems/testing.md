@@ -66,7 +66,7 @@ showcase in each frame, within the draw-call budget; it logs the frame time) and
 keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
 walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash) and
 `fight` (a group sent by the dev panel, the Mark on it, `support_fired`, the run and its cheat replayed in Node to the same
-hash; `fight-shapes` per project).
+hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md).
 
 ## The GameDriver
 
@@ -79,13 +79,13 @@ loaded through tsx (the game's JSON content), replays the log with `run` on the 
 cheats at their steps when given) and gives the hash. `mark()` presses the Mark as the project does (a tap; by mouse a
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
-panel and returns once it is in the world. The boon choice comes with its card.
+panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel. The boon choice comes with its card.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
 ## The dev handle
 
-`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), and the session's
+`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), `music()`, and the session's
 `play()` (the world's projection), `log()`, `hash()`, `sessions()`, the host's `profile()`, `saves()` (docs/systems/client.md#the-dev-handle), and
 `dev`: `cheats()` (the dev panel's script, `c1 …`), `seen()` (events so far by type), `god()`, `shapes()`. Reading
 only: whatever changes the game goes through the interface, the dev panel's buttons included.
@@ -93,12 +93,14 @@ only: whatever changes the game goes through the interface, the dev panel's butt
 ## The dev panel
 
 Development builds only (card M1.D2, `apps/client/src/dev/`): the play screen loads it lazily behind
-`import.meta.env.DEV`, so a production build holds none of its code (only its nine `ui.dev.*` strings, in the
+`import.meta.env.DEV`, so a production build holds none of its code (only its ten `ui.dev.*` strings, in the
 catalogue like the gallery's). A **Dev** button at the left edge opens it: god mode (the Wayfarer's mercy held and
 both refilled each step), show shapes (the bodies' circles and the attacks' shapes while they warn, drawn over the
 scene), fill or empty core energy, a fall (the Wayfarer at no health: lifted if the core can pay, else the
 map is lost; the GameDriver's `cheat('fall')`), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
-skip to a phase (its groups due at once; the colossus keeps its place). Each cheat goes through `Cheats`
+skip to a phase (its groups due at once; the colossus keeps its place), away from the colossus (the Wayfarer set down
+50 or 75 m from it, ahead first then round it, on the first place it could land: the far and lost bands without the
+walk; the GameDriver's `away`). Each cheat goes through `Cheats`
 (`dev/cheats.ts`), which sits between the input and the session: it takes effect before the next step and is
 recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)
 in Node to the same hash. The same layer counts the events of every step for `waitFor`. Shapes are drawing only and

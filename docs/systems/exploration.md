@@ -20,7 +20,7 @@ The colossus's `wake` (`colossi/*.json`): `radius` 14, `far` 45, `lost` 70 m (th
 `wakeBand(world)` reads the band from where the Wayfarer and the colossus stand now: the walk, the Mark, the damage path,
 the Hollow's aim and the objective ask it mid-step, so no system keeps its own distance check. `isFar(band)`: far or
 lost. The `wake` system (its slot after `pickups`) keeps the band the step ended in, `world.wake.band`, for the screen
-(M2.C1 moves the HUD's compass onto it).
+(the HUD's compass and the screen read it, below).
 
 ## Inside the Wake
 
@@ -69,7 +69,7 @@ yet. Meeting the Hollow out there is the Hollow Stalker's (M2.A5).
   `recalled` where it lands (`ref` the band it left, `amount` the metres flown). A carried relic comes too: in the
   Wake, the pickups deliver it the same step.
 
-The hash covers the progress, the cooldown's end and the count. The screen's button, hold ring and tether: M2.C1.
+The hash covers the progress, the cooldown's end and the count. The screen's button, hold ring and tether: below.
 
 ## Sites
 
@@ -121,6 +121,10 @@ code, ADR 0013).
   delivered. The Resonator reads the fragments (M4.A1); boons' `pickup_radius` (M4) is not applied yet.
 
 The hash covers what lies (place, resource, amount, drifting), the counts, the relic carried and the delivered ids.
+
+## On screen
+
+The ring, the route, the recall's button and tether, the music's cue: wake-screen.md (M2.C1).
 
 ## Tests
 

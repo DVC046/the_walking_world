@@ -4,6 +4,9 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
+- [M2.C2] The recall's pull is instant on screen (M2.C1): the Wayfarer and the follow camera jump up to 70 m in a step,
+  with a streak and a landing ring drawn over it. The GDD's "short flight" wants the camera eased over the pull (and
+  the Wayfarer drawn along the streak, its actor in game/actors.tsx), the simulation unchanged.
 - [M4.A5] The sites (M2.A2) take the profile's found discoveries as `start.discovered` and leave `world.sites.found` and
   `memories`, but nothing passes them yet: the client's session starts every run with none known (a once-per-profile
   site gives its lens every time) and the map's summary does not carry what was found. Wire both with the Archive rule.

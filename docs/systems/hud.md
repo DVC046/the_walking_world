@@ -12,9 +12,10 @@ follow the camera every animation frame by reference (`screen.ts` projects a wor
 the edge of the room between the top and the skill buttons, pure and tested). The top: health left; vitality, a thin
 energy bar and the three zone icons (`ZoneIcon.tsx`: worn under half reddens, broken red with a crack, a hit glows 45
 steps) right; pause in the corner; the progress line under them (between the columns when docked or sideways). The
-encounter's line shows 4 s at a third of the height. The compass (the colossus, the distance in m, the band's colour:
-Wake teal, exploring gold, far ember and pulsing) shows when the colossus's feet and middle are both off screen or the
-Wayfarer is past the Wake; a chevron marks a warning that hurts within 18 m of the Wayfarer whose place is off screen.
+encounter's line shows 4 s at a third of the height. The compass (the colossus, the distance in m, the colour of the simulation's band
+`world.wake.band`, exploration.md#the-bands: Wake teal, exploring gold, far ember and pulsing, lost ember, thicker and
+pulsing faster) shows when the colossus's feet and middle are both off screen or the Wayfarer is past the Wake; a chevron marks a warning that hurts within 18 m of the Wayfarer whose place is off screen.
 Pause: the button, Esc or P (caught before the input, so Esc cancels an aimed Mark first); the panel offers Resume, Settings (the settings
-screen over the field; Back or Esc return to the pause) and Leave (the journey ends as left: the result screen, client.md#the-shell). The Resonator bar comes with M4.A1. `pnpm e2e hud --all` keeps it off the controls and
+screen over the field; Back or Esc return to the pause) and Leave (the journey ends as left: the result screen, client.md#the-shell). The HUD's root carries `data-band`. Outside the Wake the
+recall button stands above the skill buttons (M2.C1, wake-screen.md); the compass keeps above it. The Resonator bar comes with M4.A1. `pnpm e2e hud --all` keeps it off the controls and
 inside the screen, and the pseudo-locale fitting.

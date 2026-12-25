@@ -68,3 +68,12 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-24 M2.A6: worldgen's tests green; the slow test passes 1,000 seeds of the Causeway and of the Ravine with
   no fallback (≈ 50 s); three seeds of the Causeway printed in a snapshot. Not played: `?play=<map>` still builds the
   fixed layout (M2.D1 passes the seed).
+- 2026-12-25 M2.C1: `pnpm e2e wake --all` 6 passed (2.9 min): the ring in the Wake, the route watched while walking out,
+  the recall held by CDP touch and by the mouse to the pull, its rest in the far band, R in the lost band, the run and its
+  cheats replayed in Node to the browser's hash; screenshots looked at on phone, desktop and sideways (the R hint on the
+  desktop, the ring filling, the lost compass and button pulsing ember). Under five projects at once its first runs timed
+  out (the colossus caught the Wayfarer up during screenshots); the spec now shoots while holding. `pnpm e2e hud --all`:
+  12 passed; one earlier run under that load failed `sideways` at "not drawn" (the compass hid between its
+  `isVisible` and its box), green on the rerun; the spec now skips a piece that hid between the two. Not looked at on a real phone.
+- CHECK (M2.G1) on a phone: is the Wake's ring readable at rest (0.16) and is the recall button above Dash easy to find
+  and hold with the right thumb; is the instant pull disorienting (debt.md, M2.C2)?

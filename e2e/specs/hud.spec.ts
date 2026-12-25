@@ -31,8 +31,9 @@ async function clearOfControls(page: Page): Promise<void> {
   const pieces = ['hud-wayfarer', 'hud-colossus', 'pause', 'hud-progress', 'hud-line', 'hud-compass'];
   for (const id of pieces) {
     const el = page.getByTestId(id);
-    if (!(await el.isVisible())) continue;
-    const b = await box(el);
+    // The compass may hide between the two reads (it follows the camera every frame): what is not drawn is clear.
+    const b = (await el.isVisible()) ? await el.boundingBox() : null;
+    if (!b) continue;
     for (const c of controls) expect(overlaps(b, c), `${id} over a skill button`).toBe(false);
     expect(b.x, `${id} inside the screen`).toBeGreaterThanOrEqual(0);
     expect(b.y, `${id} inside the screen`).toBeGreaterThanOrEqual(0);

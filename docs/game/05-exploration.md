@@ -42,8 +42,8 @@ The player never becomes permanently separated from the colossus.
 
 - A **compass** at the screen's edge points to the colossus whenever it is off screen or the Wayfarer is outside the
   Wake, with the distance in metres.
-- The colossus's **route** ahead is drawn as a faint line on the ground for a few seconds after leaving the Wake and in
-  quiet phases.
+- The colossus's **route** ahead is drawn as a faint line on the ground for a few seconds after leaving the Wake, and
+  in quiet phases while the Wayfarer is outside it.
 - A **transition warning** appears when the colossus is 20 s from the map's end; it then waits for the Wayfarer.
 - **The recall:** hold the recall button (or R; 14-controls.md) for 1 s when outside the Wake: the Resonator pulls
   the Wayfarer back to the safe side of the colossus, a free place beside it inside the Wake away from the Hollow (a
