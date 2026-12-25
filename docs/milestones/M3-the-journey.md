@@ -47,7 +47,8 @@ seeds. Pressure, then recovery, from start to end.
 - read: docs/game/10-journey.md#the-siege · docs/game/04-colossus.md#walking · docs/systems/colossus.md#walking ·
   docs/systems/colossus.md#combat
 - do: At the obstacle slot (`marches_obstacle_a`, `_b`, M2.B3; the Ravine's fourth slot) the colossus stops and strikes it every 180 steps for its progress (40 s in all); the
-  siege phase's waves go for its legs and back; then it walks on. Progress in the projection.
+  siege phase's waves go for its legs and back; then it walks on. Progress in the projection. The hook (M3.A1):
+  `openObjective` as it stops, `meetObjective` as it breaks through (journey.md#encounters).
 - done when: A scripted siege ends with the colossus walking on; a careless Wayfarer loses a zone; equal hashes.
 
 ### M3.A4a · The Ashen Maw: its body and attacks
@@ -136,7 +137,8 @@ seeds. Pressure, then recovery, from start to end.
 - lane: C · size: M · needs: M3.A4b, M3.B1
 - touches: apps/client/src/game/boss/**, apps/client/src/ui/hud/BossBar.tsx
 - read: docs/game/08-enemies.md#the-ashen-maw · docs/game/13-ui-ux.md#the-hud · docs/systems/camera.md · docs/systems/hud.md
-- do: The Maw's model with its clips; the boss bar with phase marks; weak points glowing when open; the roar between
+- do: The Maw's model with its clips; the boss bar with phase marks (it follows `encounter.marked` from `elite_entered`,
+  journey.md#encounters); weak points glowing when open; the roar between
   phases; the camera's `boss` frame (M2.C2) held on the Maw and the colossus through the fight.
 - done when: A recorded boss fight on the phone project reads clearly; frame time within budget.
 
