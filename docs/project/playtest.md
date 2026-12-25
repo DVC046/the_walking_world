@@ -199,4 +199,4 @@ Open from the M0 log (archive/playtest-m0.md):
   colossus (noted on M4.C2). M4's cards corrected with it.
 - 2026-12-25 M4.A1: the golden runs re-recorded at rules 16: follower, guardian and careless each meet five boon offers on
   the causeway and take the first card; steps and ends unchanged (the pause stands the step still, boons do nothing until
-  M4.A2). 10,000 random offers hold every rule. Not looked at on screen: the client takes the first card until M4.C1.
+  M4.A2). 10,000 random offers hold every rule; `test:slow` green (58). Not looked at on screen: the client takes the first card until M4.C1.
