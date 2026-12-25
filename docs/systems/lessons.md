@@ -7,9 +7,11 @@ the profile's record are the client's (M5.C5, below).
 ## The data
 
 `packages/game-data/data/lessons/`, schema `Lesson` (`packages/shared/src/schemas/lesson.ts`): `text` (a key in
-`locales/en/content.json`), `order` (taught lowest first, ties by id), `after` (a lesson that must be over first, this
-run or before; `references.ts` checks it names one), `when` (the signal that calls it), `done` (any of these ends it),
-`arrow`, `hold` (steps it shows at least, ≥ 30) and `timeout` (steps shown before it is over anyway, ≥ its hold).
+`locales/en/content.json`), `keys` (optional: the line for a mouse and keyboard when `text` names the stick or teaches
+by a button: the move, the dash, the mark, the channel and the recall name their keys), `order` (taught lowest first,
+ties by id), `after` (a lesson that must be over first, this run or before; `references.ts` checks it names one),
+`when` (the signal that calls it), `done` (any of these ends it), `arrow`, `hold` (steps it shows at least, ≥ 30) and
+`timeout` (steps shown before it is over anyway, ≥ its hold).
 
 | Order | Lesson | When | Done | Arrow |
 | ----- | ------ | ---- | ---- | ----- |
@@ -74,7 +76,9 @@ The client's half (card M5.C5, `apps/client/src/game/lessons/`).
 - **The line:** `Lessons.tsx`, over the play screen below the HUD's overlays (the pause and the boons cover it): the
   kit's `LessonLine` (`ui/kit/LessonLine.tsx`, in the gallery) shows `shownLesson(world.lessons)` as one line under the
   HUD's top row and progress (measured, so it fits every layout) with **Skip all**; hidden while a boon offer stands or
-  the map has ended. The simulation already holds a line back while a warning stands near.
+  the map has ended. The line is `text` on a touch screen and `keys` by mouse and keyboard (`lessonText`), by the device
+  the input boundary last heard (the InputState's `lastDevice`; `data-device` on the line). The simulation already
+  holds a line back while a warning stands near.
 - **The arrow:** the kit's `LessonArrow`, turned and placed every animation frame by reference (`arrowAim`,
   `besideBox`): above the ground place (`x`, `z`) when it is on screen, else at the screen's edge toward it; above
   the control's button (`skill-dash`, `skill-mark`, `hud-interact`, `hud-recall`); below the HUD's Resonator. It bobs
@@ -83,8 +87,9 @@ The client's half (card M5.C5, `apps/client/src/game/lessons/`).
   reload never teaches it again. **Skip all** records every lesson (`allLessons()`) and hides the lessons for the rest
   of the map; the simulation needs no input for it (a lesson changes nothing in play). The settings' **Show the lessons
   again** empties the record (`forgetLessons`, settings.md).
-- **Tests:** `teach.test.ts` (a map taught the lessons not seen, each arrow's aim, the arrow beside a box);
-  `replay.test.ts` (a replay with lessons plays to its hash; older files read as none); `e2e/specs/lessons.spec.ts`
-  (`--all`): a fresh profile's first journey shows the move, the blade and the dash, each once, under the HUD and clear
-  of the controls with its arrow, and none again after a reload; Skip all records all nine; Show the lessons again
-  brings the first back. The later lessons are played in Node by the scripted first journey (above).
+- **Tests:** `teach.test.ts` (a map taught the lessons not seen, each arrow's aim, the arrow beside a box, the
+  line by device); `replay.test.ts` (a replay with lessons plays to its hash; older files read as none);
+  `e2e/specs/lessons.spec.ts` (`--all`): a fresh profile's first journey shows the move, the blade and the dash, each
+  once, under the HUD and clear of the controls with its arrow (the dash's above its button), the stick or the keys named
+  by the device, and none again after a reload; Skip all records all nine; Show the lessons again brings the first back.
+  The later lessons are played in Node by the scripted first journey (above).

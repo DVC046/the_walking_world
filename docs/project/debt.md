@@ -4,11 +4,6 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
-- [M5.C6] The lessons (M5.C5): `lesson.move.text` says "the stick" on the desktop too (a line per device needs a
-  field in the lesson schema or a key per device); the sideways run's `e2e-lessons-dash-sideways.png` caught the dash line
-  without its arrow once (the phone's has it): check the arrow above a button on every layout (`lessons.spec` asserts it
-  only for the move). `lessons.spec` plays the move, the blade and the dash in the browser; the mark, the answer, the
-  Resonator, leaving the Wake, a site and the recall are played only in Node (first-journey.slow.test.ts).
 - [M5.D2] `combat.spec`'s crowd first contact (`?play&crowd=60&boons=first`) shows one 160 ms frame at step 349 on the
 - [M5.D6] `combat.spec`'s crowd first contact (`?play&crowd=60&boons=first`) shows one 160 ms frame at step 349 on the
   phone (the desk 26 % busy), on main as well (M4.C6 found it): likely the first boon offer taken mid-fight (its card's

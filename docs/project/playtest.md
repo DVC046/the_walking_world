@@ -341,3 +341,7 @@ Open from the M0 log (archive/playtest-m0.md):
   the larger text; no focus ring on the settings' sliders; the boon card's rank wrapping under its head in a row of cards.
   Green after; `boons --all`, `ui-gallery` green. Screenshots `e2e-read-*` looked at: nothing over a control but the
   pause panel over the paused skill buttons. CHECK on a real phone in sunlight: contrast of the dim text (M0.G1).
+- 2026-12-25 M5.C6: `pnpm e2e lessons --all` green, 12 of 12 in 3.3 min: the move's line names the stick on the four touch
+  screens and WASD on the desktop; the dash's line its button on a touch screen, Space on the desktop; the dash's arrow
+  stands above its button on every screen (asserted now; the sideways shot that once lacked it was taken before the line's
+  arrow was checked: it shows it). CHECK on a phone: a phone with a keyboard attached switches the line at the first key.
