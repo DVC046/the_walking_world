@@ -96,3 +96,8 @@ Open from the M0 log (archive/playtest-m0.md):
 - CHECK (M2.G1) on a phone: does the gold column read from the road through the gaps, is the Interact button found at
   once beside the recall, is the discovery's card too big over the field? Play the Ravine (`?play=hollow_ravine`) to its
   hidden workshop: does the Stalker's waking (its eyes) and its crouch before the leap read, is the Crystal Lens seen in hand?
+- 2026-12-25 M2.D2: `pnpm e2e explore --all` 12 passed (the hidden workshop on the Ravine's fixed layout, god mode, a
+  crowd of 6 in place of its script): the Lens taken by Interact, carried and delivered by one recall from the lost band
+  (76 m); the Stalker roused out there, quiet for 3 s in the Wake, roused again outside (four times in a run: wounded by
+  the blade it rouses at every leaving of the Wake). Once the guard's rouse was waited on alongside the walk and missed a
+  2,400-step budget on webgl2: now read after the walk.

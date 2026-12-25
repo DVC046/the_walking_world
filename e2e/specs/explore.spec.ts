@@ -13,8 +13,6 @@ const SEED = 'e2e-explore';
 const SITE = 'hidden_workshop';
 /** A crowd of Hollowlings in place of the Ravine's script, whose Screamers have no model yet (debt: M3.B1). */
 const CROWD = 6;
-/** The walk to the workshop's guard, in steps: about 150 m at 5.5 m/s, and the ways found again. */
-const ROUSE_LIMIT = 2400;
 
 /** How many of `event` the session has emitted (the dev panel's count). */
 const seen = (page: Page, event: string): Promise<number> =>
@@ -84,12 +82,10 @@ test('the guard outside: the Hollow Stalker comes out beyond the Wake, gives up 
   await game.play(MAP, SEED, 'fixed', CROWD);
   await game.god();
 
-  // Toward the workshop: its guard comes out and is roused, far beyond the Wake.
-  const roused = game.waitFor('hollow_roused', ROUSE_LIMIT);
-  roused.catch(() => undefined);
-  await game.moveTo(SITE);
-  const out = await roused;
-  expect(['exploring', 'far', 'lost']).toContain(out.band);
+  // To the workshop: its guard came out and was roused on the way, far beyond the Wake (the post stands 3 m off it).
+  const out = await game.moveTo(SITE);
+  expect(['far', 'lost']).toContain(out.band);
+  await expect.poll(() => seen(page, 'hollow_roused')).toBe(1);
   expect(out.hollow).toBeGreaterThanOrEqual(1);
   // It hunts: its blows warn (the god mode refuses them).
   await expect
@@ -97,19 +93,16 @@ test('the guard outside: the Hollow Stalker comes out beyond the Wake, gives up 
     .toBeGreaterThan(0);
   await shot('explore-guard');
 
-  // The recall into the Wake: it gives up and goes back to its post (within 3 s, hollow.md#guards).
+  // The recall into the Wake: it gives up and goes back to its post (within 3 s, hollow.md#guards), roused no more.
   const home = await game.recall();
   expect(home.band).toBe('wake');
   await game.steps(180);
   expect(await seen(page, 'hollow_roused')).toBe(1);
 
-  // Out again: it guards its post as before, and comes out once more.
-  const again = game.waitFor('hollow_roused', ROUSE_LIMIT);
-  again.catch(() => undefined);
+  // Out again: it guarded its post and comes out once more. (Wounded by the blade, it rouses whenever the Wayfarer
+  // leaves the Wake: at least once more.)
   await game.moveTo(SITE);
-  await again;
-  // (Wounded by the blade, it rouses again whenever the Wayfarer leaves the Wake: at least once more.)
-  expect(await seen(page, 'hollow_roused')).toBeGreaterThanOrEqual(2);
+  await expect.poll(() => seen(page, 'hollow_roused')).toBeGreaterThanOrEqual(2);
 
   const played = await game.log();
   const replayed = await game.replayInNode(played.text, played.cheats);

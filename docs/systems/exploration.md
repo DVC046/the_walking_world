@@ -143,3 +143,5 @@ guard spawned once on approach at its post and warning before every blow, a site
 `pickups/pickups.test.ts`: a fallen Hollow's drops by its data, the drift within the radius and its speed, the wider
 radius in the Wake, a relic taken by the hold (slower, no Dash), dropped on a fall and taken again, delivered once in
 the Wake, a site's rewards dropped at it, the summary keeping what was taken when the map fails, equal hashes.
+e2e `explore` (M2.D2, testing.md): the hidden workshop reached round the Ravine's walls, found, its Lens carried home by
+one recall; its Stalker roused only beyond the Wake, quiet in it, roused again outside.

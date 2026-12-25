@@ -67,14 +67,21 @@ keys, mouse and touch, skills reaching the frames, a blur letting go; touch thro
 walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash) and
 `fight` (a group sent by the dev panel, the Mark on it, `support_fired`, the run and its cheat replayed in Node to the same
 hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md), `sites` (the shrine found by
-Interact, its card, the workshop's pickups: sites-screen.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below).
+Interact, its card, the workshop's pickups: sites-screen.md), `explore` (on the Ravine's fixed layout, god mode and a crowd: the
+Wake left, the hidden workshop found, its Crystal Lens carried home by one recall and delivered; its Hollow Stalker roused
+beyond the Wake, giving up in it and roused again out there; both replayed in Node: exploration.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below).
 
 ## The GameDriver
 
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames);
-`play(sample, seed, layout = 'fixed')` opens `/?play=<sample>&seed=<seed>&layout=<layout>` once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session,
+`play(sample, seed, layout = 'fixed', crowd?)` opens `/?play=<sample>&seed=<seed>&layout=<layout>` (`&crowd=<n>` with one) once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session,
 `moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
-events on touch projects, WASD on the desktop; with `steps` it returns still holding, to steer on), `release()`, `log()` (the
+events on touch projects, WASD on the desktop; with `steps` it returns still holding, to steer on); `moveTo(site)` (a discovery's id
+or a site of `state()`) walks the corners of a way round the map's walls (`fixtures/path.ts`: a breadth-first search over
+the cells of the map the same query builds in Node, a cell of clearance kept) until the Interact button offers it, finding
+the way again from where it stands when a leg does not arrive in twice its time; `interact(until = 'site_found')` and
+`recall()` hold the button as the project does (a thumb on it on touch, F or R on the desktop) until the event (`pickup`
+for a relic, `recalled`); `god(on)` flips the dev panel's god mode (recorded as a cheat). `release()`, `log()` (the
 input log, the hash and the dev panel's `cheats`, read at one step) and `replayInNode(text, cheats?)`: `fixtures/replay.ts`,
 loaded through tsx (the game's JSON content), replays the log with `run` on the client's own `playSample` (with the
 cheats at their steps when given) and gives the hash; `replayFileInNode(text)` plays a saved replay file there. `mark()` presses the Mark as the project does (a tap; by mouse a
