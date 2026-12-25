@@ -99,12 +99,10 @@ the way again from where it stands when a leg does not arrive in twice its time;
 for a relic, `recalled`); `god(on)` flips the dev panel's god mode (recorded as a cheat). `release()`, `log()` (the
 input log, the hash and the dev panel's `cheats`, read at one step) and `replayInNode(text, cheats?)`: `fixtures/replay.ts`,
 loaded through tsx (the game's JSON content), replays the log with `run` on the client's own `playSample` (with the
-cheats at their steps when given) and gives the hash; `replayFileInNode(text)` plays a saved replay file there. `mark()` presses the Mark as the project does (a tap; by mouse a
-click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
-simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
-panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel; `cheat(kind)` presses the panel's
-`energy`, `drain`, `fall`, `low`, `arrive`, `resonate` or `slay` (dev/cheats.ts); `phase(n)` starts the encounter's phase `n` by the panel;
-`visit(discovery)` sets the Wayfarer within reach of that site by the panel (`interact()` then holds its channel).
+cheats at their steps when given) and gives the hash; `replayFileInNode(text)` plays a saved replay file there. `mark()` presses the Mark as the project does (a tap; by mouse, arm then the button) until `mark_placed`;
+`waitFor(event, steps = 600)` waits for that event or throws. The dev panel, recorded as cheats, each once in effect:
+`spawn(kind)` (a group of that enemy id), `away(50 | 75)` (the Wayfarer that far from the colossus), `cheat(kind)`
+(`energy`, `drain`, `fall`, `low`, `arrive`, `resonate`, `slay`: dev/cheats.ts), `phase(n)`, `visit(discovery)` (within its reach).
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
