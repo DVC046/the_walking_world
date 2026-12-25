@@ -11,7 +11,7 @@ import { bossBeaten } from '../encounter/director';
 import { fragmentsTaken, keptTaken } from '../pickups/state';
 import { landingSpot } from '../wayfarer/recall';
 import { emit, type World } from '../world';
-import type { MapFall } from './state';
+import { type MapFall, sortedCounts } from './state';
 
 /** A fallen Wayfarer is lifted this many steps after the fall: the core flares at once, the lift lands after 3 s. */
 export const LIFT_STEPS = 3 * STEPS_PER_SECOND;
@@ -33,6 +33,9 @@ function endMap(world: World, fell?: MapFall): void {
     vitality: Math.max(0, Math.round(c.vitality)),
     fragments: fragmentsTaken(world.pickups),
     materials: keptTaken(world.pickups),
+    defeatedKinds: sortedCounts(o.kinds),
+    found: [...world.sites.found],
+    memories: [...world.sites.memories],
   };
   emit(world, 'map_ended', c.x, c.z, { ref: o.summary.outcome });
 }
@@ -66,8 +69,10 @@ export function runObjective(world: World): void {
   if (world.ended) return;
   const o = world.objective;
   for (const e of world.events) {
-    if (e.type === 'hollow_died') o.defeated++;
-    else if (e.type === 'zone_broken') o.zonesBroken++;
+    if (e.type === 'hollow_died') {
+      o.defeated++;
+      if (e.ref !== undefined) o.kinds[e.ref] = (o.kinds[e.ref] ?? 0) + 1;
+    } else if (e.type === 'zone_broken') o.zonesBroken++;
   }
 
   const c = world.colossus;

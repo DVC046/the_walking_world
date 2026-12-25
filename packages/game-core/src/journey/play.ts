@@ -2,7 +2,7 @@
 // hands on, the rest between maps (vitality recovers `REST_RECOVERY` of its whole; the Wayfarer heals and the zones
 // mend because every map starts them whole), the journey's end, and its summary.
 
-import type { MapFall } from '../objective/state';
+import { type MapFall, sortedCounts } from '../objective/state';
 import { fragmentsTaken, keptTaken } from '../pickups/state';
 import type { World } from '../world';
 import { type JourneyEnd, type JourneyState, mapSeed, type PlayedSummary } from './state';
@@ -16,9 +16,6 @@ export interface MapResult {
   readonly maxVitality: number;
   readonly boons: readonly string[];
   readonly upgrades: readonly string[];
-  /** Discovery ids and memory ids the map's sites gave, in order. */
-  readonly found: readonly string[];
-  readonly memories: readonly string[];
 }
 
 /** A map's result from its world: the summary once it has ended, else the counts so far as a map left. */
@@ -34,15 +31,11 @@ export function mapResult(world: World): MapResult {
     vitality: Math.max(0, Math.round(c.vitality)),
     fragments: fragmentsTaken(world.pickups),
     materials: keptTaken(world.pickups),
-  };
-  return {
-    summary,
-    maxVitality: c.maxVitality,
-    boons: [...world.boons],
-    upgrades: [...world.upgrades],
+    defeatedKinds: sortedCounts(o.kinds),
     found: [...world.sites.found],
     memories: [...world.sites.memories],
   };
+  return { summary, maxVitality: c.maxVitality, boons: [...world.boons], upgrades: [...world.upgrades] };
 }
 
 function addCounts(
@@ -84,11 +77,11 @@ export function finishMap(state: JourneyState, result: MapResult): JourneyState 
       vitality,
       boons: [...result.boons],
       upgrades: [...result.upgrades],
-      discovered: joined(state.carry.discovered, result.found),
+      discovered: joined(state.carry.discovered, s.found),
     },
     played: [...state.played, { map, seed: mapSeed(state.seed, state.next), summary: s }],
     materials: addCounts(state.materials, s.materials),
-    memories: joined(state.memories, result.memories),
+    memories: joined(state.memories, s.memories),
     end,
     ...(s.fell === undefined ? {} : { fell: s.fell }),
   };

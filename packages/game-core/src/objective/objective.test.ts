@@ -6,6 +6,7 @@ import { testOptions } from '../fixtures';
 import { hashWorld } from '../hash';
 import { hollowWorld, place, TEST_HOLLOWLING } from '../hollow/fixtures';
 import { NEUTRAL_FRAME } from '../input';
+import { mapResult } from '../journey/play';
 import { runSteps, step } from '../step';
 import { LANDING_RINGS } from '../wayfarer/recall';
 import { createWorld, type World } from '../world';
@@ -129,6 +130,14 @@ describe('the end of a map', () => {
     world.hollow.table.health[i] = 0;
     step(world, still());
     expect(world.objective.defeated).toBe(1);
+    // By kind too, for the Living Archive's creatures.
+    expect(world.objective.kinds).toEqual({ [TEST_HOLLOWLING.id]: 1 });
+    expect(mapResult(world).summary).toMatchObject({
+      outcome: 'left',
+      defeatedKinds: { [TEST_HOLLOWLING.id]: 1 },
+      found: [],
+      memories: [],
+    });
   });
 
   it('hashes equal runs alike, a fall and a lift included', () => {

@@ -17,13 +17,14 @@ function result(over: Partial<MapResult['summary']> = {}, rest: Partial<MapResul
       vitality: 1000,
       fragments: 4,
       materials: { ash_stone: 3 },
+      defeatedKinds: {},
+      found: [],
+      memories: [],
       ...over,
     },
     maxVitality: 3000,
     boons: [],
     upgrades: [],
-    found: [],
-    memories: [],
     ...rest,
   };
 }
@@ -63,7 +64,7 @@ describe('a journey', () => {
     expect(first.colossus.vitality).toBe(first.colossus.maxVitality);
     s = finishMap(
       s,
-      result({}, { boons: ['b1', 'b2'], upgrades: ['u1'], found: ['shrine_x'], memories: ['m1'] }),
+      result({ found: ['shrine_x'], memories: ['m1'] }, { boons: ['b1', 'b2'], upgrades: ['u1'] }),
     );
     expect(s.next).toBe(1);
     expect(s.carry).toEqual({
@@ -85,7 +86,7 @@ describe('a journey', () => {
     // Recovery never passes the whole; materials and memories add up.
     s = finishMap(
       s,
-      result({ vitality: 2900, materials: { ash_stone: 2, old_iron: 1 } }, { memories: ['m1', 'm2'] }),
+      result({ vitality: 2900, materials: { ash_stone: 2, old_iron: 1 }, memories: ['m1', 'm2'] }),
     );
     expect(s.carry.vitality).toBe(3000);
     expect(s.materials).toEqual({ ash_stone: 5, old_iron: 1 });

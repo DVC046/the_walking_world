@@ -29,6 +29,12 @@ export interface MapSummary {
    * ended (docs/game/09-progression.md#resources). A relic still carried when it ends is not delivered.
    */
   readonly materials: Readonly<Record<string, number>>;
+  /** Hollow defeated by enemy id, in id order (the Living Archive's creatures: `@ww/shared/rules/archive`). */
+  readonly defeatedKinds: Readonly<Record<string, number>>;
+  /** Discovery ids the map's sites gave, in the order found (`world.sites.found`). */
+  readonly found: readonly string[];
+  /** Memory ids the map's sites gave, in order (`world.sites.memories`). */
+  readonly memories: readonly string[];
 }
 
 export interface ObjectiveState {
@@ -37,6 +43,11 @@ export interface ObjectiveState {
   /** The step it is lifted (−1: no lift under way). */
   liftAt: number;
   defeated: number;
+  /**
+   * Hollow defeated by enemy id. Not hashed: a tally of `hollow_died` whose sum, `defeated`, is hashed, of Hollow the
+   * hash covered while they lived.
+   */
+  kinds: Record<string, number>;
   lifted: number;
   zonesBroken: number;
   /** Written once, when the map ends. */
@@ -44,7 +55,14 @@ export interface ObjectiveState {
 }
 
 export function createObjective(): ObjectiveState {
-  return { fellAt: -1, liftAt: -1, defeated: 0, lifted: 0, zonesBroken: 0, summary: null };
+  return { fellAt: -1, liftAt: -1, defeated: 0, kinds: {}, lifted: 0, zonesBroken: 0, summary: null };
+}
+
+/** Counts in id order, as the summary keeps them. */
+export function sortedCounts(counts: Readonly<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const id of Object.keys(counts).sort()) out[id] = counts[id] ?? 0;
+  return out;
 }
 
 const OUTCOME_CODE = { completed: 1, fallen: 2 } as const;

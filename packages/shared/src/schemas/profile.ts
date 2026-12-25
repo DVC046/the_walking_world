@@ -46,6 +46,10 @@ const MapPlayed = z.object({
     vitality: z.number().nonnegative(),
     fragments: count,
     materials: counts,
+    // What the Living Archive reads (M4.A5): absent from saves made before it, read as none.
+    defeatedKinds: counts.default({}),
+    found: z.array(ContentId).default([]),
+    memories: z.array(ContentId).default([]),
   }),
 });
 
