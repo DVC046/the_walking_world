@@ -91,9 +91,9 @@ beyond the Wake, giving up in it and roused again out there; both replayed in No
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames);
 `play(sample, seed, layout = 'fixed', crowd?, offers = 'first')` opens `/?play=<sample>&seed=<seed>&layout=<layout>` (`&crowd=<n>` with one; `&boons=first` unless `offers` is `shown`) once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session,
 `moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
-events on touch projects, WASD on the desktop), holding the line from where it began 1.5 m ahead (eight key ways
-drift off it and slide on walls), and round a wall by the way finder when it stalls 120 steps (with `steps` it returns
-still holding, to steer on, never going round); `moveTo(site)` (a discovery's id
+events on touch projects, WASD on the desktop), holding the line from its start 1.5 m ahead (eight key ways drift),
+round a wall by the way finder after a 120-step stall (with `steps` it returns still holding, to steer on, never
+going round); `moveTo(site)` (a discovery's id
 or a site of `state()`) walks the corners of a way round the map's walls (`fixtures/path.ts`: a breadth-first search over
 the cells of the map the same query builds in Node, a cell of clearance kept) until the Interact button offers it, finding
 the way again from where it stands when a leg does not arrive in twice its time; `interact(until = 'site_found')` and
