@@ -1,6 +1,8 @@
 // What the game canvas measures each frame, for `?perf`, the dev handle (`window.__game.perf()`) and the
 // e2e budget check. No three here: the shell reads it without loading the 3D chunk.
 
+import type { SceneInventory } from './inventory';
+
 /** Draw calls per frame, the shadow pass included, on the reference phone (docs/systems/client.md#frame-time). */
 export const DRAW_CALL_BUDGET = 150;
 
@@ -56,4 +58,16 @@ export function noteStep(ms: number, now: number): void {
 /** `?perf` shows the numbers over the game. */
 export function wantsPerf(search: string): boolean {
   return new URLSearchParams(search).has('perf');
+}
+
+/** The game canvas's scene, counted (rendering/perf/inventory.ts): set while the canvas is up. */
+let readScene: (() => SceneInventory) | null = null;
+
+export function noteSceneReader(read: (() => SceneInventory) | null): void {
+  readScene = read;
+}
+
+/** What the game canvas draws now, object by object (`window.__game.scene()`), or null off the play screen. */
+export function sceneInventory(): SceneInventory | null {
+  return readScene?.() ?? null;
 }

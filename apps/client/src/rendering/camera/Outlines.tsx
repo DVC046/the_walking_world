@@ -9,6 +9,7 @@ import type { HollowTable } from '@ww/game-core';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three/webgpu';
 import { SCENE } from '../palette';
+import { showInstances } from '../perf/instances';
 
 /** A body's ring: as wide as this share of its height, its stroke this share of its width. */
 const RING = { aspect: 0.5, stroke: 0.15 } as const;
@@ -122,7 +123,7 @@ export function Outlines({ wayfarer, hollow }: OutlinesProps) {
       m.compose(at, camera.quaternion, scale);
       crowd.setMatrixAt(n++, m);
     }
-    crowd.count = n;
+    showInstances(crowd, n);
     crowd.instanceMatrix.needsUpdate = true;
   });
 

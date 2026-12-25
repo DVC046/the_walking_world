@@ -9,6 +9,7 @@ import * as THREE from 'three/webgpu';
 import { drawn } from '../../rendering/effects/feed';
 import { materials } from '../../rendering/materials/library';
 import { SCENE } from '../../rendering/palette';
+import { showInstances } from '../../rendering/perf/instances';
 import { type BakedKind, bakeKind, FRAMES } from '../hollow/bake';
 import { frameAt } from '../hollow/pose';
 import type { Session } from '../session';
@@ -160,7 +161,7 @@ export function Pickups({ session }: { session: Session }) {
       const b = all[k];
       if (!b) continue;
       for (const mesh of b.meshes) {
-        mesh.count = counts[k] ?? 0;
+        showInstances(mesh, counts[k] ?? 0);
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }

@@ -1,7 +1,8 @@
 // The skills' effects are drawn from a few batches (docs/systems/effects.md#skills): each piece one instanced mesh
-// made when the screen opens and kept visible at no instances (a draw of none is skipped, never counted), so no
-// pipeline is built in the middle of a fight. A glowing piece is added on: it fades by its colour toward black.
+// made when the screen opens, drawn once empty so no pipeline is built in the middle of a fight, then hidden while
+// it has no instances (rendering/perf/instances.ts). A glowing piece is added on: it fades by its colour toward black.
 import * as THREE from 'three/webgpu';
+import { showInstances } from '../../rendering/perf/instances';
 
 export interface Piece {
   readonly mesh: THREE.InstancedMesh;
@@ -48,7 +49,7 @@ export function put(piece: Piece, matrix: THREE.Matrix4, colour: THREE.Color, k 
 /** Shows this frame's instances and starts the next frame empty; returns how many were shown. */
 export function show(piece: Piece): number {
   const n = piece.n;
-  piece.mesh.count = n;
+  showInstances(piece.mesh, n);
   piece.mesh.instanceMatrix.needsUpdate = true;
   if (piece.mesh.instanceColor) piece.mesh.instanceColor.needsUpdate = true;
   piece.n = 0;

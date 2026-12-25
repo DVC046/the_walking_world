@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { drawn as effects } from '../../rendering/effects/feed';
 import { materials } from '../../rendering/materials/library';
+import { showInstances } from '../../rendering/perf/instances';
 import type { Session } from '../session';
 import { STEP } from '../session';
 import { bakeKind, FRAMES } from './bake';
@@ -220,7 +221,7 @@ export function HollowCrowd({ session }: { session: Session }) {
         }
       const drawn = Math.min(n, batch.size);
       for (const { mesh } of batch.meshes) {
-        mesh.count = drawn;
+        showInstances(mesh, drawn);
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
       batch.buffers.place.needsUpdate = true;

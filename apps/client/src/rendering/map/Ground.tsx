@@ -8,6 +8,7 @@ import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { materials } from '../materials/library';
+import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
 import { cellRect, type GroundMap, type KitRole, layGround, MARCHES_KIT, type Placement } from './pieces';
 
@@ -138,12 +139,15 @@ export function Ground({ map }: { map: GroundMap }) {
               mesh.setMatrixAt(mesh.count++, matrix);
           }
     }
-    for (const b of batches) b.mesh.instanceMatrix.needsUpdate = true;
+    for (const b of batches) {
+      b.mesh.instanceMatrix.needsUpdate = true;
+      showInstances(b.mesh, b.mesh.count);
+    }
   }, 0);
 
   const plain = useMemo(() => Math.max(map.width, map.height) + 2 * FAR, [map]);
   return (
-    <group>
+    <group name="ground">
       <mesh
         position={[map.width / 2, -0.3, map.height / 2]}
         rotation={[-Math.PI / 2, 0, 0]}

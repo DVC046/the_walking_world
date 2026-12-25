@@ -23,7 +23,7 @@ import { serveOffline } from './platform/offline';
 import { platform } from './platform/platform';
 import { cameraHandle } from './rendering/camera/stats';
 import { effectStats } from './rendering/effects/feed';
-import { perfStats } from './rendering/perf/stats';
+import { perfStats, sceneInventory } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
 import { adoptSettings } from './settings/settings';
 
@@ -36,6 +36,8 @@ if (import.meta.env.DEV) {
     renderer: () => ({ backend: useProbe.getState().backend, frames: probeFrames() }),
     /** The game canvas's numbers: frame time, draw calls, triangles, pixel ratio (rendering/perf/stats.ts). */
     perf: perfStats,
+    /** What the game canvas draws now, object by object: in view, shadows, transparents, by the scene's parts (card M5.D6). */
+    scene: sceneInventory,
     /** The session on screen in brief (game/session.ts `Projection`), or null off the play screen. */
     play: () => currentSession()?.projection() ?? null,
     /** The first journey's lessons in the session on screen (card M5.C5): taught, called, over, the one under way. */

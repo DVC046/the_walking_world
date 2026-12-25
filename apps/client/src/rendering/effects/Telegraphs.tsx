@@ -11,6 +11,7 @@ import { float, fract, max, mix, positionWorld, step } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { useSettings } from '../../settings/settings';
 import { SCENE } from '../palette';
+import { showInstances } from '../perf/instances';
 import { type CombatFeed, drawn } from './feed';
 import { shapeGeometry, shapeKey } from './shapes';
 import { isHarm, warningFill, windupFill } from './telegraph';
@@ -91,12 +92,9 @@ function place(shape: Shape, reach: number, y: number): THREE.Matrix4 {
   return m.setPosition(shape.x, y, shape.z);
 }
 
-/**
- * Shows the first `n` instances of a batch. A batch stays visible at none (a draw of no instances is skipped, never
- * counted): its pipeline is built when it is first added, not in the middle of a fight.
- */
+/** Shows the first `n` instances of a batch; an empty one is hidden once drawn (rendering/perf/instances.ts). */
 export function commit(mesh: THREE.InstancedMesh, n: number): void {
-  mesh.count = n;
+  showInstances(mesh, n);
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 }
