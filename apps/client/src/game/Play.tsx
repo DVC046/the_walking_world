@@ -5,11 +5,12 @@
 // giant's answer (card M1.C2), the Wake's ring, the route ahead and the recall's tether (card M2.C1, wake/), and the HUD
 // over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/); the sites with their columns of light,
 // the pickups and the relic in hand, the Interact button and the discovery's card (card M2.C3, sites/). The map's end and the pause's
-// Leave hand the journey's result to the flow (card M1.C4, result.ts). Leaving stops the session and frees what it
+// Leave hand the journey's result to the flow (card M1.C4, result.ts); a journey's map (card M3.C1, journey.ts) moves the
+// journey on, to the rest between maps or its result, the map's ending fading to the rest. Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
 // In development `?replay=<url>` plays a saved replay at speed and the pause menu saves one (card M2.D1, dev/replay/).
 import type { InputFrame, World } from '@ww/game-core';
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { journeySeed, useFlow } from '../app/flow';
 import { Cheats } from '../dev/cheats';
 import { attachCheats } from '../dev/live';
@@ -35,6 +36,7 @@ import { CameraBridge, type CameraHold, rayAt } from './bridge';
 import { ColossusActor } from './colossus/ColossusActor';
 import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
+import { afterMap, beginJourney, journeySample } from './journey';
 import { enterSession, leaveSession } from './live';
 import { END_BEAT_MS, resultOf } from './result';
 import { playSample, type Sample } from './sample';
@@ -85,13 +87,40 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
   const t = useT();
   const go = useFlow((s) => s.go);
   const finish = useFlow((s) => s.finish);
+  const toRest = useFlow((s) => s.toRest);
+  const holdJourney = useFlow((s) => s.hold);
   const surface = useRef<HTMLDivElement>(null);
   const hold = useRef<CameraHold>({ camera: null, element: null });
   const edge = useRef<EdgeHold>({ el: null });
-  const sample = useMemo(
-    () => replayed?.sample ?? playSample(location.search, journeySeed(useFlow.getState().journeys)),
-    [replayed],
+  // A journey's next map (the title's, Again, Continue: the flow's journey, or a new one), else the development
+  // link's sample.
+  const journey = useMemo(() => {
+    const flow = useFlow.getState();
+    if (replayed || !flow.journeyed) return null;
+    return flow.journey ?? beginJourney(location.search, flow.journeys);
+  }, [replayed]);
+  const sample = useMemo(() => {
+    if (replayed) return replayed.sample;
+    if (!journey) return playSample(location.search, journeySeed(useFlow.getState().journeys));
+    return 'problems' in journey ? journey : journeySample(journey);
+  }, [replayed, journey]);
+  const journeyState = journey && !('problems' in journey) ? journey : null;
+  useEffect(() => {
+    if (journeyState) holdJourney(journeyState);
+  }, [journeyState, holdJourney]);
+  /** The map is over (its end, or the pause's Leave): the journey moves on, or the sample's result. */
+  const ended = useMemo(
+    () => (world: World) => {
+      const title = 'problems' in sample ? null : sample.title;
+      if (!journeyState) return finish(resultOf(world, title));
+      const after = afterMap(journeyState, world);
+      if ('rest' in after) toRest(after.journey, after.rest);
+      else finish(after.result);
+    },
+    [sample, journeyState, finish, toRest],
   );
+  /** The map's ending fades to the rest between maps (play.css). */
+  const [fading, setFading] = useState(false);
   const look = 'problems' in sample ? null : sample.look;
   const sky = useMemo(() => skyOf(location.search, look?.sky), [look]);
   const input = useMemo(
@@ -133,20 +162,24 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     };
   }, [session, input]);
 
-  // The map's end (game-core's objective): a beat to see the arrival or the fall, then the result screen.
+  // The map's end (game-core's objective): a beat to see the arrival or the fall, then the result screen, or the
+  // rest when a journey's map is completed with more to come (the beat fades to it).
   useEffect(() => {
     if (!session || 'problems' in sample) return;
     let beat = 0;
     const watch = window.setInterval(() => {
       if (!session.world.ended || beat) return;
       window.clearInterval(watch);
-      beat = window.setTimeout(() => finish(resultOf(session.world, sample.title)), END_BEAT_MS);
+      const s = journeyState;
+      if (s && session.world.objective.summary?.outcome === 'completed' && s.next + 1 < s.maps.length)
+        setFading(true);
+      beat = window.setTimeout(() => ended(session.world), END_BEAT_MS);
     }, 100);
     return () => {
       window.clearInterval(watch);
       window.clearTimeout(beat);
     };
-  }, [session, sample, finish]);
+  }, [session, sample, ended, journeyState]);
 
   const skills = useMemo(() => {
     if (!session) return undefined;
@@ -163,14 +196,14 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       onPause: (paused: boolean) => {
         if (paused) input.releaseAll();
       },
-      onLeave: () =>
-        session ? finish(resultOf(session.world, 'problems' in sample ? null : sample.title)) : go('title'),
+      onLeave: () => (session ? ended(session.world) : go('title')),
       recall: {
         press: (device: 'touch' | 'mouse') => input.pressControl('recall', device),
         release: () => input.releaseControl('recall'),
       },
       pauseExtra:
-        SaveReplay && session && !('problems' in sample) && !replayed ? (
+        // A replay names its map and seed: a journey's later maps start with what the maps before carried.
+        SaveReplay && session && !('problems' in sample) && !replayed && (journeyState?.next ?? 0) === 0 ? (
           <Suspense fallback={null}>
             <SaveReplay session={session} sample={sample} />
           </Suspense>
@@ -180,7 +213,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
         release: () => input.releaseControl('interact'),
       },
     }),
-    [input, go, finish, session, sample, replayed],
+    [input, go, ended, session, sample, replayed, journeyState],
   );
 
   /** What the camera follows each frame: the frame by the band, the threat, the Mark's slam beside the Wayfarer. */
@@ -212,7 +245,12 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
   const wayfarerAt = useMemo(() => () => session?.view().wayfarer ?? { x: 0, z: 0 }, [session]);
 
   return (
-    <section className="ww-play" data-sample={'problems' in sample ? '' : sample.name} data-sky={sky ?? ''}>
+    <section
+      className="ww-play"
+      data-sample={'problems' in sample ? '' : sample.name}
+      data-sky={sky ?? ''}
+      data-fading={fading ? '' : undefined}
+    >
       <div ref={surface} className="ww-play-surface" data-testid="play-surface">
         {session ? (
           <GameCanvas follow={follow} sky={sky}>

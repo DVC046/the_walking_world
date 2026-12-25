@@ -7,6 +7,8 @@ import {
   type InputFrame,
   type InputLog,
   logFrames,
+  placeFeet,
+  poseAt,
   type SimEvent,
   sendGroup,
   step,
@@ -32,7 +34,12 @@ export type Cheat =
    * The Wayfarer set down `metres` from the colossus (card M2.C1: the far and lost bands without the walk), ahead of it
    * first and then round it, on the first place it could land (`canLand`); none free: it stays.
    */
-  | { readonly kind: 'away'; readonly metres: number };
+  | { readonly kind: 'away'; readonly metres: number }
+  /**
+   * The colossus at its route's end, arrived, and the Wayfarer set down beside it (card M3.C1: a map completed without
+   * its walk, for the rest between maps; a boss's map still waits for its fall).
+   */
+  | { readonly kind: 'arrive' };
 
 /** A cheat and the step it took effect before. */
 export interface CheatEntry {
@@ -58,6 +65,7 @@ function encodeCheat(c: Cheat): string {
     case 'energy':
     case 'fall':
     case 'drain':
+    case 'arrive':
       return c.kind;
   }
 }
@@ -92,7 +100,8 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
     if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
     if (kind === 'away') return done({ kind, metres: whole(a) }, 1);
-    if (kind === 'energy' || kind === 'fall' || kind === 'drain') return done({ kind }, 0);
+    if (kind === 'energy' || kind === 'fall' || kind === 'drain' || kind === 'arrive')
+      return done({ kind }, 0);
     throw new RangeError(`cheat script: no cheat "${kind}"`);
   });
 }
@@ -138,7 +147,27 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
     case 'away':
       setAway(world, cheat.metres);
       break;
+    case 'arrive':
+      arrive(world);
+      break;
   }
+}
+
+/** How far from the arrived colossus's centre the Wayfarer is set down (well inside the Wake). */
+const ARRIVE_BESIDE = 6;
+
+function arrive(world: World): void {
+  const c = world.colossus;
+  const path = world.colossusPath;
+  c.distance = path.length;
+  c.arrived = true;
+  c.speed = 0;
+  const pose = poseAt(path, path.length);
+  c.x = pose.x;
+  c.z = pose.z;
+  c.heading = pose.heading;
+  placeFeet(path, world.colossusDef, path.length, true, c.feet);
+  setAway(world, ARRIVE_BESIDE);
 }
 
 /** Bearings tried round the colossus for `away`, from straight ahead round both sides. */

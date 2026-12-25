@@ -29,3 +29,19 @@
   text-align: center;
   color: var(--ww-text);
 }
+
+/* A journey's map completed with more to come (card M3.C1): the arrival is seen, then the field fades to the rest. */
+.ww-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--ww-basalt-950);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1000ms ease-in 1300ms;
+}
+
+.ww-play[data-fading]::after {
+  opacity: 1;
+}

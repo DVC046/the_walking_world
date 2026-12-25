@@ -2,6 +2,7 @@
 // Screens are presentational; which one shows is the flow store's.
 import { lazy, Suspense, useEffect } from 'react';
 import { I18nProvider } from '../i18n/i18n';
+import { Rest } from '../ui/screens/Rest';
 import { Result } from '../ui/screens/Result';
 import { Settings } from '../ui/screens/Settings';
 import { Title } from '../ui/screens/Title';
@@ -24,6 +25,7 @@ export function App() {
       <main className="ww-app" data-screen={screen} data-class={cls} data-layout={layout}>
         {screen === 'title' ? <Title /> : null}
         {screen === 'settings' ? <Settings /> : null}
+        {screen === 'rest' ? <Rest /> : null}
         {screen === 'result' ? <Result /> : null}
         {screen === 'gallery' && Gallery ? (
           <Suspense fallback={null}>

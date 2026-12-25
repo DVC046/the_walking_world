@@ -20,9 +20,10 @@ describe('the dev panel’s cheats', () => {
       { step: 41, cheat: { kind: 'drain' } },
       { step: 41, cheat: { kind: 'fall' } },
       { step: 50, cheat: { kind: 'away', metres: 75 } },
+      { step: 60, cheat: { kind: 'arrive' } },
     ] as const;
     const text = encodeCheats(entries);
-    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75');
+    expect(text).toBe('c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,50:away:75,60:arrive');
     expect(decodeCheats(text)).toEqual(entries);
     expect(decodeCheats('c1')).toEqual([]);
     for (const bad of [

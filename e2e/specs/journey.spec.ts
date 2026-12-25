@@ -1,7 +1,9 @@
 // The journey's round trip (card M1.C4): the title's Begin the journey → the causeway → the pause (its settings, back)
 // → Leave → the result → the title, on every screen (`pnpm e2e journey --all`); the fall on screen (the dev panel's
 // cheats: a fall the core lifts, then an empty core and a fall that loses the map) → the fallen result → Again; and
-// ten round trips that leave nothing behind. Screenshots: `screenshots/e2e-journey-*.png`.
+// ten round trips that leave nothing behind; between maps (card M3.C1): the expedition's first map completed (the dev
+// panel's arrive) → the rest → Continue → the next map, and Leave from the rest, on every screen. Screenshots:
+// `screenshots/e2e-journey-*.png`.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 
@@ -117,6 +119,58 @@ test('the fall: the core lifts the Wayfarer, then an empty core loses the map; A
   await expect(screen(page)).toHaveAttribute('data-screen', 'play');
   await stepped(page, 10);
   expect((await sessions(page)).live).toBe(1);
+});
+
+test('between maps: the causeway crossed, the rest, Continue to the ravine, then Leave from the rest', async ({
+  page,
+  game,
+  shot,
+  errors,
+}) => {
+  test.setTimeout(150_000);
+  await game.open();
+  await begin(page);
+  const play = page.locator('.ww-play');
+  await expect(play).toHaveAttribute('data-sample', 'broken_causeway');
+
+  // The map completed: the field fades, and the rest opens on the colossus resting.
+  await game.cheat('arrive');
+  await expect(play).toHaveAttribute('data-fading', '');
+  await expect(screen(page)).toHaveAttribute('data-screen', 'rest', { timeout: 15_000 });
+  const stones = page.getByTestId('rest-stones').locator('li');
+  await expect(stones).toHaveCount(3);
+  await expect(stones.nth(0)).toHaveAttribute('data-stone', 'done');
+  await expect(stones.nth(1)).toHaveAttribute('data-stone', 'next');
+  await expect(stones.nth(2)).toHaveAttribute('data-stone', 'ahead');
+  await expect(page.getByTestId('rest-next')).toHaveText('Hollow Ravine');
+  await expect(page.getByTestId('continue')).toBeFocused();
+  await page.getByTestId('rest-leave').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('rest-leave')).toBeInViewport();
+  expect((await sessions(page)).live).toBe(0);
+  // The fade in (1.4 s) and the models loaded.
+  await page.waitForTimeout(2000);
+  await shot('journey-rest');
+
+  // Continue: the next map, on its own seed, with what the first carried.
+  await page.getByTestId('continue').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'play');
+  await expect(play).toHaveAttribute('data-sample', 'hollow_ravine');
+  await stepped(page, 10);
+  expect((await sessions(page)).live).toBe(1);
+  await shot('journey-next-map');
+
+  // The ravine crossed too, then Leave from the rest: the journey's result, two maps of three walked.
+  await game.cheat('arrive');
+  await expect(screen(page)).toHaveAttribute('data-screen', 'rest', { timeout: 15_000 });
+  await expect(stones.nth(1)).toHaveAttribute('data-stone', 'done');
+  await expect(page.getByTestId('rest-next')).toHaveText('The Black Gate');
+  await page.getByTestId('rest-leave').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'result');
+  await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'left');
+  expect((await sessions(page)).live).toBe(0);
+  // The ravine's Screamer has no model until card M3.B1 makes it (debt.md): the only error let through.
+  const missing = /no asset 'screamer' in the manifest/;
+  errors.splice(0, errors.length, ...errors.filter((e) => !missing.test(e)));
 });
 
 test('ten round trips leave nothing behind', async ({ page, game }, testInfo) => {

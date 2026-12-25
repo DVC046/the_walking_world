@@ -65,6 +65,9 @@ export default function DevPanel({ session }: { session: Session }) {
               {t('ui.dev.fall')}
             </Button>
           </div>
+          <Button data-testid="dev-arrive" onClick={() => cheats.ask({ kind: 'arrive' })}>
+            {t('ui.dev.arrive')}
+          </Button>
           <p className="ww-dev-label">{t('ui.dev.away')}</p>
           <div className="ww-dev-row">
             {AWAY.map((metres) => (

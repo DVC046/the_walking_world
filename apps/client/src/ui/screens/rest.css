@@ -1,0 +1,142 @@
+/* The rest between maps (Rest.tsx): the colossus resting behind, fading in from the map's end; the panel below it on an
+   upright phone and a wide window, at the start side when docked or sideways. */
+.ww-rest {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ww-backdrop);
+}
+
+.ww-rest-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.ww-rest-stage canvas {
+  display: block;
+}
+
+/* The fade from the map's end (play.css fades the field out to the same dark). */
+.ww-rest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ww-basalt-950);
+  pointer-events: none;
+  animation: ww-rest-fade 1400ms ease-out both;
+}
+
+@keyframes ww-rest-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.ww-rest-scroll {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--ww-gap-4);
+  padding-block-end: calc(var(--ww-gap-4) + env(safe-area-inset-bottom));
+}
+
+.ww-rest-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  inline-size: min(100%, 440px);
+  /* Auto margins, not centring: a panel taller than the window still scrolls to its top. */
+  margin: auto auto 0;
+  background: var(--ww-panel-strong);
+  box-shadow: var(--ww-shadow);
+}
+
+.ww-rest-panel p {
+  margin: 0;
+}
+
+.ww-rest-heading {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  font-weight: 700;
+  color: var(--ww-accent);
+  overflow-wrap: anywhere;
+}
+
+.ww-rest-line {
+  color: var(--ww-text-dim);
+  overflow-wrap: anywhere;
+}
+
+.ww-rest-gathered {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-1);
+}
+
+.ww-rest-gathered .ww-row {
+  gap: var(--ww-gap-2);
+}
+
+.ww-rest-next {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ww-gap-3);
+  font-size: var(--ww-text-lg);
+  overflow-wrap: anywhere;
+}
+
+/* The journey's maps: a stone each, lit once crossed, ringed for the next one. Shape tells them apart, not hue alone. */
+.ww-stones {
+  display: flex;
+  gap: var(--ww-gap-2);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ww-stones li {
+  inline-size: 28px;
+  block-size: 18px;
+  border-radius: 50% 50% 45% 45%;
+  border: 2px solid var(--ww-line-strong);
+  background: var(--ww-basalt-700);
+}
+
+.ww-stones li[data-stone="done"] {
+  border-color: var(--ww-accent);
+  background: var(--ww-accent);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-stones li[data-stone="next"] {
+  border: 3px dashed var(--ww-accent);
+  background: var(--ww-basalt-800);
+}
+
+/* Docked and sideways: the panel at the start side, centred in height; the colossus in the rest. */
+[data-layout="docked"] .ww-rest-panel {
+  margin: auto 0 auto clamp(var(--ww-gap-6), 6vw, 96px);
+}
+
+[data-layout="sideways"] .ww-rest-panel {
+  inline-size: min(46%, 380px);
+  margin: auto 0 auto var(--ww-gap-3);
+  gap: var(--ww-gap-2);
+}
+
+/* Sideways the window is short: the counts say enough without the line. */
+[data-layout="sideways"] .ww-rest-line {
+  display: none;
+}

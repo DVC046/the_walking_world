@@ -308,9 +308,10 @@ export class GameDriver {
 
   /**
    * One of the dev panel's cheats without arguments (apps/client/src/dev/cheats.ts), once it has taken effect: the core
-   * energy full or empty, the Wayfarer's fall. Recorded like `spawn`.
+   * energy full or empty, the Wayfarer's fall, the colossus arrived with the Wayfarer beside it (the map completed).
+   * Recorded like `spawn`.
    */
-  async cheat(kind: 'energy' | 'drain' | 'fall'): Promise<PlayState> {
+  async cheat(kind: 'energy' | 'drain' | 'fall' | 'arrive'): Promise<PlayState> {
     return this.devAction(`dev-${kind}`);
   }
 

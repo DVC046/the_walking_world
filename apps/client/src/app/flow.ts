@@ -1,10 +1,14 @@
 // The flow store: which screen is showing, the journey under way and how the last one ended. One line per screen; the
-// game itself is a lazy chunk behind its own screen, `play` (game/Play.tsx). The round trip (card M1.C4): the title's
-// Begin the journey → `play` → the map ends or the pause's Leave → `result` → Again (`play`) or the title.
+// game itself is a lazy chunk behind its own screen, `play` (game/Play.tsx). The round trip (cards M1.C4, M3.C1): the
+// title's Begin the journey → `play` (the journey's first map) → a map completed with more to come → `rest` (the safe
+// transition) → Continue → `play` (the next map) …; the last map, a fall or the pause's Leave → `result` → Again (a new
+// journey) or the title. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md): the game
+// chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
+import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
 import { create } from 'zustand';
 
-export type Screen = 'title' | 'settings' | 'gallery' | 'stage' | 'input' | 'play' | 'result';
+export type Screen = 'title' | 'settings' | 'gallery' | 'stage' | 'input' | 'play' | 'rest' | 'result';
 
 /** How a journey ended: the map's own end (game-core's `MapSummary`), or the player left it from the pause. */
 export type JourneyOutcome = 'completed' | 'fallen' | 'left';
@@ -27,15 +31,56 @@ export interface JourneyResult {
   zones: { zone: Zone; broken: boolean }[];
 }
 
+/** One map of the journey as a stone on the rest's path: played, the one to come, or further on. */
+export type Stone = 'done' | 'next' | 'ahead';
+
+/** What the rest between two maps shows (ui/screens/Rest.tsx; game/journey.ts writes it). */
+export interface RestView {
+  /** The map just completed (a text key) and what it counted. */
+  map: string;
+  seconds: number;
+  defeated: number;
+  /** Sites found on it. */
+  found: number;
+  /** What it gathered, by resource: its name (a text key), an icon of the kit, how many. */
+  materials: { id: string; name: string; icon: string; count: number }[];
+  /** The colossus's vitality at the next map's start (the rest's recovery in), of its whole. */
+  vitality: number;
+  maxVitality: number;
+  /** The next map's name (a text key). */
+  next: string;
+  /** The next map's sky (rendering/materials/sky.ts), the light the colossus rests in. */
+  sky: string;
+  /** The journey's maps in order. */
+  stones: Stone[];
+  /** The result should the journey be left here. */
+  left: JourneyResult;
+}
+
 interface FlowState {
   screen: Screen;
   /** Journeys begun this visit: each takes its own seed (`journeySeed`). 0 before the first. */
   journeys: number;
+  /**
+   * The journey under way, between its maps (null: none, or a development sample on `play`). The play screen starts
+   * one when `play` opens without it and `journeyed` holds.
+   */
+  journey: JourneyState | null;
+  /** `play` plays a journey (the title's, Again, Continue); false: the development link's sample (`/?play`). */
+  journeyed: boolean;
+  /** The rest's view while `rest` shows. */
+  rest: RestView | null;
   /** The last journey's end, shown by `result`. */
   result: JourneyResult | null;
   go(screen: Screen): void;
-  /** Begin the journey (the title) or Again (the result): a fresh session on the next seed. */
+  /** Begin the journey (the title) or Again (the result): a fresh journey on the next seed. */
   begin(): void;
+  /** The journey as it stands at a map's start (the play screen started it or moved it on). */
+  hold(journey: JourneyState): void;
+  /** A map completed with more to come: the rest between maps. */
+  toRest(journey: JourneyState, view: RestView): void;
+  /** Continue from the rest: the journey's next map. */
+  carryOn(): void;
   /** The journey has ended: the result screen shows it. */
   finish(result: JourneyResult): void;
 }
@@ -65,8 +110,22 @@ export function initialScreen(search: string, dev: boolean): Screen {
 export const useFlow = create<FlowState>((set) => ({
   screen: initialScreen(globalThis.location?.search ?? '', import.meta.env.DEV),
   journeys: 0,
+  journey: null,
+  journeyed: false,
+  rest: null,
   result: null,
   go: (screen) => set({ screen }),
-  begin: () => set((s) => ({ screen: 'play', journeys: s.journeys + 1, result: null })),
-  finish: (result) => set({ screen: 'result', result }),
+  begin: () =>
+    set((s) => ({
+      screen: 'play',
+      journeys: s.journeys + 1,
+      journey: null,
+      journeyed: true,
+      rest: null,
+      result: null,
+    })),
+  hold: (journey) => set({ journey }),
+  toRest: (journey, rest) => set({ screen: 'rest', journey, rest }),
+  carryOn: () => set({ screen: 'play', rest: null, journeyed: true }),
+  finish: (result) => set({ screen: 'result', result, journey: null, rest: null }),
 }));
