@@ -37,6 +37,7 @@ const CHANGED = {
   reducedMotion: true,
   patterns: true,
   text: 'larger',
+  metrics: true,
 };
 
 test('each setting is kept, survives a reload and is seen', async ({ page, game, shot, hasTouch }) => {
@@ -58,6 +59,10 @@ test('each setting is kept, survives a reload and is seen', async ({ page, game,
   await toggle('Reduced motion').click();
   await toggle('Colour-blind safe warnings').click();
   await radio('text', 'Larger').click();
+  // The playtest numbers (M5.D3): what they send is listed; this build names no address, so nothing leaves.
+  await expect(page.getByTestId('settings-metrics')).toContainText('A lost map also sends its replay');
+  await expect(page.getByTestId('settings-metrics')).toContainText('nothing leaves the device');
+  await toggle('Share playtest numbers').click();
   await expect.poll(() => settingsOf(page)).toMatchObject(CHANGED);
   await expect.poll(() => saved(page)).toBe(true);
   await shot('settings-changed');
@@ -77,6 +82,7 @@ test('each setting is kept, survives a reload and is seen', async ({ page, game,
     await expect(radio(group, name)).toHaveAttribute('aria-checked', 'true');
   await expect(toggle('Screen shake')).toHaveAttribute('aria-checked', 'false');
   await expect(toggle('Colour-blind safe warnings')).toHaveAttribute('aria-checked', 'true');
+  await expect(toggle('Share playtest numbers')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByLabel('Music')).toHaveValue('40');
 
   // In play: the skill buttons on the left (the stick right); a mark's Groundbreaker winds up filled with a grid.

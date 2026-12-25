@@ -3,6 +3,7 @@ export * from './content';
 export * from './hollow';
 export * from './lesson';
 export * from './locale';
+export * from './metrics';
 export * from './profile';
 export * from './sound';
 export * from './units';

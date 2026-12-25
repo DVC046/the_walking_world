@@ -39,6 +39,8 @@ export const Settings = z.object({
   patterns: z.boolean().catch(false),
   /** The interface's text size. */
   text: z.enum(['normal', 'large', 'larger']).catch('normal'),
+  /** Opted in to the playtest numbers (card M5.D3, docs/systems/settings.md#playtest-numbers): off by default. */
+  metrics: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof Settings>;
 
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: false,
   patterns: false,
   text: 'normal',
+  metrics: false,
 };
 
 const ids = z.array(ContentId);

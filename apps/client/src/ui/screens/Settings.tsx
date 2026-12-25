@@ -1,10 +1,11 @@
-// Settings (docs/game/13-ui-ux.md#settings, card M5.C2): sound, controls, display and comfort, the language, and the
-// player's progress (SettingsData.tsx). Each change is kept at once (settings/settings.ts) and seen at once: the mix,
+// Settings (docs/game/13-ui-ux.md#settings, card M5.C2): sound, controls, display and comfort, the language, the
+// playtest numbers with the list of what they send (card M5.D3), and the player's progress (SettingsData.tsx). Each change is kept at once (settings/settings.ts) and seen at once: the mix,
 // the root's text size and motion, the play screen's controls and warnings. The pause opens it over the field
 // (`onBack` back to the pause); else it is a screen of its own, back to the title.
 import type { Settings as SettingsShape } from '@ww/shared/schemas';
 import { useFlow } from '../../app/flow';
 import { languageOptions, useI18n, useT } from '../../i18n/i18n';
+import { metricsAddress } from '../../platform/metrics';
 import { updateSettings, useSettings } from '../../settings/settings';
 import { IconButton, Option, Panel, Slider, Toggle } from '../kit/kit';
 import { SettingsData } from './SettingsData';
@@ -171,6 +172,19 @@ export function Settings({ onBack }: { onBack?: () => void } = {}) {
               />
             ))}
           </div>
+        </section>
+
+        <section className="ww-stack" aria-labelledby="settings-metrics" data-testid="settings-metrics">
+          <h3 className="ww-label" id="settings-metrics">
+            {t('ui.settings.metrics_heading')}
+          </h3>
+          <Toggle
+            label={t('ui.settings.metrics')}
+            checked={s.metrics}
+            onChange={(metrics) => updateSettings({ metrics })}
+          />
+          <p className="ww-note">{t('ui.settings.metrics_sent')}</p>
+          {metricsAddress() ? null : <p className="ww-note">{t('ui.settings.metrics_unset')}</p>}
         </section>
 
         <SettingsData />

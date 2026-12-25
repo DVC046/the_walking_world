@@ -22,6 +22,8 @@ import { TouchControls } from '../input/controls';
 import { attachInput } from '../input/dom';
 import { InputState } from '../input/state';
 import { cameraView } from '../input/view';
+import { attachMeter, createMeter, metered, reportMap } from '../platform/meter';
+import { metricsAddress } from '../platform/metrics';
 import { SlamCue, threatened } from '../rendering/camera/cues';
 import { frameFor, YAW } from '../rendering/camera/framing';
 import { Outlines } from '../rendering/camera/Outlines';
@@ -155,10 +157,14 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     const cheats = import.meta.env.DEV ? new Cheats() : null;
     // The player answers a boon offer on the boon screen; in development `&boons=first` takes its first card at once.
     const first = import.meta.env.DEV && new URLSearchParams(location.search).get('boons') === 'first';
-    made = new Session(sample.options, cheats ? cheats.wrap(frame) : frame, {
+    const source = cheats ? cheats.wrap(frame) : frame;
+    // The playtest numbers (card M5.D3): measured only when the build names an address (platform/metrics.ts).
+    const meter = metricsAddress() ? createMeter() : null;
+    made = new Session(sample.options, meter ? metered(meter, source) : source, {
       choice: first ? 'first' : 'wait',
     });
     if (cheats) attachCheats(made, cheats);
+    if (meter) attachMeter(made, meter);
     return made;
   }, [sample, input, replayed]);
 
@@ -197,6 +203,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       if (!session.world.ended || beat) return;
       window.clearInterval(watch);
       const s = journeyState;
+      reportMap(session, { leg: s?.next ?? 0, legs: s?.maps.length ?? 1 });
       if (s && session.world.objective.summary?.outcome === 'completed' && s.next + 1 < s.maps.length)
         setFading(true);
       beat = window.setTimeout(() => ended(session.world), END_BEAT_MS);
@@ -222,7 +229,11 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       onPause: (paused: boolean) => {
         if (paused) input.releaseAll();
       },
-      onLeave: () => (session ? ended(session.world) : go('title')),
+      onLeave: () => {
+        if (!session) return go('title');
+        reportMap(session, { leg: journeyState?.next ?? 0, legs: journeyState?.maps.length ?? 1 });
+        ended(session.world);
+      },
       onChoosing: () => input.releaseAll(),
       recall: {
         press: (device: 'touch' | 'mouse') => input.pressControl('recall', device),

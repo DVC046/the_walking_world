@@ -43,7 +43,7 @@ export interface RunMeasure {
 export const FIGHT_NEAR = 20;
 
 /** Whether a living Hollow is within `FIGHT_NEAR` of the Wayfarer or the colossus. */
-function inFight(world: World): boolean {
+export function inFight(world: World): boolean {
   const t = world.hollow.table;
   const w = world.wayfarer;
   const c = world.colossus;
