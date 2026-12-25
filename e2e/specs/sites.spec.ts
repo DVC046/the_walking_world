@@ -166,13 +166,9 @@ test('the workshop: found by F or a thumb, its rewards drop as pickups that drif
   if (!workshop) throw new Error(`no workshop on the map: ${JSON.stringify(start.sites)}`);
   const interact = page.getByTestId('hud-interact');
 
-  // Up the road (through the modules' joints, open only there) to its row, then off it to the east.
-  await game.moveTo(start.map.route[0]?.x ?? 12, 40, { within: 1.5 });
-  await game.moveTo(14.5, workshop.z, { within: 1.2 });
-  for (let tries = 0; tries < 3; tries++) {
-    const here = await game.moveTo(workshop.x, workshop.z, { within: 1.6 });
-    if (here.interact.offered === 'site' || (await game.state()).interact.offered === 'site') break;
-  }
+  // Up the road and through the modules' joint to the east, by the way round the map's walls (card M4.D4: by eye, the
+  // keys' straight walk east along the joint's row slid on a ruin and stalled 45 m short on the desktop).
+  await game.moveTo(workshop);
   await expect(interact).toBeVisible();
 
   // The most pickups drawn in any frame from here on (they drift in within a few frames of the find).

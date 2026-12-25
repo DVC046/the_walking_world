@@ -109,6 +109,14 @@ const INTERACT_RADIUS = 2.5;
 const RUN_SPEED = 5.5;
 /** Ways found again from where the Wayfarer stands when a leg of `moveTo(site)` does not arrive. */
 const SITE_TRIES = 4;
+/**
+ * A straight walk aims this many metres ahead along the line from where it began to its target (card M4.D4): keys
+ * steer in eight ways, so a walk that only aims at its target drifts up to 22.5° off that line and slides on a wall;
+ * held to it, it keeps within ≈ 0.6 m.
+ */
+const LOOKAHEAD = 1.5;
+/** A straight walk that has come no 0.5 m closer in this many steps walks a way round from where it stands. */
+const STALL = 120;
 
 type Handle = {
   play(): PlayState | null;
@@ -378,8 +386,9 @@ export class GameDriver {
   }
 
   /**
-   * Walks the Wayfarer to (x, z) on the map by the project's input, steering four times a second (sixteen when
-   * near), and lets go once within `within` m. With `steps`, returns after that many still holding the input.
+   * Walks the Wayfarer to (x, z) on the map by the project's input, holding the straight line there (steering four
+   * times a second by the stick, eight by the keys, sixteen when near), round a wall it stalls on, and lets go once
+   * within `within` m. With `steps`, returns after that many still holding the input, never going round.
    * Given a site instead, walks there round the map's walls (`toSite`).
    */
   async moveTo(x: number, z: number, options?: MoveOptions): Promise<PlayState>;
@@ -403,19 +412,10 @@ export class GameDriver {
       const near = Math.hypot(site.x - now.wayfarer.x, site.z - now.wayfarer.z) <= INTERACT_RADIUS - 0.5;
       return near && (site.found || now.interact.offered === 'site');
     };
-    const { pathOn } = (await tsImport('./path.ts', import.meta.url)) as typeof import('./path');
     for (let tries = 0; tries < SITE_TRIES; tries++) {
       const now = await this.state();
       if (inReach(now)) return now;
-      const site = now.sites.find((s) => s.discovery === id) as MapPoint;
-      let at: MapPoint = now.wayfarer;
-      for (const corner of pathOn(this.search(), at, site)) {
-        const within = 1.5;
-        const steps = Math.ceil((Math.hypot(corner.x - at.x, corner.z - at.z) / RUN_SPEED) * 120) + 120;
-        const here = await this.walk(corner.x, corner.z, { within, steps });
-        if (Math.hypot(corner.x - here.wayfarer.x, corner.z - here.wayfarer.z) > within) break;
-        at = corner;
-      }
+      await this.followWay(now.sites.find((s) => s.discovery === id) as MapPoint);
       await this.release();
       // The Interact button follows the step: a few more for it to offer the site.
       const here = await this.steps(4);
@@ -424,12 +424,38 @@ export class GameDriver {
     throw new Error(`moveTo(${id}): not in reach after ${SITE_TRIES} ways`);
   }
 
-  /** Walks straight to (x, z): `moveTo`'s. */
+  /**
+   * Walks the corners of a way round the map's walls from where the Wayfarer stands to `to` (`fixtures/path.ts`, found
+   * in Node on the map the browser plays), each leg in twice its time; returns at the first leg that does not arrive,
+   * still holding the input.
+   */
+  private async followWay(to: MapPoint): Promise<PlayState> {
+    const { pathOn } = (await tsImport('./path.ts', import.meta.url)) as typeof import('./path');
+    let now = await this.state();
+    let at: MapPoint = now.wayfarer;
+    for (const corner of pathOn(this.search(), at, to)) {
+      const within = 1.5;
+      const steps = Math.ceil((Math.hypot(corner.x - at.x, corner.z - at.z) / RUN_SPEED) * 120) + 120;
+      now = await this.walk(corner.x, corner.z, { within, steps });
+      if (Math.hypot(corner.x - now.wayfarer.x, corner.z - now.wayfarer.z) > within) break;
+      at = corner;
+    }
+    return now;
+  }
+
+  /**
+   * Walks straight to (x, z): `moveTo`'s. It holds the line from where it began (`LOOKAHEAD`): eight key directions
+   * alone drift off it and slide on a wall. Without a budget of steps (a fixed target), a walk that stalls (`STALL`)
+   * walks a way round from where it stands (`followWay`) and goes on.
+   */
   private async walk(x: number, z: number, options: MoveOptions): Promise<PlayState> {
     const within = options.within ?? 1;
     const budget = options.steps ?? MOVE_LIMIT;
     let now = await this.state();
     const from = now.step;
+    let line: MapPoint = { x: now.wayfarer.x, z: now.wayfarer.z };
+    let best = { d: Number.POSITIVE_INFINITY, step: from };
+    let detours = 0;
     for (;;) {
       const dx = x - now.wayfarer.x;
       const dz = z - now.wayfarer.z;
@@ -443,8 +469,26 @@ export class GameDriver {
         await this.release();
         throw new Error(`moveTo(${x}, ${z}): still ${d.toFixed(1)} m away after ${budget} steps`);
       }
-      await this.steer(dx / d, dz / d);
-      now = await this.steps(d < 3 ? 4 : 15);
+      if (d < best.d - 0.5) best = { d, step: now.step };
+      if (
+        options.steps === undefined &&
+        this.sample &&
+        now.step - best.step >= STALL &&
+        detours < SITE_TRIES
+      ) {
+        detours++;
+        now = await this.followWay({ x, z });
+        line = { x: now.wayfarer.x, z: now.wayfarer.z };
+        best = { d: Number.POSITIVE_INFINITY, step: now.step };
+        continue;
+      }
+      const aim = ahead(line, { x, z }, now.wayfarer);
+      const ax = aim.x - now.wayfarer.x;
+      const az = aim.z - now.wayfarer.z;
+      const a = Math.hypot(ax, az) || 1;
+      await this.steer(ax / a, az / a);
+      // The keys look twice as often as the stick: eight ways keep to the line only by turning back to it.
+      now = await this.steps(d < 3 ? 4 : this.touch ? 15 : 8);
     }
   }
 
@@ -578,4 +622,18 @@ export class GameDriver {
     await this.stick.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at] });
     this.stick.at = at;
   }
+}
+
+/**
+ * Where a straight walk from `from` to `to` aims with the Wayfarer `at`: `LOOKAHEAD` m along the line past the point
+ * of it nearest the Wayfarer, or the target itself once that is beyond it.
+ */
+function ahead(from: MapPoint, to: MapPoint, at: MapPoint): MapPoint {
+  const lx = to.x - from.x;
+  const lz = to.z - from.z;
+  const len = Math.hypot(lx, lz);
+  if (len < 1e-6) return to;
+  const along = ((at.x - from.x) * lx + (at.z - from.z) * lz) / len + LOOKAHEAD;
+  if (along >= len) return to;
+  return { x: from.x + (lx * along) / len, z: from.z + (lz * along) / len };
 }

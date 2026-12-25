@@ -183,7 +183,12 @@ test('the first dash, the first leaving of the Wake and the first Hollow stall n
     await game.steps(40);
     worst[what] = Math.round(Math.max(...(await frames.stop(page))));
   };
-  // The dash takes the Wayfarer out of the Wake on this seed: its streak, its ghost, the recall and the compass.
+  // The dash takes the Wayfarer out of the Wake: its streak, its ghost, the recall and the compass. The Wayfarer starts
+  // 12 m ahead of the colossus, which closes 1.2 m a second: under load the dash fell short (card M4.D4), so it first
+  // walks on to 13 m ahead, inside the Wake (14 m), facing away from the giant; the dash's 5 m then leave it.
+  const near = await game.state();
+  await game.moveTo(near.wayfarer.x, near.colossus.z + 13, { within: 0.5 });
+  expect((await game.state()).band, 'still in the Wake before the dash').toBe('wake');
   const dash = page.getByTestId('skill-dash');
   await timed('dash', () => (hasTouch ? dash.tap() : dash.click()));
   expect((await game.state()).band, 'the dash left the Wake').not.toBe('wake');

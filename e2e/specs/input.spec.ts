@@ -22,6 +22,24 @@ async function steps(marker: Locator, n: number): Promise<void> {
     .toBeGreaterThanOrEqual(from + n);
 }
 
+/**
+ * Waits until the marker has walked as `walked` asks, or the pad has taken `n` more steps (card M4.D4: a mouse hold of
+ * a fixed 24 steps once walked 0 m on `small` under load; a hold waits on the walk, its steps only bound it).
+ */
+async function walks(
+  marker: Locator,
+  n: number,
+  walked: (at: Awaited<ReturnType<typeof where>>) => boolean,
+): Promise<void> {
+  const from = Number(await marker.getAttribute('data-steps'));
+  await expect
+    .poll(
+      async () => walked(await where(marker)) || Number(await marker.getAttribute('data-steps')) >= from + n,
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+}
+
 /** A real touch drag (Chromium's touch events, so the page sees `pointerType: touch`), held `ms` at the end. */
 async function touchDrag(
   page: Page,
@@ -67,10 +85,10 @@ test('a marker moves by keys, mouse and touch; skills reach the frames; lost foc
   const at = { x: box.x + box.width / 2 + k1.x * 40, y: box.y + box.height / 2 - k1.z * 40 };
   await page.mouse.move(at.x, at.y - 100);
   await page.mouse.down();
-  await steps(marker, 24);
+  await walks(marker, 120, (m) => m.z - k1.z > 0.5);
   await page.mouse.up();
   const m1 = await where(marker);
-  expect(m1.z - k1.z).toBeGreaterThan(0.5);
+  expect(m1.z - k1.z, JSON.stringify({ k1, m1, cursor: { x: at.x, y: at.y - 100 } })).toBeGreaterThan(0.5);
   expect(m1.device).toBe('mouse');
 
   // The floating stick: a thumb down on the left, dragged down, walks it south.
