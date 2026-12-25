@@ -100,7 +100,8 @@ loaded through tsx (the game's JSON content), replays the log with `run` on the 
 cheats at their steps when given) and gives the hash; `replayFileInNode(text)` plays a saved replay file there. `mark()` presses the Mark as the project does (a tap; by mouse a
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
-panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel. The boon choice comes with its card.
+panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel; `cheat(kind)` fills or empties the core,
+fells the Wayfarer or has the colossus arrive. The boon choice comes with its card.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
@@ -121,7 +122,8 @@ scene), fill or empty core energy, a fall (the Wayfarer at no health: lifted if 
 map is lost; the GameDriver's `cheat('fall')`), spawn a group (six of any kind the map's encounter names, on any edge, as its cap allows),
 skip to a phase (its groups due at once; the colossus keeps its place), away from the colossus (the Wayfarer set down
 50 or 75 m from it, ahead first then round it, on the first place it could land: the far and lost bands without the
-walk; the GameDriver's `away`). Each cheat goes through `Cheats`
+walk; the GameDriver's `away`), arrive (the colossus at its route's end and the Wayfarer 6 m from it: the map completed
+but a boss's, for the rest between maps; `cheat('arrive')`). Each cheat goes through `Cheats`
 (`dev/cheats.ts`), which sits between the input and the session: it takes effect before the next step and is
 recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)
 in Node to the same hash. The same layer counts the events of every step for `waitFor`. Shapes are drawing only and

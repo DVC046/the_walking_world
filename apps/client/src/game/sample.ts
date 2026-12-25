@@ -2,8 +2,7 @@
 // the game's content, a seed and the start. `causeway` is worldgen's sample (the Broken Causeway's shape); a map's
 // id (`broken_causeway`, …) builds that map from its modules by the session's seed (worldgen's `assembleMap`, card
 // M2.D1), with its encounter: the fixed layout without a seed or with `&layout=fixed` (the e2e that walk a known
-// layout). A journey from the title plays the default on its own seed (app/flow.ts `journeySeed`); the journey hub's
-// choice of map replaces this (M4.D2).
+// layout). A journey from the title plays its maps through journey.ts (card M3.C1), not this.
 import type { Content, WorldOptions } from '@ww/game-core';
 import {
   BOONS_BY_ID,

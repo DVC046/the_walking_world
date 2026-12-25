@@ -27,3 +27,21 @@ the Wayfarer healed; completed after the last map, fallen, left mid-map and betw
 played (900 steps each) to equal hashes, each replaying to its own. `journey/expedition.slow.test.ts` (slow tier,
 ~45 s): on seeds exp-1 and exp-2 the guardian completes the Ashen Marches expedition (a road standing in for the Black
 Gate's missing gate module until M3.B2) in about 12 minutes, each map replaying to its hash.
+
+### On screen
+
+The client (M3.C1, `apps/client/src/game/journey.ts`, `ui/screens/Rest.tsx`). The title's Begin the journey (and Again)
+begins the default journey, the first expedition open from the start (`ashen_expedition`; the hub chooses with M4.D2;
+development: `&journey=<id>`), on the visit's next seed (`journey/<n>`, a link's `&seed=` wins). The flow store holds the
+`JourneyState` (`journey`, types only: the title's chunk stays light); the play screen builds the next map from it
+(`journeySample`: `mapOptions` with the map's look and name). A map's end, or the pause's Leave, goes through
+`afterMap` (`finishMap` on `mapResult`): completed with a map still to come, the field fades to dark over the end's beat
+and the **rest** (`rest`) fades in: the colossus lying at rest (`rest` clip) with the Wayfarer by it in the next map's
+sky (`rendering/rest/RestCanvas.tsx`, lazy), the journey's maps as three stones (crossed, next, ahead: shape, not hue
+alone), the map crossed with its Hollow defeated, time and sites found, what it gathered (chips), the vitality the next
+map starts with (30 % rested), the next map's name, **Continue** (focused) and Leave the journey (`leaveJourney`).
+Otherwise the result screen shows the journey: how it ended, the counts summed over its maps (`journeyResult`). A saved
+replay (development) is offered on a journey's first map only: the later ones start with what the first carried.
+`pnpm e2e journey --all` crosses the causeway (the dev panel's arrive) to the rest and the Ravine, and leaves from
+the second rest, on every screen (`screenshots/e2e-journey-rest*.png`); `game/journey.test.ts` the default, the seeds, the
+rest's view, the results.

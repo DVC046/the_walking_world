@@ -10,8 +10,8 @@ input pad (`/?input`), and the session: the Wayfarer walking a sample map beside
 `src/app/App.tsx`: `I18nProvider` → `main.ww-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, `result`). Screens: `title`, `settings`, `gallery` (development:
-`/?gallery`), `stage` (development: `/?stage`), `input` (development: `/?input`), `play` (development: `/?play=<sample>`), `result`.
+`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, the `journey` under way, `rest`, `result`). Screens: `title`, `settings`, `gallery` (development:
+`/?gallery`), `stage` (development: `/?stage`), `input` (development: `/?input`), `play` (development: `/?play=<sample>`), `rest` (between maps: expedition.md#on-screen), `result`.
 One line per screen; the round trip: journey.md#on-screen.
 
 ## Screen classes

@@ -95,8 +95,9 @@ replays to its hash.
 
 ### On screen
 
-The client (M1.C4, `apps/client`). **The round trip:** the title's Begin the journey (`flow.begin()`) → `play` on the
-next seed (`journeySeed`: `journey/<n>`, the nth this visit; a link's `&seed=` wins) → the map ends (after
+The client (M1.C4, `apps/client`). **The round trip:** the title's Begin the journey (`flow.begin()`) → `play`, the
+expedition's first map on the next seed (`journeySeed`: `journey/<n>`, the nth this visit; a link's `&seed=` wins; between
+maps the rest: expedition.md#on-screen) → the map ends (after
 `END_BEAT_MS`, 2.4 s, to see the arrival or the fall) or the pause's Leave → `flow.finish(result)` → `result`
 (`ui/screens/Result.tsx`: completed, fallen by the colossus or by the Wayfarer, or left, in one warm sentence; Hollow
 defeated, the time walked, the lifts, the zones broken, the colossus's vitality and zones; Walk again or the title).

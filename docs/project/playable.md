@@ -5,9 +5,11 @@ boon, site, upgrade, screen or dev parameter).
 
 `pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
 diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
-pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** plays the
-Broken Causeway's sample (each journey on a new seed); the **Living Archive** is closed (M4.C3). A journey ends on the
-result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
+pillars passing, embers), the version, the renderer and where saves live. **Begin the journey** begins the
+Ashen Marches expedition (each journey on a new seed): the Broken Causeway, the Hollow Ravine, the Black Gate built from
+their modules; a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
+counted and gathered, the vitality rested, the next map's name, Continue or Leave); the **Living Archive** is closed
+(M4.C3). A journey ends on the result screen (completed, fallen or left, in a warm sentence; Hollow defeated, the time, the lifts, the zones broken,
 the colossus's vitality and zones), then Walk again or the title. **Settings** sets the language, kept on the device across reloads
 (`/?fresh` plays a new profile in memory). `/?gallery` shows the kit (buttons, chips,
 meters, panels, boon cards, toggles, icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback
