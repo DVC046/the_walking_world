@@ -66,7 +66,7 @@ the MVP: more waves, elements, bonus damage to marked Hollow.
 
 The colossus answers after **45 steps inside the Wake, 90 outside**, and only within **40 m** of its body (beyond that
 the button shows the colossus is out of reach). Its blow is shown on the ground from the moment of the mark. Cooldown
-900 steps (15 s), ×0.8 inside the Wake. The colossus spends core energy for it (25); without energy, the mark fails
+780 steps (13 s), ×0.8 inside the Wake. The colossus spends core energy for it (25); without energy, the mark fails
 with a sign and refunds half its cooldown.
 
 The player should feel they are not only fighting beside the giant: they are learning to coordinate with it.

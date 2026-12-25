@@ -278,3 +278,11 @@ Open from the M0 log (archive/playtest-m0.md):
   the Hollow's bodies stood at the ash's own lightness (contrast 1.02), now darker (1.4, shells 1.6). A site's model blocks
   3 m round its mark: `e2e sites` on the phone, the Wayfarer at the shrine's foot, in reach (`e2e-sites-reach.png`);
   `explore story journey` green (12); worldgen and game-core slow tests green, golden runs unchanged.
+- 2026-12-25 M5.A2: `pnpm balance` and the new `--expedition` over 200 seeds, before → after. The colossus walks 1.2 → 1 m/s
+  (each map was under 3 min: the causeway 164 s, the Gate 159 s whole; now 195 · 257 · 214 s, the expedition 11.2 min, it
+  was 10.8 with the legs often broken), the legs 500 → 1,000 (the guardian broke them on the Ravine 86 % and the Gate 59 %
+  of maps, slowing it; now 8 % and 14 %), the core's energy +1.5 → +1.8/s and the Mark 900 → 780 steps (the guardian
+  marked 2.9 a minute in the Gate's fights: energy-bound; now 3.5–4.5 in a fight). Quiet 39 · 29 · 27 %. Costs kept: a
+  first expedition keeps 49 ashstone and 4 relic parts, Stone Knuckles (15, 3) every time. Ignoring the legs: half the
+  vitality on the causeway, and the careless player completes 28 % of expeditions. Slow tests green after the siege's and
+  the causeway's were fitted; the guardian stuck once in 200 (M5.A4).

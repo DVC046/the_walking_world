@@ -16,7 +16,7 @@ hind **legs**. Feet in the body's frame (x right, z front): hind left (−2.2, �
 | Attribute | MVP | Purpose and what shows |
 | --------- | --- | ---------------------- |
 | Vitality | 3,000 | Its life. At 0 it falls to its knees and the journey ends. Cracks spread, the core dims |
-| Core energy | 100, +1.5/s | Pays for supports (Groundbreaker 25, Pulse 30, sweep 10) and for lifting a fallen Wayfarer (40). The core's brightness |
+| Core energy | 100, +1.8/s | Pays for supports (Groundbreaker 25, Pulse 30, sweep 10) and for lifting a fallen Wayfarer (40). The core's brightness |
 | Armour | 20 % | Taken from every hit |
 | Stability | 300 | Breakers' blows wear it; at 0 it **staggers** for 3 s (stops, no supports), then refills. Its posture |
 | Resonance | (after the MVP) | Opens ancient structures and reveals routes |
@@ -24,8 +24,8 @@ hind **legs**. Feet in the body's frame (x right, z front): hind left (−2.2, �
 
 ## Walking
 
-It follows the map's **route** (ADR 0016) at **1.2 m/s**, turning at 12°/s (its bends rounded), with a lateral gait of four footfalls per stride
-(a stride is two steps of 2.4 m: a footfall every 1.2 m, a second). Each foot plants for most of the cycle; a **footfall** lands when it touches down: 25 damage and 2 m of
+It follows the map's **route** (ADR 0016) at **1 m/s**, turning at 12°/s (its bends rounded), with a lateral gait of four footfalls per stride
+(a stride is two steps of 2.4 m: a footfall every 1.2 m, 1.2 s). Each foot plants for most of the cycle; a **footfall** lands when it touches down: 25 damage and 2 m of
 knockback to the Hollow within 2.2 m, dust, a soft shake, a deep sound. The Wayfarer is never hurt by it, only pushed.
 
 - Beyond **45 m** from the Wayfarer it slows to half speed; it never stops in the open.
@@ -39,7 +39,7 @@ The Hollow attack a **zone** (`targets.zone` of an enemy). Damage to a zone also
 
 | Zone | Integrity | Broken (0) until mended | Upgrades (MVP) |
 | ---- | --------- | ----------------------- | -------------- |
-| Legs | 500 | Walks at 60 % | — (after the MVP: terrain resistance, faster travel) |
+| Legs | 1,000 | Walks at 60 % | — (after the MVP: terrain resistance, faster travel) |
 | Arms | 400 | No Groundbreaker | Stone Knuckles, Quake Fists |
 | Back | 350 | Structures stop | Crystal Turret, Twin Turrets |
 | Core | = vitality | The journey ends | — (after the MVP: ultimate abilities) |

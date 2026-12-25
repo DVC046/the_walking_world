@@ -7,7 +7,7 @@ Resonance Pulse below (M4.A4); the colossus falling at no vitality and the map's
 ## The path
 
 `path.ts`. `createWorld` builds `world.colossusPath` from the map's route: the polyline with every bend rounded into an
-arc of radius walking speed ÷ turn rate (1.2 m/s ÷ 12°/s ≈ 5.73 m for the Last Pilgrim), so it turns at its turn rate
+arc of radius walking speed ÷ turn rate (1 m/s ÷ 12°/s ≈ 4.77 m for the Last Pilgrim), so it turns at its turn rate
 when it walks at full speed. A bend whose arc would need more than half a segment beside it gets a tighter arc (it
 turns faster there). The path is a little shorter than the route (the sample causeway: 192.77 m for 192.85 m) and stays
 close to it (≈ 0.44 m inside a 45° bend).

@@ -26,32 +26,47 @@ first card at once (progression.md#the-resonator).
 the limit, recording the log, and returns the world, the log's text and a `RunMeasure`: the end (`completed`, `fallen`,
 `unfinished`), what fell, **cleared** (completed with no zone broken: the colossus crossed whole), steps, the
 Wayfarer's damage taken (`wayfarer_hurt` summed), the colossus's least vitality (a share), marks (`mark_placed`), lifts,
-zones broken, Hollow defeated, the share of steps outside the Wake, recalls (`world.recall.count`). `balanceRow(runs)` makes a table row: shares
-cleared, completed and fallen, the median time of the completed runs, mean damage, mean and worst least vitality,
-marks over all the minutes played, mean lifts, zones broken, time outside and recalls.
+zones broken, Hollow defeated, the share of steps outside the Wake, recalls (`world.recall.count`), the **quiet** share
+(steps with no living Hollow within `FIGHT_NEAR`, 20 m, of the Wayfarer or the colossus) and the marks placed in a fight
+(the other steps). `balanceRow(runs)` makes a table row: shares cleared, completed and fallen, the median time of the
+completed runs, mean damage, mean and worst least vitality, marks over all the minutes played, mean lifts, zones broken,
+time outside, recalls, the mean quiet share and the marks in a fight over the minutes of fighting.
 
 ## `pnpm balance`
 
-`tools/scripts/balance.mjs [--seeds 50] [--players guardian,careless,random] [--limit 36000] [--json]`: every player
-crosses the sample causeway with `causeway_crossing` on seeds `balance-1 …`, the runs spread over forked workers (one
-per core but one; each loads the simulation through tsx, `golden/sample.ts`'s `measureSample`). It prints the table
-and the aims, and exits 1 when one is missed: **the guardian clears ≥ 90 %, the careless player < 60 %**. 150 runs take
-about 15 s on the dev desktop. `--json` prints the rows and every run.
+`tools/scripts/balance.mjs [--expedition] [--seeds 50] [--players guardian,careless,random] [--limit 36000] [--json]`:
+every player crosses the sample causeway with `causeway_crossing` on seeds `balance-1 …`, the runs spread over forked
+workers (one per core but one; each loads the simulation through tsx, `golden/sample.ts`'s `measureSample`). It prints
+the table and the aims, and exits 1 when one is missed: **the guardian clears ≥ 90 %, the careless player < 60 %**. 600
+runs take about 40 s on the dev desktop. `--json` prints the rows and every run.
 
-Measured 2026-12-25 (M5.A3), 50 seeds, rules 17 (14 s):
+`--expedition` (M5.A2) plays the Ashen Marches expedition instead, map by map as the journey does
+(`journey/journey.fixtures.ts`'s `measureJourney`, no replay), and prints a row per player and map, then per player
+the share completed, the median and shortest minutes, what it kept and whether that buys Stone Knuckles. Its aims, the
+guardian's (16-design-guidance.md#what-we-measure, 10-journey.md#sessions): completes ≥ 90 %, 10–20 min, each map
+3–5 min, ≥ 25 % quiet and ≥ 3 marks a minute in a fight, Stone Knuckles bought ≥ 90 %. 600 expeditions take about 2 min.
 
-| Player | Cleared | Completed | Fallen | Time | Damage taken | Least vitality (worst) | Marks/min | Zones broken | Outside | Recalls |
-| ------ | ------: | --------: | -----: | ---: | -----------: | ---------------------: | --------: | -----------: | ------: | ------: |
-| guardian | 100 % | 100 % | 0 % | 161 s | 8 | 95 % (89 %) | 2.7 | 0.00 | 0 % | 0 |
-| careless | 0 % | 100 % | 0 % | 194 s | 4 | 51 % (36 %) | 0 | 1.00 | 0 % | 0 |
-| random | 0 % | 34 % | 64 % | 302 s | 20 | 4 % (0 %) | 2.9 | 1.00 | 73 % | 1.98 |
+Measured 2026-12-25 (M5.A2), 200 seeds, rules 18. The sample causeway:
 
-What it says (open on M5.A2): ignoring the legs costs the colossus half its vitality and half a minute, but not the map.
-The random player, now recalled when lost (about twice a run), keeps the colossus walking: it completes a third of the
-seeds, and in the rest the Hollow at the legs fell the colossus while the Wayfarer wanders (it is outside the Wake 73 % of
-its steps). The guardian and the careless player never need a recall. The guardian's marks over a whole map, quiet
-stretches included, stay under the aim of 3 a minute in a fight. The guardian and the careless player step out of a
-spit's circle as out of any warning (`players.test.ts`), so the table counts no spit they could have dodged.
+| Player | Cleared | Completed | Fallen | Time | Least vitality (worst) | Marks/min | Zones broken | Outside | Recalls | Quiet | Fight marks/min |
+| ------ | ------: | --------: | -----: | ---: | ---------------------: | --------: | -----------: | ------: | ------: | ----: | --------------: |
+| guardian | 100 % | 100 % | 0 % | 193 s | 95 % (87 %) | 2.8 | 0.00 | 0 % | 0 | 38 % | 4.5 |
+| careless | 14 % | 100 % | 1 % | 203 s | 55 % (0 %) | 0 | 0.86 | 0 % | 0 | 25 % | 0 |
+| random | 0 % | 10 % | 91 % | 352 s | 1 % (0 %) | 3.4 | 1.00 | 70 % | 1.70 | 16 % | 2.9 |
+
+The expedition (the guardian's rows; the careless player completes 28 % of expeditions, the random one none):
+
+| Map | Cleared | Time | Least vitality (worst) | Zones broken | Quiet | Fight marks/min |
+| --- | ------: | ---: | ---------------------: | -----------: | ----: | --------------: |
+| Broken Causeway | 100 % | 195 s | 95 % (89 %) | 0.00 | 39 % | 4.4 |
+| Hollow Ravine | 92 % | 257 s | 78 % (56 %) | 0.08 | 29 % | 4.0 |
+| The Black Gate | 86 % | 214 s | 80 % (30 %) | 0.14 | 27 % | 3.5 |
+
+The guardian completes the expedition in 11.2 min (10.5 at the shortest) and keeps 49 ashstone and 4 relic parts: Stone
+Knuckles (15 and 3) every time. What it says: ignoring the legs costs the causeway half the colossus's vitality and ten
+seconds, and costs the expedition: the careless player falls on the Ravine 42 % and at the Gate 50 %, and completes 28 %
+of them. The random player, recalled about twice a run, falls on the causeway 91 %. On seed `balance-185` the guardian
+stands stuck on the Ravine from step 14,400 (the map unfinished at 36,000; debt [M5.A4]).
 
 ## Tests
 
