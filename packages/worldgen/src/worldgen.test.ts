@@ -1,19 +1,26 @@
 import { COLOSSI, MAPS, MODULES, REGIONS, WAYFARERS } from '@ww/game-data';
-import { MapModule, MODULE_SIZE } from '@ww/shared/schemas';
+import { type MapDef, MapModule, MODULE_SIZE } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   assembleLayout,
   assembleMap,
   blockedAt,
   causeway,
+  FLOOR,
+  floorAt,
   type Layout,
   lengthsOf,
   type Placement,
   printMap,
+  reachFrom,
+  returnProblems,
   routeAt,
   routeXAt,
   type SideChain,
+  siteWalks,
+  spawnProblems,
   startProblems,
+  wakeProblems,
 } from './index';
 
 const bodies = {
@@ -72,6 +79,16 @@ describe('every module', () => {
           });
 });
 
+/** The sample's shape as the map data gives it (`causeway` names no landmark). */
+const SAMPLE = {
+  id: 'sample_causeway',
+  slots: ['start', 'road', 'road', 'narrows', 'road', 'bend', 'arena', 'road'] as MapDef['slots'],
+  sites: [
+    { slot: 2, side: 'either' as const, depth: 1, discovery: 'sample_near_site' },
+    { slot: 5, side: 'either' as const, depth: 2, discovery: 'sample_far_site' },
+  ],
+};
+
 describe('the sample causeway', () => {
   const { map, problems } = causeway(region, MODULES, bodies);
 
@@ -122,6 +139,55 @@ describe('the sample causeway', () => {
     const site = map.sites[0] as (typeof map.sites)[number];
     const unsafe = { ...map, boss: near, sites: [{ ...site, post: near }] };
     expect(startProblems(unsafe).map((p) => p.split(' at ')[0])).toEqual(["site 0's guard", 'the boss']);
+  });
+
+  it('lets every site be left in 45 s, starts in the Wake, and names a slow walk or a far start', () => {
+    if (!map) throw new Error('no map');
+    const reach = reachFrom(map, map.start, bodies.wayfarer.radius);
+    const walks = siteWalks(map, reach);
+    // The near site is a module off the route, the far one two: a walk of 10 to 50 m.
+    expect(walks[0]).toBeGreaterThan(8);
+    expect(walks[1]).toBeGreaterThan(walks[0] as number);
+    expect(walks[1]).toBeLessThan(55);
+    expect(returnProblems(map, bodies.wayfarer, reach)).toEqual([]);
+    expect(returnProblems(map, { ...bodies.wayfarer, speed: 1 }, reach)).toHaveLength(2);
+    expect(wakeProblems(map, bodies.colossus)).toEqual([]);
+    expect(wakeProblems(map, { ...bodies.colossus, wake: { radius: 10 } })[0]).toMatch(/outside its Wake/);
+  });
+
+  it('lets the first groups in from either side, 14 m or more from the start, and names a side without', () => {
+    if (!map) throw new Error('no map');
+    expect(spawnProblems(map)).toEqual([]);
+    const westOnly = { ...map, spawns: map.spawns.filter((s) => s.side === 'w') };
+    expect(spawnProblems(westOnly)).toEqual([
+      'no spawn spot east of the route in the first two slots lies 14 m or more from the start',
+    ]);
+    // The start module's own spots lie nearer: the check is for a whole map, the director keeps the 14 m.
+    const start = map.spawns.filter((s) => s.slot === 0);
+    expect(start.length).toBeGreaterThan(0);
+    for (const s of start) expect(Math.hypot(s.at.x - map.start.x, s.at.z - map.start.z)).toBeLessThan(14);
+  });
+
+  it("blocks its landmark's footprint round each anchor, along the route, and nothing without one", () => {
+    if (!map) throw new Error('no map');
+    const anchor = map.landmarks[0];
+    if (!anchor) throw new Error('no landmark anchor');
+    const cells = (m: typeof map) => {
+      const out: string[] = [];
+      for (let z = -4; z <= 4; z++)
+        for (let x = -2; x <= 2; x++)
+          if (floorAt(m, anchor.x + x, anchor.z + z) === FLOOR.prop) out.push(`${x},${z}`);
+      return out;
+    };
+    expect(cells(map)).toEqual([]);
+    const shaped = (size: [number, number]) =>
+      assembleMap({ map: { ...SAMPLE, region, landmarkSize: size }, modules: MODULES, ...bodies });
+    const aqueduct = shaped([7, 2]);
+    expect(aqueduct.problems).toEqual([]);
+    expect(cells(aqueduct.map as typeof map)).toEqual(['0,-3', '0,-2', '0,-1', '0,0', '0,1', '0,2', '0,3']);
+    const statue = shaped([3.4, 3.4]).map as typeof map;
+    expect(cells(statue)).toHaveLength(9);
+    expect(blockedAt(statue, anchor.x + 1, anchor.z - 1)).toBe(true);
   });
 
   it('prints the same map', () => {

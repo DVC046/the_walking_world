@@ -22,5 +22,6 @@
   "encounter": "causeway_crossing",
   "sky": "amber",
   "landmark": "broken_aqueduct",
+  "landmarkSize": [7, 2],
   "available": true
 }

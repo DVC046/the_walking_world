@@ -43,6 +43,8 @@ export interface Layout {
   /** Route modules, south to north. */
   readonly slots: readonly Placement[];
   readonly sides: readonly SideChain[];
+  /** The landmark's footprint along the route and across it, in m (the map's `landmarkSize`); none: nothing blocks. */
+  readonly landmark?: readonly [number, number] | undefined;
 }
 
 export interface Assembly {
@@ -52,6 +54,29 @@ export interface Assembly {
 }
 
 const centre = (x: number, z: number): Vec2 => ({ x: x + 0.5, z: z + 0.5 });
+
+/**
+ * A landmark on its anchor: the open cells whose centres its footprint covers (`along` the route, north, and
+ * `across` it, centred on the anchor) become `prop`, so nothing walks through its model.
+ */
+function standLandmark(
+  cells: Uint8Array,
+  width: number,
+  at: Vec2,
+  [along, across]: readonly [number, number],
+) {
+  const height = cells.length / width;
+  for (let z = Math.max(0, Math.floor(at.z - along / 2)); z < Math.min(height, at.z + along / 2); z++)
+    for (let x = Math.max(0, Math.floor(at.x - across / 2)); x < Math.min(width, at.x + across / 2); x++) {
+      const i = z * width + x;
+      if (
+        Math.abs(z + 0.5 - at.z) < along / 2 &&
+        Math.abs(x + 0.5 - at.x) < across / 2 &&
+        !blocks(cells[i] as number)
+      )
+        cells[i] = FLOOR.prop;
+    }
+}
 
 /** Assemble a layout and check it for the bodies that will walk it. */
 export function assembleLayout(layout: Layout, bodies: Bodies): Assembly {
@@ -210,6 +235,7 @@ export function assembleLayout(layout: Layout, bodies: Bodies): Assembly {
     boss.push(...marks(i, 'B'));
     gate.push(...marks(i, 'X'));
   });
+  if (layout.landmark) for (const at of landmarks) standLandmark(cells, width, at, layout.landmark);
   if (boss.length > 1) problems.push(`the map marks ${boss.length} boss arenas (B), not one`);
   if (gate.length > 1) problems.push(`the map marks ${gate.length} gates (X), not one`);
 

@@ -351,10 +351,11 @@ describe("the Hollow Ravine's modules", () => {
 
 /** The maps (card M3.B3): their slots, sky and landmark from their data. */
 const MAPS_DIR = join(REPO, 'packages', 'game-data', 'data', 'maps');
-const MAPS: { id: string; slots: string[]; sky: string; landmark: string }[] = readdirSync(MAPS_DIR)
-  .filter((f) => f.endsWith('.json'))
-  .sort()
-  .map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf8')));
+const MAPS: { id: string; slots: string[]; sky: string; landmark: string; landmarkSize: number[] }[] =
+  readdirSync(MAPS_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => JSON.parse(readFileSync(join(MAPS_DIR, f), 'utf8')));
 /** Each sky's haze and sun, read from the client's palette (their one home: apps/client/src/rendering/palette.ts). */
 const PALETTE = readFileSync(join(REPO, 'apps', 'client', 'src', 'rendering', 'palette.ts'), 'utf8');
 const colour = (name: string) => {
@@ -378,6 +379,11 @@ describe('the three maps under their skies', () => {
     // Three different skies; each landmark is a model, and every map has a landmark anchor (its start's).
     expect(new Set(MAPS.map((m) => m.sky)).size).toBe(3);
     for (const m of MAPS) expect(built[m.landmark], `${m.id}: ${m.landmark}`).toBeDefined();
+    // Its footprint in the map's data (what worldgen blocks) is the model's size along x and z (card M3.A6).
+    for (const m of MAPS) {
+      const [x, , z] = built[m.landmark]?.info.size ?? [];
+      expect(m.landmarkSize, `${m.id}: ${m.landmark}'s footprint`).toEqual([x, z]);
+    }
     const looks = await loadSheetLooks();
     const view = { ...VIEWS.game, yaw: 225, label: 'game angle' };
     // The n-th map takes the n-th module of each role, round (the gate's, until it is made: a road's): the

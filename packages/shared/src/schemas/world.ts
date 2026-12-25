@@ -188,6 +188,12 @@ export function moduleProblems(m: MapModule): string[] {
 export const Sky = z.enum(['amber', 'dusk', 'gate']);
 export type Sky = z.infer<typeof Sky>;
 
+/** A landmark's side on the ground, in m: within half a module. */
+const footprint = z
+  .number()
+  .min(1)
+  .max(MODULE_SIZE / 2);
+
 /** One map of a journey (docs/game/06-maps.md#maps): route slots south to north, side sites, the script. */
 export const MapDef = z
   .object({
@@ -218,6 +224,12 @@ export const MapDef = z
      * landmark anchor (`L`) of the map's modules.
      */
     landmark: ContentId,
+    /**
+     * The landmark's ground footprint in m, along the route and across it: its model's size along x and along z, as
+     * the client turns it a quarter onto an anchor (`assets/module.test.ts` holds them equal). The cells whose centres
+     * it covers block (docs/systems/worldgen.md#landmarks).
+     */
+    landmarkSize: z.tuple([footprint, footprint]),
     /** A map whose modules are not all made yet is not offered (the references test checks the rest). */
     available: z.boolean(),
   })

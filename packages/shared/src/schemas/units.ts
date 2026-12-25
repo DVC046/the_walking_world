@@ -16,6 +16,8 @@ export const MAX_HIT_DAMAGE = 35;
 export const MODULE_SIZE = 24;
 /** Nothing spawns closer to the Wayfarer than this (m). */
 export const MIN_SPAWN_DISTANCE = 14;
+/** The walk from the route to any site and back takes at most this many seconds at the Wayfarer's speed. */
+export const MAX_SITE_RETURN = 45;
 
 export const steps = z.number().int().min(0).max(36_000);
 export const metres = z.number().min(0).max(120);

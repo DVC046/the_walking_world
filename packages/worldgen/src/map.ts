@@ -4,10 +4,13 @@
 import type { Vec2 } from '@ww/shared';
 import { type CellMark, type Door, type MapModule, MODULE_SIZE } from '@ww/shared/schemas';
 
-/** What lies on a cell. Ash, road and drift are open ground; cliff, ruin and a dead tree block movement. */
-export const FLOOR = { ash: 0, road: 1, drift: 2, cliff: 3, ruin: 4, tree: 5 } as const;
+/**
+ * What lies on a cell. Ash, road and drift are open ground; cliff, ruin, a dead tree and a landmark's footprint
+ * (`prop`: ash under the landmark's model, docs/systems/worldgen.md#landmarks) block movement.
+ */
+export const FLOOR = { ash: 0, road: 1, drift: 2, cliff: 3, ruin: 4, tree: 5, prop: 6 } as const;
 export type Floor = (typeof FLOOR)[keyof typeof FLOOR];
-export const FLOOR_NAMES = ['ash', 'road', 'drift', 'cliff', 'ruin', 'tree'] as const;
+export const FLOOR_NAMES = ['ash', 'road', 'drift', 'cliff', 'ruin', 'tree', 'prop'] as const;
 
 /** The floor under a module's cell. A spot's letter (`S`, `e`, `g`, `L`, `B`, `X`) stands on ash. */
 export function floorOf(mark: string): Floor {
@@ -28,7 +31,7 @@ export function floorOf(mark: string): Floor {
 }
 
 export function blocks(floor: number): boolean {
-  return floor === FLOOR.cliff || floor === FLOOR.ruin || floor === FLOOR.tree;
+  return floor === FLOOR.cliff || floor === FLOOR.ruin || floor === FLOOR.tree || floor === FLOOR.prop;
 }
 
 /** A side of the route: east or west. */

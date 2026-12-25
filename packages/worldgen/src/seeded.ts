@@ -135,6 +135,7 @@ export interface MapAssembly extends Assembly {
  */
 export function assembleMap({ map, modules, seed, wayfarer, colossus }: AssembleOptions): MapAssembly {
   const bodies = { wayfarer, colossus };
+  const landmark = map.landmarkSize;
   const retried: string[] = [];
   if (seed !== undefined) {
     const pool = modules
@@ -143,7 +144,7 @@ export function assembleMap({ map, modules, seed, wayfarer, colossus }: Assemble
     const root = new Rng(seed).fork(`map:${map.id}`);
     for (let t = 0; t < MAP_TRIES; t++) {
       const choice = seededLayout(map, pool, root.fork(`try:${t}`));
-      const built = choice.layout ? assembleLayout(choice.layout, bodies) : null;
+      const built = choice.layout ? assembleLayout({ ...choice.layout, landmark }, bodies) : null;
       const problems = [...choice.problems, ...(built?.problems ?? [])];
       if (built?.map && !problems.length)
         return { map: built.map, problems, tries: t + 1, fixed: false, retried };
@@ -153,6 +154,6 @@ export function assembleMap({ map, modules, seed, wayfarer, colossus }: Assemble
   const tries = seed === undefined ? 0 : MAP_TRIES;
   const choice = fixedLayout(map, modules);
   if (!choice.layout) return { map: null, problems: choice.problems, tries, fixed: true, retried };
-  const built = assembleLayout(choice.layout, bodies);
+  const built = assembleLayout({ ...choice.layout, landmark }, bodies);
   return { map: built.map, problems: [...choice.problems, ...built.problems], tries, fixed: true, retried };
 }

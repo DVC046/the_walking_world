@@ -33,8 +33,9 @@ describe('a worldgen map', () => {
     const { map, problems } = assembleLayout(
       { id: 'test_strip', slots: placements, sides: [] },
       {
-        wayfarer: { radius: 0.4 },
+        wayfarer: { radius: 0.4, speed: 5 },
         colossus: {
+          wake: { radius: 14 },
           feet: [
             { x: -2, z: 0, radius: 1 },
             { x: 2, z: 0, radius: 1 },

@@ -16,5 +16,6 @@
   "encounter": "the_black_gate",
   "sky": "gate",
   "landmark": "fallen_statue",
+  "landmarkSize": [3.4, 3.4],
   "available": false
 }

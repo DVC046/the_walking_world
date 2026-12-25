@@ -4,7 +4,8 @@
 import type { Vec2 } from '@ww/shared';
 import { floorAt, routeAt, type WalkMap } from './map';
 
-const FLOOR_MARKS = ['.', '=', '~', '#', 'w', 't'] as const;
+/** The legend's marks per floor; a landmark's footprint prints as `o` round its `L`. */
+const FLOOR_MARKS = ['.', '=', '~', '#', 'w', 't', 'o'] as const;
 
 export function printMap(map: WalkMap): string {
   const out = Array.from({ length: map.height }, (_, row) =>

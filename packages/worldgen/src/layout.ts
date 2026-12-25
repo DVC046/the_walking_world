@@ -8,7 +8,8 @@ import type { Side } from './map';
 import { doorsOf, type Placement } from './orient';
 
 /** What the layout reads of a map definition. */
-export type MapShape = Pick<MapDef, 'id' | 'region' | 'slots' | 'sites'>;
+export type MapShape = Pick<MapDef, 'id' | 'region' | 'slots' | 'sites'> &
+  Partial<Pick<MapDef, 'landmarkSize'>>;
 
 /** A site at the end of a chain is in one of these; the fixed choice takes them in turn, site by site. */
 const END_ROLES = ['pocket', 'clearing'] as const;

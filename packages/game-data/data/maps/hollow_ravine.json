@@ -29,5 +29,6 @@
   "encounter": "ravine_siege",
   "sky": "dusk",
   "landmark": "fallen_statue",
+  "landmarkSize": [3.4, 3.4],
   "available": true
 }
