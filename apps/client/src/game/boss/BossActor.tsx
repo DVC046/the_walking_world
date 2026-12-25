@@ -297,6 +297,8 @@ function dress(root: THREE.Object3D, all: readonly THREE.AnimationClip[], def: E
         if (made.level) levels.push(made.level);
       }
       mesh.material = material;
+      // A light casts no shadow (merge.ts): the blister sits on the body, whose shadow holds it.
+      mesh.castShadow = false;
     });
     return levels;
   });

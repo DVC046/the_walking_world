@@ -75,7 +75,7 @@ export function inventory(scene: THREE.Scene, camera: THREE.Camera, detail?: str
       g.instances += (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1;
       if (o.castShadow) g.shadows++;
       if (clear) g.transparent++;
-      if (owner === detail) {
+      if (owner === detail || detail === '*') {
         g.list = g.list ?? [];
         g.list.push(
           `${o.name || o.type}/${list.map((m) => m.name || m.type).join('+')}${o.castShadow ? '*' : ''}`,

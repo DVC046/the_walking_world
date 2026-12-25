@@ -197,3 +197,21 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
     },
   };
 }
+
+/**
+ * A still look's slots drawn as few objects (card M5.D6): its solid slots as one geometry on the kit (each vertex its
+ * slot's look; `merged` true: the caller disposes it), each glow slot as it was.
+ */
+export function kitLook(
+  look: readonly { readonly slot: MaterialSlot; readonly geometry: THREE.BufferGeometry }[],
+): { slot: MaterialSlot | 'solid'; geometry: THREE.BufferGeometry; merged: boolean }[] {
+  const solid = look.filter((s) => !isGlow(s.slot));
+  const glows = look.filter((s) => isGlow(s.slot)).map((s) => ({ ...s, merged: false }));
+  if (solid.length === 0) return glows;
+  const tags = solid.map((s) => kitTags(s.slot));
+  const geometry = mergePieces(solid, [
+    { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
+    { name: 'metal', itemSize: 1, type: 'float', of: (i) => tags[i]?.metal ?? [] },
+  ]);
+  return [{ slot: 'solid', geometry, merged: true }, ...glows];
+}
