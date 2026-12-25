@@ -17,6 +17,7 @@ phone, the reference), **sideways** (a phone on its side), **docked** (tablet, s
 | Living Archive | Colossus, creatures, bosses, sites, resources, memories | M4.C3 |
 | Memory | A short scene: stills, words, the colossus's theme | M4.C5 |
 | Settings | Sound, controls, accessibility, language, data | M5.C2 |
+| Lessons | In play, the first journey: one short line and an arrow to a place or a button; once per profile, skippable | M5.A1, M5.C5 |
 
 ## The HUD
 

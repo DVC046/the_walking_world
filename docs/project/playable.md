@@ -69,7 +69,7 @@ Wayfarer's chest. The Hollow Stalker guarding the Ravine's hidden workshop light
 leaps. The Ravine's Screamers (its siege, or a group from the dev panel) stand on three stilts 10 to 14 m off,
 their throat sacs swelling before each spit; each spit flies as a violet ball with a trail onto an ember ring, a violet
 chevron at the edge marking a Screamer off screen as it winds up; a scream warms the Hollow it hastens. At the Ravine's
-rocks the colossus slams each strike while a bar under the HUD fills; a boulder falls at each blow. The Ashen Maw has its model (`pnpm asset ashen_maw`), not yet a map to fight on.
+rocks the colossus slams each strike while a bar under the HUD fills; a boulder falls at each blow.
 In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
 a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus, Arrive, Fill the Resonator, Fell every Hollow (the Maw's map won
 without its fight), Beside a site (the Wayfarer set down within reach of any of the map's sites).

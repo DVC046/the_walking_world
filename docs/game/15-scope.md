@@ -23,6 +23,10 @@ What the MVP holds, exactly, and what waits. If a feature is not here, it is aft
 
 **The first proof (M1):** fighting beside the giant is fun. **The second (M2):** players want to leave it.
 
+**Still missing at M5.G0** (2026-12-25; the rest plays, docs/project/playable.md): the lessons (M5.A1, M5.C5); the
+settings beyond the language, the profile's export among them (M5.C2); sound and the colossus's theme (M5.B1, M5.C1);
+offline (M5.D1) and the release (M5.D4); the numbers at the guidance's aims (M5.A2). Nothing cut.
+
 ## Not in the MVP
 
 - Regions beyond the Ashen Marches; the deep journey; alternative routes.

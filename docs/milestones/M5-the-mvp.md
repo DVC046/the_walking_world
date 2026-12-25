@@ -21,22 +21,39 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   tools/validation/src/kinds.ts
 - read: docs/game/02-story.md#the-awakening-mvp · docs/game/13-ui-ux.md#rules
 - do: Lessons as data (a trigger by event or state, one short line, an arrow to a place or button, done when an event
-  happens): move, the blade, dash, the mark, the colossus's answer, leaving the Wake, recall, the Resonator. Shown
-  once per profile, skippable, never during a warning.
+  happens): move, the blade, dash, the mark, the colossus's answer, leaving the Wake, recall, a site's channel, the
+  Resonator. Shown once per profile (the run is given the lessons already seen), skippable, never during a warning.
+  The simulation's half only: the line, the arrow and the profile's record are M5.C5's.
 - done when: A scripted first journey sees each lesson once in order; none overlaps a warning; equal hashes.
 
 ### M5.A2 · Balance
-- lane: A · size: M · needs: M5.G0
+- lane: A · size: M · needs: M5.A3
 - touches: packages/game-data/data/**
 - read: docs/game/16-design-guidance.md · docs/systems/testing.md
 - do: Move the numbers in data with `pnpm balance`: clear rates per map and profile, time per map, the colossus's
-  lowest vitality, marks per minute, quiet share; costs so a first expedition buys Stone Knuckles. Record each change
-  and why in docs/project/playtest.md. The combat constants still in code (`HIT_KNOCKBACK`, `SPIT_RADIUS`, `PROJECTILE_RADIUS`, `MAUL_RADIUS`,
-  docs/systems/combat.md) move into the attack schema and data where balance needs them per attack (M1.A1).
-  From M1.D1 (systems/scripted.md#pnpm-balance): the careless player who leaves the legs to the Ravagers still completes
-  the causeway 94 % (least vitality 26 %, about 30 s later): decide what ignoring the legs should cost; the guardian marks
-  2.6 a minute over a whole map, quiet included (the aim: 3 in a fight).
+  lowest vitality, marks per minute, quiet share, recalls (M5.A3 counts them); costs so a first expedition buys Stone
+  Knuckles. Record each change and why in docs/project/playtest.md. From M1.D1 (systems/scripted.md#pnpm-balance): the
+  careless player who leaves the legs to the Ravagers still completes the causeway 94 % (least vitality 26 %, about 30 s
+  later): decide what ignoring the legs should cost; the guardian marks 2.6 a minute over a whole map, quiet included
+  (the aim: 3 in a fight). From M4.A2 (debt [M5.A2]): with boons working the expedition takes 9.5 min, under the 10–20
+  of 10-journey.md#sessions (`expedition.slow.test.ts` holds 9 until this card sets it back to 10); siege-1's leftover
+  Ravagers break the legs after the siege.
 - done when: The guidance's aims are met by the scripted players over 200 seeds, and the golden runs are re-pinned.
+
+### M5.A3 · What the scripted players miss, and the attacks' numbers in data
+- lane: A · size: S · needs: M5.G0
+- touches: packages/game-core/src/scripted/**, packages/game-core/src/hollow/**, packages/game-core/src/attack/**,
+  packages/game-core/src/projectiles/**, packages/game-core/src/damage.ts, packages/game-core/src/golden/**,
+  packages/shared/src/schemas/hollow.ts, packages/game-data/data/enemies/**
+- read: docs/systems/scripted.md · docs/systems/combat.md · docs/project/debt.md
+- do: What M5.A2 needs to measure truly (debt [M5.A3]): the random player recalls when lost and the measure counts
+  `world.recall.count`; the scripted players step out of a spit's ring as they do a telegraph's. The combat constants
+  still in code (`HIT_KNOCKBACK`, `SPIT_RADIUS`, `PROJECTILE_RADIUS`, `MAUL_RADIUS`, combat.md) move into the attack
+  schema and the Hollow's data (M1.A1), their values unchanged. A Screamer too near backs off down the flow field away
+  from its target (`hollow/ranged.ts`), not straight into a wall. The blade's turning to spits stays a question for
+  play (the director at M1.G1): not built.
+- done when: `pnpm balance` shows recalls and the random player completing some causeway seeds; no combat constant left
+  in code; the golden runs re-pinned if their hashes moved; the fairness tests green.
 
 ## Lane B
 
@@ -51,10 +68,12 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 
 ### M5.B2 · Visual polish
 - lane: B · size: M · needs: M5.G0
-- touches: assets/**, apps/client/src/rendering/palette.ts
+- touches: assets/**, apps/client/src/rendering/palette.ts, packages/game-data/data/modules/**
 - read: docs/game/11-art-direction.md · docs/project/playtest.md
 - do: A pass over every asset and map with the playtests' notes: silhouettes that did not read, colours that fought
-  the warnings, variants for repetition; the palette tuned for phones outdoors.
+  the warnings, variants for repetition; the palette tuned for phones outdoors; the colossus's `rest` clip throws an
+  arm forward (M3.C1). The Wayfarer stands sunk in a site's model (debt [M5.B2]): block the model's footprint in the
+  side modules, the reach still met from outside it. What moves on screen rather than in a model is M5.C4's.
 - done when: Sheets of every asset and the three maps looked at; playtest notes on looks closed or carded.
 
 ## Lane C
@@ -64,20 +83,45 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: apps/client/src/audio/**
 - read: docs/architecture/technical-design.md#audio · docs/game/12-audio.md#rules
 - do: The Web Audio synthesiser playing recipes; buses (music, effects, colossus); positions by distance from the
-  Wayfarer; music by moment and band; nothing before the first touch; mute at once.
+  Wayfarer; music by moment and band; nothing before the first touch; mute at once. The hooks already waiting for a
+  sound (debt [M5.C1]): the guard's growl (`game/hollow/growl.ts`) and the Wake's music thinning (`game/wake/music.ts`).
 - done when: Every event with a cue sounds; a hidden tab silences; frame time unchanged within 0.5 ms.
 
 ### M5.C2 · Settings and accessibility
 - lane: C · size: M · needs: M5.G0
-- touches: apps/client/src/ui/screens/Settings.tsx, apps/client/src/settings/**
-- read: docs/game/13-ui-ux.md#settings · docs/game/14-controls.md#rules
-- do: Volumes and mute; stick side; mark by tap or drag; auto-aim strength; screen shake; reduced motion; colour-blind
-  telegraph patterns; text size; language; data (export, import, reset with typed confirmation); a quiet notice
-  when the profile is not saved or was set aside (`useSaves`, docs/systems/host.md#in-the-client).
+- touches: apps/client/src/ui/screens/Settings.tsx, apps/client/src/settings/**, apps/client/src/platform/host.ts;
+  small additive edits where shake, motion and telegraphs are drawn (`rendering/effects/Telegraphs.tsx`, the camera)
+- read: docs/game/13-ui-ux.md#settings · docs/game/14-controls.md#rules · docs/systems/host.md#in-the-client
+- do: Volumes and mute (kept for M5.C1); stick side; mark by tap or drag; auto-aim strength; screen shake; reduced
+  motion; colour-blind telegraph patterns; text size; language; data (export, import, reset with typed confirmation:
+  the host's `exportProfile` and `importProfile` exist, `platform/host.ts` offers them with the file picker and the
+  download, debt [M5.C2]); a quiet notice when the profile is not saved or was set aside (`useSaves`).
 - done when: e2e changes each setting and sees its effect after a reload on every screen.
 
+### M5.C4 · What the screen still gets wrong
+- lane: C · size: M · needs: M5.G0
+- touches: apps/client/src/game/**, apps/client/src/rendering/camera/**
+- read: docs/systems/camera.md · docs/systems/wake-screen.md · docs/systems/boss-screen.md · docs/project/debt.md
+- do: The playtests' notes on what moves on screen (debt [M5.C4]), the simulation unchanged: the recall drawn as a
+  short flight along its streak with the camera's glide timed to it, not a jump of 70 m; the Ravager's charge pose
+  played by its run's steps (`game/hollow/pose.ts`), not after the strike; at the Ravine's siege a frame that shows the
+  rocks the colossus strikes (a `boss`-like hold, or its body faded while it works); in the boss frame the colossus's
+  parts faded on the line to the Maw too, and the Wayfarer kept clear of the stick at the frame's edge.
+- done when: Each seen in an e2e screenshot on the phone and looked at; `pnpm e2e wake boss siege` green.
+
+### M5.C5 · Lessons on screen
+- lane: C · size: S · needs: M5.A1, M5.C2
+- touches: apps/client/src/game/lessons/**, apps/client/src/ui/kit/**, packages/shared/src/schemas/profile.ts,
+  packages/host/src/**, packages/game-data/locales/en/**, apps/client/src/ui/screens/Settings.tsx
+- read: docs/game/13-ui-ux.md#rules · docs/systems/host.md
+- do: The lessons M5.A1 raises (its systems doc): one short line in a kit panel (in the gallery) clear of the HUD and
+  the warnings, an arrow to its place on the ground or its button; Skip all. The profile keeps the lessons seen (a new version,
+  migrated, ADR 0023) and hands them to each run; Settings' data section shows them again.
+- done when: e2e plays a fresh profile's first journey and sees each lesson once, none after a reload; on all four
+  layouts.
+
 ### M5.C3 · The small screen and readability pass
-- lane: C · size: S · needs: M5.C2
+- lane: C · size: S · needs: M5.C2, M5.C5
 - touches: apps/client/src/ui/**
 - read: docs/game/13-ui-ux.md#rules · docs/game/11-art-direction.md#readability-on-a-phone
 - do: Every screen at 360×640 and 390×844, sideways and with large text: touch targets, overlaps, contrast; focus
@@ -101,7 +145,10 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: apps/client/src/**, apps/client/vite.config.ts
 - read: docs/systems/client.md · docs/systems/simulation.md
 - do: Measure the first load (download budget), the title's time to interactive and the boss's frame time on the
-  reference phone; fix the worst; budgets as tests.
+  reference phone; fix the worst; budgets as tests. Until the director names the reference phone (M0.G1), a mid
+  Android stands in: Chrome's phone emulation with a 4× CPU slowdown on a production build (`vite preview`). Open
+  (debt [M5.D2]): the browser's step 6× Node's at the Maw's fight; `combat.spec`'s 160 ms frame at the crowd's first
+  contact.
 - done when: First load under its budget, 60 fps at the causeway, 33 ms worst at the boss on the reference phone.
 
 ### M5.D3 · Playtest metrics, opt-in
@@ -109,7 +156,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: apps/client/src/platform/metrics.ts, apps/client/src/ui/screens/Settings.tsx
 - read: docs/architecture/technical-design.md#privacy · docs/game/16-design-guidance.md#what-we-measure
 - do: Off by default; when on and `VITE_METRICS_URL` is set, anonymous summaries per map (a random id, the measures of
-  the guidance); the list of what is sent in Settings.
+  the guidance); the list of what is sent in Settings. A report may carry the run's replay (debt [M5.D3]).
 - done when: Nothing is sent when off or unset (a test); the payload matches its schema.
 
 ### M5.D4 · Release
@@ -132,7 +179,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A1, M5.A2, M5.B2, M5.C1, M5.C3, M5.D2, M5.D3, M5.D4, M5.D5
+- lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.D2, M5.D3, M5.D4, M5.D5
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host. A closed circle of 20 to
