@@ -43,6 +43,7 @@ describe('the step', () => {
       'colossus',
       'hollow',
       'movement',
+      'projectiles',
       'attacks',
       'damage',
       'recall',
@@ -88,8 +89,8 @@ describe('the step', () => {
   });
 
   it('is pinned: the golden hash of 10,000 scripted steps', () => {
-    expect(RULES_VERSION).toBe(13);
-    expect(play('golden', 10_000)).toBe('103dc6c80c74367d');
+    expect(RULES_VERSION).toBe(14);
+    expect(play('golden', 10_000)).toBe('ec36706e16d63544');
   });
 });
 

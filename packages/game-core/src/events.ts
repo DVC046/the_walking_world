@@ -8,6 +8,8 @@ export const EVENT_TYPES = [
   'hit',
   'warned',
   'struck',
+  'projectile_launched',
+  'projectile_ended',
   'swung',
   'skill_used',
   'hollow_spawned',

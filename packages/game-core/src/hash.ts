@@ -10,6 +10,7 @@ import { hashHollowState } from './hollow/state';
 import { packFrame } from './input';
 import { hashObjective } from './objective/state';
 import { hashPickups } from './pickups/state';
+import { hashProjectiles } from './projectiles/table';
 import { hashSites } from './sites/state';
 import { hashRecall } from './wayfarer/recall';
 import { hashSkills } from './wayfarer/skills/state';
@@ -111,6 +112,7 @@ export function hashWorld(world: World): string {
   hashHollowState(h, world.hollow);
   hashEncounter(h, world.encounter);
   hashAttacks(h, world);
+  hashProjectiles(h, world.projectiles);
 
   h.u32(world.boons.length);
   for (const id of world.boons) h.str(id);

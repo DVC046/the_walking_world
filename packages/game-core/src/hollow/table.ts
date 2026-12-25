@@ -9,8 +9,11 @@ import type { SkillTargets } from '../wayfarer/skills/targets';
 
 /** What a body goes for this step (`hollow/behave.ts`): nothing (a guard's growl), the Wayfarer, the colossus, its post. */
 export const AIM = { none: 0, wayfarer: 1, colossus: 2, post: 3 } as const;
-/** How its attack under way moves it: a bite lunges, a charge runs its line, a leap flies to where it lands. */
-export const MOTION = { bite: 0, charge: 1, leap: 2 } as const;
+/**
+ * How its attack under way moves it: a bite lunges, a charge runs its line, a leap flies to where it lands; a spit and
+ * a scream stand.
+ */
+export const MOTION = { bite: 0, charge: 1, leap: 2, spit: 3, scream: 4 } as const;
 /** `sees` before a body has looked. */
 export const LOOK_AGAIN = 2;
 
@@ -60,6 +63,9 @@ export interface HollowTable extends SkillTargets {
   readonly postZ: Float64Array;
   /** The step a guard was roused (it growls, then hunts); −1 while it keeps its post or withdraws to it. */
   readonly rousedAt: Int32Array;
+  /** A scream's haste (`hollow/ranged.ts`): the share of its speed it moves at, through `hasteUntil` (−1: none). */
+  readonly haste: Float64Array;
+  readonly hasteUntil: Int32Array;
   /** A shove under way: its velocity in m/s and the steps it still runs. */
   readonly kx: Float64Array;
   readonly kz: Float64Array;
@@ -97,6 +103,8 @@ export function createHollowTable(defs: readonly Enemy[], capacity: number): Hol
     postX: f64(),
     postZ: f64(),
     rousedAt: new Int32Array(capacity).fill(-1),
+    haste: new Float64Array(capacity).fill(1),
+    hasteUntil: new Int32Array(capacity).fill(-1),
     kx: f64(),
     kz: f64(),
     knockSteps: new Uint8Array(capacity),
@@ -151,6 +159,8 @@ export function addHollow(table: HollowTable, kind: number, x: number, z: number
   table.postX[i] = x;
   table.postZ[i] = z;
   table.rousedAt[i] = -1;
+  table.haste[i] = 1;
+  table.hasteUntil[i] = -1;
   table.kx[i] = 0;
   table.kz[i] = 0;
   table.knockSteps[i] = 0;
@@ -199,6 +209,7 @@ export function hashHollow(h: Hasher, table: HollowTable): void {
     h.f64(table.postX[i] ?? 0)
       .f64(table.postZ[i] ?? 0)
       .int(table.rousedAt[i] ?? 0);
+    h.f64(table.haste[i] ?? 1).int(table.hasteUntil[i] ?? -1);
     h.f64(table.kx[i] ?? 0)
       .f64(table.kz[i] ?? 0)
       .u32(table.knockSteps[i] ?? 0);

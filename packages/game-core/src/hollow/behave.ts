@@ -1,17 +1,26 @@
 // The Hollow's system (docs/systems/hollow.md#the-step, docs/game/08-enemies.md): the fallen leave the table
 // (`hollow_died`); each body picks what it goes for, its behaviour sets its velocity (the movement system moves it),
-// and a body in reach starts its charge, its leap or its bite; a guard keeps its post until roused (`guard.ts`). Rules
-// read roles, kinds and behaviours from the data, never an id (ADR 0013).
+// and a body in reach starts its charge, its leap, its scream, its spit or its bite; a guard keeps its post until roused
+// (`guard.ts`), a ranged body keeps its distance (`ranged.ts`). Rules read roles, kinds and behaviours from the data,
+// never an id (ADR 0013).
 import { datan2 } from '@ww/shared';
 import type { Attack, Enemy } from '@ww/shared/schemas';
 import { STEPS_PER_SECOND } from '@ww/shared/schemas';
 import { planAttack } from '../attack/plan';
-import { type AttackSpec, cancelAttacksOf, findAttack, startAttack } from '../attack/system';
+import {
+  type AttackSpec,
+  type AttackState,
+  cancelAttacksOf,
+  findAttack,
+  startAttack,
+} from '../attack/system';
 import { wakeBand } from '../colossus/wake';
+import { addSpit, hasRoom, PROJECTILE_RADIUS } from '../projectiles/system';
 import { emit, type World } from '../world';
 import { aimFlow, createFlowField, type FlowField, flowAt, seesStraight } from './flow';
 import { bucketRange, fillSpatialHash } from './grid';
 import { postAim, steerOutOfWake } from './guard';
+import { hasteOf, keepOf, keepPull, kinWithin, runScreams, screamOf, spitOf } from './ranged';
 import type { HollowState } from './state';
 import { AIM, defOf, type HollowTable, LOOK_AGAIN, MOTION, removeHollow, widestOf } from './table';
 
@@ -216,6 +225,7 @@ export function runHollow(world: World): void {
   const t = state.table;
   removeFallen(world, t);
   if (t.alive === 0) return;
+  runScreams(world);
   fillSpatialHash(state.hash, t);
 
   for (let i = 0; i < t.count; i++) {
@@ -326,6 +336,48 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
     return;
   }
 
+  // The scream: when nothing of its own runs, it has rested, its target is within its aggro and kin stand in its ring.
+  const scream = screamOf(def);
+  if (
+    scream &&
+    hunting &&
+    !running &&
+    world.step >= (t.nextSpecial[i] ?? 0) &&
+    reach <= def.targets.aggro &&
+    kinWithin(t, i, scream.radius)
+  ) {
+    begin(world, t, i, planAttack(scream, x, z, goal.x, goal.z, i, def.id), MOTION.scream, aim, gx, gz);
+    t.nextSpecial[i] = (t.nextSpecial[i] ?? 0) + scream.cooldown;
+    return;
+  }
+
+  // The spit: when nothing of its own runs and the target is within its range, seen straight; a projectile carries it
+  // to the circle warned where the target stands (`projectiles/`).
+  const spit = spitOf(def);
+  if (
+    spit &&
+    hunting &&
+    !running &&
+    reach <= spit.range &&
+    hasRoom(world.projectiles) &&
+    seesStraight(world.map, x, z, goal.x, goal.z, PROJECTILE_RADIUS)
+  ) {
+    const live = aim === AIM.colossus ? def.targets.zone : undefined;
+    const spec = planAttack(spit, x, z, goal.x, goal.z, i, def.id);
+    const started = begin(
+      world,
+      t,
+      i,
+      live && live !== 'legs' ? { ...spec, zone: live } : spec,
+      MOTION.spit,
+      aim,
+      gx,
+      gz,
+    );
+    addSpit(world, started, spec.warn - spit.warn, i, x, z);
+    return;
+  }
+
   // The bite: when nothing of its own runs and the target is in reach.
   if (bite && hunting && !running && reach <= (bite.lunge + bite.reach) * BITE_START) {
     const live = aim === AIM.colossus ? def.targets.zone : undefined;
@@ -334,13 +386,19 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
     return;
   }
 
-  // The way: straight when it sees the goal, else down the flow field, else straight.
+  // The way: straight when it sees the goal, else down the flow field, else straight; a body keeping its distance
+  // backs straight off when too near.
+  const keep = hunting ? keepOf(def) : undefined;
+  const away = keep !== undefined && reach < keep.min;
   let wx = apart > 0 ? gx / apart : 0;
   let wz = apart > 0 ? gz / apart : 0;
   if (t.aim[i] !== aim || t.sees[i] === LOOK_AGAIN || ((t.serial[i] ?? 0) + world.step) % LOOK_EVERY === 0)
     t.sees[i] = gap <= NEAR || seesStraight(world.map, x, z, goal.x, goal.z, r) ? 1 : 0;
   t.aim[i] = aim;
-  if (gap > NEAR && t.sees[i] === 0) {
+  if (away) {
+    wx = -wx;
+    wz = -wz;
+  } else if (gap > NEAR && t.sees[i] === 0) {
     const field = fieldFor(state, world, aim, i);
     aimFlow(
       field,
@@ -353,7 +411,7 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
       wz = dir.z;
     }
   }
-  const pull = gap <= ARRIVE ? 0 : Math.min(1, gap / 0.5);
+  const pull = keep ? keepPull(reach, keep) : gap <= ARRIVE ? 0 : Math.min(1, gap / 0.5);
   crowding(state, i, spacingOf(def));
   let vx = wx * pull + dir.x * SEPARATION;
   let vz = wz * pull + dir.z * SEPARATION;
@@ -362,14 +420,17 @@ function steer(world: World, state: HollowState, i: number, def: Enemy): void {
     vx /= len;
     vz /= len;
   }
-  t.vx[i] = vx * def.speed;
-  t.vz[i] = vz * def.speed;
-  if (len > 1e-6) t.facing[i] = datan2(vx, vz);
+  const speed = def.speed * hasteOf(t, i, world.step);
+  t.vx[i] = vx * speed;
+  t.vz[i] = vz * speed;
+  // A body keeping its distance watches its goal; any other faces the way it moves.
+  if (keep) t.facing[i] = datan2(gx, gz);
+  else if (len > 1e-6) t.facing[i] = datan2(vx, vz);
 }
 
 /**
- * Starts the attack `spec` of body `i` (moving it by `motion`) at what it aims for, standing and facing it; a charge
- * or a leap rests only its warning (its cooldown runs on `nextSpecial`, from the strike).
+ * Starts the attack `spec` of body `i` (moving it by `motion`) at what it aims for, standing and facing it; a charge,
+ * a leap or a scream rests only its warning (its cooldown runs on `nextSpecial`, from the strike).
  */
 function begin(
   world: World,
@@ -380,13 +441,15 @@ function begin(
   aim: number,
   gx: number,
   gz: number,
-): void {
-  const started = startAttack(world, motion === MOTION.bite ? spec : { ...spec, rest: 0 });
+): AttackState {
+  const special = motion === MOTION.charge || motion === MOTION.leap || motion === MOTION.scream;
+  const started = startAttack(world, special ? { ...spec, rest: 0 } : spec);
   t.attack[i] = started.id;
   t.motion[i] = motion;
-  if (motion !== MOTION.bite) t.nextSpecial[i] = started.strikeAt;
+  if (special) t.nextSpecial[i] = started.strikeAt;
   t.aim[i] = aim;
   t.facing[i] = datan2(gx, gz);
   t.vx[i] = 0;
   t.vz[i] = 0;
+  return started;
 }

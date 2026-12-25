@@ -30,6 +30,7 @@ import { createHollowState, type HollowState } from './hollow/state';
 import { createInputState, type InputState } from './input';
 import { createObjective, type ObjectiveState } from './objective/state';
 import { createPickups, type PickupsState } from './pickups/state';
+import { createProjectiles, type ProjectileTable } from './projectiles/table';
 import { buildSites, createSitesState, type SimSite, type SitesState } from './sites/state';
 import { createRecallState, type RecallState } from './wayfarer/recall';
 import { createSkillsState, type SkillsState } from './wayfarer/skills/state';
@@ -39,7 +40,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 13;
+export const RULES_VERSION = 14;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -220,6 +221,8 @@ export interface World {
   readonly attacks: AttackState[];
   /** The id the next attack gets. */
   nextAttackId: number;
+  /** The spits under way, from their warning to where they land (`projectiles/`). */
+  readonly projectiles: ProjectileTable;
   /** The boons and upgrades held, in the order they were taken. */
   readonly boons: string[];
   readonly upgrades: string[];
@@ -336,6 +339,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     encounter: createEncounterState(encounter),
     attacks: [],
     nextAttackId: 0,
+    projectiles: createProjectiles((encounter?.cap ?? 0) + sites.guards),
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
     sites: createSitesState(sites.list),

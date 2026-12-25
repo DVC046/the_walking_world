@@ -13,6 +13,7 @@ import { applyFrame, type InputFrame, sanitizeFrame } from './input';
 import { moveBodies } from './move/system';
 import { runObjective } from './objective/system';
 import { runPickups } from './pickups/system';
+import { runProjectiles } from './projectiles/system';
 import { runSites } from './sites/system';
 import { runRecall } from './wayfarer/recall';
 import { runSkills } from './wayfarer/skills/run';
@@ -63,6 +64,7 @@ export const SYSTEMS: readonly System[] = [
   { name: 'colossus', run: runColossus }, // route, gait (M0.A4); footfalls, body, supports (M1.A5); structures (M4)
   { name: 'hollow', run: runHollow }, // the fallen leave, targets, behaviours, bites (M1.A4)
   { name: 'movement', run: moveBodies }, // bodies against the cells (M0.A3)
+  { name: 'projectiles', run: runProjectiles }, // spits follow their owner, fly, are stopped or land (M3.A2)
   { name: 'attacks', run: runAttacks }, // attacks: warn → strike → recover (M1.A1)
   { name: 'damage', run: runDamage }, // knockback (M1.A1)
   { name: 'recall', run: runRecall }, // the hold, a hit restarting it, the pull beside the colossus (M2.A4)
