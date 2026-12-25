@@ -225,7 +225,10 @@ const hurt: Frame[] = [
   { t: 1, ease: 'out-back' },
 ];
 
-/** Lying down: the belly near the floor, the arms splayed flat, the hind legs stretched back. */
+/**
+ * Lying down like a resting hound: the belly near the floor, the arms laid forward side by side with the fists on
+ * the ground (splayed, the near arm read as thrown at the camera), the hind legs stretched back.
+ */
 const lying = (t: number, ease?: Frame['ease'], breath = 0): Frame => ({
   t,
   ...(ease && { ease }),
@@ -233,21 +236,21 @@ const lying = (t: number, ease?: Frame['ease'], breath = 0): Frame => ({
   own: {
     head: { rotate: [0, 0.4, 0] },
     core: { scale: 0.85 + breath },
-    fore_l: { rotate: [0, -0.3, -1] },
-    fore_r: { rotate: [0, -0.3, 1] },
+    fore_l: { rotate: [0, -0.95, -0.2] },
+    fore_r: { rotate: [0, -0.95, 0.2] },
     leg_l: { rotate: [0, 1.15, 0] },
     leg_r: { rotate: [0, 1.15, 0] },
   },
 });
-/** Halfway down or up: sunk onto its knees, the arms beginning to splay. */
+/** Halfway down or up: sunk onto its knees, the fists sliding forward on the ground. */
 const kneeling: Frame = {
   t: 0.45,
   body: { rotate: [0, 0.1, 0], translate: [0, -1.8, 0] },
   own: {
     head: { rotate: [0, 0.25, 0] },
     core: { scale: 0.9 },
-    fore_l: { rotate: [0, -0.15, -0.45] },
-    fore_r: { rotate: [0, -0.15, 0.45] },
+    fore_l: { rotate: [0, -0.8, -0.1] },
+    fore_r: { rotate: [0, -0.8, 0.1] },
     leg_l: { rotate: [0, 0.5, 0] },
     leg_r: { rotate: [0, 0.5, 0] },
   },
