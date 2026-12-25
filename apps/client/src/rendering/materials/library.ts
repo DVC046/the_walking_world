@@ -4,7 +4,7 @@
 // stay one material and one draw per batch. A model names slots, never colours: `dress` swaps the
 // placeholder materials of a loaded `.glb` (named by slot, tools/assetkit/src/glb.ts) for the library's.
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
-import { clamp, color, float, uniform } from 'three/tsl';
+import { attribute, clamp, color, float, uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { type GlowSlot, isGlow, SLOT_LOOKS } from './looks';
 
@@ -76,4 +76,28 @@ let library: MaterialLibrary | undefined;
 export function materials(): MaterialLibrary {
   library ??= build();
   return library;
+}
+
+/**
+ * The solid slots as one material (card M5.D6): a vertex's colour, roughness and metalness are its slot's, read from
+ * the `kit` (linear colour and roughness) and `metal` attributes `kitTags` gives. Many slots then draw as one object:
+ * on a mid phone three's cost is per object (docs/systems/performance.md). Glow slots keep their own (their light is a
+ * uniform the game drives). `name` tells the objects apart in a trace.
+ */
+export function kitMaterial(name: string): THREE.MeshStandardNodeMaterial {
+  const material = new THREE.MeshStandardNodeMaterial({ name, flatShading: true });
+  const look = attribute('kit', 'vec4');
+  material.colorNode = look.xyz;
+  material.roughnessNode = look.w;
+  material.metalnessNode = attribute('metal', 'float');
+  return material;
+}
+
+const linear = new THREE.Color();
+
+/** A solid slot's look as `kitMaterial`'s vertex tags: its colour in the working space with its roughness, and its metalness. */
+export function kitTags(slot: MaterialSlot): { kit: number[]; metal: number[] } {
+  const look = SLOT_LOOKS[slot];
+  linear.setHex(look.color);
+  return { kit: [linear.r, linear.g, linear.b, look.roughness], metal: [look.metalness] };
 }

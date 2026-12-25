@@ -62,6 +62,8 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   shot,
 }, testInfo) => {
   test.setTimeout(240_000);
+  // Slow from the first page on, as a phone is: the governor has settled on its rung by the fight (debt [M5.D6]).
+  await slow(page);
   await game.play('the_black_gate', 'e2e-boss');
   await game.god();
   // Counted from before the cheat: on a loaded desk the Maw can enter before the cheat's wait returns (card M3.D3).
@@ -73,7 +75,6 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   );
   await game.spawn('ravager');
   await game.spawn('hollowling');
-  await slow(page);
   const seconds: Second[] = [];
   const desk = deskLoad();
   for (let k = 0; k < SECONDS; k++) {
@@ -111,8 +112,8 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
 
 test('the causeway at 60 fps beside the walking colossus', async ({ page, game, shot }, testInfo) => {
   test.setTimeout(120_000);
-  await game.play('causeway', 'e2e-causeway');
   await slow(page);
+  await game.play('causeway', 'e2e-causeway');
   const desk = deskLoad();
   const frames: number[] = [];
   let worst = 0;

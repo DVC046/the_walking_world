@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
+import { SLOT_LOOKS } from '../rendering/materials/looks';
 import { bySlot, mergePieces, skinBySlot } from './merge';
 
 /** One triangle, indexed. */
@@ -43,7 +44,7 @@ describe('bySlot', () => {
 });
 
 describe('skinBySlot', () => {
-  it('draws one skinned mesh a slot, each part bound to itself, and gives the parts back on dispose', () => {
+  it('draws the solid slots as one skinned mesh and one a glow slot, each part bound to itself, and gives the parts back on dispose', () => {
     const root = new THREE.Group();
     const arm = new THREE.Group();
     arm.position.set(0, 1, 0);
@@ -51,12 +52,12 @@ describe('skinBySlot', () => {
     const parts = [
       new THREE.Mesh(triangle(), slot('hollow_flesh')),
       new THREE.Mesh(triangle(), slot('glow_eye')),
-      new THREE.Mesh(triangle(), slot('hollow_flesh')),
+      new THREE.Mesh(triangle(), slot('hollow_shell')),
     ];
     root.add(parts[0] as THREE.Mesh, arm);
     arm.add(parts[1] as THREE.Mesh, parts[2] as THREE.Mesh);
     const body = skinBySlot(root);
-    expect(body.meshes.map((m) => m.name.split('/').pop())).toEqual(['hollow_flesh', 'glow_eye']);
+    expect(body.meshes.map((m) => m.name.split('/').pop())).toEqual(['solid', 'glow_eye']);
     expect(parts.every((p) => !p.visible)).toBe(true);
     const flesh = body.meshes[0] as THREE.SkinnedMesh;
     // The arm's part stands where it stood, and its vertices follow its bone.
@@ -64,6 +65,10 @@ describe('skinBySlot', () => {
     expect(Array.from(flesh.geometry.getAttribute('skinIndex').array).filter((_, i) => i % 4 === 0)).toEqual([
       0, 0, 0, 2, 2, 2,
     ]);
+    // Each vertex carries its own slot's look: the flesh's roughness, then the shell's.
+    const kit = flesh.geometry.getAttribute('kit');
+    expect(kit.getW(0)).toBeCloseTo(SLOT_LOOKS.hollow_flesh.roughness);
+    expect(kit.getW(3)).toBeCloseTo(SLOT_LOOKS.hollow_shell.roughness);
     body.dispose();
     expect(root.children).not.toContain(flesh);
     expect(parts.every((p) => p.visible)).toBe(true);

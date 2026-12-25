@@ -7,13 +7,12 @@
 // camera has moved, the cells under its view (and a margin for the shadows of what stands just outside) are
 // gathered again. Under it all a wide plain of ash, so the map's edge never shows the void.
 import { useFrame, useThree } from '@react-three/fiber';
-import { ASSET_CONTRACT, type MaterialSlot } from '@ww/shared/rules/assets';
+import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { attribute, positionLocal, select } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { mergePieces } from '../../game/merge';
-import { materials } from '../materials/library';
-import { SLOT_LOOKS } from '../materials/looks';
+import { kitMaterial, kitTags, materials } from '../materials/library';
 import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
 import { cellRect, type GroundMap, type KitRole, layGround, MARCHES_KIT, type Placement } from './pieces';
@@ -82,25 +81,13 @@ function lay(byCell: readonly (readonly Placement[])[], roles: Map<KitRole, Role
 const matrix = new THREE.Matrix4();
 let kit: THREE.MeshStandardNodeMaterial | undefined;
 
-/** The ground's one material: a vertex's colour, roughness and metalness are its slot's; only its instance's look shows. */
-function kitMaterial(): THREE.MeshStandardNodeMaterial {
+/** The ground's one material: the solid kit (library.ts), showing only its instance's look. */
+function groundMaterial(): THREE.MeshStandardNodeMaterial {
   if (kit) return kit;
-  kit = new THREE.MeshStandardNodeMaterial({ name: 'ground_kit', flatShading: true });
-  const look = attribute('kit', 'vec4');
-  kit.colorNode = look.xyz;
-  kit.roughnessNode = look.w;
-  kit.metalnessNode = attribute('metal', 'float');
+  kit = kitMaterial('ground_kit');
   const shown = attribute('look', 'float').sub(attribute('pick', 'float')).abs().lessThan(0.5);
   kit.positionNode = positionLocal.mul(select(shown, 1, 0));
   return kit;
-}
-
-const linear = new THREE.Color();
-/** A slot's look as the kit's tags: its colour in the working space with its roughness, and its metalness. */
-function slotTags(slot: MaterialSlot): { kit: number[]; metal: number[] } {
-  const look = SLOT_LOOKS[slot];
-  linear.setHex(look.color);
-  return { kit: [linear.r, linear.g, linear.b, look.roughness], metal: [look.metalness] };
 }
 
 /** A family's looks (each of its roles' variants, in order) as one batch with room for `n` instances. */
@@ -119,7 +106,7 @@ function familyBatch(
     for (const variant of looksOf(role)) {
       for (const { slot, geometry } of variant) {
         pieces.push({ geometry });
-        tags.push({ look, ...slotTags(slot) });
+        tags.push({ look, ...kitTags(slot) });
       }
       look++;
     }
@@ -132,7 +119,7 @@ function familyBatch(
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
   pick.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('pick', pick);
-  const mesh = new THREE.InstancedMesh(geometry, kitMaterial(), n);
+  const mesh = new THREE.InstancedMesh(geometry, groundMaterial(), n);
   mesh.name = family.map((role) => MARCHES_KIT[role]).join('+');
   mesh.count = 0;
   mesh.frustumCulled = false;
