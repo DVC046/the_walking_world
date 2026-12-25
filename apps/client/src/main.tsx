@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { keepJourney } from './app/resume';
 import { devHandle } from './dev/live';
 import { lastGrowl } from './game/hollow/growl';
 import { currentSession, sessionCount } from './game/live';
@@ -56,6 +57,8 @@ if (import.meta.env.DEV) {
 
 // The profile (and with it the settings) before the first render: the language is known from the first word.
 adoptSettings((await openProfile()).settings);
+// The journey saved at the rest between maps, cleared at its end (ADR 0025).
+keepJourney();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');

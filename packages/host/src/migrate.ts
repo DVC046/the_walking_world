@@ -8,9 +8,17 @@ type Doc = Record<string, unknown>;
 const MIGRATIONS: Record<number, (old: Doc) => Doc> = {
   // Version 0: before the host, only the settings were kept, on their own (`ww.settings`, M0.C1).
   0: (old) => ({ ...newProfile(), version: 1, settings: old.settings ?? {} }),
+  // Version 1 kept no journey (always null); version 2 keeps the one to resume (M3.D1, ADR 0025).
+  1: (old) => ({ ...old, version: 2, journey: null }),
 };
 
-export type Migrated = { ok: true; profile: Profile; from: number } | { ok: false; why: 'corrupt' | 'newer' };
+/**
+ * `journeyLost`: the saved journey could not be read; the profile comes without it, and the host sets the copy that
+ * held it aside (a journey never condemns the profile, as a settings field never does).
+ */
+export type Migrated =
+  | { ok: true; profile: Profile; from: number; journeyLost: boolean }
+  | { ok: false; why: 'corrupt' | 'newer' };
 
 export function migrate(value: unknown): Migrated {
   if (value === null || typeof value !== 'object' || Array.isArray(value))
@@ -28,6 +36,10 @@ export function migrate(value: unknown): Migrated {
   } catch {
     return { ok: false, why: 'corrupt' };
   }
-  const parsed = Profile.safeParse(doc);
-  return parsed.success ? { ok: true, profile: parsed.data, from } : { ok: false, why: 'corrupt' };
+  const journey = Profile.shape.journey.safeParse(doc.journey);
+  const journeyLost = doc.journey !== undefined && !journey.success;
+  const parsed = Profile.safeParse(journeyLost ? { ...doc, journey: null } : doc);
+  return parsed.success
+    ? { ok: true, profile: parsed.data, from, journeyLost }
+    : { ok: false, why: 'corrupt' };
 }

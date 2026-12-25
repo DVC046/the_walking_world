@@ -1,17 +1,7 @@
 // What every host shares: the ops as changes to the profile, one at a time, in the order asked. A host
 // says only how a profile is opened and stored.
-import { newProfile, type Profile, Settings } from '@ww/shared/schemas';
-import type {
-  Bought,
-  Changed,
-  Host,
-  Imported,
-  JourneyOutcome,
-  Loaded,
-  MapSummary,
-  NotYet,
-  SaveProblem,
-} from './host';
+import { newProfile, Profile, type SavedJourney, Settings } from '@ww/shared/schemas';
+import type { Bought, Changed, Host, Imported, JourneyOutcome, Loaded, NotYet, SaveProblem } from './host';
 
 export interface Stored {
   saved: boolean;
@@ -39,13 +29,17 @@ export abstract class BaseHost implements Host {
     return this.change((profile) => ({ ...profile, settings: Settings.parse(settings) }));
   }
 
-  /** M2: the materials a map gives, by a shared rule from the summary; M3: the journey saved. */
-  async finishMap(_summary: MapSummary): Promise<Changed> {
-    return NOT_YET;
+  /**
+   * The journey saved when it stands between two maps, else the save cleared (ADR 0025): one in progress at most. The
+   * materials and finds a map gives the profile: card M4.D1, by the shared rules, from `journey.played`.
+   */
+  finishMap(journey: SavedJourney): Promise<Changed> {
+    const saved = Profile.shape.journey.safeParse(journey);
+    return this.change((profile) => ({ ...profile, journey: saved.success ? saved.data : null }));
   }
-  /** M3: the save cleared. */
-  async finishJourney(_outcome: JourneyOutcome): Promise<Changed> {
-    return NOT_YET;
+  /** The save cleared, however the journey ended. */
+  finishJourney(_outcome: JourneyOutcome): Promise<Changed> {
+    return this.change((profile) => ({ ...profile, journey: null }));
   }
   /** M4: an upgrade bought with materials. */
   async buyUpgrade(_upgrade: string): Promise<Bought> {

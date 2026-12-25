@@ -3,7 +3,9 @@
 // grown (its upgrades on the body) replaces the stand-in in card M4.C4.
 import { lazy, Suspense } from 'react';
 import { useFlow } from '../../app/flow';
+import { resume, resumeAt } from '../../app/resume';
 import { useT } from '../../i18n/i18n';
+import { useSaves } from '../../platform/host';
 import { useProbe } from '../../rendering/probe/probe-store';
 import { Button } from '../kit/kit';
 
@@ -14,6 +16,7 @@ export function Title() {
   const go = useFlow((s) => s.go);
   const begin = useFlow((s) => s.begin);
   const backend = useProbe((s) => s.backend);
+  const saved = resumeAt(useSaves((s) => s.journey));
 
   return (
     <section className="ww-title">
@@ -30,15 +33,33 @@ export function Title() {
       </header>
 
       <footer className="ww-title-actions">
-        {/* Begin the journey: the causeway on the next seed (app/flow.ts). The Archive opens with card M4.C3. */}
+        {/*
+          Begin the journey: the expedition on the next seed (app/flow.ts); with a journey saved between maps, Continue
+          comes first and Begin sets the saved one down (app/resume.ts). The Archive opens with card M4.C3.
+        */}
         <div className="ww-doors">
-          <Button variant="primary" icon="expedition" data-testid="begin" onClick={begin}>
-            {t('ui.title.play')}
+          {saved ? (
+            <Button variant="primary" icon="play" data-testid="resume" onClick={resume}>
+              {t('ui.title.continue')}
+            </Button>
+          ) : null}
+          <Button
+            variant={saved ? 'secondary' : 'primary'}
+            icon="expedition"
+            data-testid="begin"
+            onClick={begin}
+          >
+            {t(saved ? 'ui.title.again' : 'ui.title.play')}
           </Button>
           <Button icon="archive" disabled>
             {t('ui.title.archive')}
           </Button>
         </div>
+        {saved ? (
+          <p className="ww-note" data-testid="resume-at">
+            {t('ui.title.resume', saved)}
+          </p>
+        ) : null}
         <p className="ww-note">{t('ui.title.soon')}</p>
         <div className="ww-row">
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>

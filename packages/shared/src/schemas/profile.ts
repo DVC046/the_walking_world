@@ -3,8 +3,9 @@
 // packages/host/src/migrate.ts, with its test. A published version is never edited.
 import { z } from 'zod';
 import { ContentId } from './common';
+import { Journey } from './world';
 
-export const PROFILE_VERSION = 1;
+export const PROFILE_VERSION = 2;
 
 /** The player's settings. A field that cannot be read falls back alone: it never condemns the profile. */
 export const Settings = z.object({
@@ -26,14 +27,72 @@ export const Archive = z.object({
 });
 export type Archive = z.infer<typeof Archive>;
 
+const count = z.int().nonnegative();
+const counts = z.record(ContentId, count);
+const End = z.enum(['completed', 'fallen', 'left']);
+const Fall = z.enum(['colossus', 'wayfarer']);
+
+/** A map played, as the journey keeps it (game-core's `MapPlayed`): a map left from the pause has `left`. */
+const MapPlayed = z.object({
+  map: ContentId,
+  seed: z.string(),
+  summary: z.object({
+    outcome: End,
+    fell: Fall.optional(),
+    steps: count,
+    defeated: count,
+    lifted: count,
+    zonesBroken: count,
+    vitality: z.number().nonnegative(),
+    fragments: count,
+    materials: counts,
+  }),
+});
+
+/**
+ * A journey as game-core keeps it between maps (`JourneyState`, docs/systems/expedition.md): plain data, so the save
+ * of ADR 0025 is this state as it is (app/resume.ts in the client checks that the two shapes agree).
+ */
+export const SavedJourney = z.object({
+  journey: ContentId,
+  kind: Journey.shape.kind,
+  maps: z.array(ContentId).min(1),
+  seed: z.string(),
+  wayfarer: ContentId,
+  colossus: ContentId,
+  /** The next map's index. */
+  next: count,
+  carry: z.object({
+    /** The colossus's vitality at the next map's start; null: full. */
+    vitality: z.number().nonnegative().nullable(),
+    boons: z.array(ContentId),
+    upgrades: z.array(ContentId),
+    discovered: z.array(ContentId),
+  }),
+  played: z.array(MapPlayed),
+  materials: counts,
+  memories: z.array(ContentId),
+  end: End.nullable(),
+  fell: Fall.optional(),
+});
+export type SavedJourney = z.infer<typeof SavedJourney>;
+
+/** Whether a journey stands between two maps, a map played and one still to play: only such a one is kept to resume. */
+export function resumable(journey: SavedJourney): boolean {
+  return journey.end === null && journey.next > 0 && journey.next < journey.maps.length;
+}
+
 export const Profile = z.object({
   version: z.literal(PROFILE_VERSION),
   settings: Settings,
   /** Materials carried home, by resource id (M2 on); a lost journey keeps them too. */
   materials: z.record(ContentId, z.int().nonnegative()),
   archive: Archive,
-  /** A journey to resume (ADR 0025): none in version 1; its shape arrives with the saves (M3) and a migration. */
-  journey: z.null(),
+  /**
+   * The journey to resume (ADR 0025), saved at the rest between two maps; null: none. One that cannot be read is set
+   * aside on load (packages/host/src/migrate.ts), never the profile with it.
+   */
+  journey: SavedJourney.refine(resumable, 'a saved journey stands between two maps').nullable(),
 });
 export type Profile = z.infer<typeof Profile>;
 

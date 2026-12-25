@@ -2,8 +2,9 @@
 // → Leave → the result → the title, on every screen (`pnpm e2e journey --all`); the fall on screen (the dev panel's
 // cheats: a fall the core lifts, then an empty core and a fall that loses the map) → the fallen result → Again; and
 // ten round trips that leave nothing behind; between maps (card M3.C1): the expedition's first map completed (the dev
-// panel's arrive) → the rest → Continue → the next map, and Leave from the rest, on every screen. Screenshots:
-// `screenshots/e2e-journey-*.png`.
+// panel's arrive) → the rest → Continue → the next map, and Leave from the rest, on every screen; the save between
+// maps (card M3.D1): the page closed at the rest and mid-map, Continue on the title resumes at the next map's start, a
+// save that cannot be read is set aside. Screenshots: `screenshots/e2e-journey-*.png`.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 
@@ -11,7 +12,10 @@ type Handle = {
   play(): { step: number; wayfarer: { health: number } } | null;
   sessions(): { live: number; opened: number };
   dev: { seen(): Record<string, number> | null };
+  saves(): { saved: boolean; problem: string | null; journey: { journey: string; next: number } | null };
 };
+
+const saves = (page: Page) => page.evaluate(() => (window as unknown as { __game: Handle }).__game.saves());
 
 const sessions = (page: Page) =>
   page.evaluate(() => (window as unknown as { __game: Handle }).__game.sessions());
@@ -167,6 +171,90 @@ test('between maps: the causeway crossed, the rest, Continue to the ravine, then
   await expect(screen(page)).toHaveAttribute('data-screen', 'result');
   await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'left');
   expect((await sessions(page)).live).toBe(0);
+});
+
+test('the journey saved between maps: closed at the rest or mid-map, Continue resumes at the next map', async ({
+  page,
+  game,
+  shot,
+}) => {
+  test.setTimeout(150_000);
+  await game.open();
+  await expect(page.getByTestId('resume')).toHaveCount(0);
+  await begin(page);
+  await game.cheat('arrive');
+  await expect(screen(page)).toHaveAttribute('data-screen', 'rest', { timeout: 15_000 });
+  await expect.poll(async () => (await saves(page)).journey?.next).toBe(1);
+  expect((await saves(page)).saved).toBe(true);
+
+  // The page closed at the rest: the title offers the journey first, at its second map.
+  await game.open();
+  await expect(page.getByTestId('resume')).toBeVisible();
+  await expect(page.getByTestId('resume-at')).toContainText('map 2 of 3');
+  await shot('journey-resume');
+  await page.getByTestId('resume').click();
+  await expect(screen(page)).toHaveAttribute('data-screen', 'play');
+  const play = page.locator('.ww-play');
+  await expect(play).toHaveAttribute('data-sample', 'hollow_ravine');
+  await stepped(page, 10);
+
+  // Closed mid-map: the same map again from its start; then Leave ends the journey and clears the save.
+  await game.open();
+  await page.getByTestId('resume').click();
+  await expect(play).toHaveAttribute('data-sample', 'hollow_ravine');
+  await stepped(page, 10);
+  await leave(page);
+  await expect.poll(async () => (await saves(page)).journey).toBeNull();
+  await game.open();
+  await expect(page.getByTestId('resume')).toHaveCount(0);
+});
+
+test('a saved journey that cannot be read is reported and set aside; the profile is kept', async ({
+  page,
+  game,
+}) => {
+  await game.open();
+  const text = JSON.stringify({
+    save: 'e2e',
+    rev: 1,
+    profile: {
+      version: 2,
+      settings: { language: null },
+      materials: {},
+      archive: { discovered: [] },
+      journey: { map: 2 },
+    },
+  });
+  /** A text in the game's IndexedDB (platform/storage.ts), or the one there with `text` null. */
+  const database = (key: string, put: string | null) =>
+    page.evaluate(
+      ([key, put]) =>
+        new Promise<unknown>((resolve, reject) => {
+          const open = indexedDB.open('the_walking_world', 1);
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction('texts', put === null ? 'readonly' : 'readwrite');
+            const table = tx.objectStore('texts');
+            const request = put === null ? table.get(key) : table.put(put, key);
+            tx.oncomplete = () => {
+              open.result.close();
+              resolve(put === null ? request.result : null);
+            };
+            tx.onabort = () => reject(tx.error);
+          };
+        }),
+      [key, put] as const,
+    );
+  await database('ww.profile', text);
+  await page.evaluate((t) => localStorage.setItem('ww.profile', t), text);
+
+  await game.open();
+  const now = await saves(page);
+  expect(now).toMatchObject({ saved: true, problem: 'journey_set_aside', journey: null });
+  await expect(page.getByTestId('resume')).toHaveCount(0);
+  expect(await database('ww.profile.aside.1', null)).toBe(text);
+  await game.open();
+  expect((await saves(page)).problem).toBeNull();
 });
 
 test('ten round trips leave nothing behind', async ({ page, game }, testInfo) => {

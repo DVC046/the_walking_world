@@ -9,7 +9,6 @@ export type {
   Imported,
   JourneyOutcome,
   Loaded,
-  MapSummary,
   NotYet,
   SaveProblem,
 } from './host';

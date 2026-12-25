@@ -1,4 +1,4 @@
-import { newProfile, PROFILE_VERSION, type Profile } from '@ww/shared/schemas';
+import { newProfile, PROFILE_VERSION, type Profile, type SavedJourney } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   ASIDE_KEY,
@@ -88,9 +88,15 @@ describe('an old profile', () => {
     expect(profileIn(idb).version).toBe(PROFILE_VERSION);
   });
 
+  it('version 1, with no journey, keeps everything', () => {
+    const v1 = { ...rich, version: 1, journey: null };
+    expect(migrate(v1)).toEqual({ ok: true, profile: rich, from: 1, journeyLost: false });
+  });
+
   it('has a migration from every version', () => {
     for (let version = 0; version < PROFILE_VERSION; version++) {
-      expect(migrate({ version })).toMatchObject({ ok: true, from: version });
+      const doc = version === 0 ? { version } : { ...newProfile(), version };
+      expect(migrate(doc)).toMatchObject({ ok: true, from: version });
     }
   });
 });
@@ -101,7 +107,6 @@ describe('a corrupt profile', () => {
     'null',
     '[]',
     copy({ ...rich, materials: { ash_stone: 'lots' } }),
-    copy({ ...rich, journey: { map: 2 } }),
     JSON.stringify({ profile: rich }),
   ];
 
@@ -212,7 +217,6 @@ describe('the memory host', () => {
     const host = new MemoryHost();
     const notYet = { ok: false, reason: 'not_yet' };
     expect(await host.buyUpgrade('stone_knuckles')).toEqual(notYet);
-    expect(await host.finishJourney({ journey: 'quick_causeway', outcome: 'lost' })).toEqual(notYet);
     expect(await host.exportProfile()).toEqual(notYet);
   });
 });
@@ -231,5 +235,99 @@ describe('a settings field that cannot be read', () => {
     const { local, open } = setup();
     local.texts.set(OLD_SETTINGS_KEY, JSON.stringify({ version: 1, language: 42 }));
     expect((await open().load()).profile).toEqual(newProfile());
+  });
+});
+
+/** An expedition after its first map, as game-core's journey keeps it (docs/systems/expedition.md). */
+const between: SavedJourney = {
+  journey: 'ashen_expedition',
+  kind: 'expedition',
+  maps: ['broken_causeway', 'hollow_ravine', 'black_gate'],
+  seed: 'journey/1',
+  wayfarer: 'wayfarer',
+  colossus: 'last_pilgrim',
+  next: 1,
+  carry: { vitality: 812.5, boons: ['keen_edge'], upgrades: [], discovered: ['roadside_shrine'] },
+  played: [
+    {
+      map: 'broken_causeway',
+      seed: 'journey/1/map:0',
+      summary: {
+        outcome: 'completed',
+        steps: 14400,
+        defeated: 61,
+        lifted: 1,
+        zonesBroken: 0,
+        vitality: 640,
+        fragments: 22,
+        materials: { ashstone: 9 },
+      },
+    },
+  ],
+  materials: { ashstone: 9 },
+  memories: [],
+  end: null,
+};
+
+describe('the journey to resume (ADR 0025)', () => {
+  it('is saved between two maps and comes back on the next visit', async () => {
+    const { open } = setup();
+    const host = open();
+    await host.load();
+    expect(await host.finishMap(between)).toMatchObject({
+      ok: true,
+      saved: true,
+      profile: { journey: between },
+    });
+    expect((await open().load()).profile.journey).toEqual(between);
+  });
+
+  it('is cleared when the journey ends, at its last map or from the pause', async () => {
+    const host = new MemoryHost();
+    await host.finishMap(between);
+    const ended = { ...between, next: 3, end: 'completed' as const };
+    expect(await host.finishMap(ended)).toMatchObject({ ok: true, profile: { journey: null } });
+    await host.finishMap(between);
+    expect(await host.finishJourney({ journey: between.journey, outcome: 'abandoned' })).toMatchObject({
+      ok: true,
+      profile: { journey: null },
+    });
+  });
+
+  it('is never one before its first map, nor ended', async () => {
+    const host = new MemoryHost();
+    for (const journey of [
+      { ...between, next: 0 },
+      { ...between, end: 'left' as const },
+    ]) {
+      expect(await host.finishMap(journey)).toMatchObject({ ok: true, profile: { journey: null } });
+    }
+  });
+
+  it.each([
+    ['not a journey', { map: 2 }],
+    ['a count that is not one', { ...between, materials: { ashstone: 'lots' } }],
+    ['past its last map', { ...between, next: 3 }],
+  ])('that cannot be read (%s) is reported and set aside; the profile is kept', async (_, journey) => {
+    const text = copy({ ...rich, journey });
+    const { idb, local, open } = setup(text, text);
+    expect(await open().load()).toEqual({ profile: rich, saved: true, problems: ['journey_set_aside'] });
+    expect(idb.texts.get(`${ASIDE_KEY}.1`)).toBe(text);
+    expect(profileIn(idb)).toEqual(rich);
+    expect(profileIn(local)).toEqual(rich);
+    expect(await open().load()).toEqual({ profile: rich, saved: true, problems: [] });
+  });
+
+  it('that cannot be read nor set aside is left where it is', async () => {
+    const text = copy({ ...rich, journey: { map: 2 } });
+    const { idb, local, open } = setup(text);
+    idb.writeFails = FULL;
+    local.writeFails = FULL;
+    expect(await open().load()).toMatchObject({
+      profile: rich,
+      saved: false,
+      problems: ['journey_set_aside', 'full'],
+    });
+    expect(idb.texts.get(PROFILE_KEY)).toBe(text);
   });
 });

@@ -3,6 +3,7 @@
 // - a copy that cannot be read is set aside before anything is written over it
 // - a store that could not be read, or whose copy could not be set aside, is not written this visit
 // - a save by a newer version of the game is never touched
+// - a journey to resume that cannot be read is dropped from the profile, its copy set aside first
 import { newProfile, PROFILE_VERSION, type Profile } from '@ww/shared/schemas';
 import { BaseHost, type Stored } from './base';
 import type { Loaded, SaveProblem } from './host';
@@ -20,16 +21,19 @@ export const ASIDE_KEY = 'ww.profile.aside';
 /** Where the settings lived before the host: a profile of version 0. */
 export const OLD_SETTINGS_KEY = 'ww.settings';
 
-/** A stored copy: which save it belongs to, how many times that was written, the profile. */
+/** A stored copy: which save it belongs to, how many times that was written, the profile, its text. */
 interface Copy {
   save: string;
   rev: number;
   profile: Profile;
   from: number;
+  /** Its saved journey could not be read: the profile comes without it. */
+  journeyLost: boolean;
+  text: string;
 }
 
 type Read =
-  | { kind: 'copy'; copy: Copy; text: string }
+  | { kind: 'copy'; copy: Copy }
   | { kind: 'corrupt'; text: string }
   | { kind: 'empty' | 'newer' | 'unreadable' };
 
@@ -72,7 +76,8 @@ export class BrowserHost extends BaseHost {
       if (read.kind === 'corrupt' || other) {
         const problem = best && !other ? 'recovered' : 'set_aside';
         if (!problems.includes(problem)) problems.push(problem);
-        if (!(await setAside(read.text, [store, ...this.stores.filter((s) => s !== store)]))) {
+        const text = read.kind === 'copy' ? read.copy.text : read.text;
+        if (!(await setAside(text, [store, ...this.stores.filter((s) => s !== store)]))) {
           this.closed = 'full';
           continue;
         }
@@ -81,6 +86,14 @@ export class BrowserHost extends BaseHost {
       if (read.kind !== 'copy' || other || read.copy.rev !== this.rev) current = false;
     }
     this.writable = writable;
+    if (best?.journeyLost) {
+      problems.push('journey_set_aside');
+      current = false;
+      if (!(await setAside(best.text, writable))) {
+        this.writable = [];
+        this.closed = 'full';
+      }
+    }
 
     const profile = best?.profile ?? (await this.oldSettings()) ?? newProfile();
     if (current && writable.length > 0) return { profile, saved: true, problems };
@@ -133,11 +146,8 @@ async function readCopy(store: KeyStore): Promise<Read> {
   if (!migrated.ok) return migrated.why === 'newer' ? { kind: 'newer' } : { kind: 'corrupt', text };
   const { save, rev } = doc as { save?: unknown; rev?: unknown };
   if (typeof save !== 'string' || !Number.isSafeInteger(rev)) return { kind: 'corrupt', text };
-  return {
-    kind: 'copy',
-    text,
-    copy: { save, rev: rev as number, profile: migrated.profile, from: migrated.from },
-  };
+  const { profile, from, journeyLost } = migrated;
+  return { kind: 'copy', copy: { save, rev: rev as number, profile, from, journeyLost, text } };
 }
 
 /** The first store's save, in its latest copy. */
