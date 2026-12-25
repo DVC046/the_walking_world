@@ -11,13 +11,13 @@ docs/architecture/technical-design.md#the-simulation; this page is what the code
   `start`, the colossus's `route` (a polyline). Worldgen's map fits it; tests use the
   hand-written `TEST_MAP` in `fixtures.ts`. Also `spawns`, `encounter` (hollow.md), `sites` (exploration.md).
 - **content** — `Content`: the by-id records of every kind the rules read (wayfarers, weapons, skills, colossi,
-  supports, structures, upgrades, boons, enemies, resources, discoveries, memories, encounters). The generated
+  supports, structures, upgrades, boons, enemies, resources, discoveries, memories, encounters, lessons). The generated
   registry's `*_BY_ID` fit it; `game-core` never imports `@ww/game-data`.
 - **start** — `WorldStart`: the ids of the Wayfarer and the colossus, the boons and upgrades carried, the colossus's
   vitality carried from the last map (full when left out, never above its maximum), the discoveries found before (`discovered`).
 
 It throws on content that is not there and on a map that cannot be walked (no size, a route of one point, a start or a
-route outside the map): those are programming errors, not player states.
+route outside the map): programming errors, not player states.
 
 State now: `step` (steps done), `input`, `wayfarer` (position, velocity, facing, health, mercy, knockback), `colossus` (position,
 heading, distance along its path, speed, arrived, feet, vitality, core energy, zones; colossus.md), `colossusPath`, `weapon`,
@@ -31,7 +31,7 @@ another. A stream counts its draws (the hash covers seed, name and count) and do
 
 `step(world, frame)` (`step.ts`) empties the event buffer, sanitizes the frame, runs `SYSTEMS` in order and counts the
 step. The order: **input** → wayfarer → colossus → hollow → movement → attacks → damage → recall → pickups → wake → director →
-objective → resonator (an offer pauses the rest: progression.md). `input`, `wayfarer` (steering, the weapon: combat.md#the-weapon, the skills:
+objective → resonator (an offer pauses the rest: progression.md) → lessons. `input`, `wayfarer` (steering, the weapon: combat.md#the-weapon, the skills:
 skills.md), `colossus` (its walk, footfalls, body, supports: colossus.md), `hollow` (hollow.md), `movement` (below), `projectiles`, `attacks` and `damage` (combat.md), `recall`, `pickups` and `wake` (exploration.md), `director` (hollow.md#the-director) and `objective` (journey.md#the-end-of-a-map) run. A card adds
 its system as one line in its place; reordering changes every run (raise `RULES_VERSION`). `runSteps(world, count,
 frames)` steps with frames from a function (tests).
@@ -90,7 +90,7 @@ the area a `warned` attack will strike (combat.md). `emit(world, …)`
 stamps the current step. `world.events` after `step` holds that step's events only; past `MAX_EVENTS_PER_STEP` (512)
 events are dropped and counted in `world.eventBuffer.dropped` (a bug, never a rule). Rendering, sound and the HUD read
 them; nothing outside `game-core` writes the world. The Hollow's (`hollow_*`, `phase`): hollow.md; `weak_point_*`, `boss_roared`: boss.md; `elite_entered`, `objective`: journey.md; `projectile_*`: combat.md#projectiles.
-The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md. `resonator_*`, `boon_*`: progression.md.
+The colossus's (`footfall`, `staggered`, `support_*`, `zone_*`): colossus.md. `resonator_*`, `boon_*`: progression.md. `lesson_*`: lessons.md.
 
 ## The hash
 

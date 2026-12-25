@@ -48,7 +48,7 @@ as it builds, through `tools/pipeline`).
 `tools/validation/src/kinds.ts`: one entry per folder under `packages/game-data/data/` (folder,
 schema, export names, JSON Schema name, checks beyond the schema). Today `wayfarers`, `weapons`,
 `skills`, `colossi`, `supports`, `structures`, `upgrades`, `boons`, `enemies`, `resources`, `discoveries`, `memories`,
-`encounters`, `modules` (checked by `moduleProblems`), `maps`, `regions` and `journeys`; each further kind (lessons, sounds)
+`encounters`, `modules` (checked by `moduleProblems`), `maps`, `regions`, `journeys` and `lessons`; a further kind (sounds)
 arrives with the card that needs it. `references.ts` checks what one kind names in another (a colossus's supports, an
 upgrade's requirements, a map's modules by role in its region, an encounter's enemies). `content.ts` validates every
 entry, that ids equal file names, and that every text key a data file names exists in

@@ -18,6 +18,7 @@ first card at once (progression.md#the-resonator).
 | `careless` | the guardian without the hunt or the Mark: it keeps 4 m from any pursuer, so the legs are left to them |
 | `random` | a new random frame now and then (15 % a step): any stick, aim and buttons, a boon choice at times |
 | `follower` | walks the colossus's way 8 m behind it, a random button now and then (the golden follow run) |
+| `learner` | (`lessons/learner.ts`, not in `PLAYERS`) does what the lesson on screen says, else plays the guardian; it explores to a site and recalls (lessons.md#the-scripted-first-journey) |
 
 ## Measures
 

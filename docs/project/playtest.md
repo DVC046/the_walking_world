@@ -262,3 +262,7 @@ Open from the M0 log (archive/playtest-m0.md):
   draw calls on the desktop, its bound under 110 (new debt [M5.D2]); `sites.spec`'s workshop on the desktop 44.9 m
   short again (M4.D4, in progress). The MVP list walked: what is missing is in 15-scope.md; M5's cards corrected (M5.A3,
   M5.C4, M5.C5 added), nothing cut.
+- 2026-12-25 M5.A1: `vitest --mode slow src/lessons` (the learner on the expedition's first map, seeds first-1 and
+  first-2): the nine lessons shown and done once each in order, none over a warning, the causeway completed (9806 and
+  9983 steps), replays equal. Found on the way: the guardian marked during the mark lesson, so the answer waited for a
+  second mark (now a done counts while a lesson is held back); a shrine's offer hid the `site_found` from the learner.

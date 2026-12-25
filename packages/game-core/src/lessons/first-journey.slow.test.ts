@@ -1,12 +1,11 @@
 // The scripted first journey (card M5.A1, docs/systems/lessons.md#the-scripted-first-journey): a learner plays the
-// causeway with the game's lessons and a fresh profile; it sees each lesson once, in order, never while a warning stands
+// expedition's first map (the causeway) with the game's lessons and a fresh profile; it sees each lesson once, in order, never while a warning stands
 // near it, and its log replays to the same hash; the same frames without lessons play the same game.
-import { JOURNEYS_BY_ID, LESSONS_BY_ID } from '@ww/game-data';
+import { LESSONS_BY_ID } from '@ww/game-data';
 import { describe, expect, it } from 'vitest';
 import { GAME_CONTENT, SAMPLE_START } from '../golden/sample';
 import { hashWorld } from '../hash';
-import { nextOptions } from '../journey/journey.fixtures';
-import { startJourney } from '../journey/state';
+import { expedition, nextOptions } from '../journey/journey.fixtures';
 import { createLog, recordFrame } from '../log';
 import { run } from '../run';
 import { step } from '../step';
@@ -14,11 +13,9 @@ import { createWorld } from '../world';
 import { learner } from './learner';
 import { warningNear } from './signals';
 
-/** The first journey (the quick causeway: the one open on a fresh profile), its one map. */
+/** The first journey's first map: a fresh profile begins with the expedition (docs/systems/story.md#when-they-play). */
 function firstMap(seed: string) {
-  const def = JOURNEYS_BY_ID.quick_causeway;
-  if (!def) throw new Error('no quick_causeway');
-  return nextOptions(startJourney(def, seed, SAMPLE_START));
+  return nextOptions(expedition(seed));
 }
 
 const LIMIT = 36_000;
