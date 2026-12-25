@@ -381,3 +381,8 @@ Open from the M0 log (archive/playtest-m0.md):
   side): 34–41 µs a step before, 21–25 after, every hash the same; game-core's tests and its colossus, lessons and cost
   slow tests green. `pnpm e2e perf` with the desk 73–76 % busy (not counted): the step 650 µs median, 518 µs over the
   fight's second half, the boss 48 ms a frame, the causeway 31 ms. Found: a screamer wedged the whole fight (M5.A7).
+- 2026-12-25 M5.A7: `wedged.slow.test.ts` over 50 Black Gate boss fights (gate-1…50, the guardian): 16 seeds wedged a
+  body for 10 s before (the screamer at a one-cell gap, gate-1 and gate-8; the Maw held against the north wall by a
+  Wayfarer standing on it, 14 seeds), none after. game-core's tests and every slow test green (fairness, lessons,
+  colossus, journey, objective, scripted, cost); the boss fight now 100 s for gate-1 (129 s before: the Maw no longer
+  pinned); the step cost alike on a busy desk.

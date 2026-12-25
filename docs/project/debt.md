@@ -8,9 +8,6 @@ ship with it).
   phone (the desk 26 % busy), on main as well (M4.C6 found it): likely the first boon offer taken mid-fight (its card's
   flight, a stat fold) or a pipeline built then. Green on 2026-12-25 (M5.D6's run, 4 passed): trace it as M3.D3 did if it
   comes back.
-- [M5.A7] A Hollow wedged where the flow field leads through a corridor as wide as its diameter: screamer slot 11 of
-  the Black Gate's boss fight (`gate-1`) at (43.5, 40.0), the corridor x 43 between blocked cells at x 42 and 44, all
-  128 s of the fight (M5.A6 found it). It cannot reach the fight, and its field reads 75 m off at every refill.
 - [M5.A4] The scripted guardian stands still while the colossus walks on: `balance-185`'s expedition stops on the Ravine
   at step 14,400 (one in 200, the map unfinished at 36,000), `cross-1`'s causeway 82 steps just past the Wake's edge
   (`causeway.slow.test.ts` allows 1 % of the steps outside until then). It measures the balance, so it skews a row a little.

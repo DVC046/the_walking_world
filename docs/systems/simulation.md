@@ -101,8 +101,8 @@ content and map are fixed for a run and are not hashed here. A card that adds st
 order. `Hasher` is the streaming hash under it.
 
 **The contract** (`step.test.ts`): equal seeds and frames give equal hashes over 10,000 steps; a different frame, seed
-or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 17
-(M4.A2). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
+or step count changes it; the golden hash of 10,000 scripted steps on `TEST_MAP` is pinned with `RULES_VERSION` 19
+(M5.A7). When it changes on purpose: raise `RULES_VERSION`, re-pin, say why in
 the commit. Not on purpose: a bug.
 
 ## The input log
@@ -131,12 +131,12 @@ step replays to the same hash (`run.test.ts`); the client's replays, the GameDri
 `src/golden/*.json`: a map sample (worldgen's `sample_causeway` from the game's modules), a seed, the start, the log and
 the pinned hash, steps and end, the `encounter` its map runs (all: `causeway_crossing`), with the player that recorded it (scripted.md).
 
-| File | Player | Steps | Ends | Hash (rules 18) |
+| File | Player | Steps | Ends | Hash (rules 19) |
 | ---- | ------ | ----- | ---- | -------------- |
-| `causeway_follow.json` | follower | 11,574 | yes | `7f8c199e68c77e6e` |
-| `causeway_wander.json` | random | 3,600 | no | `cfa17db0a16a1e3d` |
-| `causeway_guardian.json` | guardian | 11,567 | yes | `be7af6c7af9b68e9` |
-| `causeway_careless.json` | careless | 12,628 | yes | `19834c746611e2a9` |
+| `causeway_follow.json` | follower | 11,574 | yes | `7a0765f03829ae4a` |
+| `causeway_wander.json` | random | 3,600 | no | `6687849e95a24039` |
+| `causeway_guardian.json` | guardian | 11,567 | yes | `4ad7839b9f3fda3b` |
+| `causeway_careless.json` | careless | 12,628 | yes | `0f25f459ee57bddb` |
 
 `run.test.ts` replays each to its hash. They play the game's content and modules, so a change to the rules
 (`RULES_VERSION`), to the Wayfarer, the colossus or the causeway's modules moves them. On purpose: re-pin with

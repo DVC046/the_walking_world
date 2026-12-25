@@ -11,15 +11,13 @@ A `SimMap` may name its **`encounter`** (an id; none: no Hollow come) and carry 
 `WalkMap.spawns` fit). `createWorld` takes the encounter from the content and its groups' enemies, in the order they are
 first named (it throws on one missing). `world.hollow` holds the table and its caches; `world.encounter` the script under
 way; `world.weapon` the blade (combat.md#the-weapon). The golden runs play the causeway with `causeway_crossing`
-(simulation.md#golden-runs); the client's `/?play` names no encounter yet (M1.C1 renders the Hollow and adds it).
+(simulation.md#golden-runs).
 
 ## The table
 
-`hollow/table.ts`: one slot per body in typed arrays (`x`, `z`, `vx`, `vz`, `facing`, `radius`, `health`, `armour`,
-`taken` (boss.md), `mass`, `priority`, `aim`, `sees`, `attack` with its `motion` (bite, charge, leap, spit, scream,
-maul, ring) and `nextSpecial`,
-`stunUntil` (the last step of a stun, −1: none), a shove's `kx`, `kz`, `knockSteps`, the post `postX`, `postZ` (where it
-spawned), `rousedAt`, a scream's `haste` through `hasteUntil`, the `kind` index into `defs` and a `serial`), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
+`hollow/table.ts`: one slot per body in typed arrays (place, velocity, size, health, the aim, the attack under way and
+its `motion`, a stun, a shove, the post where it spawned, a haste, the `kind` into `defs`, a `serial`: the file names
+each), `capacity` slots (the encounter's cap). A slot keeps its index while its body lives (attacks name their owner
 by it, the weapon its target); a body that falls frees it, and `addHollow` takes the lowest free slot, so nothing moves.
 `count` is one past the highest slot in use: the weapon and the skills read the columns up to it and skip health 0. The
 table is a `SkillTargets` (and so a `WeaponTargets`): `priority` is 1 for an elite or a boss, `shove(i, dx, dz)` spreads a
@@ -70,6 +68,9 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   closer than `NEAR`, 0.9 m, always straight), else down a flow field (`hollow/flow.ts`: costs 2 straight, 3 diagonal from
   every open cell to the target's, never cutting a blocked corner, filled again (lazily) when the target stands in
   another cell; one toward the Wayfarer, one toward the colossus, one per withdrawing body toward its post), else straight.
+  **Wide bodies** (radius ≥ `WIDE`: 0.5 m) read their own fields: no straight step through a one-cell gap (blocked on
+  both sides, or staggered corners 1 m apart), which the movement refuses; one in such a gap is led out; wider
+  gaps are not weighed (the Maw's arena is open).
 - **Swarm**: the chase, and kin keep `spacing` apart: the push from every kin closer than both radii and the spacing
   (`SEPARATION` 1.6 against a pull of 1) turns the crowd round its goal, so a swarm surrounds. Any behaviour keeps at
   least `MIN_SPACING` (0.15 m). `burrow` is chased until its card; `flank` is in the schema only (dropped from the
@@ -89,17 +90,16 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   would carry it in (it slides round the edge; inside, it goes straight out), and the move puts it back on the edge.
 - **`guard`** (`radius`): it keeps its post until the Wayfarer comes within `radius` of the post or it is hurt;
   then **`hollow_roused`** at it (`subject` the slot, `ref` the enemy: the growl, the cue), `rousedAt` set, and it
-  stands `ROUSE_STEPS` (30) facing them before it hunts by its targets. Withdrawn, it guards again. On screen its eyes
-  light and the growl is cued for the audio; its leap crouches, then flies (sites-screen.md#the-guard).
+  stands `ROUSE_STEPS` (30) facing them before it hunts by its targets. Withdrawn, it guards again. On screen:
+  sites-screen.md#the-guard.
 
 ## Moving
 
 `moveHollow` (`hollow/move.ts`), in the `movement` slot after the Wayfarer: each body by its velocity plus a shove under
 way, times its `drift` share on a drift cell, sliding along walls, round the standing feet and round the Wayfarer
-(pushed out first when a foot or the Wayfarer came onto it). Then kin that overlap are parted (`PARTINGS`, 1 a step):
-each pair half the overlap each, summed per body and taken in one move along the walls. Last, an `outsideWakeOnly`
-body inside the Wake's radius goes out to its edge, along the walls. The Wayfarer slows on drift the
-same way (`floorSpeed`, its own `drift`).
+(pushed out first when a foot or the Wayfarer came onto it; a `mass` 1 body, the Maw, only by a foot). Then kin
+that overlap are parted (`PARTINGS`, 1 a step): each pair half the overlap each, summed per body and taken in one move
+along the walls. Last, an `outsideWakeOnly` body inside the Wake's radius goes out to its edge, along the walls.
 
 ## The director
 
@@ -128,11 +128,13 @@ its line at the end of the warning and takes the legs; it rests apart (a bite be
 its way does not turn it, one in its way is charged; it starts only within its share of the line; equal hashes.
 `hollow/stalker.test.ts`: the post kept until the Wayfarer comes within its radius or it is hurt, one growl and its
 still 30 steps, never inside the Wake over 2,400 steps round a walking colossus, withdrawn within 3 s of the Wayfarer's
-return (no new attack, back on its post), every leap warned for its whole warning and landing at the Wayfarer, the
+return, every leap warned whole and landing at the Wayfarer, the
 reward dropped, equal hashes. `hollow/screamer.test.ts`: kept between 10 and 14 m from 4 and 20 m, facing the
 Wayfarer; the spit's circle warned at once for its wind-up and flight, the projectile held, launched and landing on the
 strike step; a Wayfarer who steps out is missed; the scream's ring warned and its haste on kin and itself for its time,
-none without kin; over 4,000 steps of a restless player among three Screamers, every spit's hurt ≥ 30 steps after its
+none without kin; 4,000 steps of a restless player among three Screamers, every spit's hurt ≥ 30 steps after its
 warning and inside its circle, no projectile in a wall; equal hashes. `encounter/director.test.ts`: on the causeway with its
 encounter (three seeds, a busy player, 12,000 steps) and on `TEST_MAP` (no spawn spots: the ring), every spawn at least
-14 m from the Wayfarer and out of the walls, the cap held, phases once and in order; the edges.
+14 m from the Wayfarer and out of the walls, the cap held, phases once and in order; the edges. `flow.test.ts`: a
+wide body's field goes round a one-cell gap (staggered ones too), out of one, nowhere when only one leads.
+`wedged.slow.test.ts`: in 50 Black Gate boss fights no body meaning to move stands at a wall 10 s.
