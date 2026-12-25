@@ -2,7 +2,7 @@
 // 1.75 px stroke, `currentColor`): each glyph is its part of the body; a broken zone carries a crack over it, so the
 // state never rests on colour alone. The MVP's zones are legs, arms and back; the rest share a plain glyph.
 import type { Zone } from '@ww/shared/schemas';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 const GLYPHS: Partial<Record<Zone, ReactNode>> = {
   legs: (
@@ -30,7 +30,15 @@ const PLAIN = <circle cx="12" cy="12" r="7" />;
 
 const CRACK = <path className="ww-hud-crack" d="M13.5 2l-3 6.5 3.5 3-3.5 4.5 1.5 6" />;
 
-export function ZoneIcon({ zone, broken, size = 22 }: { zone: Zone; broken: boolean; size?: number }) {
+export const ZoneIcon = memo(function ZoneIcon({
+  zone,
+  broken,
+  size = 22,
+}: {
+  zone: Zone;
+  broken: boolean;
+  size?: number;
+}) {
   return (
     <svg
       className="ww-icon"
@@ -49,4 +57,4 @@ export function ZoneIcon({ zone, broken, size = 22 }: { zone: Zone; broken: bool
       {broken ? CRACK : null}
     </svg>
   );
-}
+});

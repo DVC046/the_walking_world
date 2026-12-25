@@ -11,7 +11,7 @@
 // beside the recall, its ring filling over the channel; a find, the discovery's card (Interact.tsx). The Resonator's bar
 // under the health glows full while a boon offer stands, and the boon choice is over the field (card M4.C1,
 // ui/screens/BoonChoice.tsx): the session waits on it.
-import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import { memo, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
 import { spitters } from '../../game/hollow/screamer';
 import type { Projection } from '../../game/projection';
@@ -99,7 +99,18 @@ interface HudBarProps {
   testid: string;
 }
 
-function HudBar({ icon, label, value, max, tone, low, full, small, testid }: HudBarProps) {
+/** Its props are plain values: drawn again only when one changes (the HUD takes the projection ten times a second, M5.D6). */
+const HudBar = memo(function HudBar({
+  icon,
+  label,
+  value,
+  max,
+  tone,
+  low,
+  full,
+  small,
+  testid,
+}: HudBarProps) {
   const shown = Math.max(0, Math.ceil(value));
   const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   return (
@@ -126,7 +137,7 @@ function HudBar({ icon, label, value, max, tone, low, full, small, testid }: Hud
       {small ? null : <span className="ww-hud-value">{shown}</span>}
     </div>
   );
-}
+});
 
 /** The recall button's own hold when the screen gives none (the gallery): nothing. */
 const NO_HOLD: RecallHold = { press: () => {}, release: () => {} };
