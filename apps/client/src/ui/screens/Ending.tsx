@@ -4,10 +4,12 @@
 // follows.
 import { useCallback } from 'react';
 import { useFlow } from '../../app/flow';
+import { useMusic } from '../../audio/music';
 import { Story } from './Story';
 
 export function Ending() {
   const go = useFlow((s) => s.go);
+  useMusic('ending');
   const onEnd = useCallback(() => go('result'), [go]);
   return <Story scene="ending" onEnd={onEnd} />;
 }

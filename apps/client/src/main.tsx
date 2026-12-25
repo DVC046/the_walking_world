@@ -11,6 +11,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { keepJourney } from './app/resume';
+import { armMenuSounds } from './audio/menu';
+import { audioStats } from './audio/stats';
 import { devHandle } from './dev/live';
 import { bossStats } from './game/boss/roar';
 import { lastGrowl } from './game/hollow/growl';
@@ -50,6 +52,8 @@ if (import.meta.env.DEV) {
     growl: lastGrowl,
     /** The boss's last roar and how many (game/boss/roar.ts), and what its actor and the gate drew in the last frame. */
     boss: bossStats,
+    /** The sound: touched, the context, the volumes, the music playing and the cues heard this session (audio/stats.ts). */
+    audio: audioStats,
     /** The profile as it stands this visit, and whether it is saved (docs/systems/host.md). */
     profile: currentProfile,
     saves: () => useSaves.getState(),
@@ -62,6 +66,7 @@ if (import.meta.env.DEV) {
 // whether the first journey begun opens on the awakening (card M4.C4).
 const profile = await openProfile();
 adoptSettings(profile.settings);
+armMenuSounds();
 useFlow.setState({ awakened: profile.awakening });
 // The journey saved at the rest between maps, cleared at its end (ADR 0025).
 keepJourney();

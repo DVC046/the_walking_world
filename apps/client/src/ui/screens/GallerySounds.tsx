@@ -42,7 +42,7 @@ export function GallerySounds() {
     music(),
   ];
   return (
-    <div className="ww-stack" data-piece="sounds">
+    <div className="ww-stack" data-piece="sounds" data-quiet>
       <p className="ww-label">{t('ui.gallery.sounds')}</p>
       {groups.map((list) => (
         <div key={list[0]?.id} className="ww-gallery-sounds">

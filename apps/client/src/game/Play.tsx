@@ -14,6 +14,7 @@
 import type { InputFrame, World } from '@ww/game-core';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { journeySeed, useFlow } from '../app/flow';
+import { GameSound } from '../audio/GameSound';
 import { Cheats } from '../dev/cheats';
 import { attachCheats } from '../dev/live';
 import { useT } from '../i18n/i18n';
@@ -271,6 +272,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
           <GameCanvas follow={follow} sky={sky}>
             <CameraBridge hold={hold.current} />
             <SessionClock session={session} />
+            <GameSound session={session} />
             <Ground map={session.world.map} />
             {look && !('problems' in sample) ? (
               <Landmarks id={look.landmark} anchors={sample.options.map.landmarks} />

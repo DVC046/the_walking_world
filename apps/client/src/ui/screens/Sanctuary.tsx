@@ -10,6 +10,7 @@ import { canBuyUpgrade, type UpgradeVerdict } from '@ww/shared/rules/upgrades';
 import type { Profile, Upgrade, Zone } from '@ww/shared/schemas';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useFlow } from '../../app/flow';
+import { playMoment } from '../../audio/menu';
 import { useT } from '../../i18n/i18n';
 import { buyUpgrade, currentProfile } from '../../platform/host';
 import type { Sky } from '../../rendering/materials/sky';
@@ -163,6 +164,7 @@ export default function Sanctuary() {
       const answer = await buyUpgrade(upgrade.id);
       if (answer.ok) {
         setProfile(answer.profile);
+        playMoment('upgrade_bought');
         // The journey under way at the rest carries it to the next map (the host's save carries it too).
         carryUpgrade(upgrade.id);
         setSaid(t('ui.sanctuary.bought', { upgrade: t(upgrade.name) }));

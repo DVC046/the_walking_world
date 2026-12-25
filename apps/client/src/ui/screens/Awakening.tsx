@@ -4,11 +4,13 @@
 // skippable; played or skipped, the profile keeps that it was seen (`awakening`), and later journeys begin walking.
 import { useCallback } from 'react';
 import { useFlow } from '../../app/flow';
+import { useMusic } from '../../audio/music';
 import { sawAwakening } from '../../platform/host';
 import { Story } from './Story';
 
 export function Awakening() {
   const awake = useFlow((s) => s.awake);
+  useMusic('awakening');
   const onEnd = useCallback(() => {
     void sawAwakening();
     awake();

@@ -1,10 +1,11 @@
 // The synthesiser (docs/systems/audio.md#the-synthesiser): plays a sound recipe with Web Audio, each voice a tone or a
-// noise through its filter and envelope, a piece's notes on the context's clock. It follows plan.ts. The buses, the
-// positions and the game's music by moment are M5.C1's (docs/systems/audio.md#in-the-game); the gallery's listening
-// page plays through here. Nothing is made before the first touch: the context comes on the first `play`.
+// noise through its filter and envelope, a piece's notes on the context's clock. It follows plan.ts. The buses are
+// mixer.ts's, the game's cues and music game.ts's and music.ts's; the gallery's listening page plays through here too.
+// Nothing is made before the first touch (a pointer or a key anywhere): until then every `play` is silent. A hidden
+// tab suspends the context, so nothing sounds and a looped piece's clock waits with it.
 import { Rng } from '@ww/shared';
 import { type CueVoice, type Music, noteHz, type SoundCue, type ToneVoice } from '@ww/shared/schemas';
-import { CALM, envelopePoints, footfallLayers, type MusicMood, type Point, planMusic } from './plan';
+import { CALM, envelopePoints, layerPlays, type MusicMood, type Point, planMusic } from './plan';
 
 /** Something sounding: stop it (a short fade) and know when it will be silent on its own (s, the context's clock). */
 export interface Playing {
@@ -12,17 +13,44 @@ export interface Playing {
   ends: number;
 }
 
-/** A piece sounding: also a footfall's beat for its footfall layers. */
+/** A piece sounding: also a footfall's beat for its footfall layers, and its mood changed while it plays. */
 export interface PlayingMusic extends Playing {
   footfall(): void;
+  /** The layers the mood leaves out fade out and those it lets in fade in over `fade` s: no pass is waited for. */
+  setMood(mood: MusicMood, fade?: number): void;
 }
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
 const noises = new Map<string, AudioBuffer>();
+let touched = false;
 
-/** The one audio context and its output, made on first use (after a touch: the browser's rule). */
+const hidden = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  // The browser's rule and the game's: no sound before the player has touched the page.
+  const touch = (): void => {
+    touched = true;
+    window.removeEventListener('pointerdown', touch, true);
+    window.removeEventListener('keydown', touch, true);
+  };
+  window.addEventListener('pointerdown', touch, true);
+  window.addEventListener('keydown', touch, true);
+  document.addEventListener('visibilitychange', () => {
+    if (!context) return;
+    if (hidden()) void context.suspend();
+    else void context.resume();
+  });
+}
+
+/** Whether the page has been touched, and the context's state ('none' before it is made). */
+export function audioState(): { touched: boolean; state: AudioContextState | 'none' } {
+  return { touched, state: context ? context.state : 'none' };
+}
+
+/** The one audio context and its output, made on first use after a touch; null before it (and without Web Audio). */
 export function audio(): { ctx: AudioContext; out: GainNode } | null {
+  if (!touched) return null;
   if (!context) {
     const Ctor = globalThis.AudioContext;
     if (!Ctor) return null;
@@ -31,7 +59,7 @@ export function audio(): { ctx: AudioContext; out: GainNode } | null {
     master.gain.value = 0.8;
     master.connect(context.destination);
   }
-  if (context.state === 'suspended') void context.resume();
+  if (context.state === 'suspended' && !hidden()) void context.resume();
   return { ctx: context, out: master as GainNode };
 }
 
@@ -219,19 +247,32 @@ function noteVoices(
   });
 }
 
+/** Every layer's notes: a layer the mood leaves out still plays, silent on its own gain, so a mood changes at once. */
+const EVERY_LAYER: MusicMood = { thin: 0, rise: 2 };
+
 /** Plays a piece once through at a mood (a loop starts again at its end until stopped). */
 export function playMusic(
   m: Music,
-  mood: MusicMood = CALM,
+  initial: MusicMood = CALM,
   options: { dest?: AudioNode } = {},
 ): PlayingMusic {
   const a = audio();
-  if (!a) return { ...silent, footfall: () => {} };
+  if (!a) return { ...silent, footfall: () => {}, setMood: () => {} };
   const { ctx } = a;
+  let mood = initial;
   const bus = ctx.createGain();
   bus.gain.value = m.gain;
   bus.connect(options.dest ?? a.out);
-  const notes = planMusic(m, mood);
+  const layerBus = new Map(
+    m.layers.map((layer) => {
+      const g = ctx.createGain();
+      g.gain.value = layerPlays(layer, mood) ? 1 : 0;
+      g.connect(bus);
+      return [layer, g] as const;
+    }),
+  );
+  const into = (layer: Music['layers'][number]): AudioNode => layerBus.get(layer) ?? bus;
+  const notes = planMusic(m, EVERY_LAYER);
   const length = (m.bars * m.beats * 60) / m.bpm;
   const built: Built[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -242,7 +283,9 @@ export function playMusic(
     const now = ctx.currentTime;
     for (let i = built.length - 1; i >= 0; i--) if ((built[i] as Built).ends < now) built.splice(i, 1);
     for (const n of notes)
-      built.push(...noteVoices(ctx, n.layer.voices, bus, t0 + n.at, n.seconds, n.note.note, n.gain));
+      built.push(
+        ...noteVoices(ctx, n.layer.voices, into(n.layer), t0 + n.at, n.seconds, n.note.note, n.gain),
+      );
     if (m.loop) {
       const next = t0 + length;
       timer = setTimeout(() => !stopped && pass(next), Math.max((next - ctx.currentTime - 0.5) * 1000, 0));
@@ -258,16 +301,25 @@ export function playMusic(
       stopAll(ctx, built);
     },
     ends: m.loop ? Number.POSITIVE_INFINITY : start + length,
+    setMood: (next, fade = 1.5) => {
+      mood = next;
+      const now = ctx.currentTime;
+      for (const [layer, g] of layerBus) {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.linearRampToValueAtTime(layerPlays(layer, mood) ? 1 : 0, now + Math.max(fade, 0.01));
+      }
+    },
     footfall: () => {
       if (stopped) return;
-      for (const layer of footfallLayers(m, mood)) {
+      for (const layer of m.layers) {
         const first = layer.notes[0];
-        if (first)
+        if (layer.on === 'footfall' && layerPlays(layer, mood) && first)
           built.push(
             ...noteVoices(
               ctx,
               layer.voices,
-              bus,
+              into(layer),
               ctx.currentTime + 0.01,
               first.len * beat,
               first.note,

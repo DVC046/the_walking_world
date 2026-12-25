@@ -3,6 +3,7 @@
 // grown (its upgrades on the body) replaces the stand-in in card M4.C4.
 import { lazy, Suspense } from 'react';
 import { useFlow } from '../../app/flow';
+import { useMusic } from '../../audio/music';
 import { useT } from '../../i18n/i18n';
 import { useSaves } from '../../platform/host';
 import { useProbe } from '../../rendering/probe/probe-store';
@@ -12,6 +13,7 @@ const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
 
 export function Title() {
   const t = useT();
+  useMusic('title');
   const go = useFlow((s) => s.go);
   const begin = useFlow((s) => s.begin);
   const backend = useProbe((s) => s.backend);

@@ -17,6 +17,7 @@ export function Button({ variant = 'secondary', wide, icon, className, children,
     <button
       type="button"
       className={cx('ww-button', `ww-button--${variant}`, wide && 'ww-button--wide', className)}
+      data-icon={icon}
       {...rest}
     >
       {icon ? <Icon name={icon} size={20} /> : null}
@@ -30,7 +31,13 @@ type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconNam
 /** A square, icon-only button; `label` is its accessible name. */
 export function IconButton({ icon, label, className, ...rest }: IconButtonProps) {
   return (
-    <button type="button" className={cx('ww-icon-button', className)} aria-label={label} {...rest}>
+    <button
+      type="button"
+      className={cx('ww-icon-button', className)}
+      aria-label={label}
+      data-icon={icon}
+      {...rest}
+    >
       <Icon name={icon} />
     </button>
   );

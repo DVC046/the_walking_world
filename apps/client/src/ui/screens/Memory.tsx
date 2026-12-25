@@ -6,11 +6,13 @@
 import { MEMORIES_BY_ID } from '@ww/game-data';
 import { useEffect, useMemo } from 'react';
 import { useFlow } from '../../app/flow';
+import { useMusic } from '../../audio/music';
 import { memoryBeats } from '../../rendering/story/beats';
 import { Story } from './Story';
 
 /** The memory `id` in the story's frame; `onEnd` once played or skipped (at once for a memory the data lacks). */
 export function MemoryScene({ id, onEnd }: { id: string; onEnd: () => void }) {
+  useMusic('memory');
   const memory = Object.hasOwn(MEMORIES_BY_ID, id) ? MEMORIES_BY_ID[id] : undefined;
   const beats = useMemo(() => memoryBeats(memory?.lines ?? []), [memory]);
   useEffect(() => {
