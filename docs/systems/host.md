@@ -11,7 +11,8 @@ holds for the visit even when it could not be stored, and the answer says so.
 
 `finishMap(journey)` (M3.D1): the journey after a map (game-core's `JourneyState`, its last `played` the map's summary)
 is kept as `profile.journey` when it stands between two maps (`resumable`: not ended, a map played and one to come),
-else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it. `sawAwakening()` (M4.C4) keeps that the awakening has played (story.md).
+else the save is cleared: one journey in progress at most (ADR 0025). `finishJourney(outcome)` clears it. `sawAwakening()` (M4.C4) keeps that the awakening has played (story.md). `sawLessons(ids)` (M5.C5) adds lessons
+to those seen, each once; `forgetLessons()` empties them (lessons.md#on-screen).
 
 ### What a map gives
 
@@ -56,12 +57,12 @@ order. A host says only how a profile is opened and stored.
 
 ## The profile
 
-`packages/shared/src/schemas/profile.ts`, one document with `version` (`PROFILE_VERSION`). Version 3: `settings`
+`packages/shared/src/schemas/profile.ts`, one document with `version` (`PROFILE_VERSION`). Version 4: `settings`
 (the fields: settings.md), `materials` (by resource id), `upgrades` (the colossus's
 upgrades bought, in order), `archive` (the Living Archive by section, each in the order first met: `colossus`,
 `creatures`, `bosses`, `sites`, `resources`, `memories`, the memories seen; the shared rule's `ArchiveBook`,
 `@ww/shared/rules/archive`; `sites` are the discoveries a journey starts with), `maps` (the maps reached), `awakening`
-(whether its scene has played, M4.C4), `journey` (`SavedJourney`, the journey to resume, or null). A settings field
+(whether its scene has played, M4.C4), `lessons` (the first journey's lessons seen, in the order they ended, M5.C5), `journey` (`SavedJourney`, the journey to resume, or null). A settings field
 that cannot be read falls back alone (`.catch`); it never condemns the profile, nor does a journey (below).
 `newProfile()` is the empty one, `emptyArchive()` the empty Archive. `finishMap` and `buyUpgrade` fill them (above);
 `awakening` is M4.C4's.
@@ -71,7 +72,8 @@ that cannot be read falls back alone (`.catch`); it never condemns the profile, 
 `src/migrate.ts`: `MIGRATIONS[n]` takes a document of version n to n + 1; `migrate(value)` runs the chain and parses the
 result, or says `corrupt` or `newer`. Version 0 is the settings alone, as M0.C1 kept them (`ww.settings` in localStorage):
 the browser host reads them when no profile exists yet. Version 1 → 2 adds the journey (null). 2 → 3: version 2's
-`archive.discovered` become the Archive's `sites`; nothing bought, reached or seen yet. A released migration is never
+`archive.discovered` become the Archive's `sites`; nothing bought, reached or seen yet. 3 → 4: no lessons seen (a
+profile from before them is taught them once). A released migration is never
 edited (version 0's once read today's `newProfile()`; it now spells out version 1's); a new version adds a migration,
 its test and its new profile to the table of `host.test.ts`, which checks that every version's becomes today's.
 
@@ -101,7 +103,7 @@ can throw in a private window.
 
 `apps/client/src/platform/host.ts`: the host of the visit (`/?fresh`: a `MemoryHost`; the one on the device is neither
 read nor written), `openProfile()` before the first render (`main.tsx`), `saveSettings`, `currentProfile()`, and
-`finishMap` (its answer says what the Archive gained), `finishJourney`, `buyUpgrade` (the sanctuary, M4.C2), `downloadProfile`, `importProfile(file)`, `resetProfile()` (the settings' progress, settings.md), and `useSaves` (`saved`, the `problem` the player should know of: the settings' notice
+`finishMap` (its answer says what the Archive gained), `finishJourney`, `buyUpgrade` (the sanctuary, M4.C2), `downloadProfile`, `importProfile(file)`, `resetProfile()` (the settings' progress, settings.md), `sawLessons(ids)` and `forgetLessons()` (lessons.md#on-screen), and `useSaves` (`saved`, the `problem` the player should know of: the settings' notice
 shows it; the `journey` to resume, docs/systems/expedition.md#saved-between-maps). The
 settings store takes the profile's settings over (docs/systems/client.md#settings). The dev handle reads `profile()` and
 `saves()`.
@@ -110,7 +112,7 @@ settings store takes the profile's settings over (docs/systems/client.md#setting
 
 `packages/host/src/host.test.ts`: a new profile, the order of changes, an old profile of every version, corrupt ones
 (reported, kept aside, recovered from the other store, left alone when it cannot be set aside), a newer one, full and
-missing storage, the memory host; the journey saved between maps, cleared at its end, never before its first map nor
+missing storage, the memory host; the lessons seen kept each once and forgotten; the journey saved between maps, cleared at its end, never before its first map nor
 ended, and one that cannot be read set aside with the profile kept; the profile as a file (export then import, stored at
 once; an older file migrated; bad files, one of a newer game, refused with the profile kept; a journey that cannot be
 read left out; full storage); the Archive the shared rule's book. `kept.test.ts`: what a map gives (once along an

@@ -71,7 +71,7 @@ by side on one dev server; a spec that measures time runs with `-j 1`.
 frees those ports. Locally: the installed Chrome with its GPU, headless (`E2E_HEADED=1` to watch); CI: Chromium
 on SwiftShader.
 
-`fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed. The driver's waits count steps.
+`fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed.
 
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` off the phone). Specs: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
@@ -83,7 +83,7 @@ walks beside the colossus to the causeway's end and the log replays in Node to t
 hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md), `sites` (the shrine found by
 Interact, its card, the workshop's pickups: sites-screen.md), `explore` (on the Ravine's fixed layout, god mode and a crowd: the
 Wake left, the hidden workshop found, its Crystal Lens carried home by one recall and delivered; its Hollow Stalker roused
-beyond the Wake, giving up in it and roused again out there; both replayed in Node: exploration.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below), `boons` (hud.md#the-boon-choice).
+beyond the Wake, giving up in it and roused again out there; both replayed in Node: exploration.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below), `boons` (hud.md#the-boon-choice), `lessons`.
 
 ## The GameDriver
 
@@ -110,7 +110,7 @@ Wait on steps or states, never on time.
 ## The dev handle
 
 `window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, `perf()`, `effects()` (the warnings, arcs and ash drawn), `music()`, `audio()`, and the session's
-`play()` (the world's projection), `log()`, `hash()`, `sessions()`, the host's `profile()`, `saves()` (docs/systems/client.md#the-dev-handle), and
+`play()` (the world's projection), `log()`, `hash()`, `sessions()`, the host's `profile()`, `saves()`, `lessons()` (docs/systems/client.md#the-dev-handle), and
 `dev`: `cheats()` (the dev panel's script, `c1 …`), `seen()` (events so far by type), `god()`, `shapes()`. Reading
 only: whatever changes the game goes through the interface, the dev panel's buttons included.
 
@@ -134,7 +134,7 @@ not recorded. A cheat's events (a group's `hollow_spawned`) are cleared, unseen,
 ## Replays
 
 Development builds only (card M2.D1, `apps/client/src/dev/replay/`). The pause menu's **Save a replay** downloads
-`replay-<map>-<seed>-<step>.json`: `{ format: 'ww-replay/1', rules, map, seed, layout, crowd, steps, hash, log, cheats }`
+`replay-<map>-<seed>-<step>.json`: `{ format: 'ww-replay/1', rules, map, seed, layout, crowd, lessons, steps, hash, log, cheats }`
 (`replay.ts`; the map is the `?play` sample, the layout `seeded` or `fixed`, the log `encodeLog`'s text, the cheats the
 dev panel's script). `decodeReplay` refuses another format, another `RULES_VERSION` (another game), a log of other
 steps or a script it cannot read. `/?replay=<url>` fetches one from the dev server (a file under `apps/client/public/`,

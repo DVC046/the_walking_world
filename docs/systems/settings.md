@@ -35,7 +35,8 @@ the stick, the Mark and the aim from the store; the stick re-attaches the device
 aside (`useSaves`: `unsaved`, `set_aside`, `journey_set_aside`, `newer`, `full`, `unavailable`; the title's status line
 says "Not saved" then); Export (`downloadProfile`, `the-walking-world-profile.json`); Import (a file picker,
 `importProfile(file)`: an unreadable or newer file changes nothing and says so); Reset behind the typed word
-(`ui.settings.reset_word`), `resetProfile()`: a new profile with the settings kept. An imported or reset profile's
+(`ui.settings.reset_word`), `resetProfile()`: a new profile with the settings kept; **Show the lessons again**
+(`forgetLessons()`): the next journey teaches the first journey's lessons anew (lessons.md#on-screen). An imported or reset profile's
 settings, language and awakening are taken over at once (platform/host.ts, host.md#in-the-client).
 
 ## Tests

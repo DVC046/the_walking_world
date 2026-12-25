@@ -322,3 +322,11 @@ Open from the M0 log (archive/playtest-m0.md):
   causeway's quick journey play with no request lost (screenshots/e2e-offline-play.png); Chrome reports it installable but
   for incognito; a new version found mid-map waits through it and takes over (a reload) at the title. CHECK on a real phone:
   install it, play in flight mode, and whether the reload at the title when an update lands is ever jarring.
+- 2026-12-25 M5.C5 lessons on screen: `pnpm e2e lessons --all --repeat-each 2` green, 24 of 24 in 6.7 min: on every
+  layout the fresh profile's first journey shows the move (its arrow at the colossus, or the screen's edge toward its
+  feet), the blade and the dash (the arrow above its button), each once, under the HUD's top and clear of the controls;
+  a reload teaches none of them; Skip all records all nine; Show the lessons again brings the move back
+  (screenshots/e2e-lessons-*.png). A group near holds a line back often (its warnings), so the spec slays it after each
+  act; the sideways dash shot caught the line without its arrow once (unexplained; the phone's shows it). `ui-gallery`,
+  `settings`, `journey` green on the phone. CHECK on a phone: whether the line reads at a glance mid-fight, and the
+  desktop's "Move with the stick" (the text says the stick on a keyboard too).

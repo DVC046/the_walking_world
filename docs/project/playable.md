@@ -74,6 +74,10 @@ In development a **Dev** button at the left edge opens the dev panel (M1.D2): go
 a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus, Arrive, Fill the Resonator, Fell every Hollow (the Maw's map won
 without its fight), Beside a site (the Wayfarer set down within reach of any of the map's sites).
 
+A profile's first journey teaches as it goes (M5.C5): one short line under the HUD with an arrow to the colossus, the
+nearest Hollow, the Dash or Mark button, the mark's place, the Resonator, a site, Interact or Recall, each once and never
+while an attack warns near; **Skip all** ends them; Settings → Your progress → **Show the lessons again** brings them back.
+
 A production build (`pnpm -F @ww/client build`, then `preview` on 5531 + 10·slot) installs as an app where the browser
 offers it (Chrome's own prompt, Safari's Add to Home Screen) and, once loaded, plays offline; a new version takes over at the
 title, never mid-map (M5.D1). The dev server has no offline.

@@ -64,12 +64,27 @@ guardian (scripted.md). `first-journey.slow.test.ts` plays the expedition's firs
 shown and over once, in order, each by its done signal; none shown while a warning stands near; the map completed; its
 log replays to the same hash; the same log without lessons plays the same game; a next run given `seen` teaches none.
 
-## The client's half (M5.C5)
+## On screen
 
-- Pass the content's lessons (`LESSONS_BY_ID`) as `content.lessons` and the profile's seen lessons as
-  `start.lessonsSeen` on every map (`journeyStart` does not carry them; after a map, add `world.lessons.seen` to the
-  profile).
-- Draw `shownLesson(world.lessons)`: its `text`, and its arrow: to the ground at (`x`, `z`) when `placed`, to its button,
-  or to the Resonator.
-- **Skip all** is the client's alone: it hides the lessons and records every lesson as seen. The simulation needs no
-  input for it, since a lesson changes nothing in play; the run goes on raising lessons nobody shows, its hash the same.
+The client's half (card M5.C5, `apps/client/src/game/lessons/`).
+
+- **Taught on a journey's maps:** `journeySample` (game/journey.ts) gives each map the content's lessons and the
+  profile's `lessons` (seen) through `withLessons` (`teach.ts`); the development `?play` samples teach none. A replay
+  of a journey's first map keeps the lessons seen at its start (`lessons`, testing.md#replays), so it plays to its hash.
+- **The line:** `Lessons.tsx`, over the play screen below the HUD's overlays (the pause and the boons cover it): the
+  kit's `LessonLine` (`ui/kit/LessonLine.tsx`, in the gallery) shows `shownLesson(world.lessons)` as one line under the
+  HUD's top row and progress (measured, so it fits every layout) with **Skip all**; hidden while a boon offer stands or
+  the map has ended. The simulation already holds a line back while a warning stands near.
+- **The arrow:** the kit's `LessonArrow`, turned and placed every animation frame by reference (`arrowAim`,
+  `besideBox`): above the ground place (`x`, `z`) when it is on screen, else at the screen's edge toward it; above
+  the control's button (`skill-dash`, `skill-mark`, `hud-interact`, `hud-recall`); below the HUD's Resonator. It bobs
+  unless motion is reduced.
+- **Kept:** each lesson over (`world.lessons.seen` growing) goes to the host at once (`sawLessons`, host.md), so a
+  reload never teaches it again. **Skip all** records every lesson (`allLessons()`) and hides the lessons for the rest
+  of the map; the simulation needs no input for it (a lesson changes nothing in play). The settings' **Show the lessons
+  again** empties the record (`forgetLessons`, settings.md).
+- **Tests:** `teach.test.ts` (a map taught the lessons not seen, each arrow's aim, the arrow beside a box);
+  `replay.test.ts` (a replay with lessons plays to its hash; older files read as none); `e2e/specs/lessons.spec.ts`
+  (`--all`): a fresh profile's first journey shows the move, the blade and the dash, each once, under the HUD and clear
+  of the controls with its arrow, and none again after a reload; Skip all records all nine; Show the lessons again
+  brings the first back. The later lessons are played in Node by the scripted first journey (above).
