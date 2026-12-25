@@ -266,3 +266,7 @@ Open from the M0 log (archive/playtest-m0.md):
   first-2): the nine lessons shown and done once each in order, none over a warning, the causeway completed (9806 and
   9983 steps), replays equal. Found on the way: the guardian marked during the mark lesson, so the answer waited for a
   second mark (now a done counts while a lesson is held back); a shrine's offer hid the `site_found` from the learner.
+- 2026-12-25 M5.A3: `pnpm balance` (50 seeds, 14 s) with the random player recalling when lost: it recalls about twice a
+  run and completes 17 of 50 seeds (6 % before); the colossus falls in the other 32 while it wanders (the Hollow at the
+  legs). Guardian 100 % cleared, careless 0 %, neither recalls; both step out of every spit in a test. The attacks'
+  sizes and shoves moved into the data unchanged: golden runs and the slow fairness, scripted and objective tests green.

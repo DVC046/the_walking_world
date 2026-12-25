@@ -22,9 +22,6 @@ ship with it).
   inert; exp-2 11.1); `expedition.slow.test.ts` holds 9 min until the balance sets it back to 10. On siege-1 the guardian
   keeps the legs whole through the siege but the Ravagers left over break them 524 steps into the walk on (112 of 500
   left there even with boons inert): `obstacle.slow.test.ts` now asks the legs whole while the siege lasts.
-- [M5.A3] No scripted player recalls (M2.A4): the random one wanders beyond the Wake and never completes; the balance
-  table cannot measure "recall used, rarely needed" (16-design-guidance.md). Let the random player recall when lost and
-  count `world.recall.count` in its measure.
 - [M5.D2] The browser's step measures 274–320 µs at the Maw's fight with 11–19 Hollow (`pnpm e2e perf`, client.md#frame-time),
   some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
   production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a
@@ -43,9 +40,6 @@ ship with it).
 - [M1.G1] The blade swings at the Hollow only (M3.A2): it cuts a spit its arc happens to cover, never turns to one, so
   against Screamers alone the Wayfarer's answer is to step out of the circle or Arc Burst. Decide in play whether the
   blade should take an incoming projectile within its range as a target (`wayfarer/weapon.ts`, combat.md#projectiles).
-- [M5.A3] No scripted player dodges a spit, so `pnpm balance` overstates their damage once the Ravine has Screamers.
-- [M5.A3] A Screamer that is too near backs straight off (hollow/ranged.ts, `keep_distance`): against a wall it stays
-  there and spits from too near. Back off down the flow field away from the target, or sideways, if play shows it.
 - [M5.C4] The Maw goes for the colossus's legs, so in the boss frame it stands half behind them (M3.C2,
   `screenshots/e2e-boss-warning*.png`): the colossus fades its parts only on the line to the Wayfarer, and only the outline
   shows the Maw through them. Fade them on the line to a boss too, if play finds it hard to read; and the Wayfarer can sit

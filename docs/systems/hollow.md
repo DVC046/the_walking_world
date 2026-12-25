@@ -74,8 +74,9 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   (`SEPARATION` 1.6 against a pull of 1) turns the crowd round its goal, so a swarm surrounds. Any behaviour keeps at
   least `MIN_SPACING` (0.15 m). `burrow` is chased until its card; `flank` is in the schema only (dropped from the
   Ravager: nothing read it).
-- **Keep distance** (`keep_distance`, `hollow/ranged.ts`): hunting, it goes in beyond `max` (the chase's way), backs
-  straight off nearer than `min` and stands between, easing over the last 0.5 m (`keepPull`); it always faces its goal.
+- **Keep distance** (`keep_distance`, `hollow/ranged.ts`): hunting, it closes in beyond `max`, backs
+  off nearer than `min` (up the flow field with a wall behind: `flowAwayAt`), stands between, easing over the last
+  0.5 m (`keepPull`); it faces its goal.
 - It slows within 0.5 m of its goal's edge (its post: the post itself) and stops at `ARRIVE` (0.05 m); it faces the way
   it moves. A haste multiplies its speed.
 

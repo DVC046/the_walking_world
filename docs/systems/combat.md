@@ -31,9 +31,9 @@ Every hit goes through `damage.ts`:
 
 A shove away from the blow's origin, spread over `KNOCKBACK_STEPS` (8): the Wayfarer's `kx`, `kz` (m/s) and
 `knockSteps`. The **damage** system (`runDamage`, after movement) moves it its share each step with `moveBody`, sliding
-along walls and round standing feet; a wall takes away the part of the shove into it. A Hollow's hit shoves
-`HIT_KNOCKBACK` (0.8 m) unless the attack says otherwise; `knockDistance(knockback, mass)` scales a shove by a Hollow's
-`mass` (0 takes it all, 1 never moves).
+along walls and round standing feet; a wall takes away the part of the shove into it. A Hollow's hit shoves the
+attack's `knockback` from the data (0.8 m for every hurting attack of the MVP; none when a spec leaves it out);
+`knockDistance(knockback, mass)` scales a shove by a Hollow's `mass` (0 takes it all, 1 never moves).
 
 ## Shapes
 
@@ -76,14 +76,15 @@ State: `world.attacks` (in the order they started) and `world.nextAttackId`; bot
 | ---- | ----- | ----- |
 | `bite` | a line toward the target, `lunge + reach` long, `2 × reach` wide | `damage`, `colossusDamage` |
 | `charge` | a line toward the target, `length` × `width` | `damage`, `colossusDamage` |
-| `spit` | a circle of `SPIT_RADIUS` (0.8 m) at the target, at most `range` away; the warning grows by its flight | `damage`, `colossusDamage` |
+| `spit` | a circle of its `radius` (0.8 m) at the target, at most `range` away; the warning grows by its flight | `damage`, `colossusDamage` |
 | `leap` | a circle of `radius` at the target, at most `range` away | `damage` |
 | `ring` | a circle of `radius` round the attacker | `damage` |
 | `scream` | a circle of `radius` round the attacker | nobody (the haste is the Hollow's: hollow.md#the-step) |
-| `maul` | a circle of `MAUL_RADIUS` (1.5 m) at the target on the colossus | `colossusDamage` on its `zone` |
+| `maul` | a circle of its `radius` (1.5 m) at the target on the colossus | `colossusDamage` on its `zone` |
 
 The attacker's own movement (a lunge, a charge's run, a leap's flight) is the Hollow's (M1.A4): the shape does not move.
-Rings with a hole and cones come from code for now (the Ashen Maw, M3).
+Rings with a hole and cones come from code for now (the Ashen Maw, M3). Every size and shove is the data's (M5.A3); a
+spit's `radius` counts as an area for the schema's warning floor.
 
 ## Projectiles
 
@@ -100,8 +101,8 @@ x, z)` adds one as the attack starts (none free: the attack is cancelled; `hasRo
 - **The launch**: it leaves from where its owner stands (`projectile_launched`, `amount` the flight in steps) and moves on
   its straight line so that it reaches the circle's middle on `landAt`, checked in pieces of 0.1 m.
 - **Stopped**: a blocked cell (`wall`) or a foot of the colossus (`colossus`: its `colossusDamage` hits the legs) under a
-  piece; a `swung` shape of this step (the blade, Arc Burst) reaching within `PROJECTILE_RADIUS` (0.25 m) of where it was
-  in flight (`cut`). Its attack is cancelled: the warned circle never strikes.
+  piece; a `swung` shape of this step (the blade, Arc Burst) reaching within its `radius` (the spit's `projectile`,
+  0.25 m, kept in the table) of where it was in flight (`cut`). Its attack is cancelled: the warned circle never strikes.
 - **Landed** on `landAt`: the attack strikes this step.
 
 Each end is a `projectile_ended` at its place (`subject` the slot, `amount` its `PROJECTILE_END`: landed 0, wall 1,

@@ -10,7 +10,7 @@ so the colossus's legs, the nearest foot, whatever the Wayfarer does).
   it moves into its next phase when its health has fallen below it (`phases.ts`: #phases).
 - **Its attacks** (`chooseBossAttack`), when nothing of its own runs: the first of its phase's list (the data's order)
   whose clock has come and whose target is in reach. The **maul** when on the colossus and its edge is within
-  `MAUL_START` (1 m) of the foot's (a circle of `MAUL_RADIUS` at the foot, the data's zone and stability); the **ring**
+  `MAUL_START` (1 m) of the foot's (a circle of the maul's `radius` at the foot, the data's zone and stability); the **ring**
   when the Wayfarer's centre is within `RING_START` (90 %) of its radius; the **leap** (it burrows) to where the
   Wayfarer stands, beyond `BURROW_MIN` (6 m, the ring's) and within `BURROW_START` (90 %) of its range, no sight needed;
   it flies like any leap. Other kinds are not a boss's. Each rests only its warning; its kind's `cooldown` runs from the
