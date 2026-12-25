@@ -6,7 +6,7 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { type Layout, useScreen } from '../../app/screen-class';
 import { reducedMotion } from '../../settings/settings';
@@ -14,6 +14,7 @@ import { materials } from '../materials/library';
 import { SCENE } from '../palette';
 import { CanvasBoundary, makeRenderer } from '../probe/canvas';
 import { noteFrame } from '../probe/probe-store';
+import { Staged } from '../probe/staged';
 import { type Ember, embers, type Pillar, PLAIN, pillars, WAYFARER } from './layout';
 
 /** The game's view (docs/game/11-art-direction.md#camera): from above and to the side, a narrow lens. */
@@ -270,18 +271,21 @@ export default function TitleCanvas() {
   const still = useMemo(reducedMotion, []);
   const pillarList = useMemo(pillars, []);
   const emberList = useMemo(embers, []);
+  // No frame until the scene's programs are built, an object at a time (probe/staged.tsx).
+  const [ready, setReady] = useState(false);
   return (
     <CanvasBoundary>
       <Canvas
         dpr={[1, 2]}
         // The colossus walks: frames are wanted. A still scene draws only when something changes.
-        frameloop={still ? 'demand' : 'always'}
+        frameloop={!ready ? 'never' : still ? 'demand' : 'always'}
         // By name: R3F's default asks for PCFSoft, which three removed (it warns and falls back).
         shadows="percentage"
         camera={{ fov: FOV, near: 1, far: 240 }}
         gl={(props) => makeRenderer(props, { alpha: true })}
       >
         <Framing />
+        <Staged onReady={() => setReady(true)} />
         <hemisphereLight args={[SCENE.sky, SCENE.ground, 1.1]} />
         <directionalLight
           color={SCENE.sun}
