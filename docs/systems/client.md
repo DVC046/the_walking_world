@@ -74,15 +74,10 @@ dev stage's field of boxes, every slot in one instanced batch, round a 14 m bloc
 
 `src/rendering/camera/` (ADR 0024): the frames, the rig, the slam held in view, the outlines: camera.md.
 
-### The sites
+### The sites and the boss
 
-`src/game/sites/` (M2.C3): the sites turned to the route with their columns of light, the pickups, the relic in hand,
-with the HUD's Interact button and discovery card: sites-screen.md.
-
-### The boss
-
-`src/game/boss/` (M3.C2): the boss its own actor (its roar, stagger, burrow and weak points), its bar in the HUD, the
-camera's `boss` frame on it and the colossus, the map's gate: boss-screen.md.
+`src/game/sites/` (M2.C3): the sites with their light columns, the pickups, the relic in hand, the Interact button
+and the find's card: sites-screen.md. `src/game/boss/` (M3.C2): boss-screen.md.
 
 ### The game canvas
 
