@@ -24,6 +24,7 @@ describe('a measured run', () => {
       expect(measure.end).toBe(world.objective.summary?.outcome);
       expect(measure.zonesBroken).toBe(world.objective.zonesBroken);
       expect(measure.defeated).toBe(world.objective.defeated);
+      expect(measure.recalls).toBe(world.recall.count);
       expect(measure.lowestVitality).toBeLessThanOrEqual(
         world.colossus.vitality / world.colossus.maxVitality,
       );
@@ -56,6 +57,7 @@ function aRun(over: Partial<RunMeasure>): RunMeasure {
     zonesBroken: 0,
     defeated: 50,
     outside: 0,
+    recalls: 0,
     ...over,
   };
 }
@@ -64,7 +66,7 @@ describe('a balance row', () => {
   it('shares, medians of the completed runs, means and marks over all the minutes', () => {
     const row = balanceRow([
       aRun({}),
-      aRun({ steps: 7200, marks: 9, lowestVitality: 0.6 }),
+      aRun({ steps: 7200, marks: 9, lowestVitality: 0.6, recalls: 2 }),
       aRun({
         end: 'fallen',
         fell: 'colossus',
@@ -79,6 +81,7 @@ describe('a balance row', () => {
     expect(row.lowestVitality).toBeCloseTo(0.5);
     expect(row.worstVitality).toBe(0);
     expect(row.zonesBroken).toBe(0.5);
+    expect(row.recalls).toBe(0.5);
     // 15 marks over 14,400 steps: 4 minutes.
     expect(row.marksPerMinute).toBeCloseTo(15 / 4);
   });

@@ -31,6 +31,8 @@ export interface RunMeasure {
   readonly defeated: number;
   /** The share of steps the Wayfarer spent outside the Wake (0..1). */
   readonly outside: number;
+  /** Recalls used (`world.recall.count`). */
+  readonly recalls: number;
 }
 
 export interface PlayOut {
@@ -79,6 +81,7 @@ export function playOut(options: WorldOptions, player: Player, limit: number): P
     zonesBroken,
     defeated: world.objective.defeated,
     outside: world.step > 0 ? outside / world.step : 0,
+    recalls: world.recall.count,
   };
   return { measure, world, log: encodeLog(log) };
 }
@@ -103,6 +106,7 @@ export interface BalanceRow {
   readonly lifted: number;
   readonly zonesBroken: number;
   readonly outside: number;
+  readonly recalls: number;
 }
 
 function mean(values: readonly number[]): number {
@@ -133,5 +137,6 @@ export function balanceRow(runs: readonly RunMeasure[]): BalanceRow {
     lifted: mean(runs.map((m) => m.lifted)),
     zonesBroken: mean(runs.map((m) => m.zonesBroken)),
     outside: mean(runs.map((m) => m.outside)),
+    recalls: mean(runs.map((m) => m.recalls)),
   };
 }

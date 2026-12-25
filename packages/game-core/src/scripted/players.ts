@@ -6,6 +6,7 @@
 import { Rng } from '@ww/shared';
 import { inShape, type Shape } from '../attack/shape';
 import { poseAt } from '../colossus/path';
+import { wakeBand } from '../colossus/wake';
 import { defOf } from '../hollow/table';
 import { Button, type InputFrame, NEUTRAL_FRAME, quantizeMove } from '../input';
 import type { World } from '../world';
@@ -13,11 +14,18 @@ import type { World } from '../world';
 /** A scripted player: this step's frame from the world as it stands (read, never written). */
 export type Player = (world: World) => InputFrame;
 
-/** A busy random player: a new random frame now and then, any buttons, any aim; it goes where the stick says. */
+/**
+ * A busy random player: a new random frame now and then, any buttons, any aim; it goes where the stick says. Lost (beyond
+ * the Wake's lost band) it stands and holds the recall until it is pulled back, as a lost player would (M5.A3).
+ */
 export function random(seed: string): Player {
   const rng = new Rng(seed);
   let current: InputFrame = NEUTRAL_FRAME;
-  return () => {
+  return (world) => {
+    if (wakeBand(world) === 'lost') {
+      current = NEUTRAL_FRAME;
+      return { ...NEUTRAL_FRAME, buttons: Button.recall };
+    }
     if (rng.chance(0.15)) {
       current = {
         x: rng.int(-127, 127),

@@ -130,6 +130,7 @@ function printTable(rows) {
     'lifts',
     'zones broken',
     'outside Wake',
+    'recalls',
   ];
   const body = rows.map(({ player, row }) => [
     player,
@@ -145,6 +146,7 @@ function printTable(rows) {
     num(row.lifted, 2),
     num(row.zonesBroken, 2),
     pct(row.outside),
+    num(row.recalls, 2),
   ]);
   const widths = head.map((h, i) => Math.max(h.length, ...body.map((r) => r[i].length)));
   const line = (cells) =>
@@ -153,6 +155,6 @@ function printTable(rows) {
   console.log(`| ${widths.map((w, i) => (i === 0 ? '-'.repeat(w) : `${'-'.repeat(w - 1)}:`)).join(' | ')} |`);
   for (const r of body) console.log(line(r));
   console.log(
-    "\ncleared: completed with no zone broken · time: the median completed run · lowest vitality: the colossus's least, the mean (worst: of all runs) · outside Wake: the share of steps\n",
+    "\ncleared: completed with no zone broken · time: the median completed run · lowest vitality: the colossus's least, the mean (worst: of all runs) · outside Wake: the share of steps · recalls: the mean per run\n",
   );
 }
