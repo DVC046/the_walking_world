@@ -9,14 +9,20 @@ The `Session` (`apps/client/src/game/session.ts`) keeps `events`, the events of 
 simulation's own objects in a reused array), and `now`, the time drawn in steps (`world.step − 1 + alpha`): a warning that
 started on step w and strikes on s is (now − w) / (s − w) filled, whole once its strike's step has run. Its projection adds
 the Hollow alive and the warnings under way. `?play` plays the map's encounter (the sample causeway: its region's first
-map's); `&crowd=<n>` replaces it with one group of n swarm Hollow sent at once (at most 60), for the frame-time check.
+map's); `&crowd=<n>` replaces it with one group of n swarm Hollow sent at once (at most 60), for the frame-time check;
+`&pursuers=<m>` adds a group of m pursuers (the draw check, not kept in a replay).
 
 ## The Hollow
 
 `src/game/hollow/`: `bake.ts` samples each clip of a Hollow's model once at 25 keys into every part's matrix
-(the parts are rigid on their nodes), so `HollowCrowd.tsx` draws each kind of the encounter by instances, one batch per
-part, only the biggest casting a shadow, from the Hollow's table each frame (positions eased back by the velocity between
-steps). `pose.ts` (no three) picks each body's clip from the state: its move clip looped by the distance walked,
+(the parts are rigid on their nodes), so `HollowCrowd.tsx` draws each kind of the encounter by instances from the
+Hollow's table each frame (positions eased back by the velocity between steps), **one draw a material slot** (card
+M3.C5, `crowd.ts`): a slot's parts are one geometry, each vertex tagged with its part, and every clip's keys one float
+texture (a row a key, four texels a part); a body is an instance (where it stands and its squash, its facing and the row
+of its key), so the vertex reads its part's matrix and stands it in the world. The slot that holds the biggest part casts
+the kind's shadow (the shadow pass draws the same position). The Wayfarer is drawn the same way, one skinned mesh a slot,
+each part a bone of itself (`game/merge.ts`), its clips as before; its dash ghost fades by a hash of its opacity
+(`alphaHash`), never transparent, so the dash builds no pipeline. `pose.ts` (no three) picks each body's clip from the state: its move clip looped by the distance walked,
 `<attack>_wind` stretched over exactly the warning (the attack's kind found by the shape it shows: no content id),
 `<attack>` for 18 steps after the strike, `hurt` and a white flash for 12 steps after a `hit`; the wind tints the body
 violet (the tell). A fallen body stays where it fell (a ring of 24 a kind): `die` over 36 steps, then it sinks for 24.
@@ -80,6 +86,9 @@ strike (after a support's own moment), and `BlowEffects` gives each `obstacle_st
 
 `pnpm e2e combat` (headless Chrome with the GPU, dev desktop), 2026-12-24: 60 Hollowlings on the phone at ratio 2, 125–137
 draws (a kind's parts one draw each, one shadow draw a kind, the effects' batches), some 145k triangles, 13.3 ms a frame (the
-display's rate). A Ravager's nine parts and its shadow bring a mixed fight near the 150 budget (debt.md, M3.D2).
+display's rate). 2026-12-25 (M3.C5), 60 Hollowlings and 6 Ravagers (`&crowd=60&pursuers=6`) on the phone at ratio 1.75:
+144 draws by parts, 107 by slots (a Hollowling two slots, a Ravager three, a shadow each; the Wayfarer 21 parts and 21
+shadows down to 6 and 6), 156k triangles, 14.8 ms mean; the colossus's 22 parts and their shadows are the next
+largest share. Under 110 asserted in `combat.spec.ts`.
 `pnpm e2e spits`, 2026-12-25: 77 Screamers with 30 spits under way on the phone, 137 draws, 148k triangles, 13.3 ms at
 ratio 1.5 (one run at ratio 1 measured 20.8 ms, the governor at work; the Screamers alone 17.3 ms at 1.25).

@@ -160,3 +160,8 @@ Open from the M0 log (archive/playtest-m0.md):
   the ground ember, a lot in a crowd that big); the Ravine's siege reached in about 80 s, its bar filling
   (`e2e-siege-working.png`): from the follow camera the colossus's body hides the rocks it strikes (the debris shows
   past its side; the camera's risk, M2.C2), worth a look in M3.D2.
+- 2026-12-25 M3.C5: `pnpm e2e combat fight skills --all` green (30); 60 Hollowlings and 6 Ravagers draw 107 on the
+  phone (144 before), the Hollow, their eyes, the fallen and the Wayfarer's run and dash look as before in close
+  screenshots (the ghost now a fine dither). Timing the first dash by rAF: its 373 ms frame (the ghost's pipelines) is
+  gone, but the streak's first draw still stalls 160–220 ms, as does the first leaving of the Wake: card M3.C6. Three
+  workers on one GPU add 27–53 ms frames: time a frame with `--workers=1`.

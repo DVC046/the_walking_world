@@ -21,10 +21,10 @@ ship with it).
 - [M3.D3] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
   when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.
-- [M3.C5] Draw headroom: 60 Hollowlings bring the play screen to 125–137 of the 150 draws; a Ravager adds ten (nine parts and
-  a shadow). If a full fight passes the budget, merge a kind's parts by slot with a node index (one draw a slot).
-- [M3.C5] The Wayfarer's dash ghost turns its materials transparent (`game/actors.tsx`): the first dash builds those
-  pipelines mid-fight (a hitch not measured). Warm them when the screen opens, or fade by a node opacity.
+- [M3.C6] A batch drawn with no instances since the screen opened stalls the frame of its first real draw 160–220 ms on
+  WebGPU (not WebGL 2), its pipeline made all the same: the dash's streak (`game/skills/BlowEffects.tsx`) on the first
+  dash, the Wake's route (`WakeEffects.tsx`) when the Wayfarer first leaves it, likely the Hollow's slot meshes when the
+  first come. Before M3.C5 the ghost's transparent pipelines added a 373 ms frame at the dash's start (gone).
 - [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the
   whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
 - [M5.B2] The Wayfarer walks through a site's model (M2.C3): the `S` cell and its neighbours are open floor, so it stands
