@@ -80,7 +80,9 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - touches: apps/client/src/ui/**
 - read: docs/game/13-ui-ux.md#rules · docs/game/11-art-direction.md#readability-on-a-phone
 - do: Every screen at 360×640 and 390×844, sideways and with large text: touch targets, overlaps, contrast; focus
-  rings for keyboard; a screen reader's labels on menus.
+  rings for keyboard; a screen reader's labels on menus. The boon choice (M4.C1, `e2e-boons-*`): in a row of cards (sideways,
+  tablet, desktop) the rank chip wraps under the card's head (kit `.ww-card-head`), so the cards stand taller; on the small
+  phone in the pseudo-locale the panel scrolls.
 - done when: e2e screenshots of every screen at every size and large text are looked at; no target under 44 px.
 
 ## Lane D
