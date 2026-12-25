@@ -29,5 +29,5 @@ ADR at once may pick the same number: the ADR test fails, and the later one renu
 | [0021](0021-two-kinds-of-progress.md) | Two kinds of progress: boons for a journey, development for good | accepted (2026-12-24) |
 | [0022](0022-controlled-randomness-the-boon-offer.md) | Controlled randomness: the boon offer | accepted (2026-12-24) |
 | [0023](0023-a-versioned-profile-behind-the-host-seam.md) | A versioned profile on the device behind the host seam | accepted (2026-12-24) |
-| [0024](0024-an-isometric-follow-camera.md) | An isometric follow camera with three compositions | accepted (2026-12-24), amended 2026-12-24 (M0.C4: the frames as GDD 11 has them, the yaw 225°) |
+| [0024](0024-an-isometric-follow-camera.md) | An isometric follow camera with three compositions | accepted (2026-12-24), amended 2026-12-24 (M0.C4: the frames as GDD 11 has them, the yaw 225°), 2026-12-25 (M2.C2: |
 | [0025](0025-saves-at-safe-transitions.md) | Saves at safe transitions | accepted (2026-12-24) |

@@ -66,7 +66,7 @@ showcase in each frame, within the draw-call budget; it logs the frame time) and
 keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
 walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash) and
 `fight` (a group sent by the dev panel, the Mark on it, `support_fired`, the run and its cheat replayed in Node to the same
-hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md).
+hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md).
 
 ## The GameDriver
 

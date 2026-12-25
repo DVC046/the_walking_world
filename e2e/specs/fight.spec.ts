@@ -40,8 +40,10 @@ test('the panel sends a group, the Mark falls on it, the colossus answers; the r
   await game.release();
   expect(upon, 'the group is upon us').toBe(true);
 
+  // Counted from before the press: on a loaded machine the 45-step wind-up can end before `mark()` returns.
+  const fired = game.waitFor('support_fired', 300);
   await game.mark();
-  await game.waitFor('support_fired', 240);
+  await fired;
 
   const played = await game.log();
   expect(played.cheats).toMatch(/^c1 \d+:spawn:\d+:\d+$/);

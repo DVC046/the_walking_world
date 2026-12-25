@@ -77,3 +77,12 @@ Open from the M0 log (archive/playtest-m0.md):
   `isVisible` and its box), green on the rerun; the spec now skips a piece that hid between the two. Not looked at on a real phone.
 - CHECK (M2.G1) on a phone: is the Wake's ring readable at rest (0.16) and is the recall button above Dash easy to find
   and hold with the right thumb; is the instant pull disorienting (debt.md, M2.C2)?
+- 2026-12-25 M2.C2: `pnpm e2e camera --all` 12 passed (the tablet's slam once missed `support_fired` counted after the
+  blow: now counted from before the press): the walk from the Wake to 40 m ahead and back keeps the Wayfarer on screen on
+  every project, the frame `explore` out there and `wake` back, the boss hook, the slam's strike and fists on screen in
+  the `boss` frame. Screenshots: the Hollow's violet outlines through the colossus's leg (`camera-behind`), the sideways
+  Wayfarer about 30 px tall. `pnpm e2e wake fight skills play walk hud input stage` (phone) 10 of 12 under that load:
+  `fight` missed `support_fired` (it counted after `mark()` returns, the same race: now from before the press) and `play`'s map starts ran 29 ms a
+  frame; both green alone. Not looked at on a real phone.
+- CHECK (M2.G1) on a phone: does the slam's pull-back read as the giant answering, or as the view jumping; is the
+  Wayfarer's outline behind the legs clear and not noisy?

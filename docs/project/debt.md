@@ -4,9 +4,10 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
-- [M2.C2] The recall's pull is instant on screen (M2.C1): the Wayfarer and the follow camera jump up to 70 m in a step,
-  with a streak and a landing ring drawn over it. The GDD's "short flight" wants the camera eased over the pull (and
-  the Wayfarer drawn along the streak, its actor in game/actors.tsx), the simulation unchanged.
+- [M5.B2] The recall's pull is instant on screen (M2.C1): the Wayfarer jumps up to 70 m in a step, with a streak and a
+  landing ring drawn over it; the follow camera eases after it (6/s: most of the way in half a second, M2.C2). The GDD's
+  "short flight" wants the Wayfarer drawn along the streak (its actor in game/actors.tsx) and the camera's glide timed
+  with it, the simulation unchanged.
 - [M4.A5] The sites (M2.A2) take the profile's found discoveries as `start.discovered` and leave `world.sites.found` and
   `memories`, but nothing passes them yet: the client's session starts every run with none known (a once-per-profile
   site gives its lens every time) and the map's summary does not carry what was found. Wire both with the Archive rule.
@@ -26,15 +27,10 @@ ship with it).
   flow fields' first build in `hollow/behave.ts` is likely). `combat.spec.ts` measures before it.
 - [M3.D2] Draw headroom: 60 Hollowlings bring the play screen to 125–137 of the 150 draws; a Ravager adds ten (nine parts and
   a shadow). If a full fight passes the budget, merge a kind's parts by slot with a node index (one draw a slot).
-- [M2.C2] The Mark often falls behind the colossus (the Hollow come from behind, the camera follows from behind): its
-  `slam` clip and glowing fists play at its front, off the top of the phone's screen, so the answer reads by the ring and
-  the impact alone. A colossus moment (`CameraRig.startMoment`) on the slam, or the camera's framing, would show it.
 - [M3.D2] The Wayfarer's dash ghost turns its materials transparent (`game/actors.tsx`): the first dash builds those
   pipelines mid-fight (a hitch not measured). Warm them when the screen opens, or fade by a node opacity.
 - [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the
   whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
-- [M2.C2] The sideways phone (844×390) still holds the whole Wake frame: the Wayfarer stands about 20 px tall there
-  (`play-colossus-*-sideways`). Give it a `hold` below 1 like the column's (`rendering/camera/framing.ts`) after M0.G1.
 - [M2.C3] The sites' models (M2.B1) face +z; the camera looks from the south-west, so a site set at yaw 0 shows its back.
   The workshop's lamp hangs in its doorway and is hidden from behind (`structure/ancient_workshop/sites.test.ts`): turn
   each site with its front to the route, and draw the column of light over its `glow`/`fire` node on top.
@@ -42,4 +38,4 @@ ship with it).
   M0.G1 run: 20–30 ms at 100% CPU, 13–17 ms at rest): they measure the desk, not the game. Read the load first (skip or
   annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
   load a few functional checks miss their window too (`skills.spec` polls past the Mark's wind-up, `fight.spec`'s
-  `support_fired` beyond 240 steps on webgl2, `combat.spec` sees 10 of 12 attacks sideways): all pass alone.
+  `support_fired` beyond 240 steps on webgl2 (counted from before the press since M2.C2), `combat.spec` sees 10 of 12 attacks sideways): all pass alone.

@@ -72,13 +72,7 @@ dev stage's field of boxes, every slot in one instanced batch, round a 14 m bloc
 
 ### The camera
 
-`src/rendering/camera/` (ADR 0024): `framing.ts` holds the numbers: pitch 50°, yaw 225° (screen-up is world +X +Z: the route runs up the screen), fov 30°;
-the frames as ground to hold round the aim (`wake` 16 × 24 m, `explore` 13 × 19, `boss` 24 × 34; width × depth), the play area
-and the Wayfarer's place per layout (slightly below centre, right of it when docked), and the share of each frame a layout holds (the upright phone 0.65: the Wayfarer reads); the aim leans toward a colossus within
-30 m by 0.3 of the way, at most 5 m. `rig.ts` eases the aim (rate 6/s) and the frame's distance (2.5/s), holds a colossus
-moment (`startMoment`, at most 1.5 s, refused or ended while something warns at the Wayfarer), and with reduced motion cuts
-instead of easing frames and moments. `FollowCamera.tsx` applies it each frame. The frame to use is the session's to say
-(M0.C3); M2.C2 blends them. The colossus fades its own parts out of the way (below).
+`src/rendering/camera/` (ADR 0024): the frames, the rig, the slam held in view, the outlines: camera.md.
 
 ### The game canvas
 
