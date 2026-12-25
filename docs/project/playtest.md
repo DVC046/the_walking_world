@@ -171,3 +171,7 @@ Open from the M0 log (archive/playtest-m0.md):
   it; the HUD now warms them (hud.md). Warmed at opacity 0.01 one 100 ms build stayed (a faded layer, other pipelines);
   a full-opacity speck cures it: the first dash, the far band and the first Hollow 14–27 ms (`--workers=1`, phone).
   `pnpm e2e skills combat --all` green (25), `wake sites skills hud` green.
+- 2026-12-25 M3.D1: `pnpm e2e journey --all` green (32): the page closed at the rest and mid-map, Continue on the title
+  plays the Ravine from its start; Leave clears the save; a saved journey that cannot be read is set aside in IndexedDB
+  and the profile kept. On the phone the title's Continue and New journey sit side by side, the line below says map 2
+  of 3 (`screenshots/e2e-journey-resume*.png`).

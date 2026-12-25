@@ -102,7 +102,7 @@ plus its target rule (Wayfarer, colossus zone, nearest). Boon effects (`wayfarer
 | Op | Carries | Answer |
 | -- | ------- | ------ |
 | `load` | — | the profile (materials, upgrades, archive, memories, settings, saved journey), migrated |
-| `finishMap` | the map's summary: seed, rules version, outcome, materials, finds | the new profile, the journey saved |
+| `finishMap` | the journey after the map (its summaries, materials, finds) | the new profile, the journey saved or cleared |
 | `finishJourney` | the journey's outcome | the new profile, the save cleared |
 | `buyUpgrade` | an upgrade id | the new profile, or why not |
 | `exportProfile`, `importProfile` | — / a file | a file / the new profile or problems |

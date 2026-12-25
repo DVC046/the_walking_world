@@ -121,15 +121,16 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
 - lane: D · size: M · needs: M4.A3, M4.A5
 - touches: packages/host/src/**, packages/shared/src/schemas/profile.ts
 - read: docs/systems/host.md · docs/adr/0023-a-versioned-profile-behind-the-host-seam.md
-- do: Profile v2: materials, upgrades bought, the Archive, memories seen, the lens found; `finishMap` applies the
-  shared rules; `buyUpgrade`; `exportProfile` and `importProfile` with problems reported; the migration from v1.
+- do: Profile v3 (v2 is M3.D1's saved journey): materials, upgrades bought, the Archive, memories seen, the lens found;
+  `finishMap` applies the shared rules (from `journey.played`, docs/systems/host.md); `buyUpgrade`; `exportProfile` and
+  `importProfile` with problems reported; the migration from v2.
 - done when: Tests for each op, the migration, an import of a bad file; materials survive a failed journey.
 
 ### M4.D2 · The journey hub and resume
 - lane: D · size: S · needs: M4.D1, M3.D1
 - touches: apps/client/src/ui/screens/Journeys.tsx, apps/client/src/app/flow.ts
 - read: docs/game/10-journey.md#sessions · docs/game/13-ui-ux.md#screens
-- do: The hub: the expedition, quick journeys for the maps reached, Continue a saved journey; the title's buttons lead
+- do: The hub: the expedition, quick journeys for the maps reached, Continue a saved journey (the title's Continue and `app/resume.ts`, M3.D1, move here); the title's buttons lead
   here.
 - done when: e2e starts each kind and resumes a saved one on every screen.
 

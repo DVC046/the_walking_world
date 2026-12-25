@@ -6,7 +6,7 @@ design: docs/game/10-journey.md#sessions, #between-maps; the save: ADR 0025.
 - **The state** (`JourneyState`, `startJourney(def, seed, start)`): the maps in order, the journey's seed, who walks it,
   the next map's index, what the next map starts with (`carry`), the maps played with their summaries, the materials
   (by id, summed), the memories, and its `end`. Plain data that changes only between maps, so a save is this state
-  as it is (M3.D1); every function returns a new state.
+  as it is (the profile's `SavedJourney`, below); every function returns a new state.
 - **Seeds:** map `i` plays on `mapSeed(seed, i)` (`<seed>/map:<i>`), its layout (worldgen's `assembleMap`) and its run
   alike: the same seed gives the same maps; a map's seed does not shift when another changes.
 - **The next map** (`mapOptions(state, content, { maps, modules })`): the map built by its seed with its script and
@@ -45,3 +45,15 @@ replay (development) is offered on a journey's first map only: the later ones st
 `pnpm e2e journey --all` crosses the causeway (the dev panel's arrive) to the rest and the Ravine, and leaves from
 the second rest, on every screen (`screenshots/e2e-journey-rest*.png`); `game/journey.test.ts` the default, the seeds, the
 rest's view, the results.
+
+### Saved between maps
+
+Card M3.D1, ADR 0025: `apps/client/src/app/resume.ts` keeps the host's save in step with the flow store
+(`keepJourney`, from `main.tsx`). The rest's journey is saved (`finishMap`: the profile's `journey`, the schema
+`SavedJourney` in `packages/shared/src/schemas/profile.ts`, the same shape as `JourneyState`, a type check in
+`resume.ts`); a journey's end (its last map, a fall, Leave from the pause or the rest) and a new journey begun clear it
+(`finishJourney`). With one saved the title shows **Continue** first (`resume`: `play` with the saved journey, its next
+map built from its seed with what the maps before carried), New journey beside it, and a line: "Your journey waits at
+map 2 of 3". Closed during a map, the journey resumes at that map's start. A quick journey ends after its one map: never
+saved. `app/resume.test.ts`; `pnpm e2e journey`: the page closed at the rest and mid-map, a corrupt save set aside
+(docs/systems/host.md#keeping-a-save-safe), `screenshots/e2e-journey-resume*.png`.
