@@ -166,16 +166,28 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   update when a new version is ready at a safe moment (the title).
 - done when: e2e loads once, goes offline and plays a quick journey; an update never interrupts a map.
 
-### M5.D2 · Fast on mid phones
+### M5.D2 · Fast on mid phones: measured, the first load
 - lane: D · size: M · needs: M5.G0
-- touches: apps/client/src/**, apps/client/vite.config.ts
+- touches: apps/client/src/**, apps/client/vite.config.ts, e2e/**
 - read: docs/systems/client.md · docs/systems/simulation.md
 - do: Measure the first load (download budget), the title's time to interactive and the boss's frame time on the
-  reference phone; fix the worst; budgets as tests. Until the director names the reference phone (M0.G1), a mid
-  Android stands in: Chrome's phone emulation with a 4× CPU slowdown on a production build (`vite preview`). Open
-  (debt [M5.D2]): the browser's step 6× Node's at the Maw's fight; `combat.spec`'s 160 ms frame at the crowd's first
-  contact; `growth.spec`'s draw calls on the desktop at its bound.
-- done when: First load under its budget, 60 fps at the causeway, 33 ms worst at the boss on the reference phone.
+  reference phone; fix the worst of the first load; budgets as tests. Until the director names the reference phone
+  (M0.G1), a mid Android stands in: Chrome's phone emulation with a 4× CPU slowdown on a production build (`vite
+  preview`). The frame's own fixes: M5.D6.
+- done when: The first load under its budget as a test; the boss and the causeway measured on the stand-in, their
+  budgets in the perf spec.
+
+### M5.D6 · Fast on mid phones: the frame
+- lane: D · size: M · needs: M5.D2
+- touches: apps/client/src/**
+- read: docs/systems/client.md#frame-time
+- do: The frame on the reference phone's stand-in (M5.D2's `profile` build at 4× CPU, `pnpm e2e perf`): three's
+  work per drawn object leads, the shadow pass about a fifth, transparent objects a third (client.md#frame-time).
+  Fewer objects (merge the still, instance the many), the shadow at a lower rate or off when the governor runs out
+  of pixel ratio, the transparents counted. Open (debt [M5.D6]): the browser's step 6× Node's at the Maw's fight;
+  `combat.spec`'s 160 ms frame at the crowd's first contact; `growth.spec`'s draw calls on the desktop at its bound;
+  the title's diorama building its shaders in one long task.
+- done when: 60 fps at the causeway, 33 ms worst at the boss on the reference phone (`perf` green).
 
 ### M5.D3 · Playtest metrics, opt-in
 - lane: D · size: S · needs: M5.G0
@@ -205,7 +217,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.D2, M5.D3, M5.D4, M5.D5
+- lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a
