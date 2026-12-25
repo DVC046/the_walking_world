@@ -183,3 +183,10 @@ Open from the M0 log (archive/playtest-m0.md):
   (141 before), phone 14.5 ms, sideways 15.6 ms (`--workers=1`; 20–23 ms with six workers: the desk, M3.D3). The Maw
   stands behind the colossus's legs in the shots, half hidden (`screenshots/e2e-boss-warning*.png`): the top risk of
   the giant hiding the fight; its phases, burrow and fall are unit-tested, not yet seen on screen (no cheat wounds it).
+- 2026-12-25 M3.D3: the first contact of `?play&crowd=60` traced in Chrome (phone, WebGPU): its 120–470 ms frames were GPU
+  pipelines built mid-run, none the simulation's (the flow fields cost nothing seen): the colossus's materials faded
+  (blended) when a part first hid the Wayfarer, the hurt edge's gradient first rastered, the health bar's first
+  transition in its rounded clip. Built ahead, the slowest frame from step 200 to 420 is 27–40 ms at rest (the new
+  `combat.spec` check; 467 ms without the fix). `pnpm e2e --all` on a desk 70–100 % busy: 213 passed, 12 failed, all
+  frame checks or windows; after the desk's reading and the step-counted waits, the failed specs on every project
+  green (66), the misses on a busy desk noted as `load`.

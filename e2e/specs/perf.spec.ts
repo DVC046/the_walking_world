@@ -2,10 +2,9 @@
 // phase started by the dev panel, the Ashen Maw with the Hollowlings it brings and a group each of Ravagers and
 // Hollowlings for its adds, god mode on, the boss frame held. Each second's frame time and simulation step are
 // recorded through the fight (an annotation; the numbers go to the docs). Screenshot: `perf-boss`.
+import { deskLoad, expectFrames } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
 
-/** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
-const SLOW_MS = 20;
 /** The simulation's aim on a mid phone (docs/systems/simulation.md#the-cost): the desk is held to it too. */
 const STEP_AIM_MS = 0.5;
 /** The Black Gate's boss phase (encounters/the_black_gate.json: quiet, wave, quiet, wave, quiet, boss). */
@@ -32,14 +31,17 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   test.setTimeout(240_000);
   await game.play('the_black_gate', 'e2e-boss');
   await game.god();
+  // Counted from before the cheat: on a loaded desk the Maw can enter before the cheat's wait returns (card M3.D3).
+  const entered = game.waitFor('elite_entered', 600);
   await game.phase(BOSS_PHASE);
-  await game.waitFor('elite_entered', 600);
+  await entered;
   await page.evaluate(() =>
     (window as unknown as { __game: { camera: { boss(on: boolean): void } } }).__game.camera.boss(true),
   );
   await game.spawn('ravager');
   await game.spawn('hollowling');
   const seconds: Second[] = [];
+  const desk = deskLoad();
   for (let k = 0; k < SECONDS; k++) {
     const perf = await game.perf(60);
     const now = await game.state();
@@ -53,6 +55,7 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
     });
     if (k === SECONDS >> 1) await shot('perf-boss');
   }
+  const busy = desk();
   const renderer = await game.renderer();
   const frame = median(seconds.map((s) => s.frameMs));
   const worst = Math.max(...seconds.map((s) => s.worstMs));
@@ -66,6 +69,6 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   testInfo.annotations.push({ type: 'perf', description });
   expect(most).toBeGreaterThan(10);
   expect(draws).toBeLessThanOrEqual((await game.perf(1)).budget);
-  expect(step).toBeLessThan(STEP_AIM_MS);
-  expect(frame).toBeLessThan(SLOW_MS);
+  expectFrames(testInfo, "the step's median", step, busy, STEP_AIM_MS);
+  expectFrames(testInfo, 'the median frame', frame, busy);
 });

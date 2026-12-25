@@ -97,10 +97,10 @@ colossus moment; `&frame=explore` starts in another frame. e2e `stage` checks it
 The stage, `pnpm e2e stage` (headless Chrome with the GPU, dev desktop), 2026-12-24: 65 draws (35 and the shadow pass), 8k
 triangles, 13.3–13.5 ms a frame on every project (the display's 75 Hz: not the GPU's limit); phone and
 sideways at ratio 2, desktop at 1. The play screen, `pnpm e2e play --all`, 2026-12-24 with the colossus's model (M0.C4): 117–121 draws (the ground's 21 batches, the Wayfarer, the colossus by node
-and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); with 60 Hollow, effects.md. A real phone's number comes with M0.G1 (playable.md).
+and slot, the shadow pass), 113k–265k triangles by the screen, 13.2–13.5 ms on every project (the display's rate); 60 Hollow: effects.md. A real phone's: M0.G1 (playable.md).
 `perf()` also gives the step's second mean and slowest (`stepMs`, `stepWorstMs`). **The boss**, `pnpm e2e perf` (M3.D2,
 phone, WebGPU, dev server): the Maw and up to 19 Hollow, 20 s: **13.3 ms a frame**, worst 211–214 ms (the first
-contact, M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's (debt.md, M3.D3).
+contact, cured by M3.D3), 132–134 draws; **the step 274–320 µs**, 6× Node's (debt.md).
 
 ## The session
 
@@ -132,7 +132,7 @@ from where it left to where it lands and lifted at mid-swing; the limb is rigid,
 The feet never slide (pose.test.ts). A foot that lands (air → standing)
 raises a dust ring (a pool of 8) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
 motion. Each moving node with its own copies of its materials fades when the line from the camera to the Wayfarer crosses
-its box. Every number is in `tuning.ts`.
+its box (faded pipelines built ahead). Every number is in `tuning.ts`.
 
 ### The map
 

@@ -3,6 +3,7 @@
 // slam's impact; the button shows its rest. Screenshots per project (`pnpm e2e skills --all`): `skills-mark` during
 // the wind-up, `skills-impact` just after the blow.
 import type { Page } from '@playwright/test';
+import { deskLoad, expectFrames } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
 
 interface Seen {
@@ -14,37 +15,64 @@ interface Seen {
   fists: number;
 }
 
-const seen = (page: Page) =>
-  page.evaluate(() => {
-    const g = (
-      window as unknown as {
-        __game: {
-          play(): { step: number; warnings: number } | null;
-          effects(): { telegraphs: number; marks: number; blows: number; fists: number };
-        };
-      }
-    ).__game;
-    const p = g.play();
-    const e = g.effects();
-    return {
-      step: p?.step ?? 0,
-      warnings: p?.warnings ?? 0,
-      telegraphs: e.telegraphs,
-      marks: e.marks,
-      blows: e.blows,
-      fists: e.fists,
-    } satisfies Seen;
-  });
+/** What is drawn now (also run in the page each frame by `until`). */
+const look = () => {
+  const g = (
+    window as unknown as {
+      __game: {
+        play(): { step: number; warnings: number } | null;
+        effects(): { telegraphs: number; marks: number; blows: number; fists: number };
+      };
+    }
+  ).__game;
+  const p = g.play();
+  const e = g.effects();
+  return {
+    step: p?.step ?? 0,
+    warnings: p?.warnings ?? 0,
+    telegraphs: e.telegraphs,
+    marks: e.marks,
+    blows: e.blows,
+    fists: e.fists,
+  } satisfies Seen;
+};
+const lookSource = look.toString();
+const seen = (page: Page) => page.evaluate(look);
 
-/** Polls until `test` holds of what is drawn, for at most `steps` steps; returns the last look. */
+/**
+ * Every frame's look, recorded in the page from the first call (card M3.D3): a look from Node every 30 ms misses a
+ * short state on a loaded desk (the Mark's wind-up between two looks); the frames' looks miss none.
+ */
+const looks = (page: Page, after: number) =>
+  page.evaluate((i) => {
+    const w = window as unknown as { __looks?: Seen[]; __look(): Seen };
+    if (!w.__looks) {
+      const all: Seen[] = [];
+      w.__looks = all;
+      const frame = () => {
+        all.push(w.__look());
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+    return w.__looks.slice(i);
+  }, after);
+
+/** Until `test` holds of a frame's look, for at most `steps` steps; returns that look, or the last. */
 async function until(page: Page, test: (s: Seen) => boolean, steps: number): Promise<Seen> {
-  const from = (await seen(page)).step;
-  let s = await seen(page);
-  while (!test(s) && s.step < from + steps) {
+  await page.evaluate(`window.__look = () => (${lookSource})()`);
+  let last = await seen(page);
+  const end = last.step + steps;
+  if (test(last)) return last;
+  let read = (await looks(page, 0)).length;
+  while (last.step < end) {
     await page.waitForTimeout(30);
-    s = await seen(page);
+    const fresh = await looks(page, read);
+    read += fresh.length;
+    for (const s of fresh) if (test(s)) return s;
+    last = fresh.at(-1) ?? last;
   }
-  return s;
+  return last;
 }
 
 test('marking a group: the sigil, the wind-up, the colossus crushes it', async ({
@@ -148,6 +176,7 @@ test('the first dash, the first leaving of the Wake and the first Hollow stall n
   await game.cheat('energy');
   await game.steps(60);
   const worst: Record<string, number> = {};
+  const desk = deskLoad();
   const timed = async (what: string, act: () => Promise<unknown>) => {
     await frames.start(page);
     await act();
@@ -165,7 +194,9 @@ test('the first dash, the first leaving of the Wake and the first Hollow stall n
   // A frame over 33 ms fails with one worker; with more, three on one GPU stall 27–53 ms on their own, so
   // only a pipeline's stall (160 ms and up) fails.
   const limit = testInfo.config.workers === 1 ? 33 : 100;
+  // A desk loaded by other work stalls frames on its own: such a miss is noted, not failed (card M3.D3).
+  const busy = desk();
   for (const [what, ms] of Object.entries(worst)) {
-    expect(ms, `the longest frame around the first ${what}`).toBeLessThanOrEqual(limit);
+    expectFrames(testInfo, `the longest frame around the first ${what}`, ms, busy, limit + 1);
   }
 });

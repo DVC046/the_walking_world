@@ -1,4 +1,4 @@
-// The desk's load and the frame checks (card M3.D3, docs/systems/testing.md#frame-checks). A frame check measures the
+// The desk's load and the frame checks (card M3.D3, docs/systems/testing.md#e2e-by-area). A frame check measures the
 // wall clock, so on a desk loaded by other work (a build, another session's e2e) it measures the desk, not the game:
 // each window's share of the machine's CPU busy is read with it, and a check that fails on a loaded desk is noted
 // (an annotation and a line) and skipped. A check that passes counts at any load.
@@ -10,8 +10,11 @@ import { expect } from '@playwright/test';
 export const SLOW_MS = 20;
 /** The slowest single frame allowed through a fight's first moments: a hitch past it is seen (card M3.D3). */
 export const HITCH_MS = 50;
-/** The desk counts as loaded from this share of its CPU busy (the game's own browser takes 10–20 % of 12 threads). */
-export const LOADED = 0.85;
+/**
+ * The desk counts as loaded from this share of its CPU busy: one spec file at rest reads 20–45 % (its own browser
+ * included), `--all`'s three workers 75–100 %, where single frames of 60–70 ms come from the desk alone.
+ */
+export const LOADED = 0.6;
 
 function times(): { busy: number; total: number } {
   let busy = 0;

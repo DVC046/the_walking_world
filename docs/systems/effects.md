@@ -36,7 +36,7 @@ or harm to the Wayfarer), teal for the colossus's help; one batch of two draws p
 disc, a strip), the circle and the line made at once. `Trails.tsx`: a teal crescent over each swing's arc (the core's
 colour on a critical), a ring running out for a blow round the Wayfarer. `Particles.tsx`: a fallen body's ash flakes and
 violet wisp from two pools (`pool.ts`). `HurtEdge.tsx`: a red edge (a DOM layer of its own; the canvas writes only its
-opacity) for 24 steps after `wayfarer_hurt`. Nothing is allocated per frame; every batch is made when the screen opens and
+opacity) for 24 steps after `wayfarer_hurt`, drawn at 0.01 the screen's first 60 frames so its gradient is rastered then (M3.D3). Nothing is allocated per frame; every batch is made when the screen opens and
 stays visible with no instances (a draw of none is skipped and not counted), so no pipeline is built mid-fight. A first-draw stall with no new three pipeline is likely the DOM's (hud.md: the warm).
 `effectStats()` counts what was drawn (the dev handle's `effects()`: also `marks`, `blows`, `fists`, below; `ring`, `route`, `tether`:
 wake-screen.md). The supports'

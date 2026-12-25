@@ -71,6 +71,8 @@ by side on one dev server; a spec that measures time runs with `-j 1`.
 pnpm's children). Locally it drives the installed Chrome with its GPU, always headless (`E2E_HEADED=1` to watch); CI
 drives Chromium on SwiftShader.
 
+`fixtures/desk.ts`: a frame check (`expectFrames`) reads the desk's CPU over its window; a miss on a desk ≥ 60 % busy is noted (`load`), not failed. The driver's waits count steps (their clock allows a tenth of the pace).
+
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the

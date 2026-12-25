@@ -18,10 +18,7 @@ ship with it).
   count `world.recall.count` in its measure.
 - [M3.B1] The Ravine's script sends Screamers, which have no model yet: `?play=hollow_ravine` logs "no asset 'screamer' in the
   manifest" and draws none (the e2e of its start uses `&crowd=1`, `explore` `&crowd=6`, until then).
-- [M3.D3] When the first Hollow reach the colossus (step ≈ 260 of `?play&crowd=60`) a frame takes 250–400 ms, and again
-  when they first turn on the Wayfarer; it happens with the Hollow and the effects not drawn, so it is the game's own (the
-  flow fields' first build in `hollow/behave.ts` is likely; or the DOM's raster: M3.C6's stall was a HUD paint's first GPU pipeline, so look at the ember chevrons first, hud.md). `combat.spec.ts` measures before it.
-- [M3.D3] The browser's step measures 274–320 µs at the Maw's fight with 11–19 Hollow (`pnpm e2e perf`, client.md#frame-time),
+- [M5.D2] The browser's step measures 274–320 µs at the Maw's fight with 11–19 Hollow (`pnpm e2e perf`, client.md#frame-time),
   some 6× Node's 45–58 µs for a like fight: 1–2 ms on a mid phone, over the 0.5 ms aim, if it is real. Read it on a
   production build (`vite preview`) and a cross-origin-isolated page (Chrome clamps the clock to 100 µs), then on a
   phone (M0.G1); if it holds, the parting and the crowding (`hollow/move.ts`, `behave.ts`) first.
@@ -33,14 +30,6 @@ ship with it).
   could take it, by its run's steps.
 - [M5.C1] The guard's growl (`game/hollow/growl.ts`, M2.C3) and the music's thinning (`game/wake/music.ts`, M2.C1)
   are hooks with no sound yet: the audio listens to both.
-- [M3.D3] The e2e frame checks (20 ms mean, `combat.spec.ts`, `play.spec.ts`) fail when the desk is loaded by other work (the
-  M0.G1 run: 20–30 ms at 100% CPU, 13–17 ms at rest): they measure the desk, not the game. Read the load first (skip or
-  annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same
-  load a few functional checks miss their window too (`skills.spec` polls past the Mark's wind-up, `fight.spec`'s
-  `support_fired` beyond 240 steps on webgl2 (counted from before the press since M2.C2), `combat.spec` sees 10 of 12 attacks sideways): all pass alone.
-- [M3.D3] `spits.spec.ts`'s 30 spits under way depend on how many Screamers live in real time (25 to 30 seen before
-  the crowd was topped up while it polls): spawning by steps (a cheat at a fixed step) would make the count certain. Its
-  frame check is `combat.spec`'s (above).
 - [M3.C2] At the Ravine's siege the follow camera sits behind the colossus: its body hides the rocks it strikes (the
   debris shows past its side, `e2e-siege-working.png`). A siege frame (the camera's `boss`-like hold, M2.C2) or the
   body faded while it works would show the boulders falling.

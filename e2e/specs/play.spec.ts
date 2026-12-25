@@ -4,6 +4,7 @@
 // same draws at the start each time. Screenshots per project (`pnpm e2e play --all`: phone, sideways, desktop…).
 import type { Page } from '@playwright/test';
 import { expectFrames } from '../fixtures/desk';
+import { wallFor } from '../fixtures/driver';
 import { expect, test } from '../fixtures/test';
 
 interface Point {
@@ -36,7 +37,7 @@ async function steps(page: Page, n: number): Promise<Projection> {
   await page.waitForFunction(
     (target) => ((window as unknown as { __game: Handle }).__game.play()?.step ?? 0) >= target,
     from + n,
-    { timeout: 20_000 },
+    { timeout: wallFor(n, 20_000) },
   );
   return (await play(page)) as Projection;
 }

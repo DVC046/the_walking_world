@@ -41,10 +41,15 @@ test('each spit shows its landing ring before it lands; 30 under way within the 
   // A crowd: 30 spits under way at once, measured while they fly.
   for (let k = 0; k < 12; k++) await game.spawn('screamer');
   let most = s.underWay;
+  // The fallen replaced (the blade and the colossus take some) every 120 steps: counted in steps, not in looks, so a
+  // loaded desk keeps the same crowd (card M3.D3).
+  let topUp = (await game.state()).step + 120;
   for (let k = 0; k < 900 && most < 30; k++) {
-    // The fallen replaced (the blade and the colossus take some): the crowd kept near the cap.
-    if (k % 60 === 59) await game.spawn('screamer');
-    await game.steps(2);
+    const now = await game.steps(2);
+    if (now.step >= topUp) {
+      await game.spawn('screamer');
+      topUp = now.step + 120;
+    }
     s = await spits(page);
     most = Math.max(most, s.underWay);
   }
