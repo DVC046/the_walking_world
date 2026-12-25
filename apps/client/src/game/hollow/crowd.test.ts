@@ -29,10 +29,10 @@ function kind(): BakedKind {
 }
 
 describe('mergedKind', () => {
-  it('draws a kind one slot at a time, the shadow with the slot that holds its part', () => {
+  it("draws a kind's solid slots at once and a glow slot alone, the shadow with the one that holds its part", () => {
     const merged = mergedKind(kind());
     expect(merged.slots.map((s) => [s.slot, s.shadow])).toEqual([
-      ['hollow_flesh', true],
+      ['solid', true],
       ['glow_eye', false],
     ]);
     // Each vertex points at its part's first texel in a row.

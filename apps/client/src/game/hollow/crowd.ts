@@ -1,4 +1,4 @@
-// A kind of Hollow as one draw a material slot (card M3.C5, docs/systems/effects.md#the-hollow). Its baked parts
+// A kind of Hollow as one draw for its solid slots and one a glow slot (cards M3.C5, M5.D6, docs/systems/effects.md#the-hollow). Its baked parts
 // (bake.ts) of a slot are one geometry, each vertex tagged with its part; the keys of every clip are one float
 // texture (a row a key, four texels a part: its matrix's columns). A body is an instance: where it stands (`place`:
 // x, y, z and its squash as it sinks) and how it turns (`turn`: cos, sin of its facing, the row of its clip's key),
@@ -19,11 +19,13 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bySlot, mergePieces } from '../merge';
+import { kitTags } from '../../rendering/materials/library';
+import { bySlot, drawnAs, mergePieces } from '../merge';
 import { type BakedKind, FRAMES } from './bake';
 
 export interface MergedSlot {
-  readonly slot: MaterialSlot;
+  /** A glow slot, or the solid slots together (each vertex its slot's look: `kitMaterial`). */
+  readonly slot: MaterialSlot | 'solid';
   /** The slot's parts as one geometry, `part` the first texel of each vertex's part in the keys' row. */
   readonly geometry: THREE.BufferGeometry;
   /** It holds the part that casts the kind's shadow. */
@@ -57,13 +59,24 @@ export function mergedKind(baked: BakedKind): MergedKind {
 /** The row of `clip`'s key `frame` in the keys. */
 export const keyRow = (clip: number, frame: number): number => Math.max(0, clip) * (FRAMES + 1) + frame;
 
+/** A solid part's look as vertex tags. */
+const kitOf = (p: { slot: MaterialSlot } | undefined) => kitTags(p?.slot ?? 'hollow_flesh');
+
 function merge(baked: BakedKind): MergedKind {
   const parts = baked.parts.map((p, i) => ({ ...p, i }));
-  const slots = [...bySlot(parts, (p) => p.slot)].map(([slot, list]) => ({
+  const slots = [...bySlot(parts, (p) => drawnAs(p.slot))].map(([slot, list]) => ({
     slot,
     geometry: mergePieces(
       list.map((p) => ({ geometry: p.geometry })),
-      [{ name: 'part', itemSize: 1, type: 'float', of: (j) => [4 * (list[j]?.i ?? 0)] }],
+      [
+        { name: 'part', itemSize: 1, type: 'float', of: (j) => [4 * (list[j]?.i ?? 0)] },
+        ...(slot === 'solid'
+          ? [
+              { name: 'kit', itemSize: 4, type: 'float' as const, of: (j: number) => kitOf(list[j]).kit },
+              { name: 'metal', itemSize: 1, type: 'float' as const, of: (j: number) => kitOf(list[j]).metal },
+            ]
+          : []),
+      ],
     ),
     shadow: list.some((p) => p.shadow),
   }));

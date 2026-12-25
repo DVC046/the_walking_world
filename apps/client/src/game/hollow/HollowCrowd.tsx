@@ -13,7 +13,7 @@ import type { HollowTable } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { drawn as effects } from '../../rendering/effects/feed';
-import { materials } from '../../rendering/materials/library';
+import { kitMaterial, materials } from '../../rendering/materials/library';
 import { showInstances } from '../../rendering/perf/instances';
 import type { Session } from '../session';
 import { STEP } from '../session';
@@ -39,6 +39,8 @@ const FALLEN = 24;
 /** The tell's tint at its height, and a hit's flash: multipliers of the body's colour. */
 const TELL = [1.35, 0.75, 2.1] as const;
 const FLASH = 4;
+/** The solid slots' material, the base of every kind's copy (crowd.ts). */
+let hollowKit: THREE.MeshStandardNodeMaterial | undefined;
 /** A roused guard's eyes at their brightest: a multiplier of the eyes' colour over the body's tint. */
 const EYES = 3.2;
 /** How far a fallen body sinks into the ash (m), squashing as it goes. */
@@ -108,7 +110,9 @@ export function HollowCrowd({ session }: { session: Session }) {
           const size = cap + FALLEN;
           const buffers = crowdBuffers(size);
           const meshes = kind.slots.map((s) => {
-            const material = crowdMaterial(library.get(s.slot), kind.keys, buffers);
+            hollowKit ??= kitMaterial('hollow_kit');
+            const base = s.slot === 'solid' ? hollowKit : library.get(s.slot);
+            const material = crowdMaterial(base, kind.keys, buffers);
             const mesh = new THREE.InstancedMesh(s.geometry, material, size);
             mesh.name = `${def.asset}/${s.slot}`;
             mesh.setColorAt(0, tint.setRGB(1, 1, 1));

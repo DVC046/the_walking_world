@@ -114,7 +114,7 @@ const isSlot = (name: string | undefined): name is MaterialSlot =>
   !!name && (MATERIAL_SLOTS as readonly string[]).includes(name);
 
 /** What a part is drawn with: the solid kit, or its glow slot's own mesh (its light is a uniform the game drives). */
-const drawnAs = (slot: MaterialSlot): MaterialSlot | 'solid' => (isGlow(slot) ? slot : 'solid');
+export const drawnAs = (slot: MaterialSlot): MaterialSlot | 'solid' => (isGlow(slot) ? slot : 'solid');
 
 /**
  * The meshes of the slots under `root` (at rest) as few skinned meshes: the solid slots as one, each vertex tagged
