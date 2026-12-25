@@ -1,0 +1,33 @@
+/* The lessons over the play screen (Lessons.tsx): under the HUD's top, below its overlays (the pause, the boons). */
+.ww-lessons {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ww-lessons-line {
+  position: absolute;
+  inset: calc(var(--ww-lessons-top, 112px) + var(--ww-gap-2)) var(--ww-gap-4) auto;
+  margin: 0 auto;
+  max-inline-size: min(var(--ww-measure), 100% - 2 * var(--ww-gap-4));
+  pointer-events: auto;
+  animation: ww-lessons-in 0.4s var(--ww-ease) both;
+}
+
+@keyframes ww-lessons-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-lessons-line {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduce"] .ww-lessons-line {
+  animation: none;
+}

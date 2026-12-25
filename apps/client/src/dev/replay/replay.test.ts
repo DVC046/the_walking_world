@@ -1,6 +1,7 @@
 import { NO_CHOICE, RULES_VERSION } from '@ww/game-core';
 import { dcos, dsin } from '@ww/shared';
 import { describe, expect, it } from 'vitest';
+import { withLessons } from '../../game/lessons/teach';
 import { playSample, type Sample } from '../../game/sample';
 import { Session } from '../../game/session';
 import { Cheats } from '../cheats';
@@ -65,6 +66,7 @@ describe('a replay', () => {
       seed: 'replay-test',
       layout: 'seeded',
       crowd: null,
+      lessons: null,
       steps: 900,
     });
     expect(cheats).toMatch(/^c1 61:spawn:0:6$/);
@@ -83,11 +85,25 @@ describe('a replay', () => {
     expect(again.hash()).toBe(replay.hash);
   });
 
+  it('keeps the lessons a journey’s first map taught, so it plays back to the same hash', () => {
+    const taught = { ...s, options: withLessons(s.options, ['move']) };
+    const run = played(taught, 600);
+    const r = replayOf(taught, run, (run as Session & { cheatText: string }).cheatText);
+    expect(r.lessons).toEqual(['move']);
+    expect(run.world.lessons.list.length).toBeGreaterThan(0);
+    const back = decodeReplay(encodeReplay(r));
+    expect(back).toEqual(r);
+    expect(playReplay(back)).toEqual({ hash: r.hash, steps: 600 });
+    const { lessons: _, ...before } = replay;
+    expect(decodeReplay(JSON.stringify(before))).toEqual(replay);
+  });
+
   it('refuses another rules version, a wrong count and what is not a replay', () => {
     expect(() => decodeReplay(JSON.stringify({ ...replay, rules: RULES_VERSION + 1 }))).toThrow(ReplayError);
     expect(() => decodeReplay(JSON.stringify({ ...replay, steps: 901 }))).toThrow(/not 901 steps/);
     expect(() => decodeReplay(JSON.stringify({ ...replay, layout: 'odd' }))).toThrow(ReplayError);
     expect(() => decodeReplay(JSON.stringify({ ...replay, cheats: 'c1 x' }))).toThrow(ReplayError);
+    expect(() => decodeReplay(JSON.stringify({ ...replay, lessons: [1] }))).toThrow(ReplayError);
     expect(() => decodeReplay('{')).toThrow(ReplayError);
   });
 });

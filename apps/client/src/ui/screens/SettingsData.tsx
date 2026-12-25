@@ -1,11 +1,11 @@
 // The settings' progress section (card M5.C2, docs/systems/host.md#in-the-client): a quiet notice when the profile is
 // not saved or something was set aside (`useSaves`), the profile exported to a file, a file imported in its place, and
-// a reset behind a typed word. An imported or reset profile's settings, language and awakening are taken over at once.
+// a reset behind a typed word; the first journey's lessons shown again (card M5.C5). An imported or reset profile's settings, language and awakening are taken over at once.
 import type { Imported } from '@ww/host';
 import { useRef, useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useI18n, useT } from '../../i18n/i18n';
-import { downloadProfile, importProfile, resetProfile, useSaves } from '../../platform/host';
+import { downloadProfile, forgetLessons, importProfile, resetProfile, useSaves } from '../../platform/host';
 import { adoptSettings } from '../../settings/settings';
 import { Button } from '../kit/kit';
 
@@ -70,6 +70,14 @@ export function SettingsData() {
             if (chosen) void importProfile(chosen).then((answer) => adopt(answer, 'ui.settings.imported'));
           }}
         />
+      </div>
+      <div className="ww-row">
+        <Button
+          data-testid="lessons-again"
+          onClick={() => void forgetLessons().then(() => setSaid('ui.settings.lessons_again_done'))}
+        >
+          {t('ui.settings.lessons_again')}
+        </Button>
       </div>
       <p className="ww-note">{t('ui.settings.reset_note', { word })}</p>
       <div className="ww-row">

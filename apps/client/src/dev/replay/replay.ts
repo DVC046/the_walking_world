@@ -12,6 +12,7 @@ import {
   RULES_VERSION,
   type World,
 } from '@ww/game-core';
+import { withLessons } from '../../game/lessons/teach';
 import type { Sample } from '../../game/sample';
 import { type Layout, playSample } from '../../game/sample';
 import {
@@ -38,6 +39,11 @@ export interface Replay {
   readonly layout: Layout;
   /** `&crowd=<n>`, or null. */
   readonly crowd: number | null;
+  /**
+   * A journey's first map teaches the lessons (card M5.C5): those its profile had seen, or null when the run taught
+   * none. Absent from the files before them (none).
+   */
+  readonly lessons: readonly string[] | null;
   /** The steps played and the world's hash after them. */
   readonly steps: number;
   readonly hash: string;
@@ -62,6 +68,7 @@ export function makeReplay(
     seed: String(sample.options.seed),
     layout: sample.layout,
     crowd: sample.crowd,
+    lessons: sample.options.content.lessons ? [...(sample.options.start.lessonsSeen ?? [])] : null,
     ...run,
   };
 }
@@ -89,6 +96,9 @@ export function decodeReplay(text: string): Replay {
   if (layout !== 'seeded' && layout !== 'fixed') throw new ReplayError(`no layout '${String(layout)}'`);
   if (crowd !== null && !isWhole(crowd)) throw new ReplayError('the crowd is not a count');
   if (!isText(cheats)) throw new ReplayError('no cheat script');
+  const lessons = r.lessons ?? null;
+  if (lessons !== null && !(Array.isArray(lessons) && lessons.every(isText)))
+    throw new ReplayError('the lessons are not ids');
   if (rules !== RULES_VERSION)
     throw new ReplayError(`recorded under rules ${rules}; this build plays rules ${RULES_VERSION}`);
   try {
@@ -98,7 +108,7 @@ export function decodeReplay(text: string): Replay {
     if (e instanceof ReplayError) throw e;
     throw new ReplayError(e instanceof LogError || e instanceof RangeError ? e.message : String(e));
   }
-  return { format: REPLAY_FORMAT, rules, map, seed, layout, crowd, steps, hash, log, cheats };
+  return { format: REPLAY_FORMAT, rules, map, seed, layout, crowd, lessons, steps, hash, log, cheats };
 }
 
 /** The search `playSample` reads for the replay's map. */
@@ -112,7 +122,7 @@ export function replaySearch(r: Replay): string {
 export function replaySample(r: Replay): Sample {
   const built = playSample(replaySearch(r));
   if ('problems' in built) throw new ReplayError(`no map '${r.map}': ${built.problems.join('; ')}`);
-  return built;
+  return r.lessons ? { ...built, options: withLessons(built.options, r.lessons) } : built;
 }
 
 /** Plays the replay headless (Node or the browser): its world's hash and steps at the end. */

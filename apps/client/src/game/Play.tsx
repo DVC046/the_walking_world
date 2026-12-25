@@ -46,6 +46,7 @@ import { siegeFocus } from './colossus/sight';
 import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
 import { afterMap, beginJourney, journeySample } from './journey';
+import { Lessons } from './lessons/Lessons';
 import { enterSession, leaveSession } from './live';
 import { END_BEAT_MS, resultOf } from './result';
 import { playSample, type Sample } from './sample';
@@ -337,6 +338,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
           </Suspense>
         ) : null}
       </div>
+      {session && !replayed ? <Lessons session={session} camera={hud.camera} /> : null}
       {session ? (
         <Hud session={session} {...hud} />
       ) : (

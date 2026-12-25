@@ -7,6 +7,7 @@ import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon, isIconName } from '../kit/icons';
 import { BoonCard, Button, Chip, IconButton, Meter, Panel, SkillButton, Slider, Toggle } from '../kit/kit';
+import { LessonArrow, LessonLine } from '../kit/LessonLine';
 import { GallerySounds } from './GallerySounds';
 
 export default function Gallery() {
@@ -59,6 +60,15 @@ export default function Gallery() {
           <Panel>
             <p>{t('ui.gallery.panel_text')}</p>
           </Panel>
+        </div>
+
+        <div className="ww-stack" data-piece="lessons">
+          <p className="ww-label">{t('ui.gallery.lessons')}</p>
+          <LessonLine text={t('lesson.mark.text')} skipLabel={t('ui.lessons.skip')} />
+          <div className="ww-row">
+            <LessonArrow className="ww-lesson-arrow--still" />
+            <LessonArrow className="ww-lesson-arrow--still" angle={-Math.PI / 2} />
+          </div>
         </div>
 
         <div className="ww-stack" data-piece="boons">

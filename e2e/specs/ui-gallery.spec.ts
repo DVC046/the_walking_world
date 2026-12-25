@@ -7,7 +7,7 @@ const SOUND_FILES = readdirSync(new URL('../../packages/game-data/data/sounds/',
   (f) => f.endsWith('.json'),
 );
 
-const PIECES = ['buttons', 'chips', 'meters', 'panels', 'boons', 'toggles', 'icons', 'sounds'];
+const PIECES = ['buttons', 'chips', 'meters', 'panels', 'lessons', 'boons', 'toggles', 'icons', 'sounds'];
 
 test('the gallery shows every kit piece within the window', async ({ page, game, shot }) => {
   await game.open({ query: 'gallery' });

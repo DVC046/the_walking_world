@@ -26,6 +26,7 @@ import { type JourneyResult, journeySeed, type RestView, stonesOf } from '../app
 import { keepMap } from '../app/resume';
 import { currentProfile } from '../platform/host';
 import { isIconName } from '../ui/kit/icons';
+import { withLessons } from './lessons/teach';
 import { GAME_CONTENT, type Sample } from './sample';
 
 /**
@@ -65,15 +66,21 @@ export function beginJourney(
   });
 }
 
-/** The journey's next map as the play screen's sample: built by its seed, its look and name, the start it carries. */
-export function journeySample(state: JourneyState): Sample | { problems: string[] } {
+/**
+ * The journey's next map as the play screen's sample: built by its seed, its look and name, the start it carries, and
+ * the first journey's lessons the profile has not seen (card M5.C5).
+ */
+export function journeySample(
+  state: JourneyState,
+  profile: Pick<Profile, 'lessons'> = currentProfile(),
+): Sample | { problems: string[] } {
   const built = mapOptions(state, GAME_CONTENT, { maps: MAPS_BY_ID, modules: MODULES });
   const next = nextMap(state);
   if (!built.options || !next) return { problems: [...built.problems] };
   const def = MAPS_BY_ID[next.map];
   return {
     name: next.map,
-    options: built.options,
+    options: withLessons(built.options, profile.lessons),
     look: def ? { sky: def.sky, landmark: def.landmark, gate: def.gate } : null,
     title: def?.name ?? null,
     layout: 'seeded',

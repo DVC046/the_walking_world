@@ -1,0 +1,75 @@
+/* A lesson's line and its arrow (LessonLine.tsx, card M5.C5). */
+
+.ww-lesson {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-2) var(--ww-gap-2) var(--ww-gap-2) var(--ww-gap-4);
+  border-color: var(--ww-line-strong);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-lesson-text {
+  flex: 1;
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-md);
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.ww-lesson .ww-button {
+  flex: none;
+}
+
+/* The arrow: its centre on the place it is translated to, turned the way it points (0 right). */
+.ww-lesson-arrow {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 40px;
+  block-size: 40px;
+  margin: -20px 0 0 -20px;
+  rotate: var(--ww-lesson-angle, 90deg);
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px var(--ww-basalt-900)) drop-shadow(0 0 8px var(--ww-accent));
+}
+
+.ww-lesson-arrow[hidden] {
+  display: none;
+}
+
+.ww-lesson-arrow-head {
+  position: absolute;
+  inset: 4px;
+  background: var(--ww-accent);
+  clip-path: polygon(0 18%, 58% 18%, 58% 0, 100% 50%, 58% 100%, 58% 82%, 0 82%);
+  animation: ww-lesson-bob 1.1s var(--ww-ease) infinite alternate;
+}
+
+@keyframes ww-lesson-bob {
+  from {
+    translate: -6px 0;
+  }
+  to {
+    translate: 2px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-lesson-arrow-head {
+    animation: none;
+  }
+}
+
+/* The same when the settings ask for reduced motion (settings/settings.ts sets `data-motion`). */
+:root[data-motion="reduce"] .ww-lesson-arrow-head {
+  animation: none;
+}
+
+/* Standing in the flow of a page (the gallery) rather than placed over the field. */
+.ww-lesson-arrow--still {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+}

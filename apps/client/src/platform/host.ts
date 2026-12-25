@@ -103,6 +103,16 @@ export async function sawAwakening(): Promise<void> {
   apply(await host.sawAwakening());
 }
 
+/** Lessons over, or every one (Skip all; card M5.C5): never taught again. */
+export async function sawLessons(ids: readonly string[]): Promise<void> {
+  if (ids.length) apply(await host.sawLessons(ids));
+}
+
+/** The settings' Show the lessons again (card M5.C5): the next journey teaches them all. */
+export async function forgetLessons(): Promise<void> {
+  apply(await host.forgetLessons());
+}
+
 /** The name a downloaded profile is saved under. */
 export const PROFILE_FILE_NAME = 'the-walking-world-profile.json';
 
