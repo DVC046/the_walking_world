@@ -1,7 +1,7 @@
 // The title: the name, the way into a journey and the colossus walking the ash at dusk, laid out by the
 // screen class (docs/game/13-ui-ux.md#screens). The 3D chunk loads behind the words. The colossus as it has
 // grown (its upgrades on the body) replaces the stand-in in card M4.C4.
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useMusic } from '../../audio/music';
 import { useT } from '../../i18n/i18n';
@@ -10,6 +10,23 @@ import { useProbe } from '../../rendering/probe/probe-store';
 import { Button } from '../kit/kit';
 
 const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
+
+/**
+ * The diorama starts once the words are up and the page is idle (card M5.D2): three and its shaders take the main
+ * thread for a while on a mid phone, and Begin answers first (e2e `load`, docs/systems/client.md#the-first-load).
+ */
+function useIdle(): boolean {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (typeof requestIdleCallback !== 'function') {
+      const id = setTimeout(() => setIdle(true), 200);
+      return () => clearTimeout(id);
+    }
+    const id = requestIdleCallback(() => setIdle(true), { timeout: 1000 });
+    return () => cancelIdleCallback(id);
+  }, []);
+  return idle;
+}
 
 export function Title() {
   const t = useT();
@@ -23,13 +40,12 @@ export function Title() {
   const saves = useSaves((s) => s.problem ?? (s.saved ? 'device' : 'unsaved'));
   // The first journey ever: straight to the expedition and its awakening; after it, the journey hub.
   const first = !awakened && !saved;
+  const idle = useIdle();
 
   return (
     <section className="ww-title">
       <div className="ww-title-stage">
-        <Suspense fallback={null}>
-          <TitleCanvas />
-        </Suspense>
+        <Suspense fallback={null}>{idle ? <TitleCanvas /> : null}</Suspense>
       </div>
 
       <header className="ww-title-brand">

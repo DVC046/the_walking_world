@@ -3,6 +3,7 @@
 // at a safe moment, the title (now or when the flow next comes back to it), and the page reloads on it. Never during a
 // map, a rest or a result. The shells (ADR 0009) serve their files from the device: no worker there.
 import { useFlow } from '../app/flow';
+import { useProbe } from '../rendering/probe/probe-store';
 import { platform } from './platform';
 
 /** The message that tells a waiting worker to take over (platform/sw.ts). */
@@ -13,6 +14,28 @@ export const safeToUpdate = (screen: string): boolean => screen === 'title';
 
 /** How often a long visit asks for a new version (also each time the page comes back to the foreground). */
 const LOOK_EVERY = 60 * 60_000;
+/**
+ * The worker's install fetches the whole build (some 4 MB): it waits for the title's first frame (or no 3D), or this
+ * long, so it never shares the line with the first load (card M5.D2, e2e `load`).
+ */
+const REGISTER_AFTER_MS = 10_000;
+
+/** Calls `then` once the title has drawn (the probe's backend known) or after `REGISTER_AFTER_MS`. */
+function afterFirstLoad(then: () => void): void {
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    stop();
+    clearTimeout(timer);
+    then();
+  };
+  const timer = setTimeout(go, REGISTER_AFTER_MS);
+  const stop = useProbe.subscribe((s) => {
+    if (s.backend !== 'pending') go();
+  });
+  if (useProbe.getState().backend !== 'pending') go();
+}
 
 export function serveOffline(): void {
   if (!import.meta.env.PROD || platform !== 'web' || !('serviceWorker' in navigator)) return;
@@ -39,6 +62,10 @@ export function serveOffline(): void {
     });
   };
 
+  afterFirstLoad(() => register(workers, takeOver));
+}
+
+function register(workers: ServiceWorkerContainer, takeOver: (worker: ServiceWorker) => void): void {
   workers
     .register('/sw.js')
     .then((registration) => {

@@ -3,6 +3,7 @@
 // the colossus beside the Wayfarer, its warnings read, the gate placed at the map's end, within the frame budget.
 // Screenshots: `boss-bar`, `boss-warning`.
 import type { Page } from '@playwright/test';
+import { expectFrames } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
 
 interface BossStats {
@@ -23,9 +24,6 @@ const frame = (page: Page) =>
       (window as unknown as { __game: { camera: { stats(): { frame: string } } } }).__game.camera.stats()
         .frame,
   );
-
-/** The frame budget (rendering/perf/governor.ts `SLOW_MS`). */
-const SLOW_MS = 20;
 
 test('the Maw: its bar and phase marks, its model, the boss frame, its warnings, the gate; within the frame budget', async ({
   page,
@@ -88,5 +86,6 @@ test('the Maw: its bar and phase marks, its model, the boss frame, its warnings,
   });
   console.log(`[frame] ${testInfo.annotations.at(-1)?.description}`);
   expect(perf.drawCalls).toBeLessThanOrEqual(perf.budget);
-  expect(perf.frameMs).toBeLessThan(SLOW_MS);
+  // Read by the desk's load, as the other frame checks are (fixtures/desk.ts; card M5.D2).
+  expectFrames(testInfo, 'the boss frame', perf.frameMs, perf.desk ?? 0);
 });

@@ -2,52 +2,26 @@
 // 5537 + 10 × DEV_SLOT), since the dev server has no service worker. Loaded once online, the worker keeps the build;
 // offline the page loads again and plays a quick journey with no request lost; the browser finds it installable. A new
 // version waits through a map and takes over at the title. Screenshots: `screenshots/e2e-offline-*.png`.
-import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { build, buildDir, buildPort, preview } from '../fixtures/build';
 import { expect, test } from '../fixtures/test';
 
-const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
-const client = join(root, 'apps', 'client');
-const out = join(root, '.build', 'offline-client');
-const vite = join(client, 'node_modules', 'vite', 'bin', 'vite.js');
-const port = 5537 + 10 * (Number(process.env.DEV_SLOT ?? 0) || 0);
-let preview: ChildProcess | null = null;
+const out = buildDir('offline');
+let stop: (() => void) | null = null;
 
-test.use({ baseURL: `http://localhost:${port}` });
+test.use({ baseURL: `http://localhost:${buildPort('offline')}` });
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   test.setTimeout(300_000);
-  const built = spawnSync(process.execPath, [vite, 'build', '--outDir', out, '--emptyOutDir'], {
-    cwd: client,
-    encoding: 'utf8',
-  });
-  if (built.status !== 0) throw new Error(`the build failed:\n${built.stdout}\n${built.stderr}`);
-  preview = spawn(
-    process.execPath,
-    [vite, 'preview', '--outDir', out, '--port', String(port), '--strictPort'],
-    {
-      cwd: client,
-      stdio: 'ignore',
-    },
-  );
-  await expect
-    .poll(
-      () =>
-        fetch(`http://localhost:${port}/`).then(
-          (r) => r.ok,
-          () => false,
-        ),
-      { timeout: 30_000 },
-    )
-    .toBe(true);
+  await build('offline');
+  stop = await preview('offline');
 });
 
 test.afterAll(() => {
-  preview?.kill();
+  stop?.();
 });
 
 const screen = (page: Page) => page.locator('[data-screen]');

@@ -1,9 +1,40 @@
-// The cost of a full fight in the browser (card M3.D2, docs/systems/client.md#frame-time): the Black Gate's boss
-// phase started by the dev panel, the Ashen Maw with the Hollowlings it brings and a group each of Ravagers and
-// Hollowlings for its adds, god mode on, the boss frame held. Each second's frame time and simulation step are
-// recorded through the fight (an annotation; the numbers go to the docs). Screenshot: `perf-boss`.
+// The cost of a full fight in the browser (cards M3.D2, M5.D2, docs/systems/client.md#frame-time), on the reference
+// phone's stand-in: a `profile` build (React and three as released, the dev handle kept; fixtures/build.ts) with the
+// CPU 4× slower. The Black Gate's boss phase started by the dev panel, the Ashen Maw with the Hollowlings it brings and
+// a group each of Ravagers and Hollowlings for its adds, god mode on, the boss frame held: each second's frame time and
+// simulation step are recorded through the fight (an annotation; the numbers go to the docs), its worst frame under
+// 33 ms. And the causeway at 60 fps. Screenshots: `perf-boss`, `perf-causeway`.
+import type { Page } from '@playwright/test';
+import { build, buildPort, preview } from '../fixtures/build';
 import { deskLoad, expectFrames } from '../fixtures/desk';
 import { expect, test } from '../fixtures/test';
+
+/** The stand-in for a mid Android of 2023 (technical-design.md#platforms): its CPU. */
+const CPU_SLOWDOWN = 4;
+/** The boss's worst frame on the reference phone (the card's "done when"). */
+const BOSS_WORST_MS = 33;
+/** 60 fps at the causeway. */
+const CAUSEWAY_MS = 1000 / 60;
+
+let stop: (() => void) | null = null;
+
+test.use({ baseURL: `http://localhost:${buildPort('profile')}` });
+
+test.beforeAll(async () => {
+  test.setTimeout(300_000);
+  await build('profile');
+  stop = await preview('profile');
+});
+
+test.afterAll(() => {
+  stop?.();
+});
+
+/** The CPU of the reference phone's stand-in, from now on. */
+async function slow(page: Page): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
+}
 
 /** The simulation's aim on a mid phone (docs/systems/simulation.md#the-cost): the desk is held to it too. */
 const STEP_AIM_MS = 0.5;
@@ -40,6 +71,7 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   );
   await game.spawn('ravager');
   await game.spawn('hollowling');
+  await slow(page);
   const seconds: Second[] = [];
   const desk = deskLoad();
   for (let k = 0; k < SECONDS; k++) {
@@ -63,7 +95,7 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   const stepWorst = Math.max(...seconds.map((s) => s.stepWorstMs));
   const most = Math.max(...seconds.map((s) => s.hollow));
   const draws = Math.max(...seconds.map((s) => s.draws));
-  const description = `${testInfo.project.name} ${renderer.backend}: the Maw and up to ${most} Hollow over ${SECONDS} s, frame ${frame.toFixed(1)} ms median of the seconds' means, ${worst.toFixed(1)} ms worst; step ${(step * 1000).toFixed(0)} µs median, ${stepWorst.toFixed(2)} ms worst; ${draws} draws at most`;
+  const description = `${testInfo.project.name} ${renderer.backend}, CPU ${CPU_SLOWDOWN}×: the Maw and up to ${most} Hollow over ${SECONDS} s, frame ${frame.toFixed(1)} ms median of the seconds' means, ${worst.toFixed(1)} ms worst; step ${(step * 1000).toFixed(0)} µs median, ${stepWorst.toFixed(2)} ms worst; ${draws} draws at most`;
   // The list reporter prints a test's output, not its annotations.
   console.log(`perf: ${description}`);
   testInfo.annotations.push({ type: 'perf', description });
@@ -71,4 +103,26 @@ test('the Ashen Maw with its adds: frame times and the step through the fight', 
   expect(draws).toBeLessThanOrEqual((await game.perf(1)).budget);
   expectFrames(testInfo, "the step's median", step, busy, STEP_AIM_MS);
   expectFrames(testInfo, 'the median frame', frame, busy);
+  expectFrames(testInfo, 'the worst frame', worst, busy, BOSS_WORST_MS);
+});
+
+test('the causeway at 60 fps beside the walking colossus', async ({ page, game, shot }, testInfo) => {
+  test.setTimeout(120_000);
+  await game.play('causeway', 'e2e-causeway');
+  await slow(page);
+  const desk = deskLoad();
+  const frames: number[] = [];
+  let worst = 0;
+  for (let k = 0; k < 10; k++) {
+    const perf = await game.perf(60);
+    frames.push(perf.frameMs);
+    worst = Math.max(worst, perf.worstMs);
+  }
+  await shot('perf-causeway');
+  const busy = desk();
+  const frame = median(frames);
+  const description = `${testInfo.project.name}, CPU ${CPU_SLOWDOWN}×: the causeway over 10 s, frame ${frame.toFixed(1)} ms median of the seconds' means, ${worst.toFixed(1)} ms worst`;
+  console.log(`perf: ${description}`);
+  testInfo.annotations.push({ type: 'perf', description });
+  expectFrames(testInfo, 'the median frame', frame, busy, CAUSEWAY_MS + 0.5);
 });
