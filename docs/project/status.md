@@ -13,7 +13,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   WebGPU and WebGL 2; the game canvas (materials, light, the follow camera) on `/?stage`; e2e on five screens and WebGL 2.
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
-- **The journey hub** (Continue, quick journeys); **the first journey teaches** (a line and an arrow, each lesson once); **the expedition:** three maps, a rest and a save between; the Hollow fight, the Mark
+- **The journey hub** (Continue, quick journeys); **the expedition:** three maps, a rest and a save between; the Hollow fight, the Mark
   calls Groundbreaker, a siege, the Ashen Maw, a recall, a result. Heard: cues, loops, music (audio.md).
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
   moves (acceleration, facing, circles sliding on the cells), the colossus walks and fights (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), a map ends won or lost (journey.md), the skills run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned, scripted players measured over 50 seeds by `pnpm balance` (scripted.md); `worldgen` assembles a map by seed (5,000 seeds of each pass) and checks the colossus's feet, the Wayfarer's
