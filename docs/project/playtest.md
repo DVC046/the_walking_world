@@ -200,3 +200,6 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M4.A1: the golden runs re-recorded at rules 16: follower, guardian and careless each meet five boon offers on
   the causeway and take the first card; steps and ends unchanged (the pause stands the step still, boons do nothing until
   M4.A2). 10,000 random offers hold every rule; `test:slow` green (58). Not looked at on screen: the client takes the first card until M4.C1.
+- 2026-12-25 M4.A4: the Resonance Pulse and the lift by its wave: game-core fast and `test:slow` green (58, the golden
+  runs' hashes unchanged: the pulse never fires in them); the colossus doc trimmed to its budget. Not
+  looked at on screen: the pulse's moment and ring are M4.C6's.

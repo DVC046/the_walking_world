@@ -26,8 +26,9 @@ model now, knuckle-walks the road beside them (its feet on the simulation's, dus
 its parts fading where they hide the Wayfarer, who is outlined behind anything opaque, as the Hollow are); the route runs up the screen (the camera at 225°,
 coming closer out of the Wake, pulling back to show the Mark's slam beside the Wayfarer), and the map ends at its north edge
 with the Wayfarer in the Wake, or is lost when the colossus or an unlifted Wayfarer falls (M1.A6), and 2.4 s later the result shows. A fallen
-Wayfarer kneels 3 s under a column of the core's light while the colossus's core flares, then is set down from its back
-with half its health for 40 core energy. The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
+Wayfarer kneels 3 s under a column of the core's light while the colossus's core flares, then is set down beside it
+with half its health for 40 core energy, the core's 12 m ring shown on the ground and its wave burning the Hollow round it; hurt below
+40 % in the Wake, the Wayfarer is mended 30 by the same wave (30 energy, 20 s rest; the wave itself not drawn yet: M4.C6). The causeway's Hollow come (its encounter): Hollowlings and a Ravager by their models, crawling,
 rearing over each bite while its ember line fills on the ground, flashing when the blade's teal arc or the burst hits them,
 crumbling to ash with a violet wisp; a Ravager makes for the legs, winds up over a 6 m ember line and charges along it
 (a Wayfarer in its way is charged); the screen's edge reddens when one bites the Wayfarer. `&crowd=60` sends sixty at once (`&pursuers=6` adds six Ravagers).
