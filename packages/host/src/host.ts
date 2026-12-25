@@ -1,6 +1,6 @@
 // The Host interface (docs/systems/host.md): everything the client may ask of what lasts between
-// journeys. Every answer is data; no op rejects. The ops of the upgrades and the files are typed now and
-// answer `not_yet` until their cards (M4).
+// journeys. Every answer is data; no op rejects. `buyUpgrade` is typed now and answers `not_yet` until its card
+// (M4.D3).
 import type { Profile, SavedJourney, Settings } from '@ww/shared/schemas';
 
 /**
@@ -33,6 +33,14 @@ export interface JourneyOutcome {
 
 export type Bought = Changed | { ok: false; reason: 'unknown' | 'owned' | 'too_costly' };
 
+/** The profile as a file's text (`PROFILE_FILE`). */
+export type Exported = { ok: true; text: string };
+
+/**
+ * An imported file takes the profile's place, migrated; one that cannot be read (`unreadable`) or was written by a
+ * newer game (`newer`) changes nothing. Its journey to resume, if it cannot be read, is left out
+ * (`journey_set_aside`: the file still holds it).
+ */
 export type Imported = Changed | { ok: false; reason: 'unreadable' | 'newer' };
 
 export interface Host {
@@ -46,6 +54,6 @@ export interface Host {
   finishMap(journey: SavedJourney): Promise<Changed>;
   finishJourney(outcome: JourneyOutcome): Promise<Changed>;
   buyUpgrade(upgrade: string): Promise<Bought>;
-  exportProfile(): Promise<{ ok: true; text: string } | NotYet>;
+  exportProfile(): Promise<Exported>;
   importProfile(text: string): Promise<Imported>;
 }

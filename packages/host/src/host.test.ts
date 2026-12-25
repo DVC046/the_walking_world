@@ -1,4 +1,5 @@
-import { newProfile, PROFILE_VERSION, type Profile, type SavedJourney } from '@ww/shared/schemas';
+import { ARCHIVE_SECTIONS, archiveGains } from '@ww/shared/rules/archive';
+import { emptyArchive, newProfile, PROFILE_VERSION, Profile, type SavedJourney } from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   ASIDE_KEY,
@@ -7,6 +8,7 @@ import {
   MemoryHost,
   migrate,
   OLD_SETTINGS_KEY,
+  PROFILE_FILE,
   PROFILE_KEY,
 } from './index';
 
@@ -32,7 +34,10 @@ const rich: Profile = {
   ...newProfile(),
   settings: { language: 'hu' },
   materials: { ash_stone: 12 },
-  archive: { discovered: ['hollowling'] },
+  upgrades: ['stone_knuckles'],
+  archive: { ...emptyArchive(), creatures: ['hollowling'], sites: ['wayside_shrine'] },
+  maps: ['broken_causeway'],
+  awakening: true,
 };
 const copy = (profile: unknown, save = 'a', rev = 5) => JSON.stringify({ save, rev, profile });
 
@@ -89,14 +94,77 @@ describe('an old profile', () => {
   });
 
   it('version 1, with no journey, keeps everything', () => {
-    const v1 = { ...rich, version: 1, journey: null };
-    expect(migrate(v1)).toEqual({ ok: true, profile: rich, from: 1, journeyLost: false });
+    const v1 = {
+      version: 1,
+      settings: { language: 'hu' },
+      materials: { ash_stone: 12 },
+      archive: { discovered: [] },
+    };
+    expect(migrate(v1)).toEqual({
+      ok: true,
+      profile: { ...newProfile(), settings: { language: 'hu' }, materials: { ash_stone: 12 } },
+      from: 1,
+      journeyLost: false,
+    });
   });
 
-  it('has a migration from every version', () => {
+  it('version 2: its discoveries become the Archive’s sites, nothing bought, reached or seen yet', () => {
+    const v2 = {
+      version: 2,
+      settings: { language: 'hu' },
+      materials: { ash_stone: 12 },
+      archive: { discovered: ['wayside_shrine', 'old_workshop'] },
+      journey: null,
+    };
+    expect(migrate(v2)).toEqual({
+      ok: true,
+      profile: {
+        ...newProfile(),
+        settings: { language: 'hu' },
+        materials: { ash_stone: 12 },
+        archive: { ...emptyArchive(), sites: ['wayside_shrine', 'old_workshop'] },
+      },
+      from: 2,
+      journeyLost: false,
+    });
+    expect(migrate({ ...v2, archive: { discovered: 'all' } })).toEqual({ ok: false, why: 'corrupt' });
+  });
+
+  it('version 0, the settings alone, reaches today’s', () => {
+    expect(migrate({ version: 0, settings: { language: 'hu' } })).toEqual({
+      ok: true,
+      profile: { ...newProfile(), settings: { language: 'hu' } },
+      from: 0,
+      journeyLost: false,
+    });
+  });
+
+  it('the Archive is the shared rule’s book', () => {
+    const content = { enemies: { ravager: { rank: 'common' as const } }, resources: {} };
+    const gain = archiveGains(rich.archive, { defeatedKinds: { hollowling: 2, ravager: 1 } }, content);
+    expect(Profile.shape.archive.parse(gain.book)).toEqual({
+      ...rich.archive,
+      creatures: ['hollowling', 'ravager'],
+    });
+    expect(Object.keys(emptyArchive())).toEqual([...ARCHIVE_SECTIONS]);
+  });
+
+  it('has a migration from every version: each one’s new profile becomes today’s', () => {
+    // A new version adds its new profile here, as it was saved.
+    const v1 = { version: 1, settings: { language: null }, materials: {}, archive: { discovered: [] } };
+    const fresh: Record<number, object> = {
+      0: { version: 0 },
+      1: v1,
+      2: { ...v1, version: 2, journey: null },
+    };
     for (let version = 0; version < PROFILE_VERSION; version++) {
-      const doc = version === 0 ? { version } : { ...newProfile(), version };
-      expect(migrate(doc)).toMatchObject({ ok: true, from: version });
+      expect(fresh[version], `version ${version}`).toBeDefined();
+      expect(migrate(fresh[version])).toEqual({
+        ok: true,
+        profile: newProfile(),
+        from: version,
+        journeyLost: false,
+      });
     }
   });
 });
@@ -215,9 +283,93 @@ describe('the memory host', () => {
 
   it('answers the ops of later cards with `not_yet`', async () => {
     const host = new MemoryHost();
-    const notYet = { ok: false, reason: 'not_yet' };
-    expect(await host.buyUpgrade('stone_knuckles')).toEqual(notYet);
-    expect(await host.exportProfile()).toEqual(notYet);
+    expect(await host.buyUpgrade('stone_knuckles')).toEqual({ ok: false, reason: 'not_yet' });
+  });
+});
+
+describe('the profile as a file', () => {
+  const exported = async (profile: Profile) => {
+    const answer = await new MemoryHost(profile).exportProfile();
+    return answer.text;
+  };
+
+  it('exports the whole profile and imports it back, stored at once', async () => {
+    const text = await exported(rich);
+    expect(JSON.parse(text)).toEqual({ game: PROFILE_FILE, profile: rich });
+    const { idb, local, open } = setup();
+    const host = open();
+    await host.load();
+    expect(await host.importProfile(text)).toEqual({ ok: true, profile: rich, saved: true, problem: null });
+    expect(profileIn(idb)).toEqual(rich);
+    expect(profileIn(local)).toEqual(rich);
+    expect((await open().load()).profile).toEqual(rich);
+  });
+
+  it('migrates a file of an older version', async () => {
+    const v2 = {
+      version: 2,
+      settings: { language: 'hu' },
+      materials: {},
+      archive: { discovered: ['x'] },
+      journey: null,
+    };
+    const answer = await new MemoryHost().importProfile(JSON.stringify({ game: PROFILE_FILE, profile: v2 }));
+    expect(answer).toMatchObject({
+      ok: true,
+      profile: { settings: { language: 'hu' }, archive: { sites: ['x'] } },
+    });
+  });
+
+  it('reports a bad file and keeps the profile', async () => {
+    const good = await exported(rich);
+    const bad = [
+      '',
+      'not json',
+      '{"game":',
+      'null',
+      '[]',
+      JSON.stringify(rich),
+      JSON.stringify({ game: 'another_game', profile: rich }),
+      JSON.stringify({ game: PROFILE_FILE }),
+      JSON.stringify({ game: PROFILE_FILE, profile: { ...rich, materials: { ash_stone: -1 } } }),
+      good.slice(0, good.length / 2),
+    ];
+    for (const text of bad) {
+      const { idb, open } = setup(copy(rich));
+      const host = open();
+      await host.load();
+      const before = idb.texts.get(PROFILE_KEY);
+      expect(await host.importProfile(text), text).toEqual({ ok: false, reason: 'unreadable' });
+      expect(idb.texts.get(PROFILE_KEY)).toBe(before);
+      expect(await host.exportProfile()).toEqual({ ok: true, text: good });
+    }
+  });
+
+  it('refuses a file of a newer game', async () => {
+    const host = new MemoryHost(rich);
+    const text = JSON.stringify({ game: PROFILE_FILE, profile: { ...rich, version: PROFILE_VERSION + 1 } });
+    expect(await host.importProfile(text)).toEqual({ ok: false, reason: 'newer' });
+    expect((await host.load()).profile).toEqual(rich);
+  });
+
+  it('leaves out a journey that cannot be read, and says so', async () => {
+    const text = JSON.stringify({ game: PROFILE_FILE, profile: { ...rich, journey: { map: 2 } } });
+    const answer = await new MemoryHost().importProfile(text);
+    expect(answer).toEqual({ ok: true, profile: rich, saved: false, problem: 'journey_set_aside' });
+  });
+
+  it('holds for the visit when the storage is full, and says so', async () => {
+    const { idb, local, open } = setup();
+    const host = open();
+    await host.load();
+    idb.writeFails = FULL;
+    local.writeFails = FULL;
+    expect(await host.importProfile(await exported(rich))).toEqual({
+      ok: true,
+      profile: rich,
+      saved: false,
+      problem: 'full',
+    });
   });
 });
 

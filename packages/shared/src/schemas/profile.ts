@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ContentId } from './common';
 import { Journey } from './world';
 
-export const PROFILE_VERSION = 2;
+export const PROFILE_VERSION = 3;
 
 /** The player's settings. A field that cannot be read falls back alone: it never condemns the profile. */
 export const Settings = z.object({
@@ -20,10 +20,21 @@ export type Settings = z.infer<typeof Settings>;
 
 export const DEFAULT_SETTINGS: Settings = { language: null };
 
-/** The Living Archive: what the Wayfarer has met and found. Empty until card M4 fills it. */
+const ids = z.array(ContentId);
+
+/**
+ * The Living Archive (docs/game/09-progression.md#the-living-archive): its entries by section, each in the order first
+ * met, as the shared rule keeps them (`ArchiveBook`, packages/shared/src/rules/archive.ts): `colossus` the upgrades it
+ * has taken, `creatures` and `bosses` the Hollow defeated, `sites` the discoveries found (a journey starts with them),
+ * `resources` those kept, `memories` those seen. Version 2 had `discovered` alone (now `sites`).
+ */
 export const Archive = z.object({
-  /** The content ids discovered so far, in the order they were found. */
-  discovered: z.array(ContentId),
+  colossus: ids,
+  creatures: ids,
+  bosses: ids,
+  sites: ids,
+  resources: ids,
+  memories: ids,
 });
 export type Archive = z.infer<typeof Archive>;
 
@@ -91,7 +102,13 @@ export const Profile = z.object({
   settings: Settings,
   /** Materials carried home, by resource id (M2 on); a lost journey keeps them too. */
   materials: z.record(ContentId, z.int().nonnegative()),
+  /** The colossus's upgrades bought with materials (M4.D3), in the order bought. */
+  upgrades: ids,
   archive: Archive,
+  /** The maps a journey has reached, in the order first reached. */
+  maps: ids,
+  /** Whether the awakening's scene has played (M4.C4): only the first launch must show it. */
+  awakening: z.boolean(),
   /**
    * The journey to resume (ADR 0025), saved at the rest between two maps; null: none. One that cannot be read is set
    * aside on load (packages/host/src/migrate.ts), never the profile with it.
@@ -100,12 +117,19 @@ export const Profile = z.object({
 });
 export type Profile = z.infer<typeof Profile>;
 
+export function emptyArchive(): Archive {
+  return { colossus: [], creatures: [], bosses: [], sites: [], resources: [], memories: [] };
+}
+
 export function newProfile(): Profile {
   return {
     version: PROFILE_VERSION,
     settings: { ...DEFAULT_SETTINGS },
     materials: {},
-    archive: { discovered: [] },
+    upgrades: [],
+    archive: emptyArchive(),
+    maps: [],
+    awakening: false,
     journey: null,
   };
 }
