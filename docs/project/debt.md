@@ -25,9 +25,6 @@ ship with it).
   15.5 once on a quiet desk), the boss 23–31 ms median, worst 76–242 ms (33 wanted). Traced: the boss's long frames hold
   21–49 ms of the page's own work, the rest waiting (the desk); that work is an ordinary frame's (three ~0.2 ms an object
   at 4×, its native side, the step). Read both on the reference phone (M0.G1, M5.G1); a miss becomes a card.
-- [M5.D7] Every page load parses all content with Zod (game-data's generated registry, `Wayfarer.parse(…)`…): ~550 ms
-  at 4× CPU before the title, about a sixth of its first second. Validated at build already: a registry that trusts
-  its checked data (tools/validation gen) or one loaded after the title.
 - [M5.D5] `hud.spec`'s compass never shows on main (2026-12-25, before M5.D6's steps too): standing still for 20 s,
   the colossus stays 12 m away in the Wake (M5.A2 slowed it to 1 m/s; or it waits). Walk the Wayfarer out or wait on
   the band, not the clock.

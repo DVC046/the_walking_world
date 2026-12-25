@@ -38,7 +38,9 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 ## Generated files
 
 `tools/validation/src/generate.ts` lists them. Gitignored, written on install and by `pnpm gen`:
-`packages/game-data/src/generated/registry.ts` (typed, one array and one by-id map per kind),
+`packages/game-data/src/generated/registry.ts` (typed, one array and one by-id map per kind; each file parsed by its schema at `pnpm gen` and
+written as its output, so a page load runs no Zod and a data edit needs `pnpm gen`; a kind with a failing file is parsed
+at load instead, M5.D7),
 `generated/locales.ts` (the source catalog bundled, other locales as lazy loaders),
 `packages/game-data/schemas/*.json` (JSON Schemas for editors). Committed and checked fresh: `docs/adr/README.md` and the Compendium's `docs/game/compendium/assets.md` (every asset
 as it builds, through `tools/pipeline`).
@@ -48,8 +50,7 @@ as it builds, through `tools/pipeline`).
 `tools/validation/src/kinds.ts`: one entry per folder under `packages/game-data/data/` (folder,
 schema, export names, JSON Schema name, checks beyond the schema). Today `wayfarers`, `weapons`,
 `skills`, `colossi`, `supports`, `structures`, `upgrades`, `boons`, `enemies`, `resources`, `discoveries`, `memories`,
-`encounters`, `modules` (checked by `moduleProblems`), `maps`, `regions`, `journeys` and `lessons`; a further kind (sounds)
-arrives with the card that needs it. `references.ts` checks what one kind names in another (a colossus's supports, an
+`encounters`, `modules` (checked by `moduleProblems`), `maps`, `regions`, `journeys`, `lessons` and `sounds`. `references.ts` checks what one kind names in another (a colossus's supports, an
 upgrade's requirements, a map's modules by role in its region, an encounter's enemies). `content.ts` validates every
 entry, that ids equal file names, and that every text key a data file names exists in
 `locales/en`.

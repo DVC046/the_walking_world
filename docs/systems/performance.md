@@ -68,5 +68,6 @@ diorama (`TitleCanvas`, three) starts when the page is first idle, after the wor
 first frame, an object at a time with the page answering between them (`rendering/probe/staged.tsx`: three's
 `compileAsync`, the lights in place first; M5.D6): at 4× on the dev server its longest task while building ~170 ms where
 one task took ~1.9 s, then a first frame of ~490 ms (the shadow pass and the output's programs, which `compileAsync`
-does not build). `load.spec`'s "drawn" is the renderer's start, before that build. Every load also parses the content
-with Zod (~550 ms at 4×, card M5.D7). The service worker registers after the diorama starts (client.md#offline).
+does not build). `load.spec`'s "drawn" is the renderer's start, before that build. The content arrives parsed (the
+registry written as its schemas output it, tooling.md#generated-files; M5.D7): no Zod before the title, Begin answering
+at 1.3–2.1 s where it was 2.3–2.8 s. The service worker registers after the diorama starts (client.md#offline).
