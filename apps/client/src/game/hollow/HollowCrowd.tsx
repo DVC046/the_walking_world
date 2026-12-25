@@ -1,5 +1,6 @@
 // The Hollow on screen (card M1.C1, docs/systems/effects.md): every kind of the map's encounter by
-// instances, one draw per part of its model (bake.ts), read from the Hollow's table each frame by reference. Each
+// instances, one draw per material slot of its model (bake.ts, crowd.ts: card M3.C5), read from the Hollow's table
+// each frame by reference. Each
 // body plays the clip its state calls for (pose.ts): moving, winding up over exactly its warning, striking, hurt.
 // A hit flashes the body white; a warning tints it violet as it winds up (the tell); a scream's haste warms it
 // (screamer.ts); the shove is the simulation's.
@@ -14,7 +15,8 @@ import * as THREE from 'three/webgpu';
 import { materials } from '../../rendering/materials/library';
 import type { Session } from '../session';
 import { STEP } from '../session';
-import { type BakedKind, bakeKind, FRAMES } from './bake';
+import { bakeKind, FRAMES } from './bake';
+import { type CrowdBuffers, crowdBuffers, crowdMaterial, keyRow, mergedKind, placeBody } from './crowd';
 import { cueGrowls, resetGrowls } from './growl';
 import {
   createPose,
@@ -41,9 +43,12 @@ const EYES = 3.2;
 const SINK = 0.5;
 
 interface Batch {
-  readonly baked: BakedKind;
   readonly clips: KindClips;
-  readonly meshes: THREE.InstancedMesh[];
+  /** One a slot; `eyes` marks the eyes' slot (tinted on its own). */
+  readonly meshes: readonly { readonly mesh: THREE.InstancedMesh; readonly eyes: boolean }[];
+  readonly buffers: CrowdBuffers;
+  /** Bodies the buffers hold. */
+  readonly size: number;
 }
 
 /** The fallen of one kind: a ring of `FALLEN` slots. */
@@ -66,10 +71,6 @@ function fallenOf(): Fallen {
   };
 }
 
-const root = new THREE.Matrix4();
-const part = new THREE.Matrix4();
-const placed = new THREE.Matrix4();
-const squash = new THREE.Matrix4();
 const tint = new THREE.Color();
 const eyeTint = new THREE.Color();
 const pose = createPose();
@@ -92,34 +93,41 @@ export function HollowCrowd({ session }: { session: Session }) {
     let live = true;
     resetGrowls();
     const made: THREE.InstancedMesh[] = [];
+    const own: THREE.Material[] = [];
     const library = materials();
     batches.current = table.defs.map(() => null);
     table.defs.forEach((def, k) => {
       bakeKind(def.asset)
         .then((baked) => {
           if (!live || !group.current) return;
-          const meshes = baked.parts.map((p) => {
-            const mesh = new THREE.InstancedMesh(p.geometry, library.get(p.slot), cap + FALLEN);
-            mesh.name = `${def.asset}/${p.slot}`;
+          const kind = mergedKind(baked);
+          const size = cap + FALLEN;
+          const buffers = crowdBuffers(size);
+          const meshes = kind.slots.map((s) => {
+            const material = crowdMaterial(library.get(s.slot), kind.keys, buffers);
+            const mesh = new THREE.InstancedMesh(s.geometry, material, size);
+            mesh.name = `${def.asset}/${s.slot}`;
             mesh.setColorAt(0, tint.setRGB(1, 1, 1));
             mesh.count = 0;
             mesh.frustumCulled = false;
-            mesh.castShadow = p.shadow;
+            mesh.castShadow = s.shadow;
             group.current?.add(mesh);
             made.push(mesh);
-            return mesh;
+            own.push(material);
+            return { mesh, eyes: s.slot === 'glow_eye' };
           });
-          batches.current[k] = { baked, clips: kindClips(def, baked.clips), meshes };
+          batches.current[k] = { clips: kindClips(def, baked.clips), meshes, buffers, size };
         })
         .catch((e) => console.error(`the Hollow ${def.asset} could not be loaded`, e));
     });
     return () => {
       live = false;
-      // The geometries and materials are the caches'; the instance buffers are the batches' own.
+      // The geometries are the caches'; the instance buffers and the material copies are the batches' own.
       for (const mesh of made) {
         mesh.removeFromParent();
         mesh.dispose();
       }
+      for (const material of own) material.dispose();
       batches.current = [];
     };
   }, [table, cap]);
@@ -160,7 +168,7 @@ export function HollowCrowd({ session }: { session: Session }) {
     for (let k = 0; k < all.length; k++) {
       const batch = all[k];
       if (!batch) continue;
-      const { meshes, baked, clips } = batch;
+      const { clips } = batch;
       let n = 0;
       for (let i = 0; i < t.count; i++) {
         if (t.used[i] !== 1 || t.kind[i] !== k) continue;
@@ -176,9 +184,6 @@ export function HollowCrowd({ session }: { session: Session }) {
           (s.cycle[i] ?? 0) + step * Math.max(IDLE_RATE, speed / (STRIDE_RADII * (t.radius[i] ?? 0.5)));
         const a = s.attackOf[i] ?? -1;
         hollowPose(clips, a >= 0 ? attacks[a] : undefined, now, s.hurtAt[i] ?? 0, s.cycle[i] ?? 0, pose);
-        root
-          .makeRotationY(t.facing[i] ?? 0)
-          .setPosition((t.x[i] ?? 0) - vx * back, 0, (t.z[i] ?? 0) - vz * back);
         if (pose.flash > 0) {
           const f = 1 + (FLASH - 1) * pose.flash;
           tint.setRGB(f, f, f);
@@ -192,47 +197,48 @@ export function HollowCrowd({ session }: { session: Session }) {
         }
         const eyes = 1 + (EYES - 1) * rousedGlow(now, t.rousedAt[i] ?? -1);
         eyeTint.copy(tint).multiplyScalar(eyes);
-        draw(meshes, baked, pose.clip, frameAt(pose.phase, FRAMES, pose.clip === clips.move), n++, eyeTint);
+        const row = keyRow(pose.clip, frameAt(pose.phase, FRAMES, pose.clip === clips.move));
+        const x = (t.x[i] ?? 0) - vx * back;
+        const z = (t.z[i] ?? 0) - vz * back;
+        draw(batch, n++, x, 0, z, t.facing[i] ?? 0, 1, row, eyeTint);
       }
       const f = s.fallen[k];
       if (f && clips.die >= 0)
         for (let j = 0; j < FALLEN; j++) {
           if (!fallenPose(now - (f.at[j] ?? Number.NEGATIVE_INFINITY), shown)) continue;
           const y = -SINK * shown.sunk;
-          root.makeRotationY(f.facing[j] ?? 0).setPosition(f.x[j] ?? 0, y, f.z[j] ?? 0);
-          if (shown.sunk > 0) root.multiply(squash.makeScale(1, 1 - 0.6 * shown.sunk, 1));
           // The ash dims it as it crumbles.
           const d = 1 - 0.5 * Math.min(1, (now - (f.at[j] ?? 0)) / DIE_STEPS);
           tint.setRGB(d, d, d);
-          draw(meshes, baked, clips.die, frameAt(shown.phase, FRAMES, false), n++, tint);
+          const row = keyRow(clips.die, frameAt(shown.phase, FRAMES, false));
+          draw(batch, n++, f.x[j] ?? 0, y, f.z[j] ?? 0, f.facing[j] ?? 0, 1 - 0.6 * shown.sunk, row, tint);
         }
-      for (const mesh of meshes) {
-        mesh.count = n;
-        mesh.instanceMatrix.needsUpdate = true;
+      const drawn = Math.min(n, batch.size);
+      for (const { mesh } of batch.meshes) {
+        mesh.count = drawn;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
+      batch.buffers.place.needsUpdate = true;
+      batch.buffers.turn.needsUpdate = true;
     }
   });
 
   return <group ref={group} name="hollow" />;
 }
 
-/** Writes instance `n` of every part: `root` times the part at `clip`'s key `frame`, in `tint` (the eyes in `eyes`). */
+/** Writes body `n` of a kind: where it stands, its key, its tint (the eyes in `eyes`). */
 function draw(
-  meshes: THREE.InstancedMesh[],
-  baked: BakedKind,
-  clip: number,
-  frame: number,
+  batch: Batch,
   n: number,
+  x: number,
+  y: number,
+  z: number,
+  facing: number,
+  squash: number,
+  row: number,
   eyes: THREE.Color,
 ): void {
-  for (let p = 0; p < meshes.length; p++) {
-    const mesh = meshes[p] as THREE.InstancedMesh;
-    if (n >= mesh.instanceMatrix.count) return;
-    const keys = baked.parts[p]?.keys[Math.max(0, clip)];
-    if (keys) part.fromArray(keys, frame * 16);
-    else part.identity();
-    mesh.setMatrixAt(n, placed.multiplyMatrices(root, part));
-    mesh.setColorAt(n, baked.parts[p]?.slot === 'glow_eye' ? eyes : tint);
-  }
+  if (n >= batch.size) return;
+  placeBody(batch.buffers, n, x, y, z, facing, squash, row);
+  for (const { mesh, eyes: isEyes } of batch.meshes) mesh.setColorAt(n, isEyes ? eyes : tint);
 }

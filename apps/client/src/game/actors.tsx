@@ -1,6 +1,7 @@
 // The actors on the game canvas, read from the session each frame by reference (docs/systems/client.md#the-session):
 // the Wayfarer's model with its blade on `hand_r`, running or idle by its speed, half seen while an invulnerable
-// dash carries it (card M1.C2; the colossus: colossus/). The
+// dash carries it (card M1.C2; the colossus: colossus/). Its parts are drawn one mesh a slot, skinned to their nodes
+// (merge.ts, card M3.C5), and the ghost is a hashed fade of the opacity alone: no pipeline is built mid-fight. The
 // session's clock runs first in each frame (`SessionClock`), then the camera, then the actors. A fallen Wayfarer kneels
 // (`fall`) under a column of the core's light that brightens until the lift; lifted, it is set down from the colossus's
 // back and rises (`rise`; card M1.C4, docs/systems/journey.md#the-end-of-a-map).
@@ -10,6 +11,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../rendering/map/models';
 import { SCENE } from '../rendering/palette';
+import { type SkinnedBody, skinBySlot } from './merge';
 import type { Session } from './session';
 
 /** The run clip's period at full speed, and the idle's (s); below `RUN_FROM` m/s the Wayfarer stands. */
@@ -50,8 +52,8 @@ export function WayfarerActor({ session }: { session: Session }) {
     mixer: THREE.AnimationMixer;
     run?: THREE.AnimationAction;
     idle?: THREE.AnimationAction;
-    /** Its own copies of its materials (to fade it alone), and whether it is faded now. */
-    materials: THREE.Material[];
+    /** Its parts drawn a slot at a time, with their own materials (to fade it alone), and whether it is faded now. */
+    body: SkinnedBody;
     ghost: boolean;
     fall?: THREE.AnimationAction;
     rise?: THREE.AnimationAction;
@@ -83,19 +85,14 @@ export function WayfarerActor({ session }: { session: Session }) {
           a.setEffectiveWeight(0);
           return a;
         };
-        const materials: THREE.Material[] = [];
-        root.traverse((o) => {
-          const mesh = o as THREE.Mesh;
-          if (!mesh.isMesh) return;
-          const own = (mesh.material as THREE.Material).clone();
-          mesh.material = own;
-          materials.push(own);
-        });
+        const merged = skinBySlot(root);
+        // Faded by a hash of its opacity, never made transparent: the same pipelines with the dash or without.
+        for (const material of merged.materials) material.alphaHash = true;
         mixer.current = {
           mixer: m,
           run: action('run'),
           idle: action('idle'),
-          materials,
+          body: merged,
           ghost: false,
           fall: once(m, clip('fall')),
           rise: once(m, clip('rise')),
@@ -110,7 +107,7 @@ export function WayfarerActor({ session }: { session: Session }) {
       if (mixer.current) {
         mixer.current.mixer.stopAllAction();
         if (root) mixer.current.mixer.uncacheRoot(root);
-        for (const material of mixer.current.materials) material.dispose();
+        mixer.current.body.dispose();
       }
       mixer.current = null;
       if (root) holder.current?.remove(root);
@@ -166,12 +163,7 @@ export function WayfarerActor({ session }: { session: Session }) {
     const ghost = dashShields(world.skills, world.step - 1);
     if (ghost !== m.ghost) {
       m.ghost = ghost;
-      for (const material of m.materials) {
-        material.transparent = ghost;
-        material.depthWrite = !ghost;
-        material.opacity = ghost ? GHOST : 1;
-        material.needsUpdate = true;
-      }
+      for (const material of m.body.materials) material.opacity = ghost ? GHOST : 1;
     }
   });
 

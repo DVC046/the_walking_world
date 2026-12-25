@@ -1,6 +1,7 @@
 // Combat on screen (card M1.C1): the Hollow drawn by instances with their clips, every warning on the ground before
-// its hit, the blade's arcs, the ash of the fallen; a crowd of 60 Hollow within the frame budget. Screenshots per
-// project (`pnpm e2e combat --all`): `combat-warning` mid-fight, `combat-crowd` with 60 Hollow.
+// its hit, the blade's arcs, the ash of the fallen; a crowd of 60 Hollowlings and 6 Ravagers within the frame budget,
+// under 110 draws on the phone (one draw a material slot of a kind, card M3.C5). Screenshots per project
+// (`pnpm e2e combat --all`): `combat-warning` mid-fight, `combat-crowd` with the crowd.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 
@@ -38,6 +39,8 @@ const seen = (page: Page) =>
 
 /** The frame budget (rendering/perf/governor.ts `SLOW_MS`): slower than this, the pixel ratio falls. */
 const SLOW_MS = 20;
+/** A full fight's draws on the upright phone (card M3.C5): room left in the budget for the siege and the Maw. */
+const CROWD_DRAWS = 110;
 
 test('a fight beside the colossus: every warning shows on the ground before its hit', async ({
   page,
@@ -77,9 +80,13 @@ test('a fight beside the colossus: every warning shows on the ground before its 
   expect(fallen, 'a Hollow fell to ash').toBe(true);
 });
 
-test('a crowd of 60 Hollow stays within the frame budget', async ({ page, game, shot }, testInfo) => {
+test('a crowd of 60 Hollowlings and 6 Ravagers stays within the frame budget', async ({
+  page,
+  game,
+  shot,
+}, testInfo) => {
   test.setTimeout(120_000);
-  await game.open({ query: 'play=causeway&seed=e2e-crowd&crowd=60' });
+  await game.open({ query: 'play=causeway&seed=e2e-crowd&crowd=60&pursuers=6' });
   await page.waitForFunction(
     () =>
       ((window as unknown as { __game: { play(): { hollow: number } | null } }).__game.play()?.hollow ?? 0) >=
@@ -99,5 +106,6 @@ test('a crowd of 60 Hollow stays within the frame budget', async ({ page, game, 
   });
   expect(s.hollow).toBeGreaterThan(40);
   expect(perf.drawCalls).toBeLessThanOrEqual(perf.budget);
+  if (testInfo.project.name === 'phone') expect(perf.drawCalls).toBeLessThan(CROWD_DRAWS);
   expect(perf.frameMs).toBeLessThan(SLOW_MS);
 });

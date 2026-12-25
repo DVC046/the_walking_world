@@ -100,18 +100,21 @@ export function playSample(search: string, seed?: string): Sample | { problems: 
   // crowd instead.
   const shown = def ?? MAPS.find((m) => m.region === region);
   const script = shown?.encounter;
-  const crowd = crowdOf(params.get('crowd'));
-  const encounter = crowd?.id ?? script;
+  const crowd = crowdOf(params.get('crowd'), params.get('pursuers'));
+  const encounter = crowd?.encounter.id ?? script;
   return {
     name,
     look: shown ? { sky: shown.sky, landmark: shown.landmark } : null,
     title: shown?.name ?? null,
     layout,
-    crowd: crowd?.cap ?? null,
+    crowd: crowd?.crowd ?? null,
     options: {
       map: encounter ? { ...built.map, encounter } : built.map,
       content: crowd
-        ? { ...GAME_CONTENT, encounters: { ...GAME_CONTENT.encounters, [crowd.id]: crowd } }
+        ? {
+            ...GAME_CONTENT,
+            encounters: { ...GAME_CONTENT.encounters, [crowd.encounter.id]: crowd.encounter },
+          }
         : GAME_CONTENT,
       seed: given || `play/${name}`,
       start: { wayfarer: wayfarer.id, colossus: colossus.id },
@@ -124,19 +127,25 @@ export const CROWD_MAX = 60;
 
 /**
  * `&crowd=<n>` (development, the frame-time check of card M1.C1): a script of one group of `n` swarm Hollow sent
- * ahead of the colossus at once, in place of the map's; null without one.
+ * ahead of the colossus at once, in place of the map's; `&pursuers=<m>` adds a group of `m` pursuers (the draw
+ * count of card M3.C5; a replay keeps only the crowd). Null without a crowd.
  */
-function crowdOf(value: string | null): Encounter | null {
+function crowdOf(value: string | null, more: string | null): { encounter: Encounter; crowd: number } | null {
   const n = Math.min(Math.trunc(Number(value)), CROWD_MAX);
+  const m = Math.min(Math.max(0, Math.trunc(Number(more)) || 0), CROWD_MAX);
   const swarm = ENEMIES.find((e) => e.role === 'swarm');
+  const pursuer = ENEMIES.find((e) => e.role === 'pursuer');
   const base = ENCOUNTERS[0];
   if (!(n > 0) || !swarm || !base) return null;
-  return {
+  const groups = [{ enemy: swarm.id, count: n, edge: 'ahead' as const }];
+  if (m > 0 && pursuer) groups.push({ enemy: pursuer.id, count: m, edge: 'ahead' });
+  const encounter: Encounter = {
     id: 'crowd',
     name: base.name,
     hint: base.hint,
     variation: 'pursuit',
-    cap: n,
-    phases: [{ at: 0, kind: 'wave', groups: [{ enemy: swarm.id, count: n, edge: 'ahead' }] }],
+    cap: n + (pursuer ? m : 0),
+    phases: [{ at: 0, kind: 'wave', groups }],
   };
+  return { encounter, crowd: n };
 }

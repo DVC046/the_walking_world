@@ -1,0 +1,144 @@
+// A kind of Hollow as one draw a material slot (card M3.C5, docs/systems/effects.md#the-hollow). Its baked parts
+// (bake.ts) of a slot are one geometry, each vertex tagged with its part; the keys of every clip are one float
+// texture (a row a key, four texels a part: its matrix's columns). A body is an instance: where it stands (`place`:
+// x, y, z and its squash as it sinks) and how it turns (`turn`: cos, sin of its facing, the row of its clip's key),
+// so the vertex reads its part's matrix at that key and stands it in the world. The shadow pass draws the same
+// position, so a slot casts its whole shadow in one draw.
+import type { MaterialSlot } from '@ww/shared/rules/assets';
+import {
+  attribute,
+  Fn,
+  float,
+  instancedDynamicBufferAttribute,
+  int,
+  ivec2,
+  mat4,
+  positionGeometry,
+  textureLoad,
+  vec3,
+  vec4,
+} from 'three/tsl';
+import * as THREE from 'three/webgpu';
+import { bySlot, mergePieces } from '../merge';
+import { type BakedKind, FRAMES } from './bake';
+
+export interface MergedSlot {
+  readonly slot: MaterialSlot;
+  /** The slot's parts as one geometry, `part` the first texel of each vertex's part in the keys' row. */
+  readonly geometry: THREE.BufferGeometry;
+  /** It holds the part that casts the kind's shadow. */
+  readonly shadow: boolean;
+}
+
+export interface MergedKind {
+  readonly slots: readonly MergedSlot[];
+  /** Every clip's keys: row `clip × (FRAMES + 1) + frame`, texels `4·part` to `4·part + 3` its matrix's columns. */
+  readonly keys: THREE.DataTexture;
+}
+
+/** One body's per-instance data, shared by the kind's slots. */
+export interface CrowdBuffers {
+  readonly place: THREE.InstancedBufferAttribute;
+  readonly turn: THREE.InstancedBufferAttribute;
+}
+
+const merged = new WeakMap<BakedKind, MergedKind>();
+
+/** The kind's slots and keys, made once per baked model (kept for the page's life, like the bake). */
+export function mergedKind(baked: BakedKind): MergedKind {
+  let made = merged.get(baked);
+  if (!made) {
+    made = merge(baked);
+    merged.set(baked, made);
+  }
+  return made;
+}
+
+/** The row of `clip`'s key `frame` in the keys. */
+export const keyRow = (clip: number, frame: number): number => Math.max(0, clip) * (FRAMES + 1) + frame;
+
+function merge(baked: BakedKind): MergedKind {
+  const parts = baked.parts.map((p, i) => ({ ...p, i }));
+  const slots = [...bySlot(parts, (p) => p.slot)].map(([slot, list]) => ({
+    slot,
+    geometry: mergePieces(
+      list.map((p) => ({ geometry: p.geometry })),
+      [{ name: 'part', itemSize: 1, type: 'float', of: (j) => [4 * (list[j]?.i ?? 0)] }],
+    ),
+    shadow: list.some((p) => p.shadow),
+  }));
+  const width = 4 * Math.max(1, parts.length);
+  const rows = baked.clips.length * (FRAMES + 1);
+  const data = new Float32Array(width * rows * 4);
+  const identity = new THREE.Matrix4().toArray();
+  baked.parts.forEach((p, i) => {
+    for (let c = 0; c < baked.clips.length; c++)
+      for (let f = 0; f <= FRAMES; f++) {
+        const at = (keyRow(c, f) * width + 4 * i) * 4;
+        const keys = p.keys[c];
+        if (keys) data.set(keys.subarray(f * 16, f * 16 + 16), at);
+        else data.set(identity, at);
+      }
+  });
+  const keys = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType);
+  keys.magFilter = THREE.NearestFilter;
+  keys.minFilter = THREE.NearestFilter;
+  keys.generateMipmaps = false;
+  keys.needsUpdate = true;
+  return { slots, keys };
+}
+
+/** Per-instance buffers for `size` bodies (squash 1: standing). */
+export function crowdBuffers(size: number): CrowdBuffers {
+  const place = new THREE.InstancedBufferAttribute(new Float32Array(size * 4), 4);
+  const turn = new THREE.InstancedBufferAttribute(new Float32Array(size * 4), 4);
+  place.setUsage(THREE.DynamicDrawUsage);
+  turn.setUsage(THREE.DynamicDrawUsage);
+  return { place, turn };
+}
+
+/** Writes body `n`: at (x, y, z) facing `facing`, squashed to `squash` of its height, at key `row`. */
+export function placeBody(
+  b: CrowdBuffers,
+  n: number,
+  x: number,
+  y: number,
+  z: number,
+  facing: number,
+  squash: number,
+  row: number,
+): void {
+  b.place.setXYZW(n, x, y, z, squash);
+  b.turn.setXYZW(n, Math.cos(facing), Math.sin(facing), row, 0);
+}
+
+/**
+ * The library's material for a slot, its vertices placed by the keys and the buffers (the mesh's own instance
+ * matrices stay the identity). A copy: the caller disposes it.
+ */
+export function crowdMaterial(
+  base: THREE.MeshStandardNodeMaterial,
+  keys: THREE.DataTexture,
+  b: CrowdBuffers,
+): THREE.MeshStandardNodeMaterial {
+  const material = base.clone();
+  const place = perBody(b.place);
+  const turn = perBody(b.turn);
+  material.positionNode = Fn(() => {
+    const first = int(attribute('part', 'float'));
+    const row = int(turn.z.add(float(0.5)));
+    const column = (j: number) => textureLoad(keys, ivec2(first.add(j), row));
+    const local = mat4(column(0), column(1), column(2), column(3)).mul(vec4(positionGeometry, 1)).xyz.toVar();
+    // makeRotationY(facing): x' = c·x + s·z, z' = −s·x + c·z.
+    return vec3(
+      turn.x.mul(local.x).add(turn.y.mul(local.z)).add(place.x),
+      local.y.mul(place.w).add(place.y),
+      turn.x.mul(local.z).sub(turn.y.mul(local.x)).add(place.z),
+    );
+  })();
+  return material;
+}
+
+/** An instance attribute of four numbers, as a node. */
+const perBody = (a: THREE.InstancedBufferAttribute) =>
+  instancedDynamicBufferAttribute(a, 'vec4') as unknown as THREE.Node<'vec4'>;
