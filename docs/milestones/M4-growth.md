@@ -110,7 +110,8 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
   docs/systems/expedition.md#on-screen
 - do: From the rest between maps (`Rest.tsx`, M3.C1) and from the title: the colossus at rest from the side (the
   rest's `RestCanvas`); zone hotspots (arms, back; others locked); an upgrade's cost, effect and Buy (the host's
-  `buyUpgrade`); the attachment appears on the model at once.
+  `buyUpgrade`); the attachment appears on the model at once. The rest's panel now covers the body on 360×640
+  (`e2e-journey-rest-small.png`): the hotspots need it in view.
 - done when: e2e buys Stone Knuckles and sees it on the model; all four layouts; screenshots.
 
 ### M4.C3 · The Living Archive
@@ -167,6 +168,15 @@ fallen; the Living Archive, the awakening, one memory and the Black Gate's endin
   `buyUpgrade` by M4.A3's rule. A journey begins with the profile's discoveries (debt [M4.A5]).
 - done when: Tests for each op and each refusal; materials survive a failed journey; a site once found gives its
   lens once.
+
+### M4.D4 · The driver's walks hold on every device
+- lane: D · size: S · needs: M4.G0
+- touches: e2e/fixtures/driver.ts, e2e/specs/sites.spec.ts, e2e/specs/input.spec.ts, e2e/specs/skills.spec.ts
+- read: docs/systems/testing.md · docs/project/debt.md
+- do: `sites.spec`'s workshop on the desktop now fails alone, 3 runs of 3 (`moveTo(64.5, 131.5)`: 44.9 m short after
+  3600 steps; keys steer in eight ways and slide on a wall; the phone's thumb passes). Steer by the route's cells
+  or by steps (debt [M4.D4]); `input.spec` on `small` missed once alone (the mouse's walk: 0 m), passed rerun.
+- done when: `pnpm e2e sites input --all --workers=1` green three times in a row.
 
 ## Gate
 

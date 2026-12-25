@@ -9,31 +9,31 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The base is laid** (M0.D0a–c): the workspace and the board; content schemas with the MVP's Wayfarer, blade,
   three skills, the Last Pilgrim with three supports, a turret, four upgrades, 14 boons, five Hollow, four
   resources, four sites, a memory, three encounters, nine modules, three maps, the region and four journeys as
-  validated data; the client shell with its kit and four layouts; the title diorama (the colossus walking) on
+  validated data; the client shell with its kit and four layouts; the title diorama on
   WebGPU and WebGL 2; the game canvas (materials, light, the follow camera) on `/?stage`; e2e on five screens and WebGL 2.
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, all cards up to the MVP, an outline of what follows.
-- **The expedition** (Begin the journey): three maps, a rest between (M3.C1); Hollow fight, the Mark calls
-  Groundbreaker, a fall is lifted, a recall brings it home, it ends on a result.
+- **The expedition** (Begin the journey): three maps, a rest and a save between; the Hollow fight, the Mark
+  calls Groundbreaker, a siege, the Ashen Maw, a recall, a result.
 - **Underneath:** `game-core` has the world, the 60 Hz step, the InputFrame, events and the hash, and the Wayfarer
-  moves (acceleration, facing, circles sliding on the cells), the colossus walks and fights (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), a map ends won or lost (journey.md), the skills run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned, scripted players measured over 50 seeds by `pnpm balance` (scripted.md); `worldgen` assembles a map by seed (1,000 seeds of each map pass) and checks the colossus's feet, the Wayfarer's
+  moves (acceleration, facing, circles sliding on the cells), the colossus walks and fights (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), a map ends won or lost (journey.md), the skills run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned, scripted players measured over 50 seeds by `pnpm balance` (scripted.md); `worldgen` assembles a map by seed (5,000 seeds of each pass) and checks the colossus's feet, the Wayfarer's
   reach and a safe start; `tools/assetkit` builds checked low-poly models from code into
   deterministic glb files with clips, motion, variants and sockets, and `tools/pipeline` builds them to hashed files with a manifest
-  the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer and its blade, the ground kit, the Hollowling and the Ravager; `host` keeps a versioned profile (settings, a journey between maps), never silently reset; the Archive is closed.
+  the client is served, and draws review sheets; the game's assets: the Last Pilgrim, the Wayfarer, the ground kit, the Hollow and the Maw, landmarks; `host` keeps a versioned profile (settings, a journey between maps), never silently reset; the Archive is closed.
 
 ## Next
 
-M2 is built but for its gate. M3 is open in every lane: Screamers (A2), expeditions (A5), the Maw's
-model (B1), the Black Gate (B2), draws (C5), frame checks (D3).
+M3 is built but for its gate. M4 is open in every lane: boons (A1), the turret (A3), the pulse (A4), the Archive
+(A5), attachments (B1), icons (B2), the awakening (C4), profile v3 (D1).
 
 ## Waits on the director
 
-Nothing blocks a card. Open on the gates: M0.G1 a phone walk, M1.G1 is it fun, M2.G1 do players leave the Wake
-(playtest.md CHECK). Later: a static host and a domain (M5.G1).
+Nothing blocks a card. Open on the gates: M0.G1 a phone walk, M1.G1 is it fun, M2.G1 do players leave the Wake,
+M3.G1 is the expedition fair (playtest.md). Later: a static host and a domain (M5.G1).
 
 ## Top risks
 
 - Whether fighting beside a slow giant is fun, and whether the mark feels powerful (M1.G1).
 - A 14 m colossus on screen with 60 Hollow at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D2).
 - The colossus hiding the fight from the isometric camera (M2.C2).
-- Maps from modules that are fair and varied at once (M2.A6, M3.A6).
+- Maps from modules that are varied as well as fair (M3.A6).

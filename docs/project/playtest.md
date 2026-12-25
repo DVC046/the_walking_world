@@ -190,3 +190,10 @@ Open from the M0 log (archive/playtest-m0.md):
   `combat.spec` check; 467 ms without the fix). `pnpm e2e --all` on a desk 70–100 % busy: 213 passed, 12 failed, all
   frame checks or windows; after the desk's reading and the step-counted waits, the failed specs on every project
   green (66), the misses on a busy desk noted as `load`.
+- 2026-12-25 M4.G0 (the machine half of M3.G1): `pnpm check` green (424 s); `pnpm e2e --all` 223 passed, 8 failed, 9
+  skipped (52 min; the desk quiet at the start, 4 % CPU, the run's six workers the load). Rerun alone (`--workers=1
+  --last-failed`): 6 passed (the boss on the tablet 20.1 ms, the walk's 13.7 m on webgl2, the journey's resume and the
+  shrine on webgl2, the camera's walk on the desktop, the first dash on the phone); `input.spec` on `small` passed a third
+  run; `sites.spec`'s workshop on the desktop failed 3 of 3, 44.9 m short (card M4.D4). Shots looked at: the boss bar on the
+  phone with the Maw out of frame behind the colossus's legs (debt [M5.B2]); the rest on 360×640, its panel over the
+  colossus (noted on M4.C2). M4's cards corrected with it.
