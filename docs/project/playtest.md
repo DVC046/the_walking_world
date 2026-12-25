@@ -210,3 +210,8 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M4.D3: `pnpm e2e journey` (6) green with every map's end now handed to the host from `afterMap` (the rest
   resumes as before). What a map gives and buying are unit tests (`kept.test.ts`, `resume.test.ts`); not seen on screen:
   the sanctuary (M4.C2) and the Archive (M4.C3) show them.
+- 2026-12-25 M4.B1: `pnpm assets` builds 28 assets with every attachment fitted (the blade on the Wayfarer too); the
+  sheets `.build/sheets/stone_knuckles.png`, `quake_fists.png`, `crystal_turret.png` end with the Last Pilgrim bare and
+  fitted at the game's angle: the knuckles show as a gold-banded block on the right fist's outer side (the left one
+  faces away from the camera), the two turrets stand on the back behind the shrine, crystals forward. Not yet worn in
+  the game (M4.C6).

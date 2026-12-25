@@ -66,7 +66,14 @@ built assets' infos to each other, one sentence per problem, and `fitOn` throws 
 lacks, a socket without a room, an attachment larger than the room on any axis, a base not at y = 0 or an origin
 outside its footprint. `sockets.test.ts` fits two test attachments on a small test colossus and refuses the rest.
 
-`strict: false` returns the build with its `problems` instead (for a sheet of what is wrong). `assemble` is the same
+`strict: false` returns the build with its `problems` instead (for a sheet of what is wrong).
+
+**Fitted in the pipeline** (`tools/pipeline/src/fit.ts`): an attachment goes on every colossus, a weapon on every
+character (`BODY_OF`). `pnpm assets` holds each to its bodies with `checkFit` after the builds (the cache keeps
+each build's bounds), and an attachment that does not fit is reported failed, its build kept; `assets.test.ts` holds
+the game's assets the same way. **Content validation** (`tools/validation/src/attachments.ts`) holds an upgrade's
+`shows` to the specs: its `asset` an attachment under `assets/attachment/`, each of its `sockets` one that asset goes
+`on`. `assemble` is the same
 measuring and checking for meshes that come from elsewhere (a rework's import, later).
 
 ## Clips and motion
@@ -104,7 +111,8 @@ the sample's size and hash, so a change in the kit or gltf-transform shows there
 
 ## The game's assets
 
-The Last Pilgrim (feet held by `feet.test.ts`), the Wayfarer, its blade, the ground kit, props, the Hollow (the
+The Last Pilgrim (feet held by `feet.test.ts`), its attachments (Stone Knuckles and Quake Fists on the
+sides of the fists, the Crystal Turret on the back: M4.B1), the Wayfarer, its blade, the ground kit, props, the Hollow (the
 Stalker's legs fold: `crouch.test.ts`). `lib/pose.ts`: clips as whole poses, the body carrying
 its rig's nodes. `lib/ground.ts`: `heightTile`; `SURFACE`: a tile's surface is 0.04 u up, so **the client
 sets tiles 0.04 u low**. `module.test.ts` lays `marches_road_a` as the client does, finds no gap from above or the
@@ -151,7 +159,9 @@ the glb's size and hash, every problem in the problem colour) with a 64 px thumb
 game's angle; then every **clip** as six moments of 64 px in black and white (`states.ts`: a state is told by its
 outline and light, never by colour; glows rise over a `*_wind` clip and fade as it dies). The floor's tile grid, the
 declared size as a dashed box, sockets as crosses and pivots as squares are drawn over each view. Slot colours
-come from the client's material library (`rendering/materials/looks.ts`): a sheet shows what the game draws.
+come from the client's material library (`rendering/materials/looks.ts`): a sheet shows what the game draws. An
+attaching asset's sheet ends with each body it goes on, **bare and fitted**, at the game's angle round the sockets
+that face the eye best (`fitFrame`), with `fits` or its first problem.
 
 ## The table and the tests
 
@@ -161,7 +171,6 @@ holds every spec to its folder, budget and contract, to the same bytes twice, re
 
 ## Not yet
 
-The pipeline fitting each attachment on its body at `pnpm assets`, and content validation of an upgrade's
-`shows.sockets` against its asset's `on`: M4.B1, with the first attachments. Card pictures and a `pnpm asset` command for scenes: when a card
+Card pictures and a `pnpm asset` command for scenes: when a card
 asks. Reworks from a 3D tool (`source/*.glb`, meshopt, KTX2):
 after the MVP.

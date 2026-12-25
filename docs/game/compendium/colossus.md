@@ -40,7 +40,8 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
 
 `stone_knuckles` · attachment · 1.4 u across, on `arm_l` and `arm_r` · slots: `stone_dark`, `gold` · nodes: `root` · sockets: `arm_l`, `arm_r` · clips: none
 
-- **Now:** a ring of four blunt stone blocks round the fist, a thin `gold` band.
+- **Now:** a ring of four blunt `stone_dark` blocks on the outer face of each fist (the socket points out of it), a
+  thin `gold` band round them.
 - **Redesign:** heavy rings of dark stone bolted round the knuckles with gold-inlaid runes, chipped from use.
 - **Image prompt:** Massive dark stone knuckle guards with gold-inlaid runes fitted on a stone giant's fist, chipped
   edges, isometric view, ash wasteland.
@@ -51,8 +52,8 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
 
 `quake_fists` · attachment · 1.6 u across, on `arm_l` and `arm_r` · slots: `stone_dark`, `gold`, `glow_energy` · nodes: `root`, `glow` · sockets: `arm_l`, `arm_r` · clips: `charge`
 
-- **Now:** the knuckles' blocks grown taller, with a `glow_energy` seam between them. `charge`: the seam brightens
-  during the Groundbreaker's wind-up.
+- **Now:** the knuckles' blocks grown taller, two `gold` bands, and a cross of `glow_energy` seams between them on
+  the `glow` node. `charge`: the seams swell out of the stone during the Groundbreaker's wind-up.
 - **Redesign:** the knuckle guards split open to show teal light inside; cracks spread up the forearm as it charges.
 - **Image prompt:** Giant stone fists with split armour glowing teal from within, cracks of light running up the
   forearms, raised to strike the ground, isometric view.
@@ -63,8 +64,9 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
 
 `crystal_turret` · attachment · 1.2 u wide, 2 u high, on `back_1` / `back_2` · slots: `ancient_metal`, `gold`, `glow_energy` · nodes: `root`, `head`, `crystal` · sockets: `back_1`, `back_2` · clips: `aim`, `fire`, `idle`
 
-- **Now:** a short `ancient_metal` cylinder, a swivelling `head` with a long teal `crystal` prism. `aim`: the head turns
-  to its target. `fire`: the crystal flashes and recoils.
+- **Now:** a short `ancient_metal` drum with a `gold` band, a swivelling `head` (a turntable and a `gold` yoke)
+  holding a long teal `crystal` prism that points +Z. `aim`: the head and crystal turn to its target. `fire`: the
+  crystal flashes (it swells) and kicks back. `idle`: it looks a little to each side.
 - **Redesign:** a bronze-and-gold ancient mechanism like an astrolabe, rings turning round a floating crystal lens that
   focuses a beam of teal light.
 - **Image prompt:** An ancient bronze and gold turret mounted on a stone giant's back, turning rings around a floating
