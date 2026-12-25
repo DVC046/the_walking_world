@@ -365,3 +365,9 @@ Open from the M0 log (archive/playtest-m0.md):
   (`e2e-wake-lost`). `pnpm e2e growth --project desktop` green (3): the Trail's draws under their bound now.
   `pnpm e2e perf` passed only as its misses on a desk 70–80 % busy (other sessions' browsers) are not counted: the causeway 22–24 ms, the boss
   27–29 ms, worst 100–120, the step 590–630 µs; not counted. `hud.spec`'s compass: still debt [M5.D5].
+- 2026-12-25 M5.D6 (closed): the title staged (three's `compileAsync`) measured on the dev server at 4× (a script on
+  `window.__game`'s frames and long tasks): the longest task while building ~170 ms (was one of ~1.9 s), the first frame
+  ~490 ms; `pnpm e2e smoke` green (5), the diorama as before (`e2e-smoke-title`). The boss traced on the stand-in (a CPU
+  profile lined up with each frame over 33 ms): 21–49 ms of the page's work in each, the rest the desk. `pnpm e2e perf`
+  twice on a desk 58 % busy, red (under the 60 % that excuses a miss): the causeway 16.2 and 19.5 ms, the boss 23.1 and 30.7 ms median (worst
+  242 and 76), the step 567 and 600 µs warm (debt.md: M5.G1, M5.A6).

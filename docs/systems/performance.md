@@ -38,10 +38,15 @@ kind's solid slots one batch; a glow part casts no shadow of its own. The causew
 lost, the boss's roar) animated a background or a shadow, styled and painted each frame (~3.5 ms a frame at 4×, traced):
 now a pseudo-element's opacity, the compositor's. `perf.spec` slows the CPU from the first page (the governor has
 settled by the fight) and holds the step's aim over the fight's second half: a fresh page compiles the fight's code
-through its first seconds (the same run replayed in Node: 166 µs a step over its first 1,200 steps, 45 warm). Left
-(M5.D6): three's work per object (~0.2 ms each at 4×, still ~55 % of the frame), the step at the fight (590–630 µs at
-4×, its second half little warmer than the whole), the boss's worst frames, React's HUD (~3 % of the frame). Each run on the desk varies by a fifth, and a
-desk busy with other work (60–80 %) makes the stand-in's numbers useless: `pnpm e2e perf` says so.
+through its first seconds (the same run replayed in Node: 166 µs a step over its first 1,200 steps, 45 warm). The boss's worst frames, traced
+(a CPU profile lined up with each frame over 33 ms): 21–49 ms of the page's own work in each, the rest waiting on a busy
+desk, and that work an ordinary frame's (three ~0.2 ms an object at 4× and its native side, the step), no stall of
+its own. The effects' batches are hidden while empty, so merging them (a blow's debris and sparks) would save a
+batch or two only while they show: left as they are. M5.D6 closed with the last runs on a desk 58 % busy (not
+counted): the causeway **16.2–19.5 ms**, the boss **23–31 ms** (worst 76–242), the step 567–734 µs warm. Left: the
+frame read on the reference phone (M0.G1, M5.G1; debt.md), the step's cut (M5.A6), React's HUD (~3 % of the frame).
+Each run on the desk varies by a fifth, and a desk busy with other work (60–80 %) makes the stand-in's numbers
+useless: `pnpm e2e perf` says so.
 
 ## The frame governor
 
@@ -59,5 +64,9 @@ starts on the rung the last one stood on. An instanced batch with nothing to dra
 the wire until the title's diorama has drawn, Begin answering a press **under 3.5 s**, the diorama drawn under 8 s (the
 times read by the desk's load, fixtures/desk.ts). 2026-12-25: 27 requests, 636–680 kB (three's chunk 437 kB; the entry
 and its preloads ~190 kB: the shell, Zod and the content, game-core), Begin at 2.3–2.8 s, drawn at 3.2–4.5 s. The title's
-diorama (`TitleCanvas`, three) starts when the page is first idle, after the words: its shaders take the main thread
-for ~2 s at 4× (debt.md), and Begin answers first. The service worker registers after it (client.md#offline).
+diorama (`TitleCanvas`, three) starts when the page is first idle, after the words, and builds its programs before its
+first frame, an object at a time with the page answering between them (`rendering/probe/staged.tsx`: three's
+`compileAsync`, the lights in place first; M5.D6): at 4× on the dev server its longest task while building ~170 ms where
+one task took ~1.9 s, then a first frame of ~490 ms (the shadow pass and the output's programs, which `compileAsync`
+does not build). `load.spec`'s "drawn" is the renderer's start, before that build. Every load also parses the content
+with Zod (~550 ms at 4×, card M5.D7). The service worker registers after the diorama starts (client.md#offline).
