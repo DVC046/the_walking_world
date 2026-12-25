@@ -91,6 +91,10 @@
       "ref": "hollow_stalker"
     },
     {
+      "event": "hollow_spawned",
+      "ref": "hollow_stalker"
+    },
+    {
       "event": "hollow_roused",
       "ref": "hollow_stalker"
     }

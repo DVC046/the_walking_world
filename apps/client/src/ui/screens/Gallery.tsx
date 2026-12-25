@@ -7,6 +7,7 @@ import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon, isIconName } from '../kit/icons';
 import { BoonCard, Button, Chip, IconButton, Meter, Panel, SkillButton, Toggle } from '../kit/kit';
+import { GallerySounds } from './GallerySounds';
 
 export default function Gallery() {
   const t = useT();
@@ -108,6 +109,8 @@ export default function Gallery() {
             </div>
           ))}
         </div>
+
+        <GallerySounds />
       </div>
     </section>
   );

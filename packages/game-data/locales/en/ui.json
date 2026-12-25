@@ -61,6 +61,8 @@
   "ui.gallery.toggle_motion": "Reduce motion",
   "ui.gallery.toggle_stick": "Fixed joystick",
   "ui.gallery.icons": "Icons",
+  "ui.gallery.sounds": "Sounds",
+  "ui.gallery.stop": "Stop",
   "ui.stage.frame.wake": "Wake",
   "ui.stage.frame.explore": "Exploring",
   "ui.stage.frame.boss": "Boss",

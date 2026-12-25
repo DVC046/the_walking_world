@@ -614,6 +614,13 @@ p {
   background: var(--ww-panel);
 }
 
+/* The listening page: every recipe a button, wrapping to the width. */
+.ww-gallery-sounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ww-gap-2);
+}
+
 /* The game canvas fills its screen; `?perf` lays its numbers over the top. */
 .ww-game-canvas {
   position: absolute;
