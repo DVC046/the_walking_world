@@ -2,10 +2,11 @@
 // filling the window (rendering/story/StoryCanvas.tsx, a lazy chunk) under a letterbox, one line at a time below it,
 // the beats as marks, and Skip (focused: Enter or Space skips, Escape too). The beats run on their own clock
 // (rendering/story/beats.ts) and the frame ends after the last one, or at Skip, once. The awakening and the ending
-// (Awakening.tsx, Ending.tsx) are its two scenes; the memory (card M4.C5) plays in the same frame.
+// (Awakening.tsx, Ending.tsx) are two of its scenes; the memory (card M4.C5, Memory.tsx) is the third, its beats its
+// lines (`beats`) and its stills under a sepia grade.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n/i18n';
-import { BEATS, type StoryScene } from '../../rendering/story/beats';
+import { BEATS, type Beat, type StoryScene } from '../../rendering/story/beats';
 import { Button } from '../kit/kit';
 import './story.css';
 
@@ -16,9 +17,22 @@ function focusFirst(el: HTMLElement | null): void {
   el?.querySelector<HTMLButtonElement>('button')?.focus();
 }
 
-export function Story({ scene, onEnd }: { scene: StoryScene; onEnd: () => void }) {
+export function Story({
+  scene,
+  beats = scene === 'memory' ? [] : BEATS[scene],
+  testId = scene,
+  heading,
+  onEnd,
+}: {
+  scene: StoryScene;
+  /** The beats (the memory's: its lines); a scripted scene's own by default. */
+  beats?: readonly Beat[];
+  testId?: string;
+  /** A name over the lines (a text key): the memory's. */
+  heading?: string;
+  onEnd: () => void;
+}) {
   const t = useT();
-  const beats = BEATS[scene];
   const [beat, setBeat] = useState(0);
   const ended = useRef(false);
   const end = useCallback(() => {
@@ -44,13 +58,16 @@ export function Story({ scene, onEnd }: { scene: StoryScene; onEnd: () => void }
 
   const line = beats[beat]?.line;
   return (
-    <section className="ww-story" data-testid={scene} data-beat={beat}>
+    <section className="ww-story" data-testid={testId} data-scene={scene} data-beat={beat}>
       <div className="ww-story-stage">
         <Suspense fallback={null}>
-          <StoryCanvas scene={scene} beat={beat} />
+          <StoryCanvas scene={scene} beat={beat} seconds={beats[beat]?.seconds ?? 1} />
         </Suspense>
       </div>
       <div className="ww-story-foot">
+        {heading ? (
+          <p className="ww-label ww-story-heading">{t('ui.story.memory', { name: t(heading) })}</p>
+        ) : null}
         {line ? (
           <p key={beat} className="ww-story-line" aria-live="polite" data-testid="story-line">
             {t(line)}

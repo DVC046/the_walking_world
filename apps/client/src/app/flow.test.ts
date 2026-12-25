@@ -1,6 +1,6 @@
 import type { JourneyState } from '@ww/game-core';
 import { describe, expect, it } from 'vitest';
-import { initialScreen, type JourneyResult, useFlow } from './flow';
+import { initialScreen, type JourneyResult, type RestView, useFlow } from './flow';
 
 describe('the flow', () => {
   it('opens on the title, and on the gallery only in development', () => {
@@ -35,5 +35,39 @@ describe('the flow', () => {
     expect(useFlow.getState()).toMatchObject({ screen: 'ending', result });
     useFlow.getState().finish(result);
     expect(useFlow.getState().screen).toBe('result');
+  });
+
+  it('plays a memory a map woke before its rest, or at once over it; each once, then where it came before (card M4.C5)', () => {
+    const journey = {} as JourneyState;
+    const rest = {} as RestView;
+    useFlow.setState({ screen: 'play', awakened: true, memories: [] });
+    // The host answers after the rest shows: the memory over it, then back.
+    useFlow.getState().toRest(journey, rest);
+    expect(useFlow.getState().screen).toBe('rest');
+    useFlow.getState().remember(['the_keepers_hands']);
+    expect(useFlow.getState()).toMatchObject({
+      screen: 'memory',
+      afterMemory: 'rest',
+      memories: ['the_keepers_hands'],
+    });
+    useFlow.getState().remember(['the_keepers_hands', 'b']);
+    expect(useFlow.getState().memories).toEqual(['the_keepers_hands', 'b']);
+    useFlow.getState().remembered();
+    expect(useFlow.getState()).toMatchObject({ screen: 'memory', memories: ['b'] });
+    useFlow.getState().remembered();
+    expect(useFlow.getState()).toMatchObject({ screen: 'rest', memories: [] });
+    // Answered during the ending: it waits, and plays before the result.
+    const result = { outcome: 'completed' } as JourneyResult;
+    useFlow.getState().finish(result, true);
+    useFlow.getState().remember(['m']);
+    expect(useFlow.getState().screen).toBe('ending');
+    useFlow.getState().go('result');
+    expect(useFlow.getState()).toMatchObject({ screen: 'memory', afterMemory: 'result' });
+    useFlow.getState().remembered();
+    expect(useFlow.getState().screen).toBe('result');
+    // A new journey drops what waits.
+    useFlow.setState({ memories: ['m'] });
+    useFlow.getState().begin();
+    expect(useFlow.getState()).toMatchObject({ screen: 'play', memories: [] });
   });
 });

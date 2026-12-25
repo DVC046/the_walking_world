@@ -24,10 +24,11 @@ describe('the dev panel’s cheats', () => {
       { step: 60, cheat: { kind: 'arrive' } },
       { step: 61, cheat: { kind: 'resonate' } },
       { step: 62, cheat: { kind: 'slay' } },
+      { step: 63, cheat: { kind: 'visit', site: 1 } },
     ] as const;
     const text = encodeCheats(entries);
     expect(text).toBe(
-      'c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,42:low,50:away:75,60:arrive,61:resonate,62:slay',
+      'c1 3:god:1,10:spawn:0:6,10:phase:2,40:energy,41:drain,41:fall,42:low,50:away:75,60:arrive,61:resonate,62:slay,63:visit:1',
     );
     expect(decodeCheats(text)).toEqual(entries);
     expect(decodeCheats('c1')).toEqual([]);
@@ -38,6 +39,7 @@ describe('the dev panel’s cheats', () => {
       'c1 3:spawn:0',
       'c1 3:energy:1',
       'c1 3:away',
+      'c1 3:visit',
     ])
       expect(() => decodeCheats(bad)).toThrow(RangeError);
   });
@@ -156,5 +158,26 @@ describe('the dev panel’s cheats', () => {
     expect(s.world.ended).toBe(true);
     expect(s.world.objective.summary).toMatchObject({ outcome: 'fallen', fell: 'wayfarer', lifted: 1 });
     expect(decodeCheats(cheats.text()).map((e) => e.cheat.kind)).toEqual(['energy', 'fall', 'drain', 'fall']);
+  });
+  it('sets the Wayfarer down within reach of the site asked for, and replays', () => {
+    const built = playSample('?play=broken_causeway&seed=cheats');
+    if ('problems' in built) throw new Error(built.problems.join('; '));
+    const cheats = new Cheats();
+    const s = new Session(
+      built.options,
+      cheats.wrap(() => NEUTRAL_FRAME),
+    );
+    s.tick();
+    const last = s.world.sites.list.length - 1;
+    expect(last).toBeGreaterThanOrEqual(0);
+    cheats.ask({ kind: 'visit', site: last });
+    s.tick();
+    s.tick();
+    const at = s.world.sites.list[last]?.site.at ?? { x: 0, z: 0 };
+    const w = s.world.wayfarer;
+    expect(Math.hypot(w.x - at.x, w.z - at.z)).toBeLessThan(2.5);
+    const world = createWorld(built.options);
+    playWithCheats(world, decodeLog(s.logText()), decodeCheats(cheats.text()));
+    expect(hashWorld(world)).toBe(s.hash());
   });
 });

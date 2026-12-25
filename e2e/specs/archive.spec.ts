@@ -79,21 +79,23 @@ test('every section opens: the known by name, the unknown as silhouettes; a memo
   await page.getByTestId('archive-tab-colossus').click();
   await expect(page.getByTestId('archive-built')).toContainText('1 of');
 
-  // A memory replays, line by line; Escape closes it first, then leaves.
+  // A memory plays again (card M4.C5: its scene over the Archive), its lines one per beat; Skip, and Escape, end it
+  // first, then Escape leaves.
   await page.getByTestId('archive-tab-memories').click();
   await page.getByTestId('archive-replay').click();
-  const line = page.getByTestId('archive-replay-line');
+  const memory = page.getByTestId('memory');
+  const line = page.getByTestId('story-line');
   await expect(line).toContainText('A city on the back of a giant');
-  await page.getByTestId('archive-replay-next').click();
+  await expect(page.getByTestId('story-skip')).toBeFocused();
+  await expect(memory).toHaveAttribute('data-beat', '1', { timeout: 10_000 });
   await expect(line).toContainText('A keeper stands at its brow');
   await shot('archive-memory');
-  for (let i = 0; i < 2; i++) await page.getByTestId('archive-replay-next').click();
-  await expect(line).toContainText('You know the keeper');
-  await page.getByTestId('archive-replay-next').click();
-  await expect(line).toHaveCount(0);
+  await page.getByTestId('story-skip').click();
+  await expect(memory).toHaveCount(0);
   await page.getByTestId('archive-replay').click();
+  await expect(memory).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(line).toHaveCount(0);
+  await expect(memory).toHaveCount(0);
   await expect(screen(page)).toHaveAttribute('data-screen', 'archive');
   await page.keyboard.press('Escape');
   await expect(screen(page)).toHaveAttribute('data-screen', 'title');

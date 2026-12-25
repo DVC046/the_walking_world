@@ -2,7 +2,9 @@
 // (a text key) and how long it lasts. The screen (ui/screens/Story.tsx) keeps the time and shows the line; the scene
 // (StoryCanvas.tsx, a lazy chunk) plays the beat it is given. No three.js here: the screen's chunk stays light.
 
-export type StoryScene = 'awakening' | 'ending';
+/** The scripted scenes, their lines here; and the memory (card M4.C5), whose lines are the memory's own (its data). */
+export type ScriptedScene = 'awakening' | 'ending';
+export type StoryScene = ScriptedScene | 'memory';
 
 export interface Beat {
   /** The line shown through the beat. */
@@ -10,7 +12,7 @@ export interface Beat {
   readonly seconds: number;
 }
 
-export const BEATS: Record<StoryScene, readonly Beat[]> = {
+export const BEATS: Record<ScriptedScene, readonly Beat[]> = {
   // About 12 s: lying like a hill, the Wayfarer comes up, the core lights, it rises, it walks.
   awakening: [
     { line: 'ui.story.awakening.ash', seconds: 3 },
@@ -27,7 +29,15 @@ export const BEATS: Record<StoryScene, readonly Beat[]> = {
   ],
 };
 
+/** How long each of a memory's lines shows, in s: The Keeper's Hands, four lines, 14 s. */
+export const MEMORY_LINE_SECONDS = 3.5;
+
+/** A memory's beats: one per line of its data (docs/game/02-story.md#memories). */
+export function memoryBeats(lines: readonly string[]): readonly Beat[] {
+  return lines.map((line) => ({ line, seconds: MEMORY_LINE_SECONDS }));
+}
+
 /** A scene's length in s. */
-export function storySeconds(scene: StoryScene): number {
-  return BEATS[scene].reduce((sum, b) => sum + b.seconds, 0);
+export function storySeconds(beats: readonly Beat[]): number {
+  return beats.reduce((sum, b) => sum + b.seconds, 0);
 }

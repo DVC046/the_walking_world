@@ -2,8 +2,8 @@
 // record of what the journeys have met, from the title. Its sections as tabs (the colossus, creatures, bosses, sites,
 // resources, memories, each with how many are known); a section's entries as tiles, a known one with its icon and
 // name, an unknown one as a silhouette; the chosen entry's words beside the tiles (below them on an upright phone): a
-// known entry's own, an unknown one's how-to-find hint. A memory known replays here, its lines one by one (the memory's
-// scene, card M4.C5, takes the replay over). What it reads: the profile's `archive` (archive-entries.ts). A lazy chunk:
+// known entry's own, an unknown one's how-to-find hint. A memory known plays again here, Remember again: the memory's
+// scene over the Archive (card M4.C5, Memory.tsx), skippable. What it reads: the profile's `archive` (archive-entries.ts). A lazy chunk:
 // it reads the data.
 import { ARCHIVE_SECTIONS, type ArchiveSection } from '@ww/shared/rules/archive';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,44 +14,8 @@ import { cx } from '../kit/format';
 import { ARCHIVE_ICONS, Icon } from '../kit/icons';
 import { Button, IconButton, Panel } from '../kit/kit';
 import { type ArchiveItem, archiveView } from './archive-entries';
+import { MemoryScene } from './Memory';
 import './archive.css';
-
-/** A known memory's lines, one at a time: Next, then Close (Escape closes it). */
-function Replay({ memory, onClose }: { memory: ArchiveItem; onClose(): void }) {
-  const t = useT();
-  const lines = memory.lines ?? [];
-  const [at, setAt] = useState(0);
-  const last = at >= lines.length - 1;
-  const actions = useRef<HTMLDivElement>(null);
-  useEffect(() => actions.current?.querySelector('button')?.focus(), []);
-  return (
-    <div className="ww-archive-replay" role="dialog" aria-modal="true" aria-labelledby="archive-replay-name">
-      <Panel className="ww-archive-replay-panel">
-        <p className="ww-label">{t('ui.archive.section.memories')}</p>
-        <h3 id="archive-replay-name">{t(memory.name)}</h3>
-        <p className="ww-archive-replay-line" data-testid="archive-replay-line" aria-live="polite">
-          {lines[at] ? t(lines[at]) : ''}
-        </p>
-        <p className="ww-note">{t('ui.archive.line_of', { n: at + 1, total: lines.length })}</p>
-        <div ref={actions} className="ww-row ww-archive-replay-actions">
-          <Button
-            variant="primary"
-            icon={last ? 'back' : 'play'}
-            data-testid="archive-replay-next"
-            onClick={() => (last ? onClose() : setAt(at + 1))}
-          >
-            {t(last ? 'ui.archive.close' : 'ui.archive.next')}
-          </Button>
-          {last ? null : (
-            <Button variant="quiet" data-testid="archive-replay-close" onClick={onClose}>
-              {t('ui.archive.close')}
-            </Button>
-          )}
-        </div>
-      </Panel>
-    </div>
-  );
-}
 
 export default function Archive() {
   const t = useT();
@@ -68,11 +32,13 @@ export default function Archive() {
   const all = ARCHIVE_SECTIONS.reduce((n, s) => n + view[s].items.length, 0);
   const known = ARCHIVE_SECTIONS.reduce((n, s) => n + view[s].known, 0);
 
+  const stopReplay = useCallback(() => setReplaying(false), []);
+
   useEffect(() => {
+    // Replaying, Escape is the scene's own Skip.
+    if (replaying) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (replaying) setReplaying(false);
-      else back();
+      if (e.key === 'Escape') back();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -191,7 +157,11 @@ export default function Archive() {
           ) : null}
         </div>
       </div>
-      {replaying && chosen?.lines ? <Replay memory={chosen} onClose={() => setReplaying(false)} /> : null}
+      {replaying && chosen?.lines ? (
+        <div className="ww-archive-replay" role="dialog" aria-modal="true" aria-label={t(chosen.name)}>
+          <MemoryScene id={chosen.id} onEnd={stopReplay} />
+        </div>
+      ) : null}
     </section>
   );
 }

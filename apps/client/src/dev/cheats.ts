@@ -50,7 +50,12 @@ export type Cheat =
    * Every Hollow on the field falls, as if struck down (card M4.C4: a boss's map won without its fight; with `phase`
    * calling the boss first, then `arrive`, the expedition completed to its ending).
    */
-  | { readonly kind: 'slay' };
+  | { readonly kind: 'slay' }
+  /**
+   * The Wayfarer set down within reach of the map's site `site` (its index in the world's list), round it on the first
+   * place it could land (card M4.C5: a site reached without the walk, its channel still held; none free: it stays).
+   */
+  | { readonly kind: 'visit'; readonly site: number };
 
 /** A cheat and the step it took effect before. */
 export interface CheatEntry {
@@ -75,6 +80,8 @@ function encodeCheat(c: Cheat): string {
       return `phase:${c.phase}`;
     case 'away':
       return `away:${c.metres}`;
+    case 'visit':
+      return `visit:${c.site}`;
     case 'energy':
     case 'fall':
     case 'low':
@@ -116,6 +123,7 @@ export function decodeCheats(text: string): CheatEntry[] {
     if (kind === 'spawn') return done({ kind, enemy: whole(a), count: whole(b) }, 2);
     if (kind === 'phase') return done({ kind, phase: whole(a) }, 1);
     if (kind === 'away') return done({ kind, metres: whole(a) }, 1);
+    if (kind === 'visit') return done({ kind, site: whole(a) }, 1);
     if (
       kind === 'energy' ||
       kind === 'fall' ||
@@ -178,6 +186,11 @@ export function applyCheat(world: World, state: CheatState, cheat: Cheat): void 
     case 'arrive':
       arrive(world);
       break;
+    case 'visit': {
+      const at = world.sites.list[cheat.site]?.site.at;
+      if (at) setNear(world, at.x, at.z, VISIT_BESIDE, 0);
+      break;
+    }
     case 'slay': {
       const t = world.hollow.table;
       for (let i = 0; i < t.count; i++) if (t.used[i] === 1) t.health[i] = 0;
@@ -213,15 +226,23 @@ function arrive(world: World): void {
 /** Bearings tried round the colossus for `away`, from straight ahead round both sides. */
 const AWAY_BEARINGS = 24;
 
+/** How far from a visited site's centre the Wayfarer is set down (within its reach, INTERACT_RADIUS 2.5 m). */
+const VISIT_BESIDE = 1.5;
+
 function setAway(world: World, metres: number): void {
   const c = world.colossus;
+  setNear(world, c.x, c.z, metres, c.heading);
+}
+
+/** The Wayfarer set down `metres` from (cx, cz), from `heading` round both sides, on the first place it can land. */
+function setNear(world: World, cx: number, cz: number, metres: number, heading: number): void {
   const w = world.wayfarer;
   if (w.health <= 0) return;
   for (let i = 0; i < AWAY_BEARINGS; i++) {
     const side = i % 2 === 0 ? 1 : -1;
-    const turn = c.heading + side * Math.ceil(i / 2) * ((2 * Math.PI) / AWAY_BEARINGS);
-    const x = c.x + dsin(turn) * metres;
-    const z = c.z + dcos(turn) * metres;
+    const turn = heading + side * Math.ceil(i / 2) * ((2 * Math.PI) / AWAY_BEARINGS);
+    const x = cx + dsin(turn) * metres;
+    const z = cz + dcos(turn) * metres;
     if (!canLand(world, x, z)) continue;
     w.x = x;
     w.z = z;

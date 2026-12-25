@@ -2,7 +2,9 @@
 // played with the kit's own models (rendering/map/models.ts) on the ash, in a map's light. The awakening: the Last
 // Pilgrim lying like a hill, the Wayfarer coming up to its flank, the core lit by the Resonator, the colossus rising,
 // then walking. The ending (the Black Gate's): the colossus walking up to the shut gate, stopping before it as the
-// Resonator hums, the gate opening unasked, the colossus walking through. Each beat sets every actor's clip, where it
+// Resonator hums, the gate opening unasked, the colossus walking through. The memory (card M4.C5, The Keeper's Hands):
+// three stills under the amber sky (the frame grades them sepia): the giant mid-stride, the keeper lifting a Resonator
+// before it, the giant kneeling with the keeper's hand on its stone. Each beat sets every actor's clip, where it
 // stands and where it walks to; reduced motion shows each beat's last pose.
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { COLOSSI, MAPS, WAYFARERS } from '@ww/game-data';
@@ -17,7 +19,7 @@ import type { Sky } from '../materials/sky';
 import { SCENE } from '../palette';
 import { CanvasBoundary, makeRenderer } from '../probe/canvas';
 import { noteFrame } from '../probe/probe-store';
-import { BEATS, type StoryScene } from './beats';
+import type { StoryScene } from './beats';
 
 /** A place on the ash, in m; `turn` about the up axis (the models face +Z). */
 interface Place {
@@ -68,6 +70,9 @@ const HALT: Place = { x: 0, z: 17, turn: Math.PI };
 const FAR: Place = { x: 0, z: 30, turn: Math.PI };
 const THROUGH: Place = { x: 0, z: -4, turn: Math.PI };
 const BESIDE = (z: number): Place => ({ x: 5.5, z, turn: Math.PI });
+
+const KEEPER: Place = { x: 0.5, z: 8, turn: Math.PI };
+const KNELT: Place = { ...FLANK, x: 5, z: 5 };
 
 /** The scenes, beat by beat (their lengths and lines: beats.ts). */
 const SHOTS: Record<StoryScene, Shot> = {
@@ -128,6 +133,35 @@ const SHOTS: Record<StoryScene, Shot> = {
         wayfarer: { clip: 'run', at: BESIDE(15), to: BESIDE(-2) },
         gate: { clip: 'open', hold: 'last', at: GATE },
         core: 0.7,
+      },
+    ],
+  },
+  // Stills: every pose held (the walk at its first, the rest as it lies), the keeper's Resonator raised.
+  memory: {
+    sky: 'amber',
+    direction: [1, 0.45, 0.9],
+    target: [0, 5, 3],
+    extent: { width: 24, height: 18 },
+    beats: [
+      {
+        colossus: { clip: 'walk', hold: 'first', at: { x: 0, z: 0 } },
+        wayfarer: { clip: 'idle', hold: 'first', at: { x: 7, z: 14, turn: Math.PI } },
+        core: 0.4,
+      },
+      {
+        colossus: { clip: 'idle', hold: 'first', at: { x: 0, z: 0 } },
+        wayfarer: { clip: 'interact', hold: 'last', at: KEEPER },
+        core: 0.7,
+      },
+      {
+        colossus: { clip: 'rest', hold: 'first', at: LYING },
+        wayfarer: { clip: 'interact', hold: 'last', at: KNELT },
+        core: 0.8,
+      },
+      {
+        colossus: { clip: 'rest', hold: 'first', at: LYING },
+        wayfarer: { clip: 'interact', hold: 'last', at: KNELT },
+        core: 1,
       },
     ],
   },
@@ -287,12 +321,19 @@ function Core({ root, level, still }: { root: THREE.Object3D; level: number; sti
   return null;
 }
 
-export default function StoryCanvas({ scene, beat }: { scene: StoryScene; beat: number }) {
+export default function StoryCanvas({
+  scene,
+  beat,
+  seconds,
+}: {
+  scene: StoryScene;
+  beat: number;
+  seconds: number;
+}) {
   const still = useMemo(reducedMotion, []);
   const shot = SHOTS[scene];
   const at = Math.min(beat, shot.beats.length - 1);
   const b = shot.beats[at];
-  const seconds = BEATS[scene][at]?.seconds ?? 1;
   const [body, setBody] = useState<THREE.Object3D | null>(null);
   const colossus = COLOSSI[0]?.asset;
   const wayfarer = WAYFARERS[0]?.asset;

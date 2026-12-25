@@ -34,10 +34,13 @@ export function resume(): void {
 /**
  * A map of the journey has ended, however (its last, a fall, Leave from the pause too): `journey` is the journey after
  * it (game/journey.ts `afterMap`). The host keeps what the map gave, and the journey when it stands between two maps;
- * the promise settles once it has (the host downloads the content the first time).
+ * the promise settles once it has (the host downloads the content the first time). The memories the map triggered
+ * (card M4.C5: a site gave them and the Archive did not hold them) go to the flow, which plays them before the rest or
+ * the result.
  */
 export async function keepMap(journey: JourneyState): Promise<void> {
-  await finishMap(toSave(journey) as SavedJourney);
+  const kept = await finishMap(toSave(journey) as SavedJourney);
+  if (kept.memories.length > 0) useFlow.getState().remember(kept.memories);
 }
 
 /**

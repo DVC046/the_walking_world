@@ -24,6 +24,7 @@ export default function DevPanel({ session }: { session: Session }) {
   if (!cheats) return null;
   const kinds = session.world.hollow.table.defs;
   const phases = session.world.encounter.def?.phases ?? [];
+  const sites = session.world.sites.list;
   return (
     // `data-input-control`: a press here is the panel's, never the stick's or the aim's (input/dom.ts).
     <div className="ww-dev" data-testid="dev-panel" data-input-control data-open={open ? '' : undefined}>
@@ -87,6 +88,18 @@ export default function DevPanel({ session }: { session: Session }) {
                 onClick={() => cheats.ask({ kind: 'away', metres })}
               >
                 {t('ui.hud.metres', { metres })}
+              </Button>
+            ))}
+          </div>
+          {sites.length > 0 ? <p className="ww-dev-label">{t('ui.dev.visit')}</p> : null}
+          <div className="ww-dev-row">
+            {sites.map((s, site) => (
+              <Button
+                key={s.site.index}
+                data-testid={`dev-visit-${s.def.id}`}
+                onClick={() => cheats.ask({ kind: 'visit', site })}
+              >
+                {t(s.def.name)}
               </Button>
             ))}
           </div>

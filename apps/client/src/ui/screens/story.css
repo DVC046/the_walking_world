@@ -124,3 +124,8 @@
     animation: none;
   }
 }
+
+/* The memory's stills (card M4.C5; docs/game/compendium/ui-and-audio.md#memory-stills): the kit's scene, sepia. */
+.ww-story[data-scene="memory"] .ww-story-stage {
+  filter: sepia(0.85) contrast(0.95);
+}

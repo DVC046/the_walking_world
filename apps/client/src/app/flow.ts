@@ -5,7 +5,8 @@
 // journey) or the title. The rest and the title open the `sanctuary` (card M4.C2), which goes back where it came
 // from (to the rest while one is held). The title opens the Living Archive, `archive` (card M4.C3). The story's beats
 // (card M4.C4): the first journey ever begun opens on the `awakening` before its first map; an expedition completed
-// plays its `ending` before the result. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
+// plays its `ending` before the result. A memory a map triggers (card M4.C5: one a site gave that the Archive did
+// not hold, the host's answer) plays as the `memory` before the rest or the result that follows the map. The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
 // the game chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
@@ -23,6 +24,7 @@ export type Screen =
   | 'sanctuary'
   | 'archive'
   | 'ending'
+  | 'memory'
   | 'result';
 
 /** How a journey ended: the map's own end (game-core's `MapSummary`), or the player left it from the pause. */
@@ -87,6 +89,10 @@ interface FlowState {
   rest: RestView | null;
   /** The last journey's end, shown by `result`. */
   result: JourneyResult | null;
+  /** The memories the maps played triggered, not yet shown (the host's answer, app/resume.ts): the first plays on `memory`. */
+  memories: readonly string[];
+  /** Where the memory goes once the last one has played: the rest or the result it came before. */
+  afterMemory: Screen;
   /** Whether the awakening has played on this device (the profile's `awakening`, set by main.tsx): else Begin opens on it. */
   awakened: boolean;
   go(screen: Screen): void;
@@ -102,6 +108,10 @@ interface FlowState {
   carryOn(): void;
   /** The journey has ended: the result screen shows it, after the ending (`ending`: an expedition completed). */
   finish(result: JourneyResult, ending?: boolean): void;
+  /** Memories a map triggered (card M4.C5): each plays once, before the rest or result that follows it (at once if showing). */
+  remember(memories: readonly string[]): void;
+  /** The memory showing has ended (played or skipped): the next one, or where it came before. */
+  remembered(): void;
   /** An upgrade bought at the sanctuary between maps: the journey under way carries it to its next map. */
   carryUpgrade(upgrade: string): void;
 }
@@ -128,6 +138,19 @@ export function initialScreen(search: string, dev: boolean): Screen {
   return 'title';
 }
 
+/** What follows a map's end (the rest, the result) waits behind the memories it triggered: the memory shows first. */
+const AFTER_MAP: readonly Screen[] = ['rest', 'result'];
+
+/** The screen to show for `screen` with `memories` waiting: the memory before the rest or the result. */
+function through(
+  screen: Screen,
+  memories: readonly string[],
+): Pick<FlowState, 'screen'> & Partial<FlowState> {
+  return memories.length > 0 && AFTER_MAP.includes(screen)
+    ? { screen: 'memory', afterMemory: screen }
+    : { screen };
+}
+
 export const useFlow = create<FlowState>((set) => ({
   screen: initialScreen(globalThis.location?.search ?? '', import.meta.env.DEV),
   journeys: 0,
@@ -135,8 +158,10 @@ export const useFlow = create<FlowState>((set) => ({
   journeyed: false,
   rest: null,
   result: null,
+  memories: [],
+  afterMemory: 'title',
   awakened: true,
-  go: (screen) => set({ screen }),
+  go: (screen) => set((s) => through(screen, s.memories)),
   begin: () =>
     set((s) => ({
       screen: s.awakened ? 'play' : 'awakening',
@@ -145,13 +170,29 @@ export const useFlow = create<FlowState>((set) => ({
       journeyed: true,
       rest: null,
       result: null,
+      memories: [],
     })),
   awake: () => set({ screen: 'play', awakened: true }),
   hold: (journey) => set({ journey }),
-  toRest: (journey, rest) => set({ screen: 'rest', journey, rest }),
+  toRest: (journey, rest) => set((s) => ({ ...through('rest', s.memories), journey, rest })),
   carryOn: () => set({ screen: 'play', rest: null, journeyed: true }),
   finish: (result, ending = false) =>
-    set({ screen: ending ? 'ending' : 'result', result, journey: null, rest: null }),
+    set((s) => ({
+      ...(ending ? { screen: 'ending' as const } : through('result', s.memories)),
+      result,
+      journey: null,
+      rest: null,
+    })),
+  remember: (memories) =>
+    set((s) => {
+      const queued = [...s.memories, ...memories.filter((m) => !s.memories.includes(m))];
+      return { memories: queued, ...(s.screen === 'memory' ? {} : through(s.screen, queued)) };
+    }),
+  remembered: () =>
+    set((s) => {
+      const rest = s.memories.slice(1);
+      return rest.length > 0 ? { memories: rest } : { memories: rest, screen: s.afterMemory };
+    }),
   carryUpgrade: (upgrade) =>
     set((s) =>
       s.journey && !s.journey.carry.upgrades.includes(upgrade)

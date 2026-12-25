@@ -202,34 +202,12 @@
   color: var(--ww-text-dim);
 }
 
-/* A memory replayed: its lines over the Archive, one at a time. */
+/* A memory played again: its scene (Memory.tsx, the story's frame) over the whole window. */
 .ww-archive-replay {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
-  padding: var(--ww-gap-4);
-  background: var(--ww-backdrop);
-}
-
-.ww-archive-replay-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--ww-gap-3);
-  inline-size: min(100%, 460px);
-  background: var(--ww-panel-strong);
-  box-shadow: var(--ww-shadow);
-}
-
-.ww-archive-replay-panel h3 {
-  margin: 0;
-  font-family: var(--ww-font-display);
-  font-size: var(--ww-text-xl);
-}
-
-.ww-archive-replay-line {
-  margin: 0;
-  min-block-size: 4.5em;
-  font-size: var(--ww-text-lg);
+  background: var(--ww-basalt-950);
 }

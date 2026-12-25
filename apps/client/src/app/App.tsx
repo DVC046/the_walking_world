@@ -21,6 +21,8 @@ const Play = lazy(() => import('../game/Play'));
 const Sanctuary = lazy(() => import('../ui/screens/Sanctuary'));
 // The Living Archive: the data's entries in their own chunk.
 const Archive = lazy(() => import('../ui/screens/Archive'));
+// A memory a map woke (card M4.C5): it reads the data, in its own chunk.
+const Memory = lazy(() => import('../ui/screens/Memory'));
 
 export function App() {
   const screen = useFlow((s) => s.screen);
@@ -38,6 +40,11 @@ export function App() {
         {screen === 'sanctuary' ? (
           <Suspense fallback={null}>
             <Sanctuary />
+          </Suspense>
+        ) : null}
+        {screen === 'memory' ? (
+          <Suspense fallback={null}>
+            <Memory />
           </Suspense>
         ) : null}
         {screen === 'archive' ? (

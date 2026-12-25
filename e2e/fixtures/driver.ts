@@ -352,6 +352,14 @@ export class GameDriver {
     return this.devAction(`dev-away-${metres}`);
   }
 
+  /**
+   * The Wayfarer set down within reach of the map's site `discovery` by the dev panel (card M4.C5: a site reached
+   * without the walk; its channel still held, `interact`), once it has. Recorded like `spawn`.
+   */
+  async visit(discovery: string): Promise<PlayState> {
+    return this.devAction(`dev-visit-${discovery}`);
+  }
+
   /** Opens the dev panel, presses one of its buttons, closes it again, and waits for its cheat to take effect. */
   private async devAction(testId: string): Promise<PlayState> {
     const cheats = () =>
