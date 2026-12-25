@@ -2,7 +2,9 @@
 // down per window of frames averaging slower than 50 per second, one up only after a long run of quick frames, so
 // it settles instead of swinging. The top rung is the device's pixel ratio (at most 2) with the sun's shadow drawn
 // every frame; then the shadow every other frame (hardly seen: it is redrawn whenever the light moves); then the
-// pixel ratio a quarter lower each rung, down to 1; last, no shadow at all. Pure.
+// pixel ratio a quarter lower each rung, down to 1; last, no shadow at all. A window far over falls a rung for each
+// 20 ms of its mean, so a slow phone is not slow for seconds; the next canvas starts where the last one stood
+// (`level`). Pure.
 
 /** Frames per judgement, and the thresholds in ms per frame. */
 export const WINDOW = 30;
@@ -31,7 +33,8 @@ export class FrameGovernor {
   private count = 0;
   private quick = 0;
 
-  constructor(deviceRatio: number, min = 1) {
+  /** `start`: the rung to begin on (another canvas's `level`). */
+  constructor(deviceRatio: number, min = 1, start = 0) {
     this.max = Math.max(min, Math.min(2, deviceRatio));
     this.min = Math.min(min, this.max);
     const rungs: Rung[] = [{ ratio: this.max, shadowEvery: 1 }];
@@ -39,6 +42,12 @@ export class FrameGovernor {
       rungs.push({ ratio: r, shadowEvery: 2 });
     rungs.push({ ratio: this.min, shadowEvery: 2 }, { ratio: this.min, shadowEvery: 0 });
     this.rungs = rungs;
+    this.rung = Math.max(0, Math.min(rungs.length - 1, Math.floor(start)));
+  }
+
+  /** The rung it stands on: 0 the top. */
+  get level(): number {
+    return this.rung;
   }
 
   get ratio(): number {
@@ -64,8 +73,9 @@ export class FrameGovernor {
     this.count = 0;
     if (mean > SLOW_MS) {
       this.quick = 0;
-      if (this.rung === this.rungs.length - 1) return false;
-      this.rung++;
+      const last = this.rungs.length - 1;
+      if (this.rung === last) return false;
+      this.rung = Math.min(last, this.rung + Math.max(1, Math.floor(mean / SLOW_MS)));
       return true;
     }
     this.quick = mean < QUICK_MS ? this.quick + 1 : 0;

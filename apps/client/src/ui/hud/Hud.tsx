@@ -267,6 +267,7 @@ export function Hud({
     let shownMetres = -1;
     let shownBand = '';
     let half = COMPASS_HALF;
+    let halfStale = false;
     let compassOn = false;
     let taken = 0;
     let noted = session.memory.noted;
@@ -308,8 +309,9 @@ export function Hud({
         const label = c.querySelector('.ww-hud-compass-m');
         if (label) label.textContent = tRef.current('ui.hud.metres', { metres: m });
         c.setAttribute('aria-label', tRef.current('ui.hud.compass', { metres: m }));
-        // A longer label widens it (the pseudo-locale): the edge keeps the whole of it on screen.
-        half = Math.max(COMPASS_HALF, c.offsetWidth / 2);
+        // A longer label widens it (the pseudo-locale): the edge keeps the whole of it on screen. Read at the next
+        // frame's start, before anything is written: read now, it would lay the page out again (card M5.D6).
+        halfStale = true;
       }
       if (band !== shownBand) {
         shownBand = band;
@@ -357,6 +359,10 @@ export function Hud({
     };
 
     const frame = (now: number) => {
+      if (halfStale && compass.current) {
+        halfStale = false;
+        half = Math.max(COMPASS_HALF, compass.current.offsetWidth / 2);
+      }
       if (now - taken >= HUD_EVERY_MS || session.memory.noted !== noted) {
         taken = now;
         noted = session.memory.noted;

@@ -58,9 +58,32 @@ export function audio(): { ctx: AudioContext; out: GainNode } | null {
     master = context.createGain();
     master.gain.value = 0.8;
     master.connect(context.destination);
+    warmNoises(context);
   }
   if (context.state === 'suspended' && !hidden()) void context.resume();
   return { ctx: context, out: master as GainNode };
+}
+
+const COLOURS = ['white', 'pink', 'brown'] as const;
+
+/**
+ * The noises made one by one when the page is idle after the context (card M5.D6): each is two seconds of samples,
+ * a long task on a mid phone that would otherwise fall on the first hit of a fight.
+ */
+function warmNoises(ctx: AudioContext): void {
+  const later = (f: () => void): void => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(f, { timeout: 2000 });
+    else setTimeout(f, 50);
+  };
+  const next = (i: number): void => {
+    const colour = COLOURS[i];
+    if (!colour) return;
+    later(() => {
+      noiseBuffer(ctx, colour);
+      next(i + 1);
+    });
+  };
+  next(0);
 }
 
 /** Two seconds of noise of a colour, looped; seeded so every visit hears the same. */

@@ -8,11 +8,14 @@ import { FrameGovernor } from './governor';
 import { inventory } from './inventory';
 import { notePerf, noteSceneReader, perfStats } from './stats';
 
+/** The rung the last game canvas stood on: the next map starts there (governor.ts). */
+let settled = 0;
+
 export function PerfProbe() {
   const gl = useThree((s) => s.gl) as unknown as THREE.WebGPURenderer;
   const setDpr = useThree((s) => s.setDpr);
   const get = useThree((s) => s.get);
-  const governor = useMemo(() => new FrameGovernor(globalThis.devicePixelRatio || 1), []);
+  const governor = useMemo(() => new FrameGovernor(globalThis.devicePixelRatio || 1, 1, settled), []);
   const second = useRef({ start: 0, frames: 0, sum: 0, worst: 0 });
   const last = useRef(0);
   const frames = useRef(0);
@@ -48,6 +51,7 @@ export function PerfProbe() {
     });
     gl.info.reset();
     if (governor.sample(ms)) {
+      settled = governor.level;
       if (governor.ratio !== perfStats().pixelRatio) setDpr(governor.ratio);
       notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery });
     }

@@ -48,6 +48,38 @@ interface RoleBatch {
   readonly first: number;
 }
 
+/** A piece made ready to draw: its batch, its look and its matrix (at `at` in the map's matrices), worked out once. */
+interface Laid {
+  readonly piece: Placement;
+  readonly batch: Batch;
+  readonly look: number;
+  readonly at: number;
+}
+
+/** The map's pieces by cell, ready to draw, and all their matrices end to end. */
+interface Laying {
+  readonly byCell: readonly (readonly Laid[])[];
+  readonly matrices: Float32Array;
+}
+
+/** Each piece's batch, look and matrix, so gathering the view copies numbers and works nothing out. */
+function lay(byCell: readonly (readonly Placement[])[], roles: Map<KitRole, RoleBatch>): Laying {
+  const total = byCell.reduce((sum, cell) => sum + cell.length, 0);
+  const matrices = new Float32Array(total * 16);
+  let n = 0;
+  const laid = byCell.map((cell) =>
+    cell.flatMap((piece): Laid[] => {
+      const into = roles.get(piece.role);
+      if (!into) return [];
+      matrix.makeRotationY(piece.yaw).setPosition(piece.x, piece.y, piece.z);
+      matrix.toArray(matrices, n * 16);
+      return [{ piece, batch: into.batch, look: into.first + piece.variant, at: n++ * 16 }];
+    }),
+  );
+  return { byCell: laid, matrices };
+}
+
+const matrix = new THREE.Matrix4();
 let kit: THREE.MeshStandardNodeMaterial | undefined;
 
 /** The ground's one material: a vertex's colour, roughness and metalness are its slot's; only its instance's look shows. */
@@ -114,7 +146,6 @@ function familyBatch(
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const hit = new THREE.Vector3();
-const matrix = new THREE.Matrix4();
 const sphere = new THREE.Sphere();
 const frustum = new THREE.Frustum();
 const projView = new THREE.Matrix4();
@@ -144,8 +175,7 @@ export function Ground({ map }: { map: GroundMap }) {
   const camera = useThree((s) => s.camera);
   const [batches, setBatches] = useState<Batch[] | null>(null);
   const seen = useRef({ x: Number.NaN, y: 0, z: 0, projection: '' });
-  const layoutRef = useRef<readonly (readonly Placement[])[]>([]);
-  const rolesRef = useRef(new Map<KitRole, RoleBatch>());
+  const layingRef = useRef<Laying>({ byCell: [], matrices: new Float32Array(0) });
 
   useEffect(() => {
     let live = true;
@@ -161,8 +191,7 @@ export function Ground({ map }: { map: GroundMap }) {
           const n = family.reduce((sum, role) => sum + layout.counts[role], 0);
           if (n > 0) made.push(familyBatch(family, (role) => byRole.get(role) ?? [], n, roles));
         }
-        rolesRef.current = roles;
-        layoutRef.current = layout.byCell;
+        layingRef.current = lay(layout.byCell, roles);
         seen.current.x = Number.NaN;
         setBatches(made);
       })
@@ -192,21 +221,19 @@ export function Ground({ map }: { map: GroundMap }) {
     frustum.setFromProjectionMatrix(projView);
     for (const b of batches) b.mesh.count = 0;
     if (rect) {
-      const byCell = layoutRef.current;
-      const roles = rolesRef.current;
+      const { byCell, matrices } = layingRef.current;
       for (let z = rect.z0; z <= rect.z1; z++)
         for (let x = rect.x0; x <= rect.x1; x++)
-          for (const piece of byCell[z * map.width + x] ?? []) {
+          for (const { piece, batch, look, at } of byCell[z * map.width + x] ?? []) {
             // A cell's piece fits a sphere of 1.7 m round its middle; tall ones reach further for their shadows.
             sphere.center.set(piece.x, piece.tall ? 1.5 : 0, piece.z);
             sphere.radius = (piece.tall ? 1.7 + SHADOW_REACH : 0.8) + REFRESH;
             if (!frustum.intersectsSphere(sphere)) continue;
-            const into = roles.get(piece.role);
-            if (!into) continue;
-            const { mesh, pick } = into.batch;
-            matrix.makeRotationY(piece.yaw).setPosition(piece.x, piece.y, piece.z);
-            pick.setX(mesh.count, into.first + piece.variant);
-            mesh.setMatrixAt(mesh.count++, matrix);
+            const { mesh, pick } = batch;
+            const to = mesh.instanceMatrix.array as Float32Array;
+            const o = mesh.count * 16;
+            for (let k = 0; k < 16; k++) to[o + k] = matrices[at + k] as number;
+            (pick.array as Float32Array)[mesh.count++] = look;
           }
     }
     for (const { mesh, pick } of batches) {

@@ -29,6 +29,20 @@ describe('the frame governor', () => {
     expect([g.ratio, g.shadowEvery]).toEqual([1, 0]);
   });
 
+  it('falls a rung for each 20 ms of a window far over, and starts on a rung it is given', () => {
+    const g = new FrameGovernor(2);
+    run(g, 45, WINDOW);
+    expect([g.ratio, g.shadowEvery, g.level]).toEqual([1.75, 2, 2]);
+    run(g, 70, WINDOW);
+    expect([g.ratio, g.shadowEvery, g.level]).toEqual([1, 2, 5]);
+    run(g, 70, WINDOW);
+    expect([g.ratio, g.shadowEvery]).toEqual([1, 0]);
+    const next = new FrameGovernor(2, 1, g.level);
+    expect([next.ratio, next.shadowEvery]).toEqual([1, 0]);
+    expect(new FrameGovernor(2, 1, 99).level).toBe(g.level);
+    expect(new FrameGovernor(2, 1, -3).level).toBe(0);
+  });
+
   it('on a screen of ratio 1, gives up the shadow alone', () => {
     const g = new FrameGovernor(1);
     run(g, 28, WINDOW);
