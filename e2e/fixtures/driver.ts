@@ -2,7 +2,8 @@
 // page and reads it through the dev handle `window.__game`. It plays (M0.D3) through real input of its project, the
 // floating stick by touch or the keys, never by calling the engine, and waits on steps, never on time. A run it
 // played replays in Node (`replayInNode`) to compare the hashes, with the dev panel's cheats when it used them (`spawn`).
-// It grows with the game: the Mark (`mark`), events (`waitFor`), the boon choice.
+// It grows with the game: the Mark (`mark`), events (`waitFor`), the boon choice; exploration (M2.D2): a site walked to
+// round the map's walls (`moveTo(site)`), `interact()` and `recall()` held as the project holds them, god mode.
 import type { CDPSession, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { tsImport } from 'tsx/esm/api';
@@ -47,6 +48,11 @@ export interface PlayState {
   interact: { offered: 'site' | 'relic' | null; hold: number };
   /** The last site found and what it gave (text keys), or null. */
   discovery: { id: string; name: string; at: number; rewards: { key: string }[] } | null;
+  /** The relic carried (a resource id), or null. */
+  carrying: string | null;
+  /** The Hollow alive, and the attacks still warning. */
+  hollow: number;
+  warnings: number;
   ended: boolean;
   paused: boolean;
   logged: number;
@@ -77,6 +83,9 @@ export interface MoveOptions {
   steps?: number;
 }
 
+/** A site of the map, by its discovery's id or as `state().sites` gives it. */
+export type SiteRef = string | { discovery: string };
+
 /** The longest `moveTo` without a budget of its own: a minute of steps. */
 export const MOVE_LIMIT = 3600;
 
@@ -86,6 +95,12 @@ const YAW = (5 * Math.PI) / 4;
 const STICK_HOLD = 52;
 /** A key direction is held when the way's share along it passes this (eight directions, 22.5° each side). */
 const KEY_SHARE = 0.38;
+/** A site is in reach within this of its place (packages/game-core/src/sites `INTERACT_RADIUS`). */
+const INTERACT_RADIUS = 2.5;
+/** The Wayfarer's speed in m/s (wayfarers/*.json), for a leg's budget of steps. */
+const RUN_SPEED = 5.5;
+/** Ways found again from where the Wayfarer stands when a leg of `moveTo(site)` does not arrive. */
+const SITE_TRIES = 4;
 
 type Handle = {
   play(): PlayState | null;
@@ -111,6 +126,7 @@ export class GameDriver {
   private sample = '';
   private seed = '';
   private layout: 'fixed' | 'seeded' = 'fixed';
+  private crowd: number | undefined;
   /** The input held now: the keys down, or the stick's origin and where the finger is. */
   private keys: string[] = [];
   private stick: { cdp: CDPSession; from: { x: number; y: number }; at: { x: number; y: number } } | null =
@@ -174,13 +190,20 @@ export class GameDriver {
 
   /**
    * A session on the sample `?play=<sample>` (game/sample.ts: `causeway`, or a map's id) on `seed`, once it has
-   * stepped: its first state. A map's layout is the fixed one the specs walk unless `layout` asks for the seed's.
+   * stepped: its first state. A map's layout is the fixed one the specs walk unless `layout` asks for the seed's;
+   * `crowd` puts a crowd of that many Hollowlings in place of the map's script (`&crowd=<n>`).
    */
-  async play(sample = 'causeway', seed = 'e2e', layout: 'fixed' | 'seeded' = 'fixed'): Promise<PlayState> {
+  async play(
+    sample = 'causeway',
+    seed = 'e2e',
+    layout: 'fixed' | 'seeded' = 'fixed',
+    crowd?: number,
+  ): Promise<PlayState> {
     this.sample = sample;
     this.seed = seed;
     this.layout = layout;
-    await this.open({ query: `${new URLSearchParams({ play: sample, seed, layout })}` });
+    this.crowd = crowd;
+    await this.open({ query: this.search() });
     expect(await this.screen()).toBe('play');
     // The session starts once the screen has its canvas: wait for its first step.
     await this.page.waitForFunction(
@@ -189,6 +212,13 @@ export class GameDriver {
       { timeout: 30_000 },
     );
     return this.state();
+  }
+
+  /** The query `play` opened, for the Node side (the replay, the way finder). */
+  private search(): string {
+    const query = new URLSearchParams({ play: this.sample, seed: this.seed, layout: this.layout });
+    if (this.crowd !== undefined) query.set('crowd', String(this.crowd));
+    return `${query}`;
   }
 
   /** The session now (throws off the play screen). */
@@ -312,8 +342,52 @@ export class GameDriver {
   /**
    * Walks the Wayfarer to (x, z) on the map by the project's input, steering four times a second (sixteen when
    * near), and lets go once within `within` m. With `steps`, returns after that many still holding the input.
+   * Given a site instead, walks there round the map's walls (`toSite`).
    */
-  async moveTo(x: number, z: number, options: MoveOptions = {}): Promise<PlayState> {
+  async moveTo(x: number, z: number, options?: MoveOptions): Promise<PlayState>;
+  async moveTo(site: SiteRef): Promise<PlayState>;
+  async moveTo(to: number | SiteRef, z?: number, options: MoveOptions = {}): Promise<PlayState> {
+    if (typeof to !== 'number') return this.toSite(to);
+    return this.walk(to, z ?? 0, options);
+  }
+
+  /**
+   * Walks to a site of the map by the corners of a way round its walls (`fixtures/path.ts`, found in Node on the map
+   * the browser plays) and returns once it is in reach: the Interact button offers it, or, found already, within its
+   * reach. A leg that does not arrive in twice its time (a Hollow in the way, the colossus's foot, a shove) finds the
+   * way again from where the Wayfarer stands.
+   */
+  private async toSite(which: SiteRef): Promise<PlayState> {
+    const id = typeof which === 'string' ? which : which.discovery;
+    const inReach = (now: PlayState) => {
+      const site = now.sites.find((s) => s.discovery === id);
+      if (!site) throw new Error(`moveTo(${id}): no such site on the map`);
+      const near = Math.hypot(site.x - now.wayfarer.x, site.z - now.wayfarer.z) <= INTERACT_RADIUS - 0.5;
+      return near && (site.found || now.interact.offered === 'site');
+    };
+    const { pathOn } = (await tsImport('./path.ts', import.meta.url)) as typeof import('./path');
+    for (let tries = 0; tries < SITE_TRIES; tries++) {
+      const now = await this.state();
+      if (inReach(now)) return now;
+      const site = now.sites.find((s) => s.discovery === id) as MapPoint;
+      let at: MapPoint = now.wayfarer;
+      for (const corner of pathOn(this.search(), at, site)) {
+        const within = 1.5;
+        const steps = Math.ceil((Math.hypot(corner.x - at.x, corner.z - at.z) / RUN_SPEED) * 120) + 120;
+        const here = await this.walk(corner.x, corner.z, { within, steps });
+        if (Math.hypot(corner.x - here.wayfarer.x, corner.z - here.wayfarer.z) > within) break;
+        at = corner;
+      }
+      await this.release();
+      // The Interact button follows the step: a few more for it to offer the site.
+      const here = await this.steps(4);
+      if (inReach(here)) return here;
+    }
+    throw new Error(`moveTo(${id}): not in reach after ${SITE_TRIES} ways`);
+  }
+
+  /** Walks straight to (x, z): `moveTo`'s. */
+  private async walk(x: number, z: number, options: MoveOptions): Promise<PlayState> {
     const within = options.within ?? 1;
     const budget = options.steps ?? MOVE_LIMIT;
     let now = await this.state();
@@ -336,6 +410,74 @@ export class GameDriver {
     }
   }
 
+  /**
+   * Holds Interact as the project does (a thumb on its button on touch, F on the desktop) until the simulation emits
+   * `until` (`site_found` for a site's channel, `pickup` for a relic lying in reach), within `steps`; then lets go.
+   */
+  async interact(until = 'site_found', steps = 1200): Promise<PlayState> {
+    await this.release();
+    const base = await this.seen(until);
+    return this.holding('hud-interact', 'KeyF', () => this.after(until, base, steps));
+  }
+
+  /**
+   * Holds the recall as the project does (a thumb on its button on touch, R on the desktop) until the Wayfarer is
+   * pulled back into the Wake (`recalled`), within `steps`; then lets go. Outside the Wake, its rest over.
+   */
+  async recall(steps = 240): Promise<PlayState> {
+    await this.release();
+    const base = await this.seen('recalled');
+    return this.holding('hud-recall', 'KeyR', () => this.after('recalled', base, steps));
+  }
+
+  /**
+   * God mode by the dev panel's switch (its first): the Wayfarer's health and mercy held, so no blow lands, and the
+   * colossus's vitality. Recorded like `spawn`.
+   */
+  async god(on = true): Promise<PlayState> {
+    const cheats = () =>
+      this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.dev.cheats() ?? '');
+    const open = this.page.getByTestId('dev-open');
+    await open.click();
+    const toggle = this.page.getByTestId('dev-panel').getByRole('switch').first();
+    if ((await toggle.getAttribute('aria-checked')) !== String(on)) {
+      const before = await cheats();
+      await toggle.click();
+      await this.page.waitForFunction(
+        (was) => ((window as unknown as { __game: Handle }).__game.dev.cheats() ?? '') !== was,
+        before,
+        { timeout: 20_000 },
+      );
+    }
+    await open.click();
+    return this.state();
+  }
+
+  /** Holds a HUD button (a finger on it on touch) or a key (the desktop) while `until` runs, then lets go. */
+  private async holding<T>(testId: string, key: string, until: () => Promise<T>): Promise<T> {
+    if (!this.touch) {
+      await this.page.keyboard.down(key);
+      try {
+        return await until();
+      } finally {
+        await this.page.keyboard.up(key);
+      }
+    }
+    const button = this.page.getByTestId(testId);
+    await expect(button).toBeVisible();
+    const b = await button.boundingBox();
+    if (!b) throw new Error(`${testId} not drawn`);
+    const cdp = await this.page.context().newCDPSession(this.page);
+    const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    try {
+      return await until();
+    } finally {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+    }
+  }
+
   /** Lets go of the keys and lifts the finger. */
   async release(): Promise<void> {
     for (const k of this.keys) await this.page.keyboard.up(k);
@@ -355,7 +497,7 @@ export class GameDriver {
     if (!this.sample) throw new Error('replayInNode before play');
     // tsx loads the game's content (JSON imported without attributes), which Playwright's loader refuses.
     const { replay } = (await tsImport('./replay.ts', import.meta.url)) as typeof import('./replay');
-    return replay(this.sample, this.seed, text, cheats, this.layout);
+    return replay(this.search(), text, cheats);
   }
 
   /** A saved replay file's text (the pause menu's Save a replay) played in Node: its hash and steps. */

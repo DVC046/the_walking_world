@@ -8,16 +8,10 @@ import { decodeCheats, playWithCheats } from '../../apps/client/src/dev/cheats';
 import { decodeReplay, playReplay } from '../../apps/client/src/dev/replay/replay';
 import { playSample } from '../../apps/client/src/game/sample';
 
-/** The hash and steps of the log `text` (and the cheat script `cheats`) replayed on `?play=<sample>&seed=<seed>`. */
-export function replay(
-  sample: string,
-  seed: string,
-  text: string,
-  cheats?: string,
-  layout: 'fixed' | 'seeded' = 'fixed',
-): { hash: string; steps: number } {
-  const built = playSample(`?${new URLSearchParams({ play: sample, seed, layout })}`);
-  if ('problems' in built) throw new Error(`no sample '${sample}': ${built.problems.join('; ')}`);
+/** The hash and steps of the log `text` (and the cheat script `cheats`) replayed on the play screen's query `search`. */
+export function replay(search: string, text: string, cheats?: string): { hash: string; steps: number } {
+  const built = playSample(`?${search}`);
+  if ('problems' in built) throw new Error(`no sample for '${search}': ${built.problems.join('; ')}`);
   const entries = cheats ? decodeCheats(cheats) : [];
   if (entries.length === 0) {
     const { world, hash } = run({ ...built.options, log: text });
