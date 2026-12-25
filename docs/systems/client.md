@@ -101,11 +101,11 @@ log. Each rendered frame hands it the time that passed (`advance(dt)`); it runs 
 its source (the input through the camera; a scripted player in tests), records each in the log, and after a long frame
 catches up at most five steps, then drops the rest (`dropped` counts those frames). It keeps the last two states:
 `view()` gives the actors between them by `alpha` (the facing by the shorter way round). A hidden tab or a pause (`setPaused`) stops it; the
-time away is never caught up. `projection()`: hud.md; `logText()` and `hash()` replay the run with the map, the content, the seed and the
+time away is never caught up. A replay's session (card M2.D1, testing.md#replays) runs `speed` steps per clock step and stops at its `until`. `projection()`: hud.md; `logText()` and `hash()` replay the run with the map, the content, the seed and the
 start.
 
 `sample.ts`: `?play=<sample>` builds the map with worldgen from the game's modules: `causeway` (the default, worldgen's
-sample) or a map's id (its fixed layout); the first Wayfarer and colossus of the content; the seed `&seed=`, else `play/<sample>`, with its
+sample, always its fixed layout) or a map's id, laid out by the session's seed (worldgen's `assembleMap`; the fixed layout without a seed or with `&layout=fixed`); the first Wayfarer and colossus of the content; the seed `&seed=`, else `play/<sample>`, with its
 encounter (effects.md). A map that cannot be built shows one line instead. `Play.tsx`: the screen: the input attached to its surface with the touch
 controls over it, the input's view from the game camera (`bridge.tsx` holds the camera for pointer rays), and on the game
 canvas `SessionClock` (steps first in each frame, priority −1), then the camera, the ground and the actors (`actors.tsx`):

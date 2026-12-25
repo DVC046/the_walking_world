@@ -86,3 +86,6 @@ Open from the M0 log (archive/playtest-m0.md):
   frame; both green alone. Not looked at on a real phone.
 - CHECK (M2.G1) on a phone: does the slam's pull-back read as the giant answering, or as the view jumping; is the
   Wayfarer's outline behind the legs clear and not noisy?
+- 2026-12-25 M2.D1: `pnpm e2e replay` (phone) passed: a run on the Broken Causeway laid out by the seed `e2e-replay`, a
+  group sent by the panel, saved from the pause menu (260 steps), replayed by `replayFile` in Node and by `?replay=` in
+  the browser to the same hash; `pnpm e2e hud` green with the pause menu's new Save a replay (`hud-pause`).

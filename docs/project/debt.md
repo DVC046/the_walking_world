@@ -4,6 +4,8 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
+- [M5.D3] M2.D1's card asks that a bug report include the run's replay: no bug report exists yet. When the opt-in reports
+  come, attach `replayOf(session, sample)` (apps/client/src/dev/replay/SaveReplay.tsx, development only now) to one.
 - [M5.B2] The recall's pull is instant on screen (M2.C1): the Wayfarer jumps up to 70 m in a step, with a streak and a
   landing ring drawn over it; the follow camera eases after it (6/s: most of the way in half a second, M2.C2). The GDD's
   "short flight" wants the Wayfarer drawn along the streak (its actor in game/actors.tsx) and the camera's glide timed

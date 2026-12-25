@@ -66,17 +66,17 @@ showcase in each frame, within the draw-call budget; it logs the frame time) and
 keys, mouse and touch, skills reaching the frames, a blur letting go; touch through CDP touch events) and `walk` (the GameDriver
 walks beside the colossus to the causeway's end, about 2.8 min of steps, and the log replays in Node to the browser's hash) and
 `fight` (a group sent by the dev panel, the Mark on it, `support_fired`, the run and its cheat replayed in Node to the same
-hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md).
+hash; `fight-shapes` per project) and `wake` (the bands, the ring, the route, the recall held and by R: wake-screen.md), `camera` (the frames, the Wayfarer kept on screen, the slam in view: camera.md), `replay` (a seeded run with a cheat saved from the pause menu, replayed in Node and by `?replay=` to its hash: below).
 
 ## The GameDriver
 
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`, `perf` (the game canvas's numbers after n more frames);
-`play(sample, seed)` opens `/?play=<sample>&seed=<seed>` once it has stepped, `state()` and `steps(n)` read the session,
+`play(sample, seed, layout = 'fixed')` opens `/?play=<sample>&seed=<seed>&layout=<layout>` once it has stepped (a map's fixed layout, which the specs walk, unless `seeded` is asked), `state()` and `steps(n)` read the session,
 `moveTo(x, z, { within, steps })` walks the Wayfarer there by the project's input (the floating stick through CDP touch
 events on touch projects, WASD on the desktop; with `steps` it returns still holding, to steer on), `release()`, `log()` (the
 input log, the hash and the dev panel's `cheats`, read at one step) and `replayInNode(text, cheats?)`: `fixtures/replay.ts`,
 loaded through tsx (the game's JSON content), replays the log with `run` on the client's own `playSample` (with the
-cheats at their steps when given) and gives the hash. `mark()` presses the Mark as the project does (a tap; by mouse a
+cheats at their steps when given) and gives the hash; `replayFileInNode(text)` plays a saved replay file there. `mark()` presses the Mark as the project does (a tap; by mouse a
 click to arm and a click on the button) and returns once `mark_placed`; `waitFor(event, steps = 600)` returns once the
 simulation emits that event type after the call, or throws; `spawn(kind)` sends a group of that enemy id by the dev
 panel and returns once it is in the world; `away(50 | 75)` sets the Wayfarer that far from the colossus by the panel. The boon choice comes with its card.
@@ -105,6 +105,18 @@ walk; the GameDriver's `away`). Each cheat goes through `Cheats`
 recorded with that step (`c1 120:spawn:0:6,…`), so a run that used one replays with its script (`playWithCheats`)
 in Node to the same hash. The same layer counts the events of every step for `waitFor`. Shapes are drawing only and
 not recorded. Events a cheat emits (a group's `hollow_spawned`) are cleared by the step that follows, unseen.
+
+## Replays
+
+Development builds only (card M2.D1, `apps/client/src/dev/replay/`). The pause menu's **Save a replay** downloads
+`replay-<map>-<seed>-<step>.json`: `{ format: 'ww-replay/1', rules, map, seed, layout, crowd, steps, hash, log, cheats }`
+(`replay.ts`; the map is the `?play` sample, the layout `seeded` or `fixed`, the log `encodeLog`'s text, the cheats the
+dev panel's script). `decodeReplay` refuses another format, another `RULES_VERSION` (another game), a log of other
+steps or a script it cannot read. `/?replay=<url>` fetches one from the dev server (a file under `apps/client/public/`,
+or Vite's `/@fs/<absolute path>`) and plays it on the play screen at four steps per step (`REPLAY_SPEED`), the log's
+frames and the cheats at their steps in place of the input, stopping at its last step with its hash; a file that
+cannot be played shows why. `playReplay` plays one headless (Node: `e2e/fixtures/replay.ts` `replayFile`). A bug
+report carrying the replay waits for one (debt.md).
 
 ## CI
 
