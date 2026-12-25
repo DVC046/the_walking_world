@@ -226,8 +226,8 @@ function arrive(world: World): void {
 /** Bearings tried round the colossus for `away`, from straight ahead round both sides. */
 const AWAY_BEARINGS = 24;
 
-/** How far from a visited site's centre the Wayfarer is set down (within its reach, INTERACT_RADIUS 2.5 m). */
-const VISIT_BESIDE = 1.5;
+/** How far from a visited site's centre the Wayfarer is set down: past its footprint (SITE_BLOCK, 1.5 m), within its reach (2.5 m). */
+const VISIT_BESIDE = 2;
 
 function setAway(world: World, metres: number): void {
   const c = world.colossus;

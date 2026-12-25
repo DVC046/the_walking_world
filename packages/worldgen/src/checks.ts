@@ -4,6 +4,7 @@
 import type { Vec2 } from '@ww/shared';
 import {
   type Colossus,
+  INTERACT_RADIUS,
   MAX_SITE_RETURN,
   MIN_SPAWN_DISTANCE,
   MODULE_SIZE,
@@ -22,6 +23,16 @@ export interface Bodies {
 const ROUTE_STEP = 0.25;
 /** At most this many cells are named in one problem. */
 const NAMED = 6;
+/** A site counts as reached from a cell whose centre lies this near its centre: the reach less half a metre. */
+const SITE_NEAR = INTERACT_RADIUS - 0.5;
+/** The cells, from a site's own, whose centres lie within `SITE_NEAR` of its centre (its footprint blocks the inner ones). */
+const NEAR_SITE: readonly (readonly [number, number])[] = (() => {
+  const out: [number, number][] = [];
+  const r = Math.ceil(SITE_NEAR);
+  for (let dz = -r; dz <= r; dz++)
+    for (let dx = -r; dx <= r; dx++) if (Math.hypot(dx, dz) <= SITE_NEAR) out.push([dx, dz]);
+  return out;
+})();
 
 function where(map: WalkMap, x: number, z: number): string {
   const m = moduleAt(map, x, z);
@@ -88,7 +99,8 @@ export function wayfarerProblems(
   for (const site of map.sites) {
     const x = Math.floor(site.at.x);
     const z = Math.floor(site.at.z);
-    if (!reach.covers(x, z))
+    const inBounds = (cx: number, cz: number) => cx >= 0 && cz >= 0 && cx < map.width && cz < map.height;
+    if (!NEAR_SITE.some(([dx, dz]) => inBounds(x + dx, z + dz) && reach.stands(x + dx, z + dz)))
       problems.push(
         `the Wayfarer cannot reach site ${site.index} (${site.discovery}) at ${where(map, x, z)}`,
       );
@@ -161,7 +173,7 @@ const DIAGONAL = 3;
 /**
  * The shortest walk from the route to each site's place, in m (`Infinity` where none), over the cells whose centres
  * the Wayfarer stands on (`reach`), straight or diagonal where both cells beside the diagonal stand too. The site's
- * place itself may only be covered (beside a wall): the walk ends on a cell next to it.
+ * model blocks its place: the walk ends on a cell within `SITE_NEAR` of it.
  */
 export function siteWalks(map: WalkMap, reach: Reach): number[] {
   const { width, height } = map;
@@ -199,14 +211,12 @@ export function siteWalks(map: WalkMap, reach: Reach): number[] {
     const sx = Math.floor(site.at.x);
     const sz = Math.floor(site.at.z);
     let best = Number.POSITIVE_INFINITY;
-    for (let dz = -1; dz <= 1; dz++)
-      for (let dx = -1; dx <= 1; dx++) {
-        const x = sx + dx;
-        const z = sz + dz;
-        if (x < 0 || z < 0 || x >= width || z >= height) continue;
-        const c = (cost[z * width + x] as number) / STRAIGHT;
-        best = Math.min(best, c + (dx && dz ? 1.5 : dx || dz ? 1 : 0));
-      }
+    for (const [dx, dz] of NEAR_SITE) {
+      const x = sx + dx;
+      const z = sz + dz;
+      if (x < 0 || z < 0 || x >= width || z >= height) continue;
+      best = Math.min(best, (cost[z * width + x] as number) / STRAIGHT);
+    }
     return best;
   });
 }

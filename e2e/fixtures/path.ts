@@ -10,8 +10,8 @@ export interface Point {
   z: number;
 }
 
-/** worldgen's FLOOR: cliff, ruin and tree block (packages/worldgen/src/map.ts `blocks`). */
-const BLOCKING = new Set([3, 4, 5]);
+/** worldgen's FLOOR: cliff, ruin, tree and the ash under a model block (packages/worldgen/src/map.ts `blocks`). */
+const BLOCKING = new Set([3, 4, 5, 6]);
 
 /**
  * The corners of a walk from `from` to `to` on the map the play screen's query `search` opens, `to` last; throws when
@@ -30,8 +30,11 @@ export function pathOn(search: string, from: Point, to: Point): Point[] {
   };
   const start = { x: Math.floor(from.x), z: Math.floor(from.z) };
   const goal = { x: Math.floor(to.x), z: Math.floor(to.z) };
-  // The ends may stand in a narrow place (a site's door): they need only be open.
-  const isEnd = (x: number, z: number) => (x === start.x && z === start.z) || (x === goal.x && z === goal.z);
+  // The ends may stand in a narrow place: they need only be open. The goal may be a site, whose model blocks its cell
+  // and the cells round it (SITE_BLOCK): the way crosses them to its centre, the walk stops at the model's edge.
+  const reach = blocked(goal.x, goal.z) ? 1 : 0;
+  const isEnd = (x: number, z: number) =>
+    (x === start.x && z === start.z) || (Math.abs(x - goal.x) <= reach && Math.abs(z - goal.z) <= reach);
   const found =
     breadthFirst(width, height, start, goal, (x, z) => isEnd(x, z) || roomy(x, z)) ??
     breadthFirst(width, height, start, goal, (x, z) => isEnd(x, z) || !blocked(x, z));

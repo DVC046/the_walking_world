@@ -4,6 +4,7 @@
 // down its own flow field (hollow/flow.ts), a cache of positions. No content id (ADR 0013).
 import { aimFlow, createFlowField, type FlowField, flowAt, seesStraight } from '../hollow/flow';
 import { Button, type InputFrame, NEUTRAL_FRAME, quantizeMove } from '../input';
+import { cellBlocks } from '../move/collide';
 import { guardian, type Player } from '../scripted/players';
 import { INTERACT_RADIUS } from '../sites/system';
 import type { World } from '../world';
@@ -16,6 +17,32 @@ const HELD = new Set(['recall', 'interact']);
 function site(world: World): { x: number; z: number } | null {
   const s = world.sites.list[nearestSite(world, Number.POSITIVE_INFINITY)];
   return s ? s.site.at : null;
+}
+
+/** The cells two out from a site's own, beyond the footprint its model blocks (SITE_BLOCK) and within reach. */
+const BESIDE = [
+  [2, 0],
+  [-2, 0],
+  [0, 2],
+  [0, -2],
+] as const;
+
+/** Where the learner walks to reach a site: the open cell beside it nearest the Wayfarer, else the site itself. */
+function approach(world: World, at: { x: number; z: number }): { x: number; z: number } {
+  const w = world.wayfarer;
+  let best = at;
+  let bestD = Number.POSITIVE_INFINITY;
+  for (const [dx, dz] of BESIDE) {
+    const cx = Math.floor(at.x) + dx;
+    const cz = Math.floor(at.z) + dz;
+    if (cellBlocks(world.map, cx, cz)) continue;
+    const d = (cx + 0.5 - w.x) ** 2 + (cz + 0.5 - w.z) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = { x: cx + 0.5, z: cz + 0.5 };
+    }
+  }
+  return best;
 }
 
 /** A learner: the lesson's button, the way to a site the lesson points to and its channel there, else the guardian. */
@@ -45,7 +72,8 @@ export function learner(seed: string): Player {
         const dz = at.z - w.z;
         const close = dx * dx + dz * dz < (INTERACT_RADIUS - 0.5) ** 2;
         field ??= createFlowField(world.map);
-        aimFlow(field, world.map, at.x, at.z);
+        const to = approach(world, at);
+        aimFlow(field, world.map, to.x, to.z);
         const straight =
           seesStraight(world.map, w.x, w.z, at.x, at.z, world.wayfarerDef.radius) ||
           !flowAt(field, world.map, w.x, w.z, way);

@@ -18,6 +18,13 @@ export const MODULE_SIZE = 24;
 export const MIN_SPAWN_DISTANCE = 14;
 /** The walk from the route to any site and back takes at most this many seconds at the Wayfarer's speed. */
 export const MAX_SITE_RETURN = 45;
+/** The Wayfarer interacts with a site from this far from its centre, in m. */
+export const INTERACT_RADIUS = 2.5;
+/**
+ * A site's model stands on its `S` cell and the cells this many round it, which block (a 3 m square): the Wayfarer
+ * stands at its edge, 1.9 m from the centre, within `INTERACT_RADIUS` (docs/systems/worldgen.md#sites).
+ */
+export const SITE_BLOCK = 1;
 
 export const steps = z.number().int().min(0).max(36_000);
 export const metres = z.number().min(0).max(120);

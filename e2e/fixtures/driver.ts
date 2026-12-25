@@ -433,8 +433,10 @@ export class GameDriver {
     const { pathOn } = (await tsImport('./path.ts', import.meta.url)) as typeof import('./path');
     let now = await this.state();
     let at: MapPoint = now.wayfarer;
-    for (const corner of pathOn(this.search(), at, to)) {
-      const within = 1.5;
+    const way = pathOn(this.search(), at, to);
+    for (const [i, corner] of way.entries()) {
+      // The last corner is the site's centre: its model (SITE_BLOCK, 1.5 m round) stops the Wayfarer 1.9 m from it.
+      const within = i === way.length - 1 ? INTERACT_RADIUS - 0.55 : 1.5;
       const steps = Math.ceil((Math.hypot(corner.x - at.x, corner.z - at.z) / RUN_SPEED) * 120) + 120;
       now = await this.walk(corner.x, corner.z, { within, steps });
       if (Math.hypot(corner.x - now.wayfarer.x, corner.z - now.wayfarer.z) > within) break;

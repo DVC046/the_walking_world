@@ -128,8 +128,14 @@ describe('the sample causeway', () => {
       [5, 2],
     ]);
     for (const s of map.sites) expect(s.at.x > map.start.x === (s.side === 'e')).toBe(true);
-    const spots = [...map.spawns.map((s) => s.at), ...map.sites.map((s) => s.at), ...map.landmarks];
+    const spots = [...map.spawns.map((s) => s.at), ...map.landmarks];
     for (const p of spots) expect(blockedAt(map, p.x, p.z)).toBe(false);
+    // A site's model blocks its mark and the cells round it (SITE_BLOCK); the next ones out stay open.
+    for (const s of map.sites) {
+      expect(blockedAt(map, s.at.x, s.at.z)).toBe(true);
+      expect(blockedAt(map, s.at.x + 1, s.at.z + 1)).toBe(true);
+      expect(blockedAt(map, s.at.x - 2, s.at.z)).toBe(false);
+    }
     for (const s of map.spawns) expect(s.side === 'e').toBe(s.at.x > routeXAt(map.route, s.at.z));
   });
 
@@ -151,7 +157,7 @@ describe('the sample causeway', () => {
     expect(walks[1]).toBeGreaterThan(walks[0] as number);
     expect(walks[1]).toBeLessThan(55);
     expect(returnProblems(map, bodies.wayfarer, reach)).toEqual([]);
-    expect(returnProblems(map, { ...bodies.wayfarer, speed: 1 }, reach)).toHaveLength(2);
+    expect(returnProblems(map, { ...bodies.wayfarer, speed: 0.9 }, reach)).toHaveLength(2);
     expect(wakeProblems(map, bodies.colossus)).toEqual([]);
     expect(wakeProblems(map, { ...bodies.colossus, wake: { radius: 10 } })[0]).toMatch(/outside its Wake/);
   });
@@ -274,9 +280,10 @@ describe('problems, not throws', () => {
     const y = pocket.cells.findIndex((r) => r.includes('S'));
     const x = pocket.cells[y]?.indexOf('S') as number;
     const ring: Record<number, string> = {};
-    for (const dy of [-1, 0, 1]) {
+    // Walled round beyond its footprint: no cell within reach is left to stand on.
+    for (const dy of [-2, -1, 0, 1, 2]) {
       const r = pocket.cells[y + dy] as string;
-      ring[y + dy] = `${r.slice(0, x - 1)}${dy === 0 ? '#S#' : '###'}${r.slice(x + 2)}`;
+      ring[y + dy] = `${r.slice(0, x - 2)}${dy === 0 ? '##S##' : '#####'}${r.slice(x + 3)}`;
     }
     const walled = { ...pocket, cells: pocket.cells.map((r, i) => ring[i] ?? r) };
     const { problems } = assembleLayout(

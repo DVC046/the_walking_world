@@ -3,14 +3,15 @@
 // found fills its channel (letting go keeps the progress, a hit on an interruptible channel restarts it); a full
 // channel finds the site: `site_found`, then its rewards. Rules read the discovery's data, never an id (ADR 0013).
 import { dcos, dsin } from '@ww/shared';
+import { INTERACT_RADIUS } from '@ww/shared/schemas';
 import { canEnter } from '../encounter/director';
 import { addHollow, defOf } from '../hollow/table';
 import { Button } from '../input';
 import { emit, stream, type World } from '../world';
 import type { SiteState } from './state';
 
-/** The Wayfarer interacts with a site from this far from its centre, in m. */
-export const INTERACT_RADIUS = 2.5;
+/** The Wayfarer interacts with a site from this far from its centre, in m (its footprint: `SITE_BLOCK`). */
+export { INTERACT_RADIUS };
 /** A site's guard spawns when the Wayfarer comes this close to the site, in m: at the edge of the screen, before it can act. */
 export const GUARD_APPROACH = 24;
 /** Places round the guard's post tried when the post itself is taken. */

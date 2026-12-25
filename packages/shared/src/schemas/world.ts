@@ -2,7 +2,7 @@
 // their legend, maps, regions and journeys.
 import { z } from 'zod';
 import { ContentId, TextKey } from './common';
-import { MODULE_SIZE, named, share, steps } from './units';
+import { MODULE_SIZE, named, SITE_BLOCK, share, steps } from './units';
 
 // ── Encounters, maps, modules, regions, journeys ────────────────────────────────────────────────
 
@@ -177,6 +177,17 @@ export function moduleProblems(m: MapModule): string[] {
       problems.push('a canyon opens e and w and holds no site');
     if (!through && (sides !== 1 || count('S') !== 1))
       problems.push('a pocket or clearing opens one side and marks one site (S)');
+    // The site's model blocks the cells round its mark (SITE_BLOCK): plain ash under it.
+    m.cells.forEach((row, y) => {
+      const x = row.indexOf('S');
+      if (x < 0) return;
+      for (let dy = -SITE_BLOCK; dy <= SITE_BLOCK; dy++)
+        for (let dx = -SITE_BLOCK; dx <= SITE_BLOCK; dx++) {
+          const c = at(x + dx, y + dy);
+          if ((dx || dy) && c !== '.')
+            problems.push(`the site's footprint at ${x + dx},${y + dy} holds "${c}", not ash`);
+        }
+    });
   }
   return problems;
 }

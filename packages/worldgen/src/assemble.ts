@@ -3,7 +3,7 @@
 // an empty square is a door that met nothing: sealed with cliff; facing a closed cell of a module: a mismatch), the
 // routes joined into one, the spots collected. Problems, never throws.
 import type { Vec2 } from '@ww/shared';
-import { type Door, MODULE_SIZE } from '@ww/shared/schemas';
+import { type Door, MODULE_SIZE, SITE_BLOCK } from '@ww/shared/schemas';
 import { type Bodies, mapProblems } from './checks';
 import {
   blocks,
@@ -56,8 +56,8 @@ export interface Assembly {
 const centre = (x: number, z: number): Vec2 => ({ x: x + 0.5, z: z + 0.5 });
 
 /**
- * A landmark on its anchor: the open cells whose centres its footprint covers (`along` the route, north, and
- * `across` it, centred on the anchor) become `prop`, so nothing walks through its model.
+ * A landmark on its anchor, or a site on its mark: the open cells whose centres its footprint covers (`along` the
+ * route, north, and `across` it, centred on the anchor) become `prop`, so nothing walks through its model.
  */
 function standLandmark(
   cells: Uint8Array,
@@ -264,6 +264,9 @@ export function assembleLayout(layout: Layout, bodies: Bodies): Assembly {
       modules: placed,
     });
   });
+  // A site's model blocks its footprint, so the Wayfarer stands at its edge, not sunk in it (SITE_BLOCK).
+  const footprint = 2 * SITE_BLOCK + 1;
+  for (const site of sites) standLandmark(cells, width, site.at, [footprint, footprint]);
 
   const startZ = N / 2;
   const map: WalkMap = {
