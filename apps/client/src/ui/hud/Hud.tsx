@@ -7,7 +7,7 @@
 // frame by reference, outside React. Wide and docked layouts set the meters into side columns (hud.css). The band is the
 // simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
 // Wake, and the music's cue when it changes (game/wake/music.ts).
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
 import type { Projection } from '../../game/projection';
 import type { Session } from '../../game/session';
@@ -57,6 +57,8 @@ export interface HudProps {
   onLeave(): void;
   /** The recall's hold by its button (the input's `recall`); R reaches it through the input itself. */
   recall?: RecallHold;
+  /** More in the pause menu (development: Save a replay, card M2.D1). */
+  pauseExtra?: ReactNode;
 }
 
 interface HudBarProps {
@@ -101,7 +103,7 @@ function HudBar({ icon, label, value, max, tone, low, small, testid }: HudBarPro
 /** The recall button's own hold when the screen gives none (the gallery): nothing. */
 const NO_HOLD: RecallHold = { press: () => {}, release: () => {} };
 
-export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_HOLD }: HudProps) {
+export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_HOLD, pauseExtra }: HudProps) {
   const t = useT();
   const [p, setP] = useState<Projection>(() => session.projection());
   const [paused, setPaused] = useState(false);
@@ -395,6 +397,7 @@ export function Hud({ session, camera, canPause, onPause, onLeave, recall = NO_H
           onSettings={setSettings}
           onResume={() => pause(false)}
           onLeave={onLeave}
+          extra={pauseExtra}
         />
       ) : null}
     </div>

@@ -1,7 +1,9 @@
 // What a play session starts on (development: `/?play=<sample>`): a map built by worldgen from the game's modules,
 // the game's content, a seed and the start. `causeway` is worldgen's sample (the Broken Causeway's shape); a map's
-// id (`broken_causeway`, …) builds that map's fixed layout, with its encounter. A journey from the title plays the
-// default on its own seed (app/flow.ts `journeySeed`); the journey hub's choice of map replaces this (M4.D2).
+// id (`broken_causeway`, …) builds that map from its modules by the session's seed (worldgen's `assembleMap`, card
+// M2.D1), with its encounter: the fixed layout without a seed or with `&layout=fixed` (the e2e that walk a known
+// layout). A journey from the title plays the default on its own seed (app/flow.ts `journeySeed`); the journey hub's
+// choice of map replaces this (M4.D2).
 import type { Content, WorldOptions } from '@ww/game-core';
 import {
   BOONS_BY_ID,
@@ -55,11 +57,19 @@ export interface Sample {
   readonly look: Pick<MapDef, 'sky' | 'landmark'> | null;
   /** The map's name (a text key; the sample causeway its region's first map's), or null. */
   readonly title: string | null;
+  /** How the map was laid out: by the seed, or the fixed layout (the sample causeway's always; a map's asked for). */
+  readonly layout: Layout;
+  /** `&crowd=<n>`'s count, or null (a replay names it again). */
+  readonly crowd: number | null;
 }
+
+/** A map's layout: `seeded` by the session's seed (the default with one), or the `fixed` one. */
+export type Layout = 'seeded' | 'fixed';
 
 /**
  * The sample `?play=<name>` names (empty: the default) on the seed `&seed=` gives (none: `seed`, else `play/<name>`),
- * or the problems that stopped it. The GameDriver replays a run in Node through this same function
+ * or the problems that stopped it. A map's layout follows that seed when one is given and `&layout=fixed` is not
+ * (the sample causeway's is always fixed). The GameDriver replays a run in Node through this same function
  * (e2e/fixtures/replay.ts).
  */
 export function playSample(search: string, seed?: string): Sample | { problems: string[] } {
@@ -71,13 +81,20 @@ export function playSample(search: string, seed?: string): Sample | { problems: 
   const bodies = { wayfarer, colossus };
   const def = Object.hasOwn(MAPS_BY_ID, name) ? MAPS_BY_ID[name] : undefined;
   const region = REGIONS[0]?.id;
+  const given = params.get('seed') || seed;
+  const layout: Layout = def && given && params.get('layout') !== 'fixed' ? 'seeded' : 'fixed';
   const built =
     name === DEFAULT_SAMPLE
       ? region
         ? causeway(region, MODULES, bodies)
         : { map: null, problems: ['the content has no region'] }
       : def
-        ? assembleMap({ map: def, modules: MODULES, ...bodies })
+        ? assembleMap({
+            map: def,
+            modules: MODULES,
+            seed: layout === 'seeded' ? given : undefined,
+            ...bodies,
+          })
         : { map: null, problems: [`no sample or map '${name}'`] };
   if (!built.map || built.problems.length) return { problems: built.problems };
   // The map's script and look: the map's own, the sample causeway its region's first map's; `&crowd=<n>` a
@@ -90,12 +107,14 @@ export function playSample(search: string, seed?: string): Sample | { problems: 
     name,
     look: shown ? { sky: shown.sky, landmark: shown.landmark } : null,
     title: shown?.name ?? null,
+    layout,
+    crowd: crowd?.cap ?? null,
     options: {
       map: encounter ? { ...built.map, encounter } : built.map,
       content: crowd
         ? { ...GAME_CONTENT, encounters: { ...GAME_CONTENT.encounters, [crowd.id]: crowd } }
         : GAME_CONTENT,
-      seed: params.get('seed') || seed || `play/${name}`,
+      seed: given || `play/${name}`,
       start: { wayfarer: wayfarer.id, colossus: colossus.id },
     },
   };

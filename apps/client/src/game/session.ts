@@ -83,12 +83,26 @@ export class Session {
   /** What the HUD needs of the events past (projection.ts): updated after every step. */
   readonly memory: HudMemory;
 
-  /** `source` gives each step's frame (the input, a scripted player); it is called once per step. */
-  constructor(options: WorldOptions, source: (world: World) => InputFrame) {
+  /** Steps per step of the clock (a replay plays at speed; card M2.D1). */
+  private readonly speed: number;
+  /** No step past this one (a replay stops at its last step). */
+  private readonly until: number;
+
+  /**
+   * `source` gives each step's frame (the input, a scripted player, a replay); it is called once per step. `speed`
+   * runs that many steps per clock step; `until` stops the world at that step.
+   */
+  constructor(
+    options: WorldOptions,
+    source: (world: World) => InputFrame,
+    { speed = 1, until = MAX_LOG_STEPS }: { speed?: number; until?: number } = {},
+  ) {
     this.options = options;
     this.world = createWorld(options);
     this.log = createLog();
     this.source = source;
+    this.speed = speed;
+    this.until = Math.min(until, MAX_LOG_STEPS);
     this.current = snap(this.world);
     this.previous = snap(this.world);
     this.drawn = snap(this.world);
@@ -116,9 +130,9 @@ export class Session {
   advance(dt: number): number {
     this.events.length = 0;
     if (this.paused || !(dt > 0)) return 0;
-    this.acc += dt;
+    this.acc += dt * this.speed;
     let n = 0;
-    while (this.acc >= STEP && n < MAX_CATCH_UP) {
+    while (this.acc >= STEP && n < MAX_CATCH_UP * this.speed) {
       this.tick();
       this.acc -= STEP;
       n++;
@@ -132,7 +146,7 @@ export class Session {
 
   /** One step now, whatever the clock (tests, a scripted run). */
   tick(): void {
-    if (this.log.steps >= MAX_LOG_STEPS) return;
+    if (this.world.step >= this.until) return;
     const frame = sanitizeFrame(this.source(this.world));
     recordFrame(this.log, frame);
     step(this.world, frame);

@@ -1,6 +1,7 @@
 // The pause (docs/game/13-ui-ux.md#the-hud): the steps stop, a panel over the dimmed field offers Resume (focused, Esc
 // or P too), Settings (over the field, back to the pause; Esc too) and Leave (the journey ends as left: the result
 // screen, card M1.C4).
+import type { ReactNode } from 'react';
 import { useT } from '../../i18n/i18n';
 import { Button, Panel } from '../kit/kit';
 import { Settings } from '../screens/Settings';
@@ -16,9 +17,11 @@ export interface PausePanelProps {
   onSettings(open: boolean): void;
   onResume(): void;
   onLeave(): void;
+  /** More actions after Leave (development: Save a replay). */
+  extra?: ReactNode;
 }
 
-export function PausePanel({ settings, onSettings, onResume, onLeave }: PausePanelProps) {
+export function PausePanel({ settings, onSettings, onResume, onLeave, extra }: PausePanelProps) {
   const t = useT();
   return (
     // Keyed by its view, so the first button of each takes the focus as it opens.
@@ -52,6 +55,7 @@ export function PausePanel({ settings, onSettings, onResume, onLeave }: PausePan
             <Button variant="secondary" icon="back" wide data-testid="leave" onClick={onLeave}>
               {t('ui.hud.leave')}
             </Button>
+            {extra}
           </div>
         </Panel>
       )}

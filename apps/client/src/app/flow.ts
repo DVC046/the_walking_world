@@ -50,14 +50,15 @@ export function journeySeed(n: number): string | undefined {
 
 /**
  * Development: `/?gallery` opens the interface kit, `/?stage` the game canvas's material showcase, `/?input`
- * the input pad, `/?play=<sample>` a session on a sample map (game/sample.ts; `/?play` alone: the causeway).
+ * the input pad, `/?play=<sample>` a session on a sample map (game/sample.ts; `/?play` alone: the causeway), `/?replay=<url>`
+ * a saved replay played back (dev/replay/).
  */
 export function initialScreen(search: string, dev: boolean): Screen {
   const params = new URLSearchParams(search);
   if (dev && params.has('gallery')) return 'gallery';
   if (dev && params.has('stage')) return 'stage';
   if (dev && params.has('input')) return 'input';
-  if (dev && params.has('play')) return 'play';
+  if (dev && (params.has('play') || params.has('replay'))) return 'play';
   return 'title';
 }
 

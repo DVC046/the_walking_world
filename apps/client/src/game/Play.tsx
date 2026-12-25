@@ -6,6 +6,8 @@
 // over it all with its pause and the recall button (cards M1.C3, M2.C1, ui/hud/). The map's end and the pause's
 // Leave hand the journey's result to the flow (card M1.C4, result.ts). Leaving stops the session and frees what it
 // made: the input's listeners, the batches, the mixers; `sessionCount()` (live.ts) counts what is left (the e2e checks it).
+// In development `?replay=<url>` plays a saved replay at speed and the pause menu saves one (card M2.D1, dev/replay/).
+import type { InputFrame, World } from '@ww/game-core';
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { journeySeed, useFlow } from '../app/flow';
 import { Cheats } from '../dev/cheats';
@@ -34,7 +36,7 @@ import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
 import { enterSession, leaveSession } from './live';
 import { END_BEAT_MS, resultOf } from './result';
-import { playSample } from './sample';
+import { playSample, type Sample } from './sample';
 import { Session } from './session';
 import { makeSkillsPaint, markCost, paintSkills } from './skills/look';
 import { SkillEffects } from './skills/SkillEffects';
@@ -44,6 +46,17 @@ import './play.css';
 /** The dev panel and the shapes it draws (card M1.D2): development builds only, so a production build holds none. */
 const DevPanel = import.meta.env.DEV ? lazy(() => import('../dev/DevPanel')) : null;
 const DevShapes = import.meta.env.DEV ? lazy(() => import('../dev/DevShapes')) : null;
+/** Replays (card M2.D1): played by `?replay=<url>`, saved from the pause menu; development builds only too. */
+const ReplayLoad = import.meta.env.DEV ? lazy(() => import('../dev/replay/ReplayLoad')) : null;
+const SaveReplay = import.meta.env.DEV ? lazy(() => import('../dev/replay/SaveReplay')) : null;
+
+/** A replay to play in place of the input (dev/replay/ReplayLoad.tsx): its map, its frames, its speed, its last step. */
+export interface Replayed {
+  readonly sample: Sample;
+  readonly source: (world: World) => InputFrame;
+  readonly speed: number;
+  readonly until: number;
+}
 
 /**
  * The sky the map's data names (card M3.C4); in development `&sky=<sky>` shows another (the Black Gate's, until its
@@ -55,13 +68,27 @@ function skyOf(search: string, own: Sky | undefined): Sky | undefined {
 }
 
 export default function Play() {
+  const url = ReplayLoad ? new URLSearchParams(location.search).get('replay') : null;
+  if (ReplayLoad && url)
+    return (
+      <Suspense fallback={null}>
+        <ReplayLoad url={url} render={(r) => <PlayScreen replayed={r} />} />
+      </Suspense>
+    );
+  return <PlayScreen />;
+}
+
+function PlayScreen({ replayed }: { replayed?: Replayed }) {
   const t = useT();
   const go = useFlow((s) => s.go);
   const finish = useFlow((s) => s.finish);
   const surface = useRef<HTMLDivElement>(null);
   const hold = useRef<CameraHold>({ camera: null, element: null });
   const edge = useRef<EdgeHold>({ el: null });
-  const sample = useMemo(() => playSample(location.search, journeySeed(useFlow.getState().journeys)), []);
+  const sample = useMemo(
+    () => replayed?.sample ?? playSample(location.search, journeySeed(useFlow.getState().journeys)),
+    [replayed],
+  );
   const look = 'problems' in sample ? null : sample.look;
   const sky = useMemo(() => skyOf(location.search, look?.sky), [look]);
   const input = useMemo(
@@ -78,13 +105,15 @@ export default function Play() {
       },
       () => made?.view().wayfarer ?? { x: 0, z: 0 },
     );
+    // A replay plays its own frames and cheats at its speed, to its last step.
+    if (replayed) return new Session(sample.options, replayed.source, replayed);
     const frame = () => input.frame(view);
     // In development the dev panel's cheats sit between the input and the session (dev/cheats.ts).
     const cheats = import.meta.env.DEV ? new Cheats() : null;
     made = new Session(sample.options, cheats ? cheats.wrap(frame) : frame);
     if (cheats) attachCheats(made, cheats);
     return made;
-  }, [sample, input]);
+  }, [sample, input, replayed]);
 
   useEffect(() => {
     const el = surface.current;
@@ -137,8 +166,14 @@ export default function Play() {
         press: (device: 'touch' | 'mouse') => input.pressControl('recall', device),
         release: () => input.releaseControl('recall'),
       },
+      pauseExtra:
+        SaveReplay && session && !('problems' in sample) && !replayed ? (
+          <Suspense fallback={null}>
+            <SaveReplay session={session} sample={sample} />
+          </Suspense>
+        ) : undefined,
     }),
-    [input, go, finish, session, sample],
+    [input, go, finish, session, sample, replayed],
   );
 
   /** What the camera follows each frame: the frame by the band, the threat, the Mark's slam beside the Wayfarer. */
