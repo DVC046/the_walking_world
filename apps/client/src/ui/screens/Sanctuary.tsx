@@ -15,7 +15,7 @@ import { buyUpgrade, currentProfile } from '../../platform/host';
 import type { Sky } from '../../rendering/materials/sky';
 import type { Framing, Spot, Worn } from '../../rendering/rest/RestCanvas';
 import { cx } from '../kit/format';
-import { Icon, type IconName, isIconName, upgradeIcon, ZONE_ICONS } from '../kit/icons';
+import { Icon, resourceIcon, upgradeIcon, ZONE_ICONS } from '../kit/icons';
 import { Button, Chip, Panel } from '../kit/kit';
 import './sanctuary.css';
 
@@ -41,11 +41,8 @@ const FRAMING: Framing = {
   sideways: { x: 0.25, y: 0, width: 0.48, height: 0.85 },
 };
 
-/** The kit's icon for a resource: its own (ashstone), its kind's (a relic), else gathering's. */
-function resourceIcon(id: string): IconName {
-  if (isIconName(id)) return id;
-  return RESOURCES_BY_ID[id]?.kind === 'relic' ? 'relic' : 'gather';
-}
+/** The kit's icon for a resource of the data. */
+const iconOf = (id: string) => resourceIcon(id, RESOURCES_BY_ID[id]?.kind);
 
 const have = (materials: Profile['materials'], id: string) =>
   Object.hasOwn(materials, id) ? (materials[id] ?? 0) : 0;
@@ -109,7 +106,7 @@ function UpgradeRow({
             return (
               <Chip
                 key={id}
-                icon={resourceIcon(id)}
+                icon={iconOf(id)}
                 value={n}
                 target={need}
                 label={t('ui.sanctuary.cost_of', { resource: res ? t(res.name) : id, have: n, need })}
@@ -226,12 +223,7 @@ export default function Sanctuary() {
                 held.map(([id, n]) => {
                   const res = RESOURCES_BY_ID[id];
                   return (
-                    <Chip
-                      key={id}
-                      icon={resourceIcon(id)}
-                      value={n}
-                      label={`${res ? t(res.name) : id}: ${n}`}
-                    />
+                    <Chip key={id} icon={iconOf(id)} value={n} label={`${res ? t(res.name) : id}: ${n}`} />
                   );
                 })
               ) : (

@@ -3,6 +3,7 @@
 // under the panel; on every screen (`pnpm e2e sanctuary --all`). From the rest between maps: an upgrade bought there
 // rides the journey under way to the next map. Screenshots: `screenshots/e2e-sanctuary*.png`.
 import type { Page } from '@playwright/test';
+import { withProfile } from '../fixtures/profile';
 import { expect, test } from '../fixtures/test';
 
 type Handle = {
@@ -22,35 +23,9 @@ const carried = (page: Page) =>
 
 const screen = (page: Page) => page.locator('[data-screen]');
 
-/** The profile on this device with `materials` (both stores, as the host keeps it), the page opened afresh on it. */
-async function withMaterials(
-  page: Page,
-  open: () => Promise<void>,
-  materials: Record<string, number>,
-): Promise<void> {
-  await open();
-  const text = JSON.stringify({ save: 'e2e', rev: 1, profile: { ...(await profile(page)), materials } });
-  await page.evaluate(
-    (text) =>
-      new Promise<void>((resolve, reject) => {
-        localStorage.setItem('ww.profile', text);
-        const db = indexedDB.open('the_walking_world', 1);
-        db.onerror = () => reject(db.error);
-        db.onsuccess = () => {
-          const tx = db.result.transaction('texts', 'readwrite');
-          tx.objectStore('texts').put(text, 'ww.profile');
-          tx.oncomplete = () => {
-            db.result.close();
-            resolve();
-          };
-          tx.onabort = () => reject(tx.error);
-        };
-      }),
-    text,
-  );
-  await open();
-  expect((await profile(page)).materials).toEqual(materials);
-}
+/** The profile on this device with `materials`, the page opened afresh on it. */
+const withMaterials = (page: Page, open: () => Promise<void>, materials: Record<string, number>) =>
+  withProfile(page, open, { materials });
 
 /** The hotspot of `zone` on screen and not under anything (the panel): what is at its centre is itself. */
 async function onTop(page: Page, zone: string): Promise<boolean> {

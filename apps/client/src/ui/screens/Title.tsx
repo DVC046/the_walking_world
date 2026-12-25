@@ -35,7 +35,7 @@ export function Title() {
       <footer className="ww-title-actions">
         {/*
           Begin the journey: the expedition on the next seed (app/flow.ts); with a journey saved between maps, Continue
-          comes first and Begin sets the saved one down (app/resume.ts). The Archive opens with card M4.C3.
+          comes first and Begin sets the saved one down (app/resume.ts). The sanctuary and the Living Archive open from here.
         */}
         <div className="ww-doors">
           {saved ? (
@@ -54,7 +54,7 @@ export function Title() {
           <Button icon="colossus" data-testid="open-sanctuary" onClick={() => go('sanctuary')}>
             {t('ui.title.sanctuary')}
           </Button>
-          <Button icon="archive" disabled>
+          <Button icon="archive" data-testid="open-archive" onClick={() => go('archive')}>
             {t('ui.title.archive')}
           </Button>
         </div>
@@ -63,7 +63,6 @@ export function Title() {
             {t('ui.title.resume', saved)}
           </p>
         ) : null}
-        <p className="ww-note">{t('ui.title.soon')}</p>
         <div className="ww-row">
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
             {t('ui.title.settings')}

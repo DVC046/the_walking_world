@@ -3,7 +3,7 @@
 // title's Begin the journey → `play` (the journey's first map) → a map completed with more to come → `rest` (the safe
 // transition) → Continue → `play` (the next map) …; the last map, a fall or the pause's Leave → `result` → Again (a new
 // journey) or the title. The rest and the title open the `sanctuary` (card M4.C2), which goes back where it came
-// from (to the rest while one is held). The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
+// from (to the rest while one is held). The title opens the Living Archive, `archive` (card M4.C3). The journey's state is game-core's (`JourneyState`, docs/systems/expedition.md):
 // the game chunk starts it and moves it on, this store only holds it (types only here: the title's chunk stays light).
 import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
@@ -18,6 +18,7 @@ export type Screen =
   | 'play'
   | 'rest'
   | 'sanctuary'
+  | 'archive'
   | 'result';
 
 /** How a journey ended: the map's own end (game-core's `MapSummary`), or the player left it from the pause. */

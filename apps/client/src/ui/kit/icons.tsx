@@ -1,8 +1,8 @@
 // The in-house line icons (docs/game/compendium/ui-and-audio.md#icons): a 24 px grid, a 1.75 px
 // stroke, round joins, `currentColor`. The set grows with the interface; what has no `icon` in its data (an upgrade,
-// a zone, a site, an Archive section, a memory) finds its icon here, by its id or its kind.
+// a zone, a site, a Hollow, a resource, an Archive section, a memory) finds its icon here, by its id or its kind.
 import type { ArchiveSection } from '@ww/shared/rules/archive';
-import type { Discovery, Zone } from '@ww/shared/schemas';
+import type { Discovery, Enemy, Resource, Zone } from '@ww/shared/schemas';
 import type { ReactNode } from 'react';
 
 const ICONS = {
@@ -360,6 +360,19 @@ export function upgradeIcon(upgrade: { id: string; zone: Zone }): IconName {
 /** A site's icon: its kind's, else a discovery's. */
 export function siteIcon(kind: Discovery['kind']): IconName {
   return isIconName(kind) ? kind : 'discovery';
+}
+
+/** A Hollow's icon: its own (by id), else its rank's (the elite's, the boss's), else the Hollow's. */
+export function enemyIcon(id: string, rank: Enemy['rank'] | undefined): IconName {
+  if (isIconName(id)) return id;
+  if (rank === 'elite') return 'elite';
+  return rank === 'boss' ? 'boss' : 'hollow';
+}
+
+/** A resource's icon: its own (ashstone), its kind's (a relic), else gathering's. */
+export function resourceIcon(id: string, kind: Resource['kind'] | undefined): IconName {
+  if (isIconName(id)) return id;
+  return kind === 'relic' ? 'relic' : 'gather';
 }
 
 /** A memory's icon: its own (by id), else a memory's. */

@@ -1,0 +1,235 @@
+/* The Living Archive (Archive.tsx): the sections as a grid of tabs, the entries as tiles, the chosen entry's words
+   below them on an upright phone and beside them elsewhere; an unknown entry a dark silhouette in a dashed frame. */
+.ww-archive-count {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.ww-archive-scroll {
+  gap: var(--ww-gap-3);
+}
+
+[data-class="tablet"] .ww-archive-scroll > *,
+[data-class="desktop"] .ww-archive-scroll > * {
+  inline-size: min(100%, 980px);
+}
+
+.ww-archive-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+}
+
+/* Beside the tiles when there is room: a landscape phone, a tablet, a desktop. */
+[data-layout="sideways"] .ww-archive-body,
+[data-layout="wide"] .ww-archive-body,
+[data-layout="docked"] .ww-archive-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
+  align-items: start;
+}
+
+.ww-archive-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  min-inline-size: 0;
+}
+
+.ww-archive-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ww-gap-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+[data-class="tablet"] .ww-archive-tabs,
+[data-class="desktop"] .ww-archive-tabs {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ww-archive-legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ww-archive-tab {
+  min-inline-size: 0;
+  min-block-size: var(--ww-target);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--ww-gap-1);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-basalt-800);
+  color: var(--ww-text);
+  font: inherit;
+  font-size: var(--ww-text-xs);
+  cursor: pointer;
+}
+
+.ww-archive-tab-name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ww-archive-tab-count {
+  color: var(--ww-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-archive-tab[aria-pressed="true"] {
+  border-color: var(--ww-accent);
+  background: var(--ww-accent-deep);
+}
+
+.ww-archive-tab[aria-pressed="true"] .ww-archive-tab-count {
+  color: var(--ww-text);
+}
+
+.ww-archive-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--ww-gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ww-archive-entry {
+  inline-size: 100%;
+  min-block-size: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ww-gap-1);
+  padding: var(--ww-gap-2);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font: inherit;
+  font-size: var(--ww-text-xs);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--ww-fast) var(--ww-ease);
+}
+
+.ww-archive-entry-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-basalt-700);
+  color: var(--ww-accent);
+}
+
+.ww-archive-entry-name {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ww-archive-entry[aria-pressed="true"] {
+  border-color: var(--ww-accent);
+  box-shadow: var(--ww-glow);
+}
+
+.ww-archive-entry:focus-visible,
+.ww-archive-tab:focus-visible {
+  outline: 3px solid var(--ww-focus);
+  outline-offset: 2px;
+}
+
+/* Unknown: the shape alone, dark on darker, in a dashed frame. */
+.ww-archive-entry--unknown {
+  border-style: dashed;
+  color: var(--ww-text-dim);
+}
+
+.ww-archive-entry--unknown .ww-archive-entry-icon,
+.ww-archive-detail-icon.ww-archive-entry--unknown {
+  background: var(--ww-basalt-950);
+  color: var(--ww-basalt-600);
+}
+
+.ww-archive-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  background: var(--ww-panel-strong);
+  scroll-margin: var(--ww-gap-4);
+}
+
+.ww-archive-detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-3);
+}
+
+.ww-archive-detail-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-basalt-700);
+  color: var(--ww-accent);
+}
+
+.ww-archive-detail-name {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  overflow-wrap: anywhere;
+}
+
+.ww-archive-detail-text {
+  margin: 0;
+  color: var(--ww-text-dim);
+}
+
+/* A memory replayed: its lines over the Archive, one at a time. */
+.ww-archive-replay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--ww-gap-4);
+  background: var(--ww-backdrop);
+}
+
+.ww-archive-replay-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ww-gap-3);
+  inline-size: min(100%, 460px);
+  background: var(--ww-panel-strong);
+  box-shadow: var(--ww-shadow);
+}
+
+.ww-archive-replay-panel h3 {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+}
+
+.ww-archive-replay-line {
+  margin: 0;
+  min-block-size: 4.5em;
+  font-size: var(--ww-text-lg);
+}
