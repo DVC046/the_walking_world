@@ -6,9 +6,11 @@ import {
   type Changed,
   type ContentSource,
   type Host,
+  type Imported,
   type JourneyOutcome,
   type Kept,
   MemoryHost,
+  PROFILE_FILE,
   type SaveProblem,
 } from '@ww/host';
 import { newProfile, type Profile, type SavedJourney, type Settings } from '@ww/shared/schemas';
@@ -99,6 +101,41 @@ export async function finishJourney(outcome: JourneyOutcome): Promise<void> {
 /** The awakening has played, to its end or skipped (card M4.C4): later journeys begin without it. */
 export async function sawAwakening(): Promise<void> {
   apply(await host.sawAwakening());
+}
+
+/** The name a downloaded profile is saved under. */
+export const PROFILE_FILE_NAME = 'the-walking-world-profile.json';
+
+/** The profile as a file, downloaded (the settings' data, card M5.C2). */
+export async function downloadProfile(): Promise<void> {
+  const { text } = await host.exportProfile();
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = PROFILE_FILE_NAME;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** A profile file the player chose, in the place of this one (migrated); one that cannot be read changes nothing. */
+export async function importProfile(file: Blob): Promise<Imported> {
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    return { ok: false, reason: 'unreadable' };
+  }
+  const answer = await host.importProfile(text);
+  if (answer.ok) apply(answer);
+  return answer;
+}
+
+/** A new profile in the place of this one: everything gained is gone; the settings stay. */
+export async function resetProfile(): Promise<Imported> {
+  const profile = { ...newProfile(), settings: current.settings };
+  const answer = await host.importProfile(JSON.stringify({ game: PROFILE_FILE, profile }));
+  if (answer.ok) apply(answer);
+  return answer;
 }
 
 /** What an op changed. A profile or journey set aside stays on show for the visit; a failure to save while it lasts. */

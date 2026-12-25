@@ -1,0 +1,32 @@
+/* The settings (card M5.C2): a few short choices side by side, wrapping when the text is long; the save notice; the
+   reset's word. */
+
+.ww-settings-choices {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.ww-settings-choices > .ww-option {
+  flex: 1 1 0;
+  min-inline-size: 8rem;
+}
+
+.ww-settings-notice {
+  color: var(--ww-warning);
+}
+
+.ww-settings-field {
+  flex: 1 1 8rem;
+  min-block-size: var(--ww-button);
+  padding-inline: var(--ww-gap-4);
+  border: 1px solid var(--ww-line);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font: inherit;
+}
+
+.ww-settings-field:focus-visible {
+  outline: 2px solid var(--ww-accent);
+  outline-offset: 2px;
+}

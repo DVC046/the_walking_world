@@ -19,6 +19,8 @@ export function Title() {
   const backend = useProbe((s) => s.backend);
   const awakened = useFlow((s) => s.awakened);
   const saved = useSaves((s) => s.journey) !== null;
+  // A quiet word when the profile is not saved or something was set aside (the settings say what).
+  const saves = useSaves((s) => s.problem ?? (s.saved ? 'device' : 'unsaved'));
   // The first journey ever: straight to the expedition and its awakening; after it, the journey hub.
   const first = !awakened && !saved;
 
@@ -72,7 +74,7 @@ export function Title() {
         <p className="ww-status">
           <span>{t('ui.status.version', { version: __APP_VERSION__ })}</span>
           <span data-renderer={backend}>{t(`ui.status.renderer.${backend}`)}</span>
-          <span data-saves="device">{t('ui.status.saves')}</span>
+          <span data-saves={saves}>{t(saves === 'device' ? 'ui.status.saves' : 'ui.status.unsaved')}</span>
         </p>
       </footer>
     </section>

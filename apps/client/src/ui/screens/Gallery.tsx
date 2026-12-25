@@ -6,13 +6,14 @@ import { useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon, isIconName } from '../kit/icons';
-import { BoonCard, Button, Chip, IconButton, Meter, Panel, SkillButton, Toggle } from '../kit/kit';
+import { BoonCard, Button, Chip, IconButton, Meter, Panel, SkillButton, Slider, Toggle } from '../kit/kit';
 import { GallerySounds } from './GallerySounds';
 
 export default function Gallery() {
   const t = useT();
   const go = useFlow((s) => s.go);
   const [motion, setMotion] = useState(false);
+  const [volume, setVolume] = useState(0.7);
   const [stick, setStick] = useState(true);
   const [selected, setSelected] = useState(BOONS[0]?.id ?? '');
 
@@ -95,6 +96,7 @@ export default function Gallery() {
           <p className="ww-label">{t('ui.gallery.toggles')}</p>
           <Toggle label={t('ui.gallery.toggle_motion')} checked={motion} onChange={setMotion} />
           <Toggle label={t('ui.gallery.toggle_stick')} checked={stick} onChange={setStick} />
+          <Slider label={t('ui.settings.music')} value={volume} onChange={setVolume} />
         </div>
 
         <div className="ww-stack" data-piece="icons">

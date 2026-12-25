@@ -341,6 +341,29 @@ p {
   transform: translateX(-22px);
 }
 
+/* ── Slider: a share from 0 to 1 (the settings' volumes) ─────────────────────────────────── */
+
+.ww-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--ww-gap-1) var(--ww-gap-3);
+}
+
+.ww-slider output {
+  color: var(--ww-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ww-slider input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: var(--ww-button);
+  margin: 0;
+  accent-color: var(--ww-accent);
+  cursor: pointer;
+}
+
 /* ── Option list (a single choice: the language) ──────────────────────────────────────────── */
 
 .ww-options {
@@ -537,12 +560,13 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-.ww-status [data-saves],
+.ww-status [data-saves="device"],
 .ww-status [data-renderer="webgpu"],
 .ww-status [data-renderer="webgl2"] {
   color: var(--ww-life);
 }
 
+.ww-status [data-saves]:not([data-saves="device"]),
 .ww-status [data-renderer="none"] {
   color: var(--ww-warning);
 }

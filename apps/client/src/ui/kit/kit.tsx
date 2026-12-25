@@ -1,7 +1,7 @@
 // The kit's pieces (docs/adr/0011-ui-carved-stone-and-resonance.md). Presentational only: no text
 // of their own (callers pass translated strings), no state beyond what a control needs. Every piece
 // is shown in the gallery (`/?gallery`).
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { type ButtonHTMLAttributes, type ReactNode, useId } from 'react';
 import { amount, cx, percent } from './format';
 import { Icon, type IconName } from './icons';
 
@@ -129,6 +129,35 @@ export function Toggle({ label, checked, onChange }: ToggleProps) {
         <span className="ww-toggle-thumb" />
       </span>
     </button>
+  );
+}
+
+interface SliderProps {
+  label: string;
+  /** 0 to 1. */
+  value: number;
+  onChange(value: number): void;
+  'data-testid'?: string;
+}
+
+/** A share from 0 to 1 in steps of 5 %, its percent beside the label: a thumb drags it, the arrow keys step it. */
+export function Slider({ label, value, onChange, ...rest }: SliderProps) {
+  const id = useId();
+  return (
+    <div className="ww-slider">
+      <label htmlFor={id}>{label}</label>
+      <output htmlFor={id}>{percent(value, 1)}</output>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={Math.round(value * 100)}
+        onChange={(e) => onChange(Number(e.currentTarget.value) / 100)}
+        {...rest}
+      />
+    </div>
   );
 }
 
