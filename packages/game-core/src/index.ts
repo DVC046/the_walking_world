@@ -3,6 +3,7 @@
 // colossus walks its route with M0.A4, combat with M1, exploration with M2, the journey with M3 (`journey/`: maps in
 // a row and what crosses between them) and progression with M4.
 export * from './attack';
+export * from './boons';
 export * from './colossus';
 export * from './damage';
 export * from './encounter';

@@ -51,6 +51,7 @@ describe('the step', () => {
       'wake',
       'director',
       'objective',
+      'resonator',
     ]);
   });
 
@@ -89,8 +90,8 @@ describe('the step', () => {
   });
 
   it('is pinned: the golden hash of 10,000 scripted steps', () => {
-    expect(RULES_VERSION).toBe(15);
-    expect(play('golden', 10_000)).toBe('167c313904d27c29');
+    expect(RULES_VERSION).toBe(16);
+    expect(play('golden', 10_000)).toBe('55fa5befd59b765f');
   });
 });
 

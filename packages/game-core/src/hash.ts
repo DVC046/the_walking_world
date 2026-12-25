@@ -3,6 +3,7 @@
 // and the map are not hashed here: they are fixed for a run and fingerprinted where the log names them.
 // A card that adds state adds it to `hashWorld`, in a stable order (never over an object's keys).
 import { hashAttacks } from './attack/system';
+import { hashResonator } from './boons/state';
 import { hashSiege } from './colossus/obstacle';
 import { hashStructures } from './colossus/structures/state';
 import { hashSupports } from './colossus/supports/state';
@@ -125,6 +126,7 @@ export function hashWorld(world: World): string {
   hashSites(h, world.sites);
   hashPickups(h, world.pickups);
   hashObjective(h, world.objective);
+  hashResonator(h, world.resonator);
   h.bool(world.ended);
 
   // Streams by name, so the order they were first used in does not matter.

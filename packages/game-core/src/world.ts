@@ -20,6 +20,7 @@ import type {
 } from '@ww/shared/schemas';
 import type { Shape } from './attack/shape';
 import type { AttackState } from './attack/system';
+import { createResonator, type ResonatorState } from './boons/state';
 import { type ArenaState, createArena } from './colossus/arena';
 import { placeFeet } from './colossus/gait';
 import { createSiege, type SiegeState } from './colossus/obstacle';
@@ -43,7 +44,7 @@ import { createWeaponState, type WeaponState } from './wayfarer/weapon';
  * The rules' version. Raise it whenever a change alters a run (the same seed, content and frames giving a
  * different hash), re-pin the golden hashes and say why in the commit (docs/lanes/A-rules-and-simulation.md).
  */
-export const RULES_VERSION = 15;
+export const RULES_VERSION = 16;
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -237,6 +238,8 @@ export interface World {
   /** The boons and upgrades held, in the order they were taken. */
   readonly boons: string[];
   readonly upgrades: string[];
+  /** The Resonator: the bars filled, the offers made, the boon offer standing (`boons/`). */
+  readonly resonator: ResonatorState;
   /** The map's sites: channels, finds, guards and what they gave (`sites/`). */
   readonly sites: SitesState;
   /** What lies about to be picked up, what was taken, the relic carried (`pickups/`). */
@@ -360,6 +363,7 @@ export function createWorld({ map, content, seed, start }: WorldOptions): World 
     projectiles: createProjectiles((encounter?.cap ?? 0) + sites.guards),
     boons: [...(start.boons ?? [])],
     upgrades: [...(start.upgrades ?? [])],
+    resonator: createResonator(),
     sites: createSitesState(sites.list),
     pickups: createPickups(content.resources),
     objective: createObjective(),

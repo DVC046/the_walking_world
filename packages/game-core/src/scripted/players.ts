@@ -174,6 +174,22 @@ function guard(hunts: boolean): Player {
   };
 }
 
-/** Every scripted player by name (a golden run's file names its player). */
-export const PLAYERS = { random, follower, guardian, careless } as const;
+/**
+ * A player who takes the first card of a boon offer at once (M4.A1): while one stands the game is paused, so the player
+ * itself is not asked; otherwise its own frame.
+ */
+export function choosing(player: (seed: string) => Player): (seed: string) => Player {
+  return (seed) => {
+    const play = player(seed);
+    return (world) => (world.resonator.offer ? { ...NEUTRAL_FRAME, choose: 0 } : play(world));
+  };
+}
+
+/** Every scripted player by name (a golden run's file names its player); each takes an offer's first card. */
+export const PLAYERS = {
+  random: choosing(random),
+  follower: choosing(follower),
+  guardian: choosing(guardian),
+  careless: choosing(careless),
+} as const;
 export type PlayerName = keyof typeof PLAYERS;

@@ -2,6 +2,7 @@
 // step is 1/60 s by definition. A card adds its system as one line in `SYSTEMS`, in its place in the order
 // (docs/architecture/technical-design.md#the-simulation); an empty slot keeps the order visible until then.
 import { runAttacks } from './attack/system';
+import { runResonator, takeChoice } from './boons/offer';
 import { runColossusCombat } from './colossus/combat/system';
 import { runStructures } from './colossus/structures/run';
 import { runWake } from './colossus/wake';
@@ -80,12 +81,22 @@ export const SYSTEMS: readonly System[] = [
   { name: 'wake', run: runWake }, // the band, leaving and entering the Wake, its regeneration (M2.A1)
   { name: 'director', run: runEncounter }, // phases, groups and where they enter (M1.A4)
   { name: 'objective', run: runObjective }, // the summary, the fall and the lift, the map's end (M1.A6)
+  { name: 'resonator', run: runResonator }, // fragments fill the bar; a full bar or a shrine opens a boon offer (M4.A1)
 ];
 
-/** Runs one step of 1/60 s. `world.events` afterwards holds what happened in it. */
+/**
+ * Runs one step of 1/60 s. `world.events` afterwards holds what happened in it. While a boon offer stands the game is
+ * paused on it: the frame updates the buttons held and may take a card (boons/offer.ts), nothing else runs and the step
+ * count stands still, so a paused frame moves no timer.
+ */
 export function step(world: World, frame: InputFrame): void {
   clearEvents(world.eventBuffer);
   const f = sanitizeFrame(frame);
+  if (world.resonator.offer) {
+    applyFrame(world.input, f);
+    takeChoice(world, f);
+    return;
+  }
   for (const system of SYSTEMS) system.run(world, f);
   world.step++;
 }

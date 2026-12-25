@@ -148,7 +148,9 @@ export class Session {
   /** One step now, whatever the clock (tests, a scripted run). */
   tick(): void {
     if (this.world.step >= this.until) return;
-    const frame = sanitizeFrame(this.source(this.world));
+    const given = sanitizeFrame(this.source(this.world));
+    // Until the boon choice is on screen (M4.C1) an offer's first card is taken at once: a full Resonator never stalls.
+    const frame = this.world.resonator.offer && given.choose < 0 ? { ...given, choose: 0 } : given;
     recordFrame(this.log, frame);
     const t0 = performance.now();
     step(this.world, frame);
