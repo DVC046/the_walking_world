@@ -19,7 +19,7 @@ thirds), the mouse held toward a place, or WASD and arrows; the three skill butt
 and the Mark aims a reticle by a drag from its button, E at the cursor, or a click on it then on the place.
 `/?play` is the first walk: the Wayfarer (its model, the blade in hand, running and standing) on the sample causeway
 (`?play=broken_causeway` builds that map, under its sky with its landmark: the amber Causeway's broken aqueduct, the dusk Ravine's
-kneeling statue; `&sky=gate` the Black Gate's red; `&seed=<s>` lays a map out by that seed, `&layout=fixed` keeps its fixed one; in development the pause menu saves a replay and `?replay=<url>` plays one back at speed) drawn with the ground kit, by the stick, the mouse held or WASD; the colossus, its
+kneeling statue, each solid: nothing walks through its footprint; `&sky=gate` the Black Gate's red; `&seed=<s>` lays a map out by that seed, `&layout=fixed` keeps its fixed one; in development the pause menu saves a replay and `?replay=<url>` plays one back at speed) drawn with the ground kit, by the stick, the mouse held or WASD; the colossus, its
 model now, knuckle-walks the road beside them (its feet on the simulation's, dust and a light shake at each footfall,
 its parts fading where they hide the Wayfarer, who is outlined behind anything opaque, as the Hollow are); the route runs up the screen (the camera at 225°,
 coming closer out of the Wake, pulling back to show the Mark's slam beside the Wayfarer), and the map ends at its north edge
