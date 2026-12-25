@@ -109,3 +109,63 @@ test('E marks: with no group in range, ahead of the Wayfarer, and the colossus a
   const struck = await until(page, (s) => s.blows > 0, 120);
   expect(struck.blows, 'the slam lands').toBeGreaterThan(0);
 });
+
+/** Starts timing every animation frame; `stop` returns the times between them (ms) since the start. */
+const frames = {
+  start: (page: Page) =>
+    page.evaluate(() => {
+      const rec = { times: [] as number[], on: true };
+      (window as unknown as { __frames: typeof rec }).__frames = rec;
+      let last = performance.now();
+      const tick = (t: number) => {
+        if (!rec.on) return;
+        rec.times.push(t - last);
+        last = t;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }),
+  stop: (page: Page) =>
+    page.evaluate(() => {
+      const rec = (window as unknown as { __frames: { times: number[]; on: boolean } }).__frames;
+      rec.on = false;
+      return rec.times.slice(1);
+    }),
+};
+
+// Card M3.C6: a paint first drawn mid-run (the HUD's recall ring, its compass) made the browser's raster build its GPU
+// pipeline then, stalling a frame 160–420 ms on WebGPU; the HUD warms them as the screen opens (hud.css, `data-warm`).
+// Time a frame with one worker (`--workers=1`): three on one GPU add 27–53 ms frames.
+test('the first dash, the first leaving of the Wake and the first Hollow stall no frame', async ({
+  page,
+  game,
+  hasTouch,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'timed on the phone project');
+  test.setTimeout(90_000);
+  await game.play('causeway', 'e2e-first-draws');
+  // The dev panel's own first paint is not the game's: open it once before the timing (a full core changes no band).
+  await game.cheat('energy');
+  await game.steps(60);
+  const worst: Record<string, number> = {};
+  const timed = async (what: string, act: () => Promise<unknown>) => {
+    await frames.start(page);
+    await act();
+    await game.steps(40);
+    worst[what] = Math.round(Math.max(...(await frames.stop(page))));
+  };
+  // The dash takes the Wayfarer out of the Wake on this seed: its streak, its ghost, the recall and the compass.
+  const dash = page.getByTestId('skill-dash');
+  await timed('dash', () => (hasTouch ? dash.tap() : dash.click()));
+  expect((await game.state()).band, 'the dash left the Wake').not.toBe('wake');
+  await timed('far', () => game.away(50));
+  expect((await game.state()).hollow, 'no Hollow yet').toBe(0);
+  await timed('hollow', () => game.spawn('hollowling'));
+  testInfo.annotations.push({ type: 'frames', description: JSON.stringify(worst) });
+  // A frame over 33 ms fails with one worker; with more, three on one GPU stall 27–53 ms on their own, so
+  // only a pipeline's stall (160 ms and up) fails.
+  const limit = testInfo.config.workers === 1 ? 33 : 100;
+  for (const [what, ms] of Object.entries(worst)) {
+    expect(ms, `the longest frame around the first ${what}`).toBeLessThanOrEqual(limit);
+  }
+});

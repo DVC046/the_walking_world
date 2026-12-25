@@ -9,7 +9,7 @@
 // simulation's (card M2.C1): the compass's colour and pulse by it, the recall button above the skill buttons outside the
 // Wake, and the music's cue when it changes (game/wake/music.ts). A site in reach (card M2.C3) brings the Interact button
 // beside the recall, its ring filling over the channel; a find, the discovery's card (Interact.tsx).
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
 import { spitters } from '../../game/hollow/screamer';
 import type { Projection } from '../../game/projection';
@@ -52,6 +52,8 @@ const CHEVRONS = 4;
 const spitting: number[] = new Array(CHEVRONS).fill(-1);
 /** A warning this near the Wayfarer (m) is aimed at it. */
 const NEAR_WAYFARER = 18;
+/** Frames the band pieces are warmed for as the screen opens, half filled then empty: a loaded machine rasters late. */
+const WARM_FRAMES = 60;
 /** Half a marker's size at the edge (px), and the room kept from the HUD's top and the controls. */
 const COMPASS_HALF = 26;
 const CHEVRON_HALF = 16;
@@ -173,6 +175,23 @@ export function Hud({
 
   // Leaving the screen never leaves the session held.
   useEffect(() => () => session.setPaused(false), [session]);
+
+  // The first frames warm the pieces a band shows (`Warm`): drawn once, all but unseen, so the browser's raster builds
+  // their GPU pipelines as the screen opens, never on the first leaving of the Wake (card M3.C6).
+  const warm = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = warm.current;
+    if (!el) return;
+    let left = WARM_FRAMES;
+    let raf = 0;
+    const tick = () => {
+      if (--left === WARM_FRAMES / 2) el.dataset.phase = 'empty';
+      if (left > 0) raf = requestAnimationFrame(tick);
+      else el.hidden = true;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // The projection ten times a second and at once after an event; the markers at the edge every frame.
   useEffect(() => {
@@ -430,6 +449,7 @@ export function Hud({
         <Icon name="colossus" size={18} />
         <span className="ww-hud-compass-m" />
       </div>
+      <Warm ref={warm} />
       {found ? <DiscoveryCard found={found} /> : null}
       <RecallButton hold={recall} ref={recallButton} />
       <InteractButton hold={interact} ref={interactButton} />
@@ -455,6 +475,31 @@ export function Hud({
           extra={pauseExtra}
         />
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Copies of the pieces a band shows, each paint they take once (the rings half filled, then empty), drawn a speck
+ * at full opacity (a faded layer is drawn by other pipelines) for the screen's first frames, then hidden.
+ */
+function Warm({ ref }: { ref: Ref<HTMLDivElement> }) {
+  return (
+    <div ref={ref} className="ww-hud-warm" data-phase="filled" aria-hidden="true">
+      <span className="ww-skill ww-hud-recall">
+        <span className="ww-hud-recall-hold" />
+        <Icon name="wake" size={26} />
+        <span className="ww-hud-recall-key">R</span>
+      </span>
+      <span className="ww-skill ww-hud-interact">
+        <span className="ww-hud-interact-hold" />
+        <Icon name="discovery" size={26} />
+      </span>
+      <span className="ww-hud-compass" data-band="exploring">
+        <span className="ww-hud-compass-arrow" />
+        <Icon name="colossus" size={18} />
+        <span className="ww-hud-compass-m">15</span>
+      </span>
     </div>
   );
 }

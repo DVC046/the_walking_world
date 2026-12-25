@@ -649,3 +649,29 @@
   align-self: center;
   margin-inline: var(--ww-gap-3);
 }
+
+/* ── Warm: the screen's first frames (card M3.C6) ─────────────────────────────────────────────────────────────────
+   Copies of the recall, interact and compass (Hud.tsx, `Warm`) drawn a speck at full opacity, their rings half
+   filled then empty (each a paint of its own): the browser's raster builds each paint's GPU pipeline here (a 160–420 ms
+   stall on WebGPU), not on the first leaving of the Wake. */
+.ww-hud-warm {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+
+.ww-hud-warm[hidden] {
+  display: none;
+}
+
+.ww-hud-warm > * {
+  position: absolute;
+  inset: 0 auto auto 0;
+  scale: 0.02;
+  transform-origin: 0 0;
+}
+
+.ww-hud-warm[data-phase="filled"] {
+  --ww-recall-hold: 0.5;
+  --ww-interact-hold: 0.5;
+}
