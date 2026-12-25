@@ -7,7 +7,12 @@ import { Journey } from './world';
 
 export const PROFILE_VERSION = 3;
 
-/** The player's settings. A field that cannot be read falls back alone: it never condemns the profile. */
+const volume = (fallback: number) => z.number().min(0).max(1).catch(fallback);
+
+/**
+ * The player's settings (docs/game/13-ui-ux.md#settings). A field that cannot be read falls back alone: it never
+ * condemns the profile, so a new field needs no migration (a profile written before it reads its default).
+ */
 export const Settings = z.object({
   /** A locale code; null follows the device. */
   language: z
@@ -15,10 +20,40 @@ export const Settings = z.object({
     .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/)
     .nullable()
     .catch(null),
+  /** The three buses' volumes, 0 to 1 (docs/systems/audio.md#in-the-game). */
+  volumes: z
+    .object({ music: volume(0.7), effects: volume(1), colossus: volume(1) })
+    .catch({ music: 0.7, effects: 1, colossus: 1 }),
+  muted: z.boolean().catch(false),
+  /** The side the floating stick lives on; the skill buttons take the other. */
+  stick: z.enum(['left', 'right']).catch('left'),
+  /** The Mark's button: `drag` a tap marks the best group and a drag aims; `tap` every press marks the best group. */
+  mark: z.enum(['drag', 'tap']).catch('drag'),
+  /** How hard an aimed mark is drawn to the Hollow near it: `normal` the rule's snap alone, `strong` wider. */
+  aim: z.enum(['normal', 'strong']).catch('normal'),
+  /** The camera's shake at blows and footfalls. */
+  shake: z.boolean().catch(true),
+  /** Less motion in the scenes and the interface; the device's own preference reduces it too. */
+  reducedMotion: z.boolean().catch(false),
+  /** Colour-blind safe warnings: harm and help told apart by their pattern as well as their colour. */
+  patterns: z.boolean().catch(false),
+  /** The interface's text size. */
+  text: z.enum(['normal', 'large', 'larger']).catch('normal'),
 });
 export type Settings = z.infer<typeof Settings>;
 
-export const DEFAULT_SETTINGS: Settings = { language: null };
+export const DEFAULT_SETTINGS: Settings = {
+  language: null,
+  volumes: { music: 0.7, effects: 1, colossus: 1 },
+  muted: false,
+  stick: 'left',
+  mark: 'drag',
+  aim: 'normal',
+  shake: true,
+  reducedMotion: false,
+  patterns: false,
+  text: 'normal',
+};
 
 const ids = z.array(ContentId);
 
@@ -124,7 +159,7 @@ export function emptyArchive(): Archive {
 export function newProfile(): Profile {
   return {
     version: PROFILE_VERSION,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: { ...DEFAULT_SETTINGS, volumes: { ...DEFAULT_SETTINGS.volumes } },
     materials: {},
     upgrades: [],
     archive: emptyArchive(),

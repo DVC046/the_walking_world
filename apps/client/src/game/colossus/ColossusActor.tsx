@@ -15,6 +15,7 @@ import { gaitOf, LIFT_STEPS, swingAt } from '@ww/game-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
+import { shakes } from '../../settings/settings';
 import { reducedMotion } from '../GameCanvas';
 import type { Session } from '../session';
 import { MOMENT_CLIPS, type Moment, momentFrom, momentPhase, momentWeight } from '../skills/look';
@@ -281,7 +282,7 @@ export function ColossusActor({ session }: { session: Session }) {
         }
         const near = Math.hypot(f.x - view.wayfarer.x, f.z - view.wayfarer.z);
         const amp = M.shake.amp * Math.max(0, 1 - near / M.shake.range);
-        if (!still && amp > 0) scratch.shake = { age: 0, amp: Math.max(amp, scratch.shake.amp) };
+        if (!still && amp > 0 && shakes()) scratch.shake = { age: 0, amp: Math.max(amp, scratch.shake.amp) };
       }
       scratch.air[i] = f.air;
     });

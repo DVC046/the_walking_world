@@ -20,6 +20,8 @@ export const TUNING = {
   markDragFull: 110,
   /** Released this near the button after aiming: the mark is cancelled ("dragging back cancels"). */
   markCancel: 24,
+  /** Auto-aim set strong (the settings): an aimed mark is drawn to the nearest Hollow this near, in m, before the rule's own snap. */
+  markStrongSnap: 3,
 } as const;
 
 /** Keyboard by `event.code`, so the keys sit in the same place on every layout (AZERTY: ZQSD). */

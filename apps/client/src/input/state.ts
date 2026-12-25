@@ -59,12 +59,21 @@ export class InputState {
   private markFire: MarkAim | null = null;
   private choice = NO_CHOICE;
   private device: Device = 'touch';
+  /** The settings (M5.C2): a touch on the Mark's button never aims · an aimed mark drawn to a Hollow this near (m). */
+  private markTapOnly = false;
+  private aimSnap = 0;
   private readonly listeners = new Set<() => void>();
   /** The frame the last step took (for the HUD and the dev handle). */
   last: InputFrame = NEUTRAL_FRAME;
 
   constructor(initial: Device = 'touch') {
     this.device = initial;
+  }
+
+  /** The settings' Mark and auto-aim: `tap` a touch on the button always marks the best group; `strong` a wider snap. */
+  configure(options: { mark: 'drag' | 'tap'; aim: 'normal' | 'strong' }): void {
+    this.markTapOnly = options.mark === 'tap';
+    this.aimSnap = options.aim === 'strong' ? TUNING.markStrongSnap : 0;
   }
 
   // ── the last used device ──────────────────────────────────────────────────────────────────────
@@ -204,7 +213,8 @@ export class InputState {
     if (d?.id !== id) return;
     d.x = x;
     d.y = y;
-    if (!d.aiming && Math.hypot(x - d.ox, y - d.oy) > TUNING.markDragStart) {
+    const tapOnly = this.markTapOnly && d.device !== 'mouse';
+    if (!d.aiming && !tapOnly && Math.hypot(x - d.ox, y - d.oy) > TUNING.markDragStart) {
       d.aiming = true;
       this.armed = false;
     }
@@ -349,6 +359,11 @@ export class InputState {
       }
     }
     if (!offset) return null;
+    if (this.aimSnap > 0 && view.nearestHollow) {
+      const at = view.wayfarer();
+      const near = view.nearestHollow(at.x + offset.x, at.z + offset.z, this.aimSnap);
+      if (near) offset = { x: near.x - at.x, z: near.z - at.z };
+    }
     const len = Math.hypot(offset.x, offset.z);
     if (len > TUNING.markRange) {
       offset = { x: (offset.x / len) * TUNING.markRange, z: (offset.z / len) * TUNING.markRange };

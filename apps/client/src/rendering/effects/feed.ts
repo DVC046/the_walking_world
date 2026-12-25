@@ -15,6 +15,8 @@ export interface CombatFeed {
 export interface EffectStats {
   /** Warnings on the ground. */
   telegraphs: number;
+  /** Of them, the colossus's help filled with a grid (the settings' colour-blind safe patterns, M5.C2). */
+  gridded: number;
   /** Blade arcs and bursts fading. */
   trails: number;
   /** Ash and wisps. */
@@ -64,6 +66,7 @@ export interface EffectStats {
 /** Written by the effects each frame, field by field (no object per frame); read through `effectStats`. */
 export const drawn: EffectStats = {
   telegraphs: 0,
+  gridded: 0,
   trails: 0,
   particles: 0,
   hurt: 0,

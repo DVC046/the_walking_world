@@ -1,5 +1,12 @@
 import { ARCHIVE_SECTIONS, archiveGains } from '@ww/shared/rules/archive';
-import { emptyArchive, newProfile, PROFILE_VERSION, Profile, type SavedJourney } from '@ww/shared/schemas';
+import {
+  DEFAULT_SETTINGS,
+  emptyArchive,
+  newProfile,
+  PROFILE_VERSION,
+  Profile,
+  type SavedJourney,
+} from '@ww/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   ASIDE_KEY,
@@ -32,7 +39,7 @@ const named = (name: string) => Object.assign(new Error(name), { name });
 const FULL = 'QuotaExceededError';
 const rich: Profile = {
   ...newProfile(),
-  settings: { language: 'hu' },
+  settings: { ...DEFAULT_SETTINGS, language: 'hu' },
   materials: { ash_stone: 12 },
   upgrades: ['stone_knuckles'],
   archive: { ...emptyArchive(), creatures: ['hollowling'], sites: ['wayside_shrine'] },
@@ -63,7 +70,10 @@ describe('a new profile', () => {
     const { open } = setup();
     const host = open();
     await host.load();
-    expect(await host.saveSettings({ language: 'hu' })).toMatchObject({ ok: true, saved: true });
+    expect(await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' })).toMatchObject({
+      ok: true,
+      saved: true,
+    });
     expect((await open().load()).profile.settings.language).toBe('hu');
   });
 
@@ -79,8 +89,8 @@ describe('a new profile', () => {
     const { open } = setup();
     const host = open();
     void host.load();
-    void host.saveSettings({ language: 'hu' });
-    await host.saveSettings({ language: 'de' });
+    void host.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' });
+    await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'de' });
     expect((await open().load()).profile.settings.language).toBe('de');
   });
 });
@@ -90,13 +100,13 @@ describe('an old profile', () => {
     const { idb, local, open } = setup();
     local.texts.set(OLD_SETTINGS_KEY, JSON.stringify({ version: 1, language: 'hu' }));
     const { profile, problems } = await open().load();
-    expect(profile).toEqual({ ...newProfile(), settings: { language: 'hu' } });
+    expect(profile).toEqual({ ...newProfile(), settings: { ...DEFAULT_SETTINGS, language: 'hu' } });
     expect(problems).toEqual([]);
     expect(profileIn(idb)).toEqual(profile);
   });
 
   it('is written back in the current version', async () => {
-    const { idb, open } = setup(copy({ version: 0, settings: { language: 'hu' } }));
+    const { idb, open } = setup(copy({ version: 0, settings: { ...DEFAULT_SETTINGS, language: 'hu' } }));
     expect((await open().load()).profile.settings.language).toBe('hu');
     expect(profileIn(idb).version).toBe(PROFILE_VERSION);
   });
@@ -104,13 +114,17 @@ describe('an old profile', () => {
   it('version 1, with no journey, keeps everything', () => {
     const v1 = {
       version: 1,
-      settings: { language: 'hu' },
+      settings: { ...DEFAULT_SETTINGS, language: 'hu' },
       materials: { ash_stone: 12 },
       archive: { discovered: [] },
     };
     expect(migrate(v1)).toEqual({
       ok: true,
-      profile: { ...newProfile(), settings: { language: 'hu' }, materials: { ash_stone: 12 } },
+      profile: {
+        ...newProfile(),
+        settings: { ...DEFAULT_SETTINGS, language: 'hu' },
+        materials: { ash_stone: 12 },
+      },
       from: 1,
       journeyLost: false,
     });
@@ -119,7 +133,7 @@ describe('an old profile', () => {
   it('version 2: its discoveries become the Archive’s sites, nothing bought, reached or seen yet', () => {
     const v2 = {
       version: 2,
-      settings: { language: 'hu' },
+      settings: { ...DEFAULT_SETTINGS, language: 'hu' },
       materials: { ash_stone: 12 },
       archive: { discovered: ['wayside_shrine', 'old_workshop'] },
       journey: null,
@@ -128,7 +142,7 @@ describe('an old profile', () => {
       ok: true,
       profile: {
         ...newProfile(),
-        settings: { language: 'hu' },
+        settings: { ...DEFAULT_SETTINGS, language: 'hu' },
         materials: { ash_stone: 12 },
         archive: { ...emptyArchive(), sites: ['wayside_shrine', 'old_workshop'] },
       },
@@ -139,9 +153,9 @@ describe('an old profile', () => {
   });
 
   it('version 0, the settings alone, reaches today’s', () => {
-    expect(migrate({ version: 0, settings: { language: 'hu' } })).toEqual({
+    expect(migrate({ version: 0, settings: { ...DEFAULT_SETTINGS, language: 'hu' } })).toEqual({
       ok: true,
-      profile: { ...newProfile(), settings: { language: 'hu' } },
+      profile: { ...newProfile(), settings: { ...DEFAULT_SETTINGS, language: 'hu' } },
       from: 0,
       journeyLost: false,
     });
@@ -215,7 +229,7 @@ describe('a corrupt profile', () => {
     const host = open();
     expect(await host.load()).toMatchObject({ saved: false, problems: ['set_aside', 'full'] });
     idb.writeFails = null;
-    await host.saveSettings({ language: 'hu' });
+    await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' });
     expect(idb.texts.get(PROFILE_KEY)).toBe('broken');
   });
 });
@@ -226,7 +240,10 @@ describe('a profile of a newer version', () => {
     const { idb, local, open } = setup(text);
     const host = open();
     expect(await host.load()).toMatchObject({ saved: false, problems: ['newer'] });
-    expect(await host.saveSettings({ language: 'hu' })).toMatchObject({ saved: false, problem: 'newer' });
+    expect(await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' })).toMatchObject({
+      saved: false,
+      problem: 'newer',
+    });
     expect([...idb.texts]).toEqual([[PROFILE_KEY, text]]);
     expect(local.texts.size).toBe(0);
   });
@@ -239,9 +256,9 @@ describe('storage that fails', () => {
     await host.load();
     idb.writeFails = FULL;
     local.writeFails = FULL;
-    expect(await host.saveSettings({ language: 'de' })).toEqual({
+    expect(await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'de' })).toEqual({
       ok: true,
-      profile: { ...rich, settings: { language: 'de' } },
+      profile: { ...rich, settings: { ...DEFAULT_SETTINGS, language: 'de' } },
       saved: false,
       problem: 'full',
     });
@@ -253,7 +270,10 @@ describe('storage that fails', () => {
     const host = open();
     await host.load();
     idb.writeFails = FULL;
-    expect(await host.saveSettings({ language: 'de' })).toMatchObject({ saved: true, problem: null });
+    expect(await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'de' })).toMatchObject({
+      saved: true,
+      problem: null,
+    });
     expect((await open().load()).profile.settings.language).toBe('de');
   });
 
@@ -272,7 +292,7 @@ describe('storage that fails', () => {
     idb.readFails = 'UnknownError';
     const host = open();
     expect((await host.load()).profile).toEqual(newProfile());
-    await host.saveSettings({ language: 'de' });
+    await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'de' });
     expect(profileIn(idb)).toEqual(rich);
 
     idb.readFails = null;
@@ -285,7 +305,7 @@ describe('the memory host', () => {
   it('keeps changes for the visit and says they are not saved', async () => {
     const host = new MemoryHost();
     expect(await host.load()).toEqual({ profile: newProfile(), saved: false, problems: [] });
-    await host.saveSettings({ language: 'hu' });
+    await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' });
     expect((await host.load()).profile.settings.language).toBe('hu');
   });
 });
@@ -311,7 +331,7 @@ describe('the profile as a file', () => {
   it('migrates a file of an older version', async () => {
     const v2 = {
       version: 2,
-      settings: { language: 'hu' },
+      settings: { ...DEFAULT_SETTINGS, language: 'hu' },
       materials: {},
       archive: { discovered: ['x'] },
       journey: null,
@@ -319,7 +339,7 @@ describe('the profile as a file', () => {
     const answer = await new MemoryHost().importProfile(JSON.stringify({ game: PROFILE_FILE, profile: v2 }));
     expect(answer).toMatchObject({
       ok: true,
-      profile: { settings: { language: 'hu' }, archive: { sites: ['x'] } },
+      profile: { settings: { ...DEFAULT_SETTINGS, language: 'hu' }, archive: { sites: ['x'] } },
     });
   });
 
@@ -380,9 +400,24 @@ describe('a settings field that cannot be read', () => {
   it('falls back alone and keeps the rest of the profile', async () => {
     const { open } = setup(copy({ ...rich, settings: { language: '<script>' } }));
     expect(await open().load()).toEqual({
-      profile: { ...rich, settings: { language: null } },
+      profile: { ...rich, settings: { ...DEFAULT_SETTINGS, language: null } },
       saved: true,
       problems: [],
+    });
+  });
+
+  it('a profile written before a setting reads its default; a volume that cannot be read, its own', async () => {
+    const settings = {
+      language: 'hu',
+      volumes: { music: 'loud', effects: 0.4, colossus: 2 },
+      stick: 'right',
+    };
+    const { open } = setup(copy({ ...rich, settings }));
+    expect((await open().load()).profile.settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      language: 'hu',
+      volumes: { music: 0.7, effects: 0.4, colossus: 1 },
+      stick: 'right',
     });
   });
 

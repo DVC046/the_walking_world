@@ -3,11 +3,13 @@
 // the 3D stack on every screen class and names the backend. It is not an asset: the kit's colossus and the
 // Ashen Marches pieces replace it (card M4.C4, the colossus as it has grown on the title). Its materials are
 // the game's: the library's slots (rendering/materials/library.ts), lit by the title's own dusk.
+
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { type Layout, useScreen } from '../../app/screen-class';
+import { reducedMotion } from '../../settings/settings';
 import { materials } from '../materials/library';
 import { SCENE } from '../palette';
 import { CanvasBoundary, makeRenderer } from '../probe/canvas';
@@ -265,7 +267,7 @@ function Wayfarer({ still }: { still: boolean }) {
 }
 
 export default function TitleCanvas() {
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const still = useMemo(reducedMotion, []);
   const pillarList = useMemo(pillars, []);
   const emberList = useMemo(embers, []);
   return (

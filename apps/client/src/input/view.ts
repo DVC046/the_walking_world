@@ -14,6 +14,8 @@ export interface InputView {
   pick(clientX: number, clientY: number): MapPoint | null;
   /** The Wayfarer's map position, as drawn. */
   wayfarer(): MapPoint;
+  /** The Hollow nearest (x, z) within `within` m, as drawn, or null; absent: the view knows none (auto-aim strong). */
+  nearestHollow?(x: number, z: number, within: number): MapPoint | null;
 }
 
 /**
@@ -52,8 +54,13 @@ export interface GroundCamera {
 }
 
 /** A view from the game's camera: pointer rays meet the ground plane (y 0). */
-export function cameraView(camera: GroundCamera, wayfarer: () => MapPoint): InputView {
+export function cameraView(
+  camera: GroundCamera,
+  wayfarer: () => MapPoint,
+  nearestHollow?: InputView['nearestHollow'],
+): InputView {
   return {
+    ...(nearestHollow ? { nearestHollow } : {}),
     screenToMap: (dx, dy) => yawScreenToMap(camera.yaw, dx, dy),
     pick(clientX, clientY) {
       const ray = camera.ray(clientX, clientY);

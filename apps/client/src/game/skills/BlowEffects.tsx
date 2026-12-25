@@ -9,6 +9,7 @@ import * as THREE from 'three/webgpu';
 import { drawn, scatter } from '../../rendering/effects/feed';
 import { ParticlePool } from '../../rendering/effects/pool';
 import { SCENE } from '../../rendering/palette';
+import { shakes } from '../../settings/settings';
 import { reducedMotion } from '../GameCanvas';
 import type { Session } from '../session';
 import { shakeAmp, shakeOffset } from './look';
@@ -108,7 +109,7 @@ export function BlowEffects({ session }: { session: Session }) {
   }, [made]);
 
   const shakeFrom = (x: number, z: number, kind: typeof SLAM_SHAKE) => {
-    if (still) return;
+    if (still || !shakes()) return;
     const w = session.view().wayfarer;
     const amp = shakeAmp(kind.amp, Math.hypot(x - w.x, z - w.z), SHAKE_RANGE);
     if (amp <= 0) return;

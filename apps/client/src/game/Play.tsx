@@ -32,6 +32,7 @@ import { type EdgeHold, HurtEdge } from '../rendering/effects/HurtEdge';
 import { Ground } from '../rendering/map/Ground';
 import { Landmarks } from '../rendering/map/Landmarks';
 import { SKIES, type Sky } from '../rendering/materials/sky';
+import { useSettings } from '../settings/settings';
 import { Hud } from '../ui/hud/Hud';
 import { Button } from '../ui/kit/kit';
 import { LiftLight, SessionClock, WayfarerActor } from './actors';
@@ -143,6 +144,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
         ray: (clientX, clientY) => rayAt(hold.current, clientX, clientY),
       },
       () => made?.view().wayfarer ?? { x: 0, z: 0 },
+      (x, z, within) => (made ? nearestHollow(made.world, x, z, within) : null),
     );
     // A replay plays its own frames and cheats at its speed, to its last step.
     if (replayed) return new Session(sample.options, replayed.source, replayed);
@@ -158,20 +160,31 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     return made;
   }, [sample, input, replayed]);
 
+  // The settings' controls (M5.C2): the stick's side, the Mark by tap or drag, auto-aim's strength.
+  const side = useSettings((s) => s.stick);
+  const markBy = useSettings((s) => s.mark);
+  const aimBy = useSettings((s) => s.aim);
+  useEffect(() => input.configure({ mark: markBy, aim: aimBy }), [input, markBy, aimBy]);
+
   useEffect(() => {
     const el = surface.current;
     if (!el || !session) return;
     enterSession(session);
-    const detach = attachInput(el, input);
     const visibility = () => session.setHidden(document.visibilityState === 'hidden');
     visibility();
     document.addEventListener('visibilitychange', visibility);
     return () => {
       document.removeEventListener('visibilitychange', visibility);
-      detach();
       leaveSession(session);
     };
-  }, [session, input]);
+  }, [session]);
+
+  // The devices, attached again when the stick changes side (the pause's settings).
+  useEffect(() => {
+    const el = surface.current;
+    if (!el || !session) return;
+    return attachInput(el, input, { side });
+  }, [session, input, side]);
 
   // The map's end (game-core's objective): a beat to see the arrival or the fall, then the result screen, or the
   // rest when a journey's map is completed with more to come (the beat fades to it).
@@ -309,7 +322,9 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
           </p>
         )}
         {session ? <HurtEdge hold={edge.current} /> : null}
-        {session ? <TouchControls input={input} skills={skills} markCost={markCost(session.world)} /> : null}
+        {session ? (
+          <TouchControls input={input} side={side} skills={skills} markCost={markCost(session.world)} />
+        ) : null}
         {session && DevPanel ? (
           <Suspense fallback={null}>
             <DevPanel session={session} />
@@ -327,4 +342,20 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       )}
     </section>
   );
+}
+
+/** The live Hollow nearest (x, z) within `within` m, or null: auto-aim set strong draws an aimed mark to it. */
+function nearestHollow(world: World, x: number, z: number, within: number): { x: number; z: number } | null {
+  const t = world.hollow.table;
+  let best = -1;
+  let bestD = within * within;
+  for (let i = 0; i < t.count; i++) {
+    if (!t.used[i]) continue;
+    const d = ((t.x[i] ?? 0) - x) ** 2 + ((t.z[i] ?? 0) - z) ** 2;
+    if (d <= bestD) {
+      best = i;
+      bestD = d;
+    }
+  }
+  return best < 0 ? null : { x: t.x[best] ?? x, z: t.z[best] ?? z };
 }

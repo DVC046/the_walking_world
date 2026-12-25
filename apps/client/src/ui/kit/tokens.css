@@ -100,3 +100,18 @@
     --ww-medium: 0ms;
   }
 }
+
+/* The same when the settings ask for reduced motion (settings/settings.ts sets `data-motion`). */
+:root[data-motion="reduce"] {
+  --ww-fast: 0ms;
+  --ww-medium: 0ms;
+}
+
+/* The text size the settings ask for (`data-text`): the kit's sizes are in rem, so they follow the root. */
+:root[data-text="large"] {
+  font-size: 112.5%;
+}
+
+:root[data-text="larger"] {
+  font-size: 125%;
+}

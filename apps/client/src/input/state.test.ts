@@ -193,6 +193,36 @@ describe('Guardian’s Mark', () => {
     expect(steps(back, 6).every((f) => f.buttons === 0)).toBe(true);
   });
 
+  it('set to tap, a touch dragged from the button still marks the best group', () => {
+    const s = new InputState();
+    s.configure({ mark: 'tap', aim: 'normal' });
+    s.markDown(1, 300, 600, 'touch');
+    s.markMove(1, 300, 600 - TUNING.markDragFull);
+    expect(s.look().mark).toBe('idle');
+    s.markUp(1, 300, 600 - TUNING.markDragFull);
+    const marked = s.frame(flat);
+    expect([marked.buttons, marked.ax, marked.ay]).toEqual([Button.mark, 0, 0]);
+  });
+
+  it('auto-aim strong draws an aimed mark to the Hollow near it; normal leaves it to the rule', () => {
+    const hollow = { x: 2, z: 4 };
+    const view: InputView = {
+      ...flat,
+      nearestHollow: (x, z, within) => (Math.hypot(x - hollow.x, z - hollow.z) <= within ? hollow : null),
+    };
+    const aimAt = (aim: 'normal' | 'strong') => {
+      const s = new InputState();
+      s.configure({ mark: 'drag', aim });
+      s.markDown(1, 300, 600, 'touch');
+      s.markMove(1, 300, 600 - TUNING.markDragFull / 2);
+      s.markUp(1, 300, 600 - TUNING.markDragFull / 2);
+      const f = s.frame(view);
+      return [f.ax, f.ay];
+    };
+    expect(aimAt('normal')).toEqual([0, 9]); // 4.5 m north, in half metres
+    expect(aimAt('strong')).toEqual([4, 8]);
+  });
+
   it('a click on the button arms; the next click on the game marks there and does not move', () => {
     const s = new InputState();
     s.markDown(1, 300, 600, 'mouse');

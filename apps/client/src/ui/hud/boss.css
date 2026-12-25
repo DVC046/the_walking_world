@@ -94,3 +94,9 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ww-danger) 45%, transparent);
   }
 }
+
+/* The same when the settings ask for reduced motion (settings/settings.ts sets `data-motion`). */
+:root[data-motion="reduce"] .ww-hud-boss[data-roaring] {
+  animation: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ww-danger) 45%, transparent);
+}

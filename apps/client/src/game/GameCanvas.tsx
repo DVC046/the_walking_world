@@ -2,6 +2,7 @@
 // stands the scene in the map's light and air, follows the Wayfarer with the isometric camera, measures
 // its frames and lowers the pixel ratio when they run long. What it shows is its children: the session's
 // map and actors (card M0.C3), or the material showcase (`/?stage`). `?perf` shows the numbers.
+
 import { Canvas } from '@react-three/fiber';
 import { type ReactNode, useMemo } from 'react';
 import { FollowCamera } from '../rendering/camera/FollowCamera';
@@ -12,6 +13,7 @@ import { PerfOverlay } from '../rendering/perf/PerfOverlay';
 import { PerfProbe } from '../rendering/perf/PerfProbe';
 import { wantsPerf } from '../rendering/perf/stats';
 import { CanvasBoundary, makeRenderer } from '../rendering/probe/canvas';
+import { reducedMotion } from '../settings/settings';
 
 export interface GameCanvasProps {
   /** What the camera follows, read every frame (by reference, never through React state). */
@@ -22,9 +24,8 @@ export interface GameCanvasProps {
   children?: ReactNode;
 }
 
-export function reducedMotion(): boolean {
-  return matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+/** The setting or the device's preference (settings/settings.ts). */
+export { reducedMotion };
 
 export default function GameCanvas({ follow, rig, sky = 'dusk', children }: GameCanvasProps) {
   const still = useMemo(reducedMotion, []);

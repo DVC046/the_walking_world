@@ -580,6 +580,31 @@
   }
 }
 
+/* The same when the settings ask for reduced motion (settings/settings.ts sets `data-motion`). */
+:root[data-motion="reduce"] .ww-hud-zone[data-hit],
+:root[data-motion="reduce"] .ww-hud-compass[data-band="far"],
+:root[data-motion="reduce"] .ww-hud-compass[data-band="lost"],
+:root[data-motion="reduce"] .ww-hud-recall[data-lost],
+:root[data-motion="reduce"] .ww-hud-chevron[data-kind="spit"] {
+  animation: none;
+}
+
+:root[data-motion="reduce"] .ww-hud-zone[data-hit] {
+  background: color-mix(in srgb, var(--ww-danger) 55%, transparent);
+}
+
+:root[data-motion="reduce"] .ww-hud-line {
+  animation-name: ww-hud-line-still;
+}
+
+:root[data-motion="reduce"] .ww-hud-discovery {
+  animation-name: ww-hud-line-still;
+}
+
+:root[data-motion="reduce"] .ww-hud-interact {
+  animation: none;
+}
+
 @keyframes ww-hud-line-still {
   0%,
   100% {
