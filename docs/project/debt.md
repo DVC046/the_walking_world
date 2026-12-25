@@ -29,6 +29,12 @@ ship with it).
 - [M5.D6] Every page load parses all content with Zod (game-data's generated registry, `Wayfarer.parse(…)`…): ~550 ms
   at 4× CPU before the title, about a sixth of its first second. Validated at build already: a registry that trusts
   its checked data (tools/validation gen) or one loaded after the title.
+- [M5.D6] `pnpm e2e perf` slows the CPU only once the boss is set up, so its first seconds measure the governor
+  climbing down from the top rung (40–80 ms frames); on a phone the CPU is slow from the title and the governor has
+  settled by the boss (it carries its rung from map to map now). Slow it from the start, or warm the fight first.
+- [M5.D5] `hud.spec`'s compass never shows on main (2026-12-25, before M5.D6's steps too): standing still for 20 s,
+  the colossus stays 12 m away in the Wake (M5.A2 slowed it to 1 m/s; or it waits). Walk the Wayfarer out or wait on
+  the band, not the clock.
 - [M8] A site blocks a 3 m square under its model (worldgen.md#sites): the shrine (4 m) fits it, but the Wayfarer still
   walks into the workshop's outer walls (6 × 5 m) and between the camp's tents (8 × 8 m). The rework fits those models
   round a 3 m core, or a footprint per discovery with the reach measured from its edge.

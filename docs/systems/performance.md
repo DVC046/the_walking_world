@@ -25,16 +25,23 @@ M5.D6 counted the objects (`window.__game.scene()`): half were empty effect batc
 skips their draw (hidden now once drawn), and the colossus took 18–22 (a part and a slot each; one a slot now). The
 causeway 107 objects → 45 (27 casting), the boss's 120 → 58; 2026-12-25 on the stand-in: the causeway **15.5 ms**
 (green on a quiet desk), the boss 22–27 ms with the governor at its last rung (ratio 1, no shadow), worst 70–150: red.
-Left (M5.D6): the ground's 24 batches (a role, a variant and a slot each; 11 cast), the boss's worst frames, the
-page's style, paint and commit (~2.4 ms a frame at 4×, traced; React ~2 %), the step at the fight. Each run on the desk
-varies by a fifth.
+The ground's 24 batches (a role, a variant and a slot each; 11 cast) are 4 now, a family of roles each (client.md#the-map):
+the causeway 45 objects → 26 (18 casting), 74 draws → 46, the boss's 62 → 39. The price is vertex work: an instance
+runs every look of its family, so three counts 377k triangles at the causeway for 130k drawn (a phone's GPU: read at
+M0.G1). The boss's long frames (40–80 ms, traced with JS samples): the ground refilling its view (its matrices now
+worked out once a map), the sound's noises made at the first hit (made when idle after the first touch), the compass
+laying the page out to measure itself (read at the next frame's start), and the governor's first seconds at the
+top rungs (it falls faster now). Left (M5.D6): the page's style, paint and commit (~2.4 ms a frame at 4×; React ~2 %),
+the step at the fight, three's work per object (~0.2 ms each at 4×). Each run on the desk varies by a fifth, and a
+desk busy with other work (60–80 %) makes the stand-in's numbers useless: `pnpm e2e perf` says so.
 
 ## The frame governor
 
 `rendering/perf/governor.ts` (M5.D6) climbs down a ladder one rung per 30 frames averaging over 20 ms: the device's ratio
 (at most 2) with the sun's shadow every frame, then the shadow every other frame (and whenever the light moves), then the
-ratio a quarter lower a rung to 1, last no shadow (its camera sees an empty layer: no program rebuilt); up a rung after
-six quick windows (under 12 ms). An instanced batch with nothing to draw is hidden once it has been drawn
+ratio a quarter lower a rung to 1, last no shadow (its camera sees an empty layer: no program rebuilt); a window far
+over falls a rung for each 20 ms of its mean; up a rung after six quick windows (under 12 ms). The next map's canvas
+starts on the rung the last one stood on. An instanced batch with nothing to draw is hidden once it has been drawn
 (`instances.ts`): three readies an object's uniforms and pipeline before it skips an empty draw.
 
 ## The first load

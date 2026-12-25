@@ -145,10 +145,11 @@ a ground tile under every open cell (ash and drift: `ash_ground`, the road: `sto
 `ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a `dead_tree` on `t`; variants and quarter turns from a stream named by the map. Tiles stand `SURFACE` (0.04 m, the kit's,
 held by a test) low. The roles name the Marches' pieces (`MARCHES_KIT`).
 `models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the cache in development) and bakes a
-piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch per piece, variant and slot
-(23 for the Marches) over a wide plain of ash; a module is ~58k triangles, so when the camera has moved 0.75 m each
-batch is refilled with only the pieces whose cell meets the view (the view's corners at ground and cliff height, then
-the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the map's landmark (`Sample.look`) on its
+piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch a family of roles (tiles, road,
+cliffs, ruins and trees: four, M5.D6) over a wide plain of ash: a family's looks are one geometry, each vertex tagged
+with its look and its slot's look (one `ground_kit` material); an instance's `pick` keeps its look's vertices. A
+module is ~58k triangles, so when the camera has moved 0.75 m each batch is refilled with only the pieces whose cell
+meets the view (its corners at ground and cliff height, then the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the map's landmark (`Sample.look`) on its
 anchors (`layLandmarks`), its length along the route, never culled: only the fog takes it.
 
 ## The dev handle

@@ -355,3 +355,7 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M5.D6 (under way): `pnpm e2e perf` on the stand-in after each step: the causeway 35 → 17.8 → 15.5 ms (green
   on a quiet desk), the boss 41 → 30 → 22–27 ms with the governor at ratio 1 and no shadow, worst 70–150 ms (red). `pnpm e2e
   camera play walk boss` green (9): the colossus's parts in the way fade by a stipple now (`e2e-camera-behind`), not blended.
+- 2026-12-25 M5.D6 (continued): `pnpm e2e perf` with the desk 60–80 % busy (other programs): the causeway 17.0–17.9 ms,
+  the boss 21–32 ms, worst 108–212: not counted. The ground's objects 24 → 5 (`window.__game.scene('ground')`);
+  `pnpm e2e play walk` green (6), the ground as before (`e2e-play-sky-*`). `pnpm e2e hud` red on main before this
+  card's steps too: the compass never shows (the colossus 12 m away, still in the Wake, after 20 s): debt [M5.D5].
