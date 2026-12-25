@@ -81,6 +81,17 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   round it as a player would (or the spec keep closer). Fix the cause in the game if it is one.
 - done when: `pnpm e2e walk --all` green twice in a row; the cause written in testing.md or debt.md.
 
+### M5.A6 · The step at the Maw's fight
+- lane: A · size: S · needs: M5.D6
+- touches: packages/game-core/src/hollow/**, packages/game-core/src/**/*.bench.ts
+- read: docs/systems/simulation.md#the-cost · docs/systems/performance.md · docs/project/debt.md
+- do: The browser's step at the Black Gate's boss fight is 567–734 µs on the reference phone's stand-in (`pnpm e2e perf`,
+  warm half, M5.D6), over the 0.5 ms aim; the same run in Node 45 µs warm (debt [M5.A6]). Profile the run replayed in
+  Node at the fight (the Hollow's moving and choosing, `hollow/move.ts`, `behave.ts`, lead), cut what scales with the
+  crowd (allocations per step, neighbour searches) without changing a golden run's hash, unless the change is meant.
+- done when: the replayed fight's step down by a third in Node; `perf.spec`'s step check green on a quiet desk or a
+  real phone (M0.G1).
+
 ## Lane B
 
 ### M5.B1 · Sound recipes and the colossus's theme
@@ -227,13 +238,24 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - do: e2e on Firefox and WebKit projects (WebGL 2); fix what differs.
 - done when: The smoke, journey and explore specs pass on both.
 
+### M5.D7 · Content trusted on load
+- lane: D · size: S · needs: M5.D6
+- touches: tools/validation/src/generate.ts, tools/validation/src/gen.ts, packages/game-data/src/**
+- read: docs/systems/tooling.md · docs/systems/performance.md#the-first-load
+- do: Every page load parses all content with Zod (game-data's generated registry, `Wayfarer.parse(…)`…): ~550 ms at
+  4× CPU before the title (debt [M5.D7]). The content is validated at `pnpm gen` and in the checks: a generated
+  registry that trusts its checked data (typed by the schemas' output, no parse at run time), Node's tests and the
+  content checks still parsing it.
+- done when: no Zod parse of content on a page load (a test says so); `pnpm e2e load` green with Begin answering sooner.
+
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A2, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6
+- lane: G · size: S · needs: M5.A2, M5.A6, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a
-  real phone and played offline (M5.D1). A closed circle of 20 to 50 people for two weeks; the metrics against their
+  real phone and played offline (M5.D1); the frame on that phone (M5.D6's targets: 60 fps at the causeway, the boss's
+  worst under 33 ms; a miss becomes a card). A closed circle of 20 to 50 people for two weeks; the metrics against their
   aims; the open debt decided. With the director: what follows, from docs/roadmap-full.md.
 - done when: The director says it ships. **Chained work stops here.**

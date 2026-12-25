@@ -226,7 +226,7 @@ and on a desktop, in the real renderer, from the real simulation, with a recorde
 - lane: G · size: S · needs: M0.A5, M0.C4, M0.D1, M0.D2, M0.D3
 - touches: docs/project/**
 - read: docs/roadmap.md · docs/project/playable.md
-- do: `pnpm check` and `pnpm e2e --all`; walk the sample on a real phone and a desktop; record frame times; look at
-  every screenshot once; rotate the logs; correct the next cards. The director's walk stays open here and holds
-  nothing back.
+- do: `pnpm check` and `pnpm e2e --all`; walk the sample on a real phone and a desktop; record frame times (the
+  causeway and the Maw's fight too: M5.D6's targets, read only on the stand-in so far); look at every screenshot once;
+  rotate the logs; correct the next cards. The director's walk stays open here and holds nothing back.
 - done when: All green, 60 frames a second on the reference phone (or a card that gets there).
