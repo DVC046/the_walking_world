@@ -89,3 +89,10 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2026-12-25 M2.D1: `pnpm e2e replay` (phone) passed: a run on the Broken Causeway laid out by the seed `e2e-replay`, a
   group sent by the panel, saved from the pause menu (260 steps), replayed by `replayFile` in Node and by `?replay=` in
   the browser to the same hash; `pnpm e2e hud` green with the pause menu's new Save a replay (`hud-pause`).
+- 2026-12-25 M2.C3: `pnpm e2e sites --all` green (6 projects, 4 min) after three fixes: a site reached at the edge of
+  its 2.5 m could slip out as the Wayfarer stopped (the spec now walks to it within 1.6 m), a slow screenshot could span
+  the find (the wait now counts from before the hold), and the card (5 s) could be gone under six parallel browsers
+  before it was read (read at once). The workshop's find drops its pickups, drawn and drifting in, then taken.
+- CHECK (M2.G1) on a phone: does the gold column read from the road through the gaps, is the Interact button found at
+  once beside the recall, is the discovery's card too big over the field? Play the Ravine (`?play=hollow_ravine`) to its
+  hidden workshop: does the Stalker's waking (its eyes) and its crouch before the leap read, is the Crystal Lens seen in hand?

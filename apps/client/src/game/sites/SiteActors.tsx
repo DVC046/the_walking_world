@@ -26,7 +26,7 @@ const LIGHT_NODES = ['glow', 'fire'] as const;
 /** Without its model yet: the column's foot over the site (m). */
 const FOOT = 1.5;
 /** The burst: the flash's radius at its height, the ring's reach (m). */
-const FLASH_R = 2.4;
+const FLASH_R = 1.8;
 const RING_TO = 7.5;
 const RING_Y = 0.06;
 const REACH_Y = 0.035;

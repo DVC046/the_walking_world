@@ -153,3 +153,57 @@ test('the shrine: its column from afar, Interact in reach, the channel held to t
   const again = await game.replayInNode(played.text, played.cheats);
   expect(again.hash).toBe(played.hash);
 });
+
+test('the workshop: found by F or a thumb, its rewards drop as pickups that drift to the Wayfarer', async ({
+  page,
+  game,
+  shot,
+  hasTouch,
+}) => {
+  test.setTimeout(240_000);
+  const start = await game.play('broken_causeway', 'e2e-sites');
+  const workshop = start.sites.find((s) => s.discovery === 'ancient_workshop');
+  if (!workshop) throw new Error(`no workshop on the map: ${JSON.stringify(start.sites)}`);
+  const interact = page.getByTestId('hud-interact');
+
+  // Up the road (through the modules' joints, open only there) to its row, then off it to the east.
+  await game.moveTo(start.map.route[0]?.x ?? 12, 40, { within: 1.5 });
+  await game.moveTo(14.5, workshop.z, { within: 1.2 });
+  for (let tries = 0; tries < 3; tries++) {
+    const here = await game.moveTo(workshop.x, workshop.z, { within: 1.6 });
+    if (here.interact.offered === 'site' || (await game.state()).interact.offered === 'site') break;
+  }
+  await expect(interact).toBeVisible();
+
+  // The most pickups drawn in any frame from here on (they drift in within a few frames of the find).
+  await page.evaluate(() => {
+    const w = window as unknown as { __game: { effects(): { pickups: number } }; __pickupsSeen: number };
+    w.__pickupsSeen = 0;
+    const watch = () => {
+      w.__pickupsSeen = Math.max(w.__pickupsSeen, w.__game.effects().pickups);
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  const found = await holdInteract(page, interact, hasTouch, () => game.waitFor('site_found', 1200));
+  expect(found.discovery?.id).toBe('ancient_workshop');
+  expect(found.discovery?.rewards.map((r) => r.key)).toEqual([
+    'ui.discovery.resource',
+    'ui.discovery.resource',
+  ]);
+  await shot('sites-workshop');
+  // Drawn on the ground and drifting in, then taken (`pickup` events: the dev panel's count).
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __pickupsSeen: number }).__pickupsSeen))
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as { __game: { dev: { seen(): Record<string, number> | null } } }
+          ).__game.dev.seen()?.pickup ?? 0,
+      ),
+    )
+    .toBeGreaterThanOrEqual(2);
+});

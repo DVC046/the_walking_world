@@ -78,7 +78,8 @@ the slot, `ref` the enemy; their attacks cancelled). Then each body:
   would carry it in (it slides round the edge; inside, it goes straight out), and the move puts it back on the edge.
 - **`guard`** (`radius`): it keeps its post until the Wayfarer comes within `radius` of the post or it is hurt;
   then **`hollow_roused`** at it (`subject` the slot, `ref` the enemy: the growl, the cue), `rousedAt` set, and it
-  stands `ROUSE_STEPS` (30) facing them before it hunts by its targets. Withdrawn, it guards again.
+  stands `ROUSE_STEPS` (30) facing them before it hunts by its targets. Withdrawn, it guards again. On screen its eyes
+  light and the growl is cued for the audio; its leap crouches, then flies (sites-screen.md#the-guard).
 
 ## Moving
 

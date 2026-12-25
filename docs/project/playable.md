@@ -41,6 +41,13 @@ leaving it draws the route ahead as faint dashes for 4 s (always outside it in a
 band's colour (exploring gold, far ember pulsing, lost ember thicker and faster); outside the Wake a recall button
 stands above the skill buttons: held a second (thumb, mouse, or R) its ring fills, a tether runs to the colossus, and
 the Wayfarer lands beside it in the Wake with a streak and a ring; then it rests 60 s (none beyond 70 m).
+The sites (M2.C3): on `?play=broken_causeway` the Forgotten Shrine and the Ancient Workshop stand off the road, turned to it,
+each under a tall gold column of light; coming near, a gold ring marks the reach and the shrine's stone lifts (the
+workshop's door opens); in reach an Interact button (a star, F) shows beside the recall: held, its gold ring fills over the
+channel (a hit restarts it), then a gold burst, the column sinks and a card names the site, what it gave and a line. The
+workshop's relic parts and ashstone spin on the ground and drift in with trailing motes; a relic carried is held before the
+Wayfarer's chest. The Hollow Stalker guarding the Ravine's hidden workshop lights its eyes when roused and crouches, then
+leaps.
 In development a **Dev** button at the left edge opens the dev panel (M1.D2): god mode, show shapes, fill or empty core energy, a fall,
 a group of any of the map's Hollow, a jump to any phase of its encounter, the Wayfarer set 50 or 75 m from the colossus.
 

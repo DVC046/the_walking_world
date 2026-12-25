@@ -23,10 +23,10 @@ strike and ends exactly when the hit lands.
 | The Wake | A faint teal circle 14 m on the ground round the colossus, brighter at its edge when the Wayfarer crosses it | Dust of light and small flowers growing where it walks |
 | Route ahead | Faint teal dashes along the colossus's way for 40 m, a few seconds after leaving the Wake | Footprints of light ahead of its feet |
 | Recall | A ring filling round its button; a teal tether from the Wayfarer to the colossus while held; a bright streak and a ring where it lands | The Wayfarer drawn along the tether in a short arc of light |
-| Pickups drift | Motes trailing to the Wayfarer | — |
+| Pickups drift | Each spinning (its `spin`), lifted as it drifts, three motes trailing to the Wayfarer | — |
 | Resonator full | The bar glows gold, the resonator pulses | — |
 | The boon moment | Time stops, the field dims, three cards rise in gold light | — |
-| Discovery | A gold column of light from the site seen from far; a gold burst on interaction | — |
+| Discovery | A gold column of light (a white core) over the site's light, seen from far, sinking once found; a gold ring of its reach; a white flash and a gold ring running out on the find | A beam with motes rising, the site's carvings lighting |
 | Hollow death | The body crumbles to ash and a violet wisp rises | — |
 | Colossus stagger | Dust, the core flickers, a low groan | — |
 

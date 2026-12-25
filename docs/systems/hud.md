@@ -17,5 +17,6 @@ encounter's line shows 4 s at a third of the height. The compass (the colossus, 
 pulsing faster) shows when the colossus's feet and middle are both off screen or the Wayfarer is past the Wake; a chevron marks a warning that hurts within 18 m of the Wayfarer whose place is off screen.
 Pause: the button, Esc or P (caught before the input, so Esc cancels an aimed Mark first); the panel offers Resume, Settings (the settings
 screen over the field; Back or Esc return to the pause) and Leave (the journey ends as left: the result screen, client.md#the-shell). The HUD's root carries `data-band`. Outside the Wake the
-recall button stands above the skill buttons (M2.C1, wake-screen.md); the compass keeps above it. The Resonator bar comes with M4.A1. `pnpm e2e hud --all` keeps it off the controls and
+recall button stands above the skill buttons (M2.C1, wake-screen.md); the compass keeps above it. A site in reach
+brings the Interact button beside it, and a find the discovery's card (M2.C3, sites-screen.md). The Resonator bar comes with M4.A1. `pnpm e2e hud --all` keeps it off the controls and
 inside the screen, and the pseudo-locale fitting.

@@ -33,9 +33,14 @@ ship with it).
   pipelines mid-fight (a hitch not measured). Warm them when the screen opens, or fade by a node opacity.
 - [M3.D2] 60 Hollow cost about 110 µs a step on the dev desktop (simulation.md#the-cost): some 0.5 ms on a mid phone, the
   whole aim. The parting and the crowding (`hollow/move.ts`, `behave.ts`) are the most; measure on a phone first.
-- [M2.C3] The sites' models (M2.B1) face +z; the camera looks from the south-west, so a site set at yaw 0 shows its back.
-  The workshop's lamp hangs in its doorway and is hidden from behind (`structure/ancient_workshop/sites.test.ts`): turn
-  each site with its front to the route, and draw the column of light over its `glow`/`fire` node on top.
+- [M5.B2] The Wayfarer walks through a site's model (M2.C3): the `S` cell and its neighbours are open floor, so it stands
+  sunk in the shrine's platform or inside the workshop. Block the model's footprint in the side modules (the reach of
+  2.5 m leaves 0.5 m outside a 4 m platform) or lift the Wayfarer onto it.
+- [M5.B2] A Ravager's charge runs before its strike (the simulation's last `chargeRunSteps`) while the screen holds
+  `charge_wind` through the run and plays `charge` after the strike (`game/hollow/pose.ts`); the leap's `FLIGHT_STEPS`
+  could take it, by its run's steps.
+- [M5.C1] The guard's growl (`game/hollow/growl.ts`, M2.C3) and the music's thinning (`game/wake/music.ts`, M2.C1)
+  are hooks with no sound yet: the audio listens to both.
 - [M3.D2] The e2e frame checks (20 ms mean, `combat.spec.ts`, `play.spec.ts`) fail when the desk is loaded by other work (the
   M0.G1 run: 20–30 ms at 100% CPU, 13–17 ms at rest): they measure the desk, not the game. Read the load first (skip or
   annotate above a threshold), or count the game's own CPU time per frame instead of the wall clock. Under the same

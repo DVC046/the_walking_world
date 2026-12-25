@@ -124,7 +124,9 @@ The hash covers what lies (place, resource, amount, drifting), the counts, the r
 
 ## On screen
 
-The ring, the route, the recall's button and tether, the music's cue: wake-screen.md (M2.C1).
+The ring, the route, the recall's button and tether, the music's cue: wake-screen.md (M2.C1). The sites, their columns
+and the Interact button, the discovery's card, the pickups and the relic in hand, the guard's eyes and growl:
+sites-screen.md (M2.C3).
 
 ## Tests
 

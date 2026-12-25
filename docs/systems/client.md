@@ -74,6 +74,11 @@ dev stage's field of boxes, every slot in one instanced batch, round a 14 m bloc
 
 `src/rendering/camera/` (ADR 0024): the frames, the rig, the slam held in view, the outlines: camera.md.
 
+### The sites
+
+`src/game/sites/` (M2.C3): the sites turned to the route with their columns of light, the pickups, the relic in hand,
+with the HUD's Interact button and discovery card: sites-screen.md.
+
 ### The game canvas
 
 `src/game/GameCanvas.tsx`: one lazy canvas; its props are `follow` (read every frame: the Wayfarer, the colossus, the frame,
