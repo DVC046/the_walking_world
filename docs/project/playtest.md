@@ -397,3 +397,12 @@ Open from the M0 log (archive/playtest-m0.md):
   sideways (the wide button's stroke past its box, a heading's roots past the panel): fixed. Screenshots on the phone
   and the desktop match the study's (journeys, boons, sanctuary, settings looked at). `pnpm e2e load`: 26 requests,
   682 kB, no ink before the title has drawn.
+- 2026-12-26 M5.C8 (Shattered Ink in play and in the story): `pnpm e2e hud boss sites lessons smoke story --all` 88 of
+  90 green; the two red were `lessons.spec`'s fresh-profile run on small and tablet (the dash line gone mid-check), red
+  one screen in six on re-runs, a different one each time, with M5.C7's sheets alone too: card M5.C9. First the HUD's
+  side and line strokes reached past their boxes and `hud.spec` counted that as text overflowing: kept inside. `perf`:
+  red only on the step's median (539–660 µs, the desk 46–73 % busy; debt [M5.G1]) and frames on a loaded desk; the
+  ink on and off in turns through the same fight (a throwaway spec, 8 seconds each): the boss 33.5 / 32.7 ms, the
+  causeway 19.3 / 19.4 ms, so the layer costs no frame time. Looked at on the phone and the desktop: the HUD (quiet,
+  the warnings loudest), the boss's violet name and swash, a discovery's gold burst, the dash lesson's crystal arrow,
+  the pause, the title's gilt name over its splash, the awakening and the memory, the fallen result in ember.

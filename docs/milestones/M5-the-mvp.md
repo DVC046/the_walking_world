@@ -219,6 +219,18 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - done when: e2e screenshots of the HUD, the boss, a discovery, the lessons, the title and the story on the phone and the
   desktop looked at; `perf` holds; `pnpm e2e hud boss sites lessons smoke story --all` green.
 
+### M5.C9 · The lessons spec steady on every screen
+- lane: C · size: S · needs: M5.C6
+- touches: e2e/specs/lessons.spec.ts, apps/client/src/game/lessons/**, docs/**
+- read: docs/systems/lessons.md · docs/systems/testing.md
+- do: `lessons.spec`'s "a fresh profile's first journey…" fails one screen in six on `--all`, a different one each run
+  (M5.C8, 2026-12-26: small and tablet, then tablet, then small, then sideways; the phone always green), with or without
+  M5.C8's ink: at the dash (line 194) the line is gone between the checks of `lineShows` (`[data-lesson]` not found,
+  its box null, or the skip's box 0 high). The Hollowling spawned for it likely brings a warning that holds the line back
+  mid-check (the spec says a warning may at any step): hold the step while the line is measured (the dev handle's pause)
+  or wait for a calm moment as the move's check does; never loosen what is asserted.
+- done when: `pnpm e2e lessons --all` green three runs in a row.
+
 ## Lane D
 
 ### M5.D1 · Offline: an installable web app
@@ -300,7 +312,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A2, M5.A6, M5.A7, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.C7, M5.C8, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
+- lane: G · size: S · needs: M5.A2, M5.A6, M5.A7, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.C7, M5.C8, M5.C9, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a
