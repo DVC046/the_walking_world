@@ -564,6 +564,10 @@
     ['ring-open', () => ring(73, 256, 9, 0.08), [128, 128], 0.8],
     ['grain', () => grain(137, 128), [128, 128], 0.5],
     ['shards-crystal', () => shards(107, 400, 140, CRYSTAL, 14), [240, 84], 0.8],
+    ['shards-hollow', () => shards(113, 400, 140, HOLLOW, 12), [200, 70], 0.8],
+    ['shards-ember', () => shards(117, 400, 140, EMBER, 10), [200, 70], 0.8],
+    ['burst-gold', () => burst(127, 512, GOLD), [256, 256], 0.75],
+    ['splash', () => splash(79, 1600, 900), [400, 225], 0.7],
     [
       'wash-ink',
       (k) => tinted(wash(61, 512, 512, 9), grain(137, 256), k.inkTop, k.inkBottom, 0.95),
@@ -587,7 +591,7 @@
       ]),
     );
 
-  /** Every brush and palette by name, for a recipe line still to come (the title, the HUD's moments: card M5.C8). */
+  /** Every brush and palette by name, for a recipe line still to come. */
   window.inkBrushes = {
     stroke,
     wash,

@@ -1,0 +1,259 @@
+/* Shattered Ink (ADR 0026; docs/systems/ink.md) in play: the HUD stays quiet, so the warnings stay the loudest thing on
+   screen. Plain ink strokes behind its sides and its line, meters with dry ends, skills in brushed rings; no shards
+   but the boss's and a discovery's. The lessons on a wash with a crystal arrow; the pause sinks the game into ash.
+   Every rule under `:root[data-ink]` (kit.css says why); colours from tokens.css only. */
+
+/* ── The sides: an ink stroke behind each, mirrored for the colossus. The HUD's strokes stay inside their boxes
+      sideways (hud.spec measures that no text overflows them). ── */
+:root[data-ink] .ww-hud-side {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+:root[data-ink] .ww-hud-side::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+  z-index: -1;
+  background: var(--ww-ink-hud);
+  -webkit-mask: var(--ww-ink-tex-stroke-wide);
+  mask: var(--ww-ink-tex-stroke-wide);
+  -webkit-mask-size: 116% 100%;
+  mask-size: 116% 100%;
+  pointer-events: none;
+}
+:root[data-ink] .ww-hud-side--colossus::before {
+  transform: scaleX(-1);
+}
+:root[data-ink] .ww-hud-value {
+  font-family: var(--ww-font-display);
+  text-shadow: 0 1px 2px var(--ww-ink-shadow);
+}
+
+/* ── Meters: dry ends, a painted fill ── */
+:root[data-ink] :is(.ww-hud-track, .ww-hud-boss-track, .ww-hud-siege-track) {
+  border-radius: 0;
+  background: var(--ww-ink-track);
+  -webkit-mask: url(/ink/stroke-thin.webp) center / 100% 190% no-repeat;
+  mask: url(/ink/stroke-thin.webp) center / 100% 190% no-repeat;
+}
+:root[data-ink] .ww-hud-track {
+  block-size: 11px;
+}
+:root[data-ink] .ww-hud-bar--small .ww-hud-track {
+  block-size: 8px;
+}
+:root[data-ink] :is(.ww-hud-fill, .ww-hud-siege-fill) {
+  border-radius: 0;
+  background-image: var(--ww-ink-sheen);
+}
+/* The Resonator full: the whole bar glows teal (the track's own glow would be cut by its mask). */
+:root[data-ink] .ww-hud-bar--resonator[data-full] .ww-hud-track {
+  box-shadow: none;
+}
+:root[data-ink] .ww-hud-bar--resonator[data-full] {
+  filter: var(--ww-ink-glow);
+}
+/* The route's progress: a gilt rule. */
+:root[data-ink] .ww-hud-progress {
+  block-size: 5px;
+  border-radius: 0;
+  background: var(--ww-ink-track-flat);
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+}
+:root[data-ink] .ww-hud-progress-fill {
+  background: var(--ww-ink-gilt);
+}
+
+/* ── The encounter's line: on a pointed ink stroke, a gilt rule under ── */
+:root[data-ink] .ww-hud-line {
+  isolation: isolate;
+  border-radius: 0;
+  background: none;
+  padding-inline: var(--ww-gap-6);
+  text-shadow: 0 1px 2px var(--ww-ink-shadow);
+}
+:root[data-ink] .ww-hud-line::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+  z-index: -1;
+  background: var(--ww-ink);
+  -webkit-mask: var(--ww-ink-tex-stroke-point);
+  mask: var(--ww-ink-tex-stroke-point);
+}
+:root[data-ink] .ww-hud-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 22%;
+  inset-block-end: 0;
+  block-size: 5px;
+  background: var(--ww-ink-gilt);
+  opacity: 0.8;
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+}
+
+/* ── The skills: a gilt brushed ring round an ink disk; armed, the ring turns teal; blocked, the ring opens;
+      the cost a teal hexagon ── */
+:root[data-ink] .ww-skill {
+  isolation: isolate;
+  border-color: transparent;
+  background: var(--ww-ink-skill-disk);
+  box-shadow: var(--ww-ink-skill-shadow);
+}
+:root[data-ink] .ww-skill::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: 1;
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-ring);
+  mask: var(--ww-ink-tex-ring);
+  pointer-events: none;
+}
+:root[data-ink] .ww-skill:is([data-look="armed"], [data-look="aiming"]) {
+  border-color: transparent;
+  box-shadow: none;
+  filter: var(--ww-ink-glow);
+}
+:root[data-ink] .ww-skill:is([data-look="armed"], [data-look="aiming"])::before {
+  background: var(--ww-ink-teal);
+}
+:root[data-ink] .ww-skill:is([data-look="blocked"], [data-blocked]) {
+  border-color: transparent;
+}
+:root[data-ink] .ww-skill:is([data-look="blocked"], [data-blocked])::before {
+  -webkit-mask: var(--ww-ink-tex-ring-open);
+  mask: var(--ww-ink-tex-ring-open);
+  opacity: 0.6;
+}
+:root[data-ink] .ww-skill-cost {
+  z-index: 2;
+  padding-inline: 7px;
+  border: none;
+  border-radius: 0;
+  background: var(--ww-ink-teal-fill);
+  color: var(--ww-ink-on-teal);
+  clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+}
+:root[data-ink] .ww-skill[data-blocked] .ww-skill-cost {
+  background: var(--ww-ink-stone);
+  color: var(--ww-text-dim);
+}
+
+/* ── The boss: its name violet on a dark swash, Hollow shards off its end, the bar's ends dry, the weak points
+      ember shards ── */
+:root[data-ink] .ww-hud-boss {
+  isolation: isolate;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+:root[data-ink] .ww-hud-boss::after {
+  content: "";
+  position: absolute;
+  inset: -10px -40px -8px;
+  z-index: -1;
+  background: var(--ww-ink);
+  -webkit-mask: var(--ww-ink-tex-stroke-point);
+  mask: var(--ww-ink-tex-stroke-point);
+}
+:root[data-ink] .ww-hud-boss-name {
+  position: relative;
+  justify-self: center;
+  font-size: var(--ww-text-lg);
+  letter-spacing: 0.04em;
+  background: var(--ww-ink-hollow-letter);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: var(--ww-ink-heading-shadow);
+}
+:root[data-ink] .ww-hud-boss-name::after {
+  content: "";
+  position: absolute;
+  inset-block: -6px;
+  inset-inline-start: 100%;
+  inline-size: 64px;
+  margin-inline-start: 4px;
+  background: url(/ink/shards-hollow.webp) left center / contain no-repeat;
+}
+:root[data-ink] .ww-hud-boss-track {
+  block-size: 12px;
+}
+:root[data-ink] .ww-hud-boss-fill {
+  background: var(--ww-ink-hollow-fill);
+}
+:root[data-ink] .ww-hud-boss[data-rank="elite"] .ww-hud-boss-fill {
+  background: var(--ww-ink-danger-fill);
+}
+:root[data-ink] .ww-hud-boss-pip {
+  border: none;
+  border-radius: 0;
+  clip-path: var(--ww-ink-shard);
+  background:
+    var(--ww-ink-sheen),
+    color-mix(in srgb, var(--ww-warning) calc(var(--ww-left) * 100%), var(--ww-ink-stone));
+}
+:root[data-ink] .ww-hud-boss-pip[data-broken] {
+  background: var(--ww-ink-track-flat);
+}
+
+/* ── A discovery: a dry wash in a burst of gold shards, the name gilt ── */
+:root[data-ink] .ww-hud-discovery {
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* the wash on a layer of its own, so the burst sits behind it */
+:root[data-ink] .ww-hud-discovery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: solid transparent;
+  border-image: url(/ink/wash-ink.webp) 60 fill / 40px / 8px 18px stretch;
+}
+:root[data-ink] .ww-hud-discovery::before {
+  content: "";
+  position: absolute;
+  inset: -90px -70px;
+  z-index: -2;
+  background: url(/ink/burst-gold.webp) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root[data-ink] .ww-hud-discovery-name {
+  background: var(--ww-ink-gilt-v);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: var(--ww-ink-glow-gold);
+}
+
+/* ── Pause: the held game sinks into ash ── */
+:root[data-ink] .ww-hud-pause-layer {
+  background: var(--ww-ink-pause);
+}
+:root[data-ink] .ww-hud-pause-hint {
+  font-style: italic;
+}
+
+/* ── Lessons: a short line on a narrow wash, the arrow a teal crystal ── */
+:root[data-ink] .ww-lesson {
+  border-image-width: 32px;
+  border-image-outset: 6px 14px;
+  filter: var(--ww-ink-lesson-glow);
+}
+:root[data-ink] .ww-lesson-arrow-head {
+  clip-path: polygon(0 50%, 34% 16%, 100% 50%, 34% 84%);
+  background:
+    linear-gradient(180deg, transparent 49%, var(--ww-ink-shadow) 50%) center / 100% 100% no-repeat,
+    var(--ww-ink-teal-shard);
+  background-blend-mode: soft-light, normal;
+}

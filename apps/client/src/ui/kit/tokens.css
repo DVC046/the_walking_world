@@ -95,6 +95,20 @@
   --ww-ink-wash-ink-bottom: #0b0807;
   --ww-ink-wash-stone-top: #3a2d25;
   --ww-ink-wash-stone-bottom: #1d1613;
+  /* In play and in the story (ui/kit/ink/play.css, story.css): the HUD's quiet ink, the Hollow's violet, the ember. */
+  --ww-ink-hud: rgb(12 9 8 / 0.72);
+  --ww-ink-splash: rgb(10 7 6 / 0.82);
+  --ww-ink-pause: radial-gradient(ellipse at 50% 50%, rgb(10 7 6 / 0.35), rgb(10 7 6 / 0.82) 75%);
+  --ww-ink-skill-disk: radial-gradient(circle at 40% 32%, rgb(46 36 30 / 0.95), rgb(12 9 8 / 0.94) 70%);
+  --ww-ink-skill-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+  --ww-ink-hollow-letter: linear-gradient(180deg, #f2e9ff, #c9a8ff 55%, #8a5ad8);
+  --ww-ink-hollow-fill: linear-gradient(180deg, #c9a8ff, #a46bff 45%, #5a2fa8);
+  --ww-ink-danger-fill: linear-gradient(180deg, #ffb3bf, #e2445f 45%, #8a1f33);
+  --ww-ink-ember-shard: linear-gradient(160deg, #ffe0d0, #ff6a3d 50%, #8a2a10);
+  --ww-ink-ember-v: linear-gradient(180deg, #ffe6d6, #ffb27a 38%, #ff6a3d 72%, #9a3418);
+  --ww-ink-glow-gold: drop-shadow(0 0 6px rgb(216 181 106 / 0.7));
+  --ww-ink-title-shadow: drop-shadow(0 3px 0 rgb(0 0 0 / 0.85)) drop-shadow(0 0 22px rgb(216 181 106 / 0.3));
+  --ww-ink-lesson-glow: drop-shadow(0 0 8px rgb(60 201 184 / 0.25));
 
   /* Type: Cinzel for titles and numbers (carved capitals), Nunito Sans for text (self-hosted, main.tsx) */
   --ww-font-display: "Cinzel", serif;

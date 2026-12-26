@@ -1,0 +1,149 @@
+/* Shattered Ink (ADR 0026; docs/systems/ink.md): the full brushwork of the title, the story (the awakening, the memory,
+   the ending) and the result, won or fallen. Every rule under `:root[data-ink]` (kit.css says why); colours from
+   tokens.css only; shards and roots never over a line of text. */
+
+/* ── The title: the name in gilt over a brushed ash splash, a rule and a Worldroot under it, crystal flung off
+      toward the giant; the doors on a softer splash ── */
+:root[data-ink] .ww-title {
+  overflow-x: clip;
+}
+:root[data-ink] :is(.ww-title-brand, .ww-title-actions) {
+  isolation: isolate;
+}
+:root[data-ink] .ww-title-brand::before {
+  content: "";
+  position: absolute;
+  inset: -40px -110px -70px -120px;
+  z-index: -1;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-splash);
+  background-blend-mode: soft-light;
+  -webkit-mask: url(/ink/splash.webp) center / 100% 100% no-repeat;
+  mask: url(/ink/splash.webp) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root[data-ink] .ww-title-brand::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 20px;
+  inset-inline-end: -150px;
+  inline-size: 260px;
+  block-size: 120px;
+  z-index: -1;
+  background: url(/ink/shards-crystal.webp) left center / contain no-repeat;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+:root[data-ink] .ww-title-brand h1 {
+  position: relative;
+  padding-block-end: 26px;
+  background: var(--ww-ink-gilt-v);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: var(--ww-ink-title-shadow);
+}
+:root[data-ink] .ww-title-brand h1::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0 -8%;
+  inset-block-end: 4px;
+  block-size: 10px;
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+}
+:root[data-ink] .ww-title-brand h1::before {
+  content: "";
+  position: absolute;
+  inset-inline: 6% -4%;
+  inset-block-end: -8px;
+  block-size: 26px;
+  background: var(--ww-ink-teal);
+  opacity: 0.8;
+  -webkit-mask: var(--ww-ink-tex-roots);
+  mask: var(--ww-ink-tex-roots);
+  filter: var(--ww-ink-glow-rule);
+}
+:root[data-ink] .ww-title-brand > .ww-label {
+  color: var(--ww-resonance-300);
+  letter-spacing: 0.08em;
+}
+:root[data-ink] .ww-title-brand > .ww-note {
+  font-style: italic;
+  color: var(--ww-ink-letter);
+  text-shadow: 0 1px 3px var(--ww-ink-shadow);
+}
+:root[data-ink] .ww-title-actions::before {
+  content: "";
+  position: absolute;
+  inset: -30px -80px;
+  z-index: -1;
+  background: var(--ww-ink-soft);
+  -webkit-mask: url(/ink/splash.webp) center / 100% 100% no-repeat;
+  mask: url(/ink/splash.webp) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root[data-ink] .ww-status {
+  letter-spacing: 0.04em;
+}
+
+/* ── The story: the line on a long ink stroke, the memory's name in gilt, the beats as crystals ── */
+:root[data-ink] .ww-story-line {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  background: none;
+  text-shadow: 0 1px 2px var(--ww-ink-shadow);
+}
+:root[data-ink] .ww-story-line::before {
+  content: "";
+  position: absolute;
+  inset: -8px -36px;
+  z-index: -1;
+  background: var(--ww-ink-tex-grain), var(--ww-ink);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke-wide);
+  mask: var(--ww-ink-tex-stroke-wide);
+}
+:root[data-ink] .ww-story-heading {
+  background: var(--ww-ink-gilt-v);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: var(--ww-ink-heading-shadow);
+}
+:root[data-ink] .ww-story-beats li {
+  inline-size: 12px;
+  block-size: 14px;
+  border-radius: 0;
+  clip-path: var(--ww-ink-shard);
+  background: var(--ww-ink-track-flat);
+}
+:root[data-ink] .ww-story-beats li[data-done] {
+  background: var(--ww-ink-teal-fill);
+}
+
+/* ── The result: crystal flung off the panel's corner when the map is crossed, ember when the Wayfarer or the giant
+      fell; the fallen heading in ember, its Worldroot faint ── */
+:root[data-ink] .ww-result-panel::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -34px;
+  inset-inline-end: -6px;
+  inline-size: 150px;
+  block-size: 52px;
+  background: url(/ink/shards-crystal.webp) right center / contain no-repeat;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+:root[data-ink] [data-outcome="fallen"] .ww-result-panel::before {
+  background-image: url(/ink/shards-ember.webp);
+}
+:root[data-ink] [data-outcome="fallen"] .ww-result-heading {
+  background: var(--ww-ink-ember-v);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root[data-ink] [data-outcome="fallen"] .ww-result-heading::before {
+  opacity: 0.18;
+}

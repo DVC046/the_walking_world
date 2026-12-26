@@ -13,9 +13,13 @@ export const INK_TEXTURES = [
   'ring',
   'ring-open',
   'shards-crystal',
+  'shards-hollow',
+  'shards-ember',
+  'burst-gold',
+  'splash',
   'wash-ink',
   'wash-stone',
 ] as const;
 
 /** Their bytes together, at most (golden rule 11): they come after the first load, but a phone still fetches them. */
-export const INK_BUDGET_BYTES = 150_000;
+export const INK_BUDGET_BYTES = 170_000;
