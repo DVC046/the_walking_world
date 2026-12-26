@@ -1,4 +1,4 @@
-// `pnpm ink` (ADR 0026; docs/systems/client.md#shattered-ink): draws the Shattered Ink textures with the seeded brush
+// `pnpm ink` (ADR 0026; docs/systems/ink.md): draws the Shattered Ink textures with the seeded brush
 // (brush.js, in a page of the e2e's Chromium) and writes them as small WebP to apps/client/public/ink/. The washes take
 // their colours from tokens.css (`--ww-ink-wash-*`), so a colour still has one home. Commit the files with the recipe.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

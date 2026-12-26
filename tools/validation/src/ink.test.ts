@@ -1,4 +1,4 @@
-// The Shattered Ink layer (ADR 0026; docs/systems/client.md#shattered-ink): its textures, its sheets and the list the
+// The Shattered Ink layer (ADR 0026; docs/systems/ink.md): its textures, its sheets and the list the
 // client preloads stay in step, within their budget, and the sheets paint nothing until the textures are in.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

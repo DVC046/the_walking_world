@@ -72,4 +72,4 @@ first frame, an object at a time with the page answering between them (`renderin
 one task took ~1.9 s, then a first frame of ~490 ms (the shadow pass and the output's programs, which `compileAsync`
 does not build). `load.spec`'s "drawn" is the renderer's start, before that build. The content arrives parsed (the
 registry written as its schemas output it, tooling.md#generated-files; M5.D7): no Zod before the title, Begin answering
-at 1.3–2.1 s where it was 2.3–2.8 s. The service worker registers after the diorama starts (client.md#offline).
+at 1.3–2.1 s where it was 2.3–2.8 s. The service worker registers after the diorama starts (client.md#offline); the Shattered Ink textures and sheets come after its third frame (ink.md; 2026-12-26: 26 requests, 682 kB, none of them ink).

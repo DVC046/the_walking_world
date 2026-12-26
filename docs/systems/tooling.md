@@ -31,6 +31,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | `pnpm quick [files…]` | After a step: the changed files' Biome (written), `tsc -b`, the related Vitest tests per package, content and i18n when touched, the docs tests when a doc changed; one line, the log in `.logs/quick.log` |
 | `pnpm e2e <area>` | Playwright specs whose file name matches, on the upright phone; `--all` runs all five screens and WebGL 2 (`tools/scripts/e2e.mjs`, docs/systems/testing.md) |
 | `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) |
+| `pnpm ink` | The Shattered Ink textures, drawn by the seeded brush in the e2e's Chromium, to `apps/client/public/ink/` as WebP; commit them with the recipe (ink.md) |
 | `pnpm work …` · `pnpm sync` | The board (docs/project/collaboration.md) |
 
 `pnpm e2e` is not part of `check:fast`: it needs a browser and its own dev server.
@@ -62,6 +63,7 @@ In `tools/validation/src/`, run by `pnpm -F @ww/validation test` (never cached):
 | Test | Enforces |
 | ---- | -------- |
 | `source-rules.test.ts` | No `Math.random` and no DOM globals in `packages/` and `tools/assetkit`; no content id in `game-core` or `worldgen`; no file over 800 lines; no text literals in client `.tsx` |
+| `ink.test.ts` | The Shattered Ink textures, the list the client preloads and the sheets' `url()`s are the same set, within their budget; every ink rule sits under `:root[data-ink]` |
 | `context-budget.test.ts` | The byte budgets of docs/project/context-budgets.md; `CLAUDE.md` imports exactly the always-loaded docs |
 | `docs.test.ts` | Cards well formed, needs known and acyclic, **read sets exist**, records name known cards, MVP milestones before full ones, ADRs on the template |
 | `content.test.ts` | Content validates; generated files are current |

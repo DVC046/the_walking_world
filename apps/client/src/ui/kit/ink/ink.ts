@@ -1,4 +1,4 @@
-// Shattered Ink (ADR 0026; docs/systems/client.md#shattered-ink): the brush layer over the kit. Its sheets and textures
+// Shattered Ink (ADR 0026; docs/systems/ink.md): the brush layer over the kit. Its sheets and textures
 // stay out of the first load (performance.md#the-first-load): they come once the title has drawn, or at once on a
 // screen other than the title (a development page, a sample); until then every piece reads plainly. The textures are
 // fetched and decoded first, then the sheets; `data-ink` on the root turns them on in one step (`ready`), or records

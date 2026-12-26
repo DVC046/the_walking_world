@@ -25,13 +25,13 @@ the tokens.
 
 `src/ui/kit/` (ADR 0011, docs/game/13-ui-ux.md), all of it at `/?gallery`:
 
-- `tokens.css`: every colour, size and duration as `--ww-*`: basalt and ash, the teal resonance action, pale gold, the
-  roles (life, vitality, energy, warning, danger, hollow, rare, relic, the two boon targets). Reduced motion sets the durations to zero. A test
+- `tokens.css`: every colour, size and duration as `--ww-*`: the palette and its roles
+  (life, vitality, energy, warning, danger, hollow, rare, relic, the boon targets). Reduced motion sets the durations to zero. A test
   refuses colour literals elsewhere in the client.
 - `kit.css` and `kit.tsx`: buttons, chips, meters, panels, toggles, options, `BoonCard` (target, rarity, icon, name, one line,
   rank). Pieces take translated strings; they hold no text and no state of the game.
 - `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons).
-- `format.ts`: numbers and class names.
+- `format.ts`: numbers and class names. `ink/`: the brush layer (ink.md).
 
 Fonts: Cinzel (titles, numbers) and Nunito Sans (text) through `@fontsource` in `main.tsx`. A new piece joins the gallery in
 the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that buttons are at least 44 px.
