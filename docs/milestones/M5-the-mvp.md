@@ -215,7 +215,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - do: ADR 0026 and the study (as M5.C7), the quiet layer in play: the HUD's sides, meters, skill rings (teal armed, an
   open ring blocked, a hexagon for the cost), the pause; the boss's bar (a swash, the violet name, shard pips); a
   discovery's gold burst; the lesson's wash and arrow; the title (the splash and shards behind the live scene, the gilt
-  name); the awakening, the memory, the result and the fallen. The chosen boon card's shards touch the hint line: fix.
+  name); the awakening, the memory, the result and the fallen (the chosen boon card's shards: moved off the hint line in M5.C7).
 - done when: e2e screenshots of the HUD, the boss, a discovery, the lessons, the title and the story on the phone and the
   desktop looked at; `perf` holds; `pnpm e2e hud boss sites lessons smoke story --all` green.
 
