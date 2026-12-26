@@ -91,5 +91,7 @@ The client's half (card M5.C5, `apps/client/src/game/lessons/`).
   line by device); `replay.test.ts` (a replay with lessons plays to its hash; older files read as none);
   `e2e/specs/lessons.spec.ts` (`--all`): a fresh profile's first journey shows the move, the blade and the dash, each
   once, under the HUD and clear of the controls with its arrow (the dash's above its button), the stick or the keys named
-  by the device, and none again after a reload; Skip all records all nine; Show the lessons again brings the first back.
+  by the device, and none again after a reload; Skip all records all nine; Show the lessons again brings the first back. A line and what it is checked against
+  are read at one moment, the dash's group slain once it is under way, since a warning near holds a line back at any
+  step (card M5.C9).
   The later lessons are played in Node by the scripted first journey (above).

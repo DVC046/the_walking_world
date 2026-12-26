@@ -57,6 +57,10 @@ The `e2e` workspace: Playwright specs in `e2e/specs/<area>.spec.ts`; `pnpm e2e <
 matches, on `phone` unless `--project` names one; `--all`: the six screens, `--browsers`: two engines. Three spec
 files share one dev server; one that measures time: `-j 1`.
 
+What the step may change between two looks (a lesson line a warning holds back, a box beside a moving thing) is read
+in one `page.evaluate`, one task of the page with no step or frame between its reads, and polled until it stands; the
+checks are then made on that one look, never loosened (`lessons.spec`, card M5.C9).
+
 | Project | Is | Layout |
 | ------- | -- | ------ |
 | `phone` | 390 × 844, touch: the reference, the default | `column` |

@@ -406,3 +406,7 @@ Open from the M0 log (archive/playtest-m0.md):
   causeway 19.3 / 19.4 ms, so the layer costs no frame time. Looked at on the phone and the desktop: the HUD (quiet,
   the warnings loudest), the boss's violet name and swash, a discovery's gold burst, the dash lesson's crystal arrow,
   the pause, the title's gilt name over its splash, the awakening and the memory, the fallen result in ember.
+- 2026-12-26 M5.C9: `pnpm e2e lessons --all` three runs in a row, 12 of 12 each (176, 175, 170 s), once `lessons.spec`
+  read the line, its arrow, the HUD and the controls in one evaluate (polled until the line stands) and slew the dash's
+  group once its lesson was under way; the dash line on the small screen looked at: under the HUD, clear of the
+  buttons, the arrow over Dash.
