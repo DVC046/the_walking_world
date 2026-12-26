@@ -108,36 +108,95 @@ async function begin(page: Page): Promise<void> {
   await stepsOn(page, 10);
 }
 
+type Box = { x: number; y: number; width: number; height: number };
+
+/** The lesson line and what it is measured against, read at one moment. */
+interface LineSeen {
+  id: string;
+  device: string | null;
+  text: string;
+  line: Box;
+  /** The arrow's box, or null while it is hidden. */
+  arrow: Box | null;
+  hudTop: Box | null;
+  skip: number;
+  controls: Record<string, Box | null>;
+  view: { width: number; height: number };
+}
+
 /**
- * The line on screen is `id`, under the HUD's top, inside the window, clear of the controls, with its arrow (at a calm
- * moment: a warning near may hold a line back at any step).
+ * The line on screen and everything it is checked against, read in one evaluate: one task of the page, so no step and
+ * no frame falls between the reads (a warning near holds a line back at any step: card M5.C9). Null: no line.
  */
-async function lineShows(page: Page, id: string): Promise<void> {
-  const line = page.locator('[data-lesson]');
+const lookAtLine = (page: Page): Promise<LineSeen | null> =>
+  page.evaluate(() => {
+    const box = (el: Element | null): Box | null => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
+    const byId = (id: string) => document.querySelector(`[data-testid="${id}"]`);
+    const el = document.querySelector('[data-lesson]');
+    const line = box(el);
+    if (!el || !line) return null;
+    const a = byId('lesson-arrow') as HTMLElement | null;
+    const arrow = box(a);
+    const shown =
+      a &&
+      !a.hidden &&
+      arrow &&
+      arrow.width > 0 &&
+      arrow.height > 0 &&
+      getComputedStyle(a).visibility !== 'hidden';
+    const controls: Record<string, Box | null> = {};
+    for (const c of ['skill-dash', 'skill-burst', 'skill-mark']) controls[c] = box(byId(c));
+    return {
+      id: el.getAttribute('data-lesson') ?? '',
+      device: el.getAttribute('data-device'),
+      text: el.textContent ?? '',
+      line,
+      arrow: shown ? arrow : null,
+      hudTop: box(document.querySelector('.ww-hud-top')),
+      skip: box(byId('lesson-skip'))?.height ?? 0,
+      controls,
+      view: { width: window.innerWidth, height: window.innerHeight },
+    };
+  });
+
+/**
+ * The line on screen is `id`, under the HUD's top, inside the window, clear of the controls, with its arrow: all read at
+ * one calm moment (a warning near may hold a line back at any step, so the look is taken again until the line and its
+ * arrow stand), then every check made on that one look. Returns the look for the checks that follow.
+ */
+async function lineShows(page: Page, id: string): Promise<LineSeen> {
   const state = () => page.evaluate(() => (window as unknown as { __game: Handle }).__game.lessons());
   await expect.poll(async () => (await state())?.current, { timeout: 30_000 }).toBe(id);
-  await expect(line, JSON.stringify(await state())).toHaveAttribute('data-lesson', id, { timeout: 30_000 });
-  await expect(page.getByTestId('lesson-arrow')).toBeVisible();
-  const box = await line.boundingBox();
-  const top = await page.locator('.ww-hud-top').boundingBox();
-  const view = page.viewportSize();
-  if (!box || !top || !view) throw new Error('no line, HUD or window');
+  let seen: LineSeen | null = null;
+  await expect
+    .poll(
+      async () => {
+        seen = await lookAtLine(page);
+        return seen?.id === id && seen.arrow !== null;
+      },
+      { message: `the line ${id} with its arrow: ${JSON.stringify(await state())}`, timeout: 30_000 },
+    )
+    .toBe(true);
+  const look = seen as unknown as LineSeen;
+  const { line: box, hudTop: top, view } = look;
+  if (!top) throw new Error('no HUD');
   expect(box.y, 'under the HUD').toBeGreaterThanOrEqual(top.y + top.height);
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(view.width);
-  for (const control of ['skill-dash', 'skill-burst', 'skill-mark']) {
-    const c = await page.getByTestId(control).boundingBox();
+  for (const [control, c] of Object.entries(look.controls))
     if (c) expect(box.y + box.height, `clear of ${control}`).toBeLessThanOrEqual(c.y);
-  }
-  expect((await page.getByTestId('lesson-skip').boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(look.skip).toBeGreaterThanOrEqual(44);
+  return look;
 }
 
-/** The lesson's arrow stands above the control `testid`, pointing down at it, inside the window. */
-async function arrowAbove(page: Page, testid: string): Promise<void> {
-  const arrow = page.getByTestId('lesson-arrow');
-  await expect(arrow).toBeVisible();
-  const a = await arrow.boundingBox();
-  const c = await page.getByTestId(testid).boundingBox();
+/** The lesson's arrow (in the look `seen`) stands above the control `testid`, pointing down at it, inside the window. */
+function arrowAbove(seen: LineSeen, testid: string): void {
+  const a = seen.arrow;
+  const c = seen.controls[testid];
   if (!a || !c) throw new Error(`no arrow or no ${testid}`);
   const mid = a.x + a.width / 2;
   expect(mid, `the arrow over ${testid}`).toBeGreaterThanOrEqual(c.x);
@@ -146,12 +205,26 @@ async function arrowAbove(page: Page, testid: string): Promise<void> {
   expect(a.y, 'the arrow inside the window').toBeGreaterThanOrEqual(0);
 }
 
-/** The line names the stick or the button on a touch screen, the keys by mouse and keyboard. */
-async function saysFor(page: Page, hasTouch: boolean, touch: RegExp, keys: RegExp): Promise<void> {
-  const line = page.locator('[data-lesson]');
-  await expect(line).toHaveAttribute('data-device', hasTouch ? 'touch' : /^(mouse|keyboard)$/);
-  await expect(line).toContainText(hasTouch ? touch : keys);
-  await expect(line).not.toContainText(hasTouch ? keys : touch);
+/** The line (in the look `seen`) names the stick or the button on a touch screen, the keys by mouse and keyboard. */
+function saysFor(seen: LineSeen, hasTouch: boolean, touch: RegExp, keys: RegExp): void {
+  if (hasTouch) expect(seen.device).toBe('touch');
+  else expect(seen.device).toMatch(/^(mouse|keyboard)$/);
+  expect(seen.text).toMatch(hasTouch ? touch : keys);
+  expect(seen.text).not.toMatch(hasTouch ? keys : touch);
+}
+
+/** A screenshot with the line `id` on it: taken again (a few times) when a warning held the line back meanwhile. */
+async function shotOfLine(
+  page: Page,
+  shot: (name: string) => Promise<unknown>,
+  name: string,
+  id: string,
+): Promise<void> {
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('[data-lesson]')).toHaveAttribute('data-lesson', id, { timeout: 30_000 });
+    await shot(name);
+    if ((await lookAtLine(page))?.id === id) return;
+  }
 }
 
 test('a fresh profile’s first journey teaches each lesson once, and none again after a reload', async ({
@@ -167,9 +240,8 @@ test('a fresh profile’s first journey teaches each lesson once, and none again
   await begin(page);
 
   // Move: the arrow to the colossus; walking ends it.
-  await lineShows(page, 'move');
-  await saysFor(page, hasTouch, /the stick/, /WASD/);
-  await shot('lessons-move');
+  saysFor(await lineShows(page, 'move'), hasTouch, /the stick/, /WASD/);
+  await shotOfLine(page, shot, 'lessons-move', 'move');
   const at = await game.state();
   await game.moveTo(at.colossus.x + 3, at.colossus.z, { within: 2, steps: 240 });
   await game.release();
@@ -188,13 +260,15 @@ test('a fresh profile’s first journey teaches each lesson once, and none again
     await game.cheat('slay');
     await stepsOn(page, 240);
   }
-  // The dash at its button.
+  // The dash at its button: the group slain once the lesson is under way, so no attack of theirs holds the line back
+  // while it is measured (card M5.C9).
   await game.spawn('hollowling');
   await besideUntil(page, game, 'dash');
-  await lineShows(page, 'dash');
-  await arrowAbove(page, 'skill-dash');
-  await saysFor(page, hasTouch, /Dash out/, /Space/);
-  await shot('lessons-dash');
+  await game.cheat('slay');
+  const dashLine = await lineShows(page, 'dash');
+  arrowAbove(dashLine, 'skill-dash');
+  saysFor(dashLine, hasTouch, /Dash out/, /Space/);
+  await shotOfLine(page, shot, 'lessons-dash', 'dash');
   const dash = page.getByTestId('skill-dash');
   if (hasTouch) await dash.tap();
   else await dash.click();
