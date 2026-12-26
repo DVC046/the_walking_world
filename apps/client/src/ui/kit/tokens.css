@@ -56,6 +56,46 @@
   --ww-glow: 0 0 22px rgb(60 201 184 / 0.32);
   --ww-backdrop: radial-gradient(120% 90% at 50% 25%, #4a2a20 0%, #221713 50%, #0e0b0a 100%);
 
+  /* Shattered Ink (ADR 0026), the brush layer (ui/kit/ink/): ink is ash, metal the builders' pale gilt, light teal
+     resonance. The strokes are masks these colour; tools/inkbrush bakes the washes from `--ww-ink-wash-*`. */
+  --ww-ink: rgb(12 9 8 / 0.94);
+  --ww-ink-soft: rgb(12 9 8 / 0.6);
+  --ww-ink-spot: rgb(12 9 8 / 0.75);
+  --ww-ink-ash: rgb(58 45 37 / 0.97);
+  --ww-ink-ash-hover: rgb(78 61 50 / 0.98);
+  --ww-ink-field: rgb(30 23 19 / 0.92);
+  --ww-ink-chip: rgb(16 12 10 / 0.9);
+  --ww-ink-stone: rgb(67 53 43 / 0.9);
+  --ww-ink-track: linear-gradient(180deg, rgb(244 237 226 / 0.22), rgb(244 237 226 / 0.1));
+  --ww-ink-track-flat: rgb(244 237 226 / 0.22);
+  --ww-ink-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 45%, rgb(0 0 0 / 0.3));
+  --ww-ink-shadow: rgb(0 0 0 / 0.8);
+  --ww-ink-letter: #f6eedf;
+  --ww-ink-gold: #f3d991;
+  --ww-ink-gilt: linear-gradient(90deg, #8a6528, #d8b56a 22%, #fff1c4 48%, #f3d991 66%, #8a6528);
+  --ww-ink-gilt-v: linear-gradient(180deg, #fff6d8, #f3d991 34%, #d8b56a 66%, #9a7231);
+  --ww-ink-gilt-shard: linear-gradient(160deg, #fff6d8, #d8b56a 55%, #7a5720);
+  --ww-ink-on-gilt: #1d1408;
+  --ww-ink-teal: #5fe0cf;
+  --ww-ink-teal-fill: linear-gradient(180deg, #c4fcf3, #6ee6d6 32%, #3cc9b8 66%, #1f8f82);
+  --ww-ink-teal-shard: linear-gradient(160deg, #e8fffb, #5fe0cf 50%, #1b7d72);
+  --ww-ink-teal-thumb: linear-gradient(160deg, #fff, #e8fffb 40%, #9ff3e8);
+  --ww-ink-on-teal: #052520;
+  --ww-ink-on-teal-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
+  --ww-ink-glow: drop-shadow(0 0 5px rgb(60 201 184 / 0.8)) drop-shadow(0 0 14px rgb(60 201 184 / 0.35));
+  --ww-ink-glow-soft: drop-shadow(0 0 6px rgb(60 201 184 / 0.55));
+  --ww-ink-glow-primary: drop-shadow(0 0 10px rgb(60 201 184 / 0.35));
+  --ww-ink-glow-primary-hover: drop-shadow(0 0 12px rgb(60 201 184 / 0.6));
+  --ww-ink-glow-shard: drop-shadow(0 0 3px rgb(60 201 184 / 0.9));
+  --ww-ink-glow-rule: drop-shadow(0 0 4px #5fe0cf);
+  --ww-ink-heading-shadow: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7));
+  --ww-ink-ring-line: 0 0 0 2px rgb(216 181 106 / 0.55);
+  --ww-ink-dim: radial-gradient(ellipse at 50% 45%, rgb(10 7 6 / 0.4), rgb(10 7 6 / 0.82) 80%);
+  --ww-ink-wash-ink-top: #241a15;
+  --ww-ink-wash-ink-bottom: #0b0807;
+  --ww-ink-wash-stone-top: #3a2d25;
+  --ww-ink-wash-stone-bottom: #1d1613;
+
   /* Type: Cinzel for titles and numbers (carved capitals), Nunito Sans for text (self-hosted, main.tsx) */
   --ww-font-display: "Cinzel", serif;
   --ww-font-body: "Nunito Sans", sans-serif;

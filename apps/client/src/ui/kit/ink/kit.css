@@ -1,0 +1,432 @@
+/* Shattered Ink (ADR 0026; docs/systems/client.md#shattered-ink): the kit painted. Ink is the ash of the Shattered
+   Expanse, brushed; metal the builders' pale gilt, as dry-brush rules and rings; light teal resonance, for the primary
+   action, the chosen and the focus, and in the Worldroots along headings and from panel corners. The structure,
+   sizes and colour meaning are the kit's (kit.css); these rules only repaint it.
+
+   Loaded after the title has drawn (ink.ts) with its textures (public/ink, drawn by `pnpm ink`): until then every
+   piece reads plainly. Every rule sits under `:root[data-ink]`, which ink.ts sets once the sheet and its textures are
+   in, so it outranks the plain kit and the screens' own sheets whatever their order. Colours: tokens.css only. */
+
+:root[data-ink] {
+  --ww-ink-tex-grain: url(/ink/grain.webp) center / 128px;
+  --ww-ink-tex-stroke: url(/ink/stroke.webp) center / 100% 100% no-repeat;
+  --ww-ink-tex-stroke-point: url(/ink/stroke-point.webp) center / 100% 100% no-repeat;
+  --ww-ink-tex-stroke-wide: url(/ink/stroke-wide.webp) center / 100% 100% no-repeat;
+  --ww-ink-tex-stroke-thin: url(/ink/stroke-thin.webp) center / 100% 100% no-repeat;
+  --ww-ink-tex-rule: url(/ink/rule.webp) center / 100% 100% no-repeat;
+  --ww-ink-tex-roots: url(/ink/roots.webp) left center / auto 100% repeat-x;
+  --ww-ink-tex-ring: url(/ink/ring.webp) center / 100% 100% no-repeat;
+  --ww-ink-tex-ring-open: url(/ink/ring-open.webp) center / 100% 100% no-repeat;
+  --ww-ink-shard: polygon(50% 0, 100% 42%, 62% 100%, 6% 70%);
+}
+
+/* ── Focus: a teal glow, never a box (keyboard; the pad later) ── */
+:root[data-ink]
+  :is(
+    .ww-button,
+    .ww-icon-button,
+    .ww-toggle,
+    .ww-option,
+    .ww-card,
+    .ww-journey,
+    .ww-archive-tab,
+    .ww-archive-entry,
+    .ww-zone,
+    .ww-upgrade
+  ):focus-visible {
+  outline: none;
+  filter: var(--ww-ink-glow);
+}
+
+/* ── Headings: gilt letters, a dry-brush gilt rule under, a faint Worldroot along it ── */
+:root[data-ink] .ww-header {
+  border: none;
+  position: relative;
+}
+:root[data-ink]
+  :is(
+    .ww-header h2,
+    .ww-boon-title,
+    .ww-result-heading,
+    .ww-rest-heading,
+    .ww-sanctuary-top h2,
+    .ww-hud-pause-title,
+    .ww-archive-detail-name
+  ) {
+  position: relative;
+  padding-block-end: 12px;
+  background: var(--ww-ink-gilt-v);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: var(--ww-ink-heading-shadow);
+}
+:root[data-ink]
+  :where(
+    .ww-header h2,
+    .ww-boon-title,
+    .ww-result-heading,
+    .ww-rest-heading,
+    .ww-sanctuary-top h2,
+    .ww-hud-pause-title
+  )::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0 -10%;
+  inset-block-end: 0;
+  block-size: 8px;
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+}
+:root[data-ink] :is(.ww-boon-title, .ww-hud-pause-title, .ww-result-heading, .ww-rest-heading)::after {
+  inset-inline: 12%;
+}
+:root[data-ink] :where(.ww-header h2, .ww-boon-title, .ww-result-heading, .ww-rest-heading)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 25% -10%;
+  inset-block-end: -6px;
+  block-size: 18px;
+  background: var(--ww-ink-teal);
+  opacity: 0.4;
+  -webkit-mask: var(--ww-ink-tex-roots);
+  mask: var(--ww-ink-tex-roots);
+}
+:root[data-ink] :is(.ww-boon-title, .ww-result-heading, .ww-rest-heading)::before {
+  inset-inline: 30%;
+}
+
+/* ── Labels in panels: a small teal shard before each ── */
+:root[data-ink] .ww-panel .ww-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+:root[data-ink] .ww-panel .ww-label::before {
+  content: "";
+  flex: none;
+  inline-size: 0.7em;
+  block-size: 0.85em;
+  background: var(--ww-ink-teal-shard);
+  clip-path: var(--ww-ink-shard);
+  filter: var(--ww-ink-glow-shard);
+}
+
+/* ── Buttons: brush strokes. Primary: teal paint with crystal flung off its end. Secondary: ash ink. ── */
+:root[data-ink] .ww-button {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-shadow: 0 1px 2px var(--ww-ink-shadow);
+}
+:root[data-ink] .ww-button::before {
+  content: "";
+  position: absolute;
+  inset: -2px -12px;
+  z-index: -1;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-ash);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke);
+  mask: var(--ww-ink-tex-stroke);
+}
+/* A wide button fills its column: its stroke stays inside it, so no scrolling box ever scrolls sideways. */
+:root[data-ink] .ww-button.ww-button--wide::before {
+  inset-inline: 0;
+}
+:root[data-ink] .ww-button--secondary::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10% 14%;
+  inset-block-end: 3px;
+  block-size: 5px;
+  z-index: -1;
+  background: var(--ww-ink-gilt);
+  opacity: 0.75;
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+}
+:root[data-ink] .ww-button:hover:not(:disabled)::before {
+  background: var(--ww-ink-tex-grain), var(--ww-ink-ash-hover);
+  background-blend-mode: soft-light;
+}
+:root[data-ink] .ww-button--primary,
+:root[data-ink] .ww-button--primary:hover:not(:disabled) {
+  background: none;
+  box-shadow: none;
+  color: var(--ww-ink-on-teal);
+  text-shadow: var(--ww-ink-on-teal-shadow);
+}
+:root[data-ink] .ww-button--primary::before {
+  inset: -6px -18px;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-teal-fill);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke-wide);
+  mask: var(--ww-ink-tex-stroke-wide);
+  filter: var(--ww-ink-glow-primary);
+}
+:root[data-ink] .ww-button--primary:hover:not(:disabled)::before {
+  background: var(--ww-ink-tex-grain), var(--ww-ink-teal-fill);
+  background-blend-mode: soft-light;
+  filter: var(--ww-ink-glow-primary-hover);
+}
+/* Crystal off the stroke's end: decoration, never a target (ADR 0026), never past the screen's edge. */
+:root[data-ink] .ww-button--primary:not(.ww-button--wide)::after {
+  content: "";
+  position: absolute;
+  inset-block: -12px;
+  inset-inline-end: -62px;
+  inline-size: 74px;
+  z-index: -2;
+  background: url(/ink/shards-crystal.webp) left center / contain no-repeat;
+  pointer-events: none;
+}
+:root[data-ink] .ww-button--quiet::before {
+  inset: auto -4px 6px;
+  block-size: 6px;
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+  opacity: 0;
+}
+:root[data-ink] .ww-button--quiet:hover::before,
+:root[data-ink] .ww-button--quiet:focus-visible::before {
+  opacity: 0.9;
+  background: var(--ww-ink-gilt);
+}
+:root[data-ink] .ww-button:disabled::before {
+  background: var(--ww-ink-soft);
+}
+:root[data-ink] .ww-icon-button {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  background: none;
+}
+:root[data-ink] .ww-icon-button::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-ring);
+  mask: var(--ww-ink-tex-ring);
+}
+:root[data-ink] .ww-icon-button::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: -2;
+  border-radius: 50%;
+  background: var(--ww-ink);
+}
+
+/* ── Scrolling boxes: the strokes' frayed ends and the flung shards may reach past a piece, never into a sideways
+      scroll ── */
+:root[data-ink] :is(.ww-scroll, .ww-boon-panel) {
+  overflow-x: hidden;
+}
+
+/* ── Panels: a 9-slice ash wash with ragged edges (border-image: painted around the box, never clipped by its own
+      scrolling), and Worldroots creeping in from one corner ── */
+:root[data-ink] :where(.ww-panel) {
+  position: relative;
+}
+:root[data-ink] .ww-panel,
+:root[data-ink] .ww-boon-panel {
+  border-style: solid;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-image: url(/ink/wash-ink.webp) 60 fill / 48px / 12px 18px stretch;
+}
+:root[data-ink] .ww-panel::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 120px;
+  block-size: 120px;
+  background: var(--ww-ink-teal);
+  opacity: 0.22;
+  transform: scaleX(-1);
+  -webkit-mask: url(/ink/roots-corner.webp) left top / contain no-repeat;
+  mask: url(/ink/roots-corner.webp) left top / contain no-repeat;
+  pointer-events: none;
+}
+:root[data-ink] :is(.ww-hud-pause-settings, .ww-lesson)::after {
+  display: none;
+}
+
+/* ── Chips: thin strokes ── */
+:root[data-ink] .ww-chip {
+  border: none;
+  border-radius: 0;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-chip);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke-thin);
+  mask: var(--ww-ink-tex-stroke-thin);
+  padding-inline: var(--ww-gap-3) var(--ww-gap-4);
+}
+:root[data-ink] .ww-chip-bar {
+  inset-inline: 10%;
+}
+
+/* ── Meters: dry ends, a painted fill ── */
+:root[data-ink] .ww-meter-track {
+  block-size: 11px;
+  border-radius: 0;
+  background: var(--ww-ink-track);
+  -webkit-mask: url(/ink/stroke-thin.webp) center / 100% 190% no-repeat;
+  mask: url(/ink/stroke-thin.webp) center / 100% 190% no-repeat;
+}
+:root[data-ink] .ww-meter-fill {
+  border-radius: 0;
+  background-image: var(--ww-ink-sheen);
+}
+
+/* ── Toggles, options, fields: a thin ink stroke each; the chosen option underlined in teal ── */
+:root[data-ink] .ww-option,
+:root[data-ink] .ww-settings-field {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+:root[data-ink] .ww-option::before,
+:root[data-ink] .ww-settings-field::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-field);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke-thin);
+  mask: var(--ww-ink-tex-stroke-thin);
+  -webkit-mask-size: 100% 130%;
+  mask-size: 100% 130%;
+}
+:root[data-ink] .ww-option[aria-checked="true"] {
+  background: none;
+}
+:root[data-ink] .ww-option[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8px 35%;
+  inset-block-end: 2px;
+  block-size: 5px;
+  background: var(--ww-ink-teal);
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+  filter: var(--ww-ink-glow-rule);
+}
+:root[data-ink] .ww-option-mark {
+  border-radius: 0;
+  clip-path: var(--ww-ink-shard);
+  inline-size: 12px;
+  block-size: 14px;
+}
+:root[data-ink] .ww-option[aria-checked="true"] .ww-option-mark {
+  background: var(--ww-ink-teal-shard);
+}
+:root[data-ink] .ww-toggle-track {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  background: none;
+}
+:root[data-ink] .ww-toggle-track::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  z-index: -1;
+  background: var(--ww-ink-track-flat);
+  -webkit-mask: var(--ww-ink-tex-stroke-thin);
+  mask: var(--ww-ink-tex-stroke-thin);
+  -webkit-mask-size: 100% 150%;
+  mask-size: 100% 150%;
+}
+:root[data-ink] .ww-toggle[aria-checked="true"] .ww-toggle-track {
+  background: none;
+}
+:root[data-ink] .ww-toggle[aria-checked="true"] .ww-toggle-track::before {
+  background: var(--ww-ink-teal-fill);
+}
+:root[data-ink] .ww-toggle-thumb {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+  background: var(--ww-ink-gilt-v);
+}
+:root[data-ink] .ww-toggle[aria-checked="true"] .ww-toggle-thumb {
+  background: var(--ww-ink-teal-thumb);
+}
+
+/* ── Boon cards: a stone wash; whom it strengthens as a brushed band; the rank in a gilt ring ── */
+:root[data-ink] .ww-card {
+  position: relative;
+  isolation: isolate;
+  border-style: solid;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-image: url(/ink/wash-stone.webp) 60 fill / 36px / 6px 10px stretch;
+  padding-block-start: var(--ww-gap-4);
+}
+:root[data-ink] .ww-card::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline: -10px 10%;
+  block-size: 14px;
+  background: var(--ww-family);
+  -webkit-mask: var(--ww-ink-tex-stroke-point);
+  mask: var(--ww-ink-tex-stroke-point);
+}
+:root[data-ink] .ww-card[aria-pressed="true"] {
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ww-family) 70%, transparent));
+}
+/* The chosen card: crystal off its band, under the line above the cards, never over text (ADR 0026). */
+:root[data-ink] .ww-card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -20px;
+  inset-inline-end: 8px;
+  inline-size: 84px;
+  block-size: 32px;
+  background: url(/ink/shards-crystal.webp) left center / contain no-repeat;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+:root[data-ink] .ww-card-rank {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  color: var(--ww-ink-gold);
+}
+:root[data-ink] .ww-card-rank::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-ring);
+  mask: var(--ww-ink-tex-ring);
+}
+:root[data-ink] .ww-card-rank::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -2;
+  border-radius: 50%;
+  background: var(--ww-ink);
+}
+:root[data-ink] .ww-card-name {
+  color: var(--ww-ink-letter);
+}

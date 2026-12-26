@@ -63,6 +63,10 @@ export const test = base.extend<
     // The phone project's shots carry no suffix; the others are named after their project.
     const suffix = testInfo.project.name === 'phone' ? '' : `-${testInfo.project.name}`;
     await use(async (name, target: Shootable = page) => {
+      // The brush layer (ADR 0026) comes after the title has drawn: a shot waits for it, a few seconds at most.
+      await page
+        .waitForSelector(':root[data-ink]', { state: 'attached', timeout: 5_000 })
+        .catch(() => undefined);
       await target.screenshot({ path: join(SCREENSHOTS, `e2e-${name}${suffix}.png`) });
     });
   },

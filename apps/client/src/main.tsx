@@ -26,6 +26,7 @@ import { effectStats } from './rendering/effects/feed';
 import { perfStats, sceneInventory } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
 import { adoptSettings } from './settings/settings';
+import { paintInk } from './ui/kit/ink/ink';
 
 if (import.meta.env.DEV) {
   // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle).
@@ -89,6 +90,8 @@ useFlow.setState({ awakened: profile.awakening });
 keepJourney();
 // Offline play and updates at the title (card M5.D1): a production build on the web only.
 serveOffline();
+// The brush layer (ADR 0026) once the title has drawn: out of the first load.
+paintInk();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');

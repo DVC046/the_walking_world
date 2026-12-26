@@ -1,0 +1,165 @@
+/* Shattered Ink (ADR 0026): the menu screens painted (journeys, boons, rest, sanctuary, result, archive, settings);
+   the kit's pieces are in kit.css beside this. The same rules as there: under `:root[data-ink]`, tokens only. */
+
+/* ── The boon choice: the dimmed field deeper ash; the keys on gilt ── */
+:root[data-ink] .ww-boon-layer::before {
+  background: var(--ww-ink-dim);
+}
+:root[data-ink] .ww-boon-key {
+  border: none;
+  border-radius: 0;
+  background: var(--ww-ink-gilt-v);
+  color: var(--ww-ink-on-gilt);
+  clip-path: polygon(6% 4%, 100% 0, 95% 100%, 0 94%);
+}
+
+/* ── Journeys: rows on a stone wash ── */
+:root[data-ink] .ww-journey {
+  border-style: solid;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  border-image: url(/ink/wash-stone.webp) 60 fill / 28px / 4px 10px stretch;
+}
+:root[data-ink] .ww-journey--locked {
+  opacity: 0.6;
+}
+:root[data-ink] .ww-journey-icon {
+  color: var(--ww-ink-teal);
+  filter: var(--ww-ink-glow-soft);
+}
+
+/* ── Result and rest: counted things on gilt rules; the stones on the route as crystals ── */
+:root[data-ink] .ww-result-counts > div {
+  position: relative;
+  border: none;
+}
+:root[data-ink] .ww-result-counts > div::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0 20%;
+  inset-block-end: 0;
+  block-size: 4px;
+  background: var(--ww-ink-gilt);
+  opacity: 0.45;
+  -webkit-mask: var(--ww-ink-tex-rule);
+  mask: var(--ww-ink-tex-rule);
+}
+:root[data-ink] .ww-stones li {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 92% 30%, 80% 100%, 20% 100%, 8% 30%);
+  background: var(--ww-ink-stone);
+}
+:root[data-ink] .ww-stones li[data-stone="done"] {
+  border: none;
+  box-shadow: none;
+  background: var(--ww-ink-teal-fill);
+}
+:root[data-ink] .ww-stones li[data-stone="next"] {
+  border: none;
+  background: var(--ww-ink-gilt-shard);
+}
+
+/* ── The sanctuary's zones and the Archive's tabs: thin strokes; the chosen one a wide teal stroke ── */
+:root[data-ink] .ww-zone,
+:root[data-ink] .ww-archive-tab {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+:root[data-ink] .ww-zone::before,
+:root[data-ink] .ww-archive-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
+  z-index: -1;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-field);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke-thin);
+  mask: var(--ww-ink-tex-stroke-thin);
+  -webkit-mask-size: 100% 140%;
+  mask-size: 100% 140%;
+}
+:root[data-ink] .ww-zone[aria-pressed="true"],
+:root[data-ink] .ww-archive-tab[aria-pressed="true"] {
+  background: none;
+  color: var(--ww-ink-on-teal);
+}
+:root[data-ink] .ww-zone[aria-pressed="true"]::before,
+:root[data-ink] .ww-archive-tab[aria-pressed="true"]::before {
+  inset: -2px -8px;
+  background: var(--ww-ink-tex-grain), var(--ww-ink-teal-fill);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--ww-ink-tex-stroke-wide);
+  mask: var(--ww-ink-tex-stroke-wide);
+  -webkit-mask-size: 100% 150%;
+  mask-size: 100% 150%;
+}
+:root[data-ink] .ww-zone[aria-pressed="true"] *,
+:root[data-ink] .ww-archive-tab[aria-pressed="true"] * {
+  color: var(--ww-ink-on-teal);
+  text-shadow: var(--ww-ink-on-teal-shadow);
+}
+:root[data-ink] .ww-zone[data-locked] {
+  border: none;
+  opacity: 0.6;
+}
+
+/* ── Upgrades and Archive entries: stone washes; owned or chosen, a teal glow ── */
+:root[data-ink] .ww-upgrade,
+:root[data-ink] .ww-archive-entry {
+  border-style: solid;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-image: url(/ink/wash-stone.webp) 60 fill / 28px / 4px 8px stretch;
+}
+:root[data-ink] .ww-upgrade[data-owned],
+:root[data-ink] .ww-archive-entry[aria-pressed="true"] {
+  border-color: transparent;
+  box-shadow: none;
+  filter: var(--ww-ink-glow-soft);
+}
+:root[data-ink] .ww-archive-entry--unknown {
+  border-style: solid;
+  opacity: 0.55;
+}
+:root[data-ink] .ww-archive-entry-icon,
+:root[data-ink] .ww-archive-detail-icon {
+  position: relative;
+  isolation: isolate;
+  background: var(--ww-ink);
+  box-shadow: var(--ww-ink-ring-line);
+}
+
+/* ── The sanctuary's spots on the colossus: brushed rings, teal open, gilt and open-ended locked ── */
+:root[data-ink] .ww-spot {
+  border: none;
+  background: var(--ww-ink-spot);
+  box-shadow: none;
+  filter: var(--ww-ink-glow);
+}
+:root[data-ink] .ww-spot::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: var(--ww-ink-teal);
+  -webkit-mask: var(--ww-ink-tex-ring);
+  mask: var(--ww-ink-tex-ring);
+  pointer-events: none;
+}
+:root[data-ink] .ww-spot[data-locked] {
+  filter: none;
+}
+:root[data-ink] .ww-spot[data-locked]::before {
+  background: var(--ww-ink-gilt);
+  -webkit-mask: var(--ww-ink-tex-ring-open);
+  mask: var(--ww-ink-tex-ring-open);
+}
+:root[data-ink] .ww-spot[aria-pressed="true"] {
+  background: var(--ww-ink-teal-fill);
+}

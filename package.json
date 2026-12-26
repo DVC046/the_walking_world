@@ -16,6 +16,7 @@
     "gen": "pnpm -F @ww/validation gen",
     "assets": "pnpm -F @ww/pipeline assets",
     "asset": "pnpm -F @ww/pipeline asset",
+    "ink": "node tools/inkbrush/ink.mjs",
     "typecheck": "tsc -b",
     "lint": "biome check .",
     "fix": "biome check --write .",
