@@ -391,3 +391,9 @@ Open from the M0 log (archive/playtest-m0.md):
   in Playwright's Windows build (`sound` skipped there; the game stays silent, no error), Firefox tabbing to the
   settings' scroll box without a ring (a ring added in the kit). The re-run of the four: green (5 skipped). `play`,
   `sites`, `story` passed on both engines as they stand.
+- 2026-12-26 M5.C7: Shattered Ink on the kit and menus. `pnpm e2e ui-gallery boons sanctuary archive settings journey
+  --all`: 96 of 99 green; the three on the phone were the dev server reloading under edits (two) and the round-trip leak
+  check counting the title's canvas before its idle mount (now polled): re-run green. First the boon panel scrolled
+  sideways (the wide button's stroke past its box, a heading's roots past the panel): fixed. Screenshots on the phone
+  and the desktop match the study's (journeys, boons, sanctuary, settings looked at). `pnpm e2e load`: 26 requests,
+  682 kB, no ink before the title has drawn.

@@ -346,5 +346,6 @@ test('ten round trips leave nothing behind', async ({ page, game }, testInfo) =>
     if (round === 1) perRound = now.opened;
     expect(now).toEqual({ live: 0, opened: round * perRound });
   }
-  expect(await canvases()).toBe(titleCanvases);
+  // The title mounts its diorama when the page is next idle (Title.tsx): wait for it, then count.
+  await expect.poll(canvases).toBe(titleCanvases);
 });
