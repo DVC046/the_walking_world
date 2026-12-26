@@ -1,6 +1,6 @@
 # 0011 · The interface: carved stone and resonance
 
-- Status: accepted (2026-12-24) · Supersedes: — · Superseded by: —
+- Status: accepted (2026-12-24), amended 2026-12-26 by 0026 (the Shattered Ink look) · Supersedes: — · Superseded by: —
 
 ## Context
 

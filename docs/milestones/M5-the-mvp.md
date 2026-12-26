@@ -192,6 +192,33 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - done when: `pnpm e2e lessons --all` green with the arrow asserted for the move and the dash; the desktop shows its keys'
   line.
 
+### M5.C7 · Shattered Ink: the brush textures and the kit
+- lane: C · size: M · needs: M5.C3
+- touches: tools/inkbrush/**, apps/client/public/ink/**, apps/client/src/ui/kit/**, apps/client/src/ui/screens/*.css,
+  apps/client/src/ui/screens/Gallery.tsx, package.json, docs/**, e2e/specs/ui-gallery.spec.ts
+- read: docs/adr/0026-ui-shattered-ink.md · docs/game/11-art-direction.md#colour-language ·
+  docs/systems/performance.md#the-first-load
+- do: ADR 0026; the study's sheet and brush on dvc046's machine (`draft/ink-study/`: overlay.css, brush.js, lab/gen.mjs).
+  `tools/inkbrush` (`pnpm ink`, the e2e Chromium) writes the masks and washes as small WebP to `public/ink/`. The kit
+  takes the sheet as its own, colours as tokens, in new CSS files (kit.css is at 795 lines): panels, buttons, headings,
+  labels, chips, meters, fields, toggles, cards, tabs, the vignette; then the menu screens (journeys, boons, rest,
+  sanctuary, result, archive, settings). The textures come after the title has drawn.
+- done when: The gallery and every menu screen in e2e screenshots on the phone and the desktop look as in the study;
+  `pnpm e2e load` under 800 kB; `pnpm e2e ui-gallery boons sanctuary archive settings journey --all` green; no target
+  under 44 px.
+
+### M5.C8 · Shattered Ink in play and in the story
+- lane: C · size: M · needs: M5.C7
+- touches: apps/client/src/ui/**, apps/client/src/game/**/*.css, apps/client/src/game/**/*.tsx, apps/client/public/ink/**,
+  tools/inkbrush/**, docs/**
+- read: docs/adr/0026-ui-shattered-ink.md · docs/game/13-ui-ux.md#rules · docs/game/07-fairness.md
+- do: ADR 0026 and the study (as M5.C7), the quiet layer in play: the HUD's sides, meters, skill rings (teal armed, an
+  open ring blocked, a hexagon for the cost), the pause; the boss's bar (a swash, the violet name, shard pips); a
+  discovery's gold burst; the lesson's wash and arrow; the title (the splash and shards behind the live scene, the gilt
+  name); the awakening, the memory, the result and the fallen. The chosen boon card's shards touch the hint line: fix.
+- done when: e2e screenshots of the HUD, the boss, a discovery, the lessons, the title and the story on the phone and the
+  desktop looked at; `perf` holds; `pnpm e2e hud boss sites lessons smoke story --all` green.
+
 ## Lane D
 
 ### M5.D1 · Offline: an installable web app
@@ -273,7 +300,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 ## Gate
 
 ### M5.G1 · Gate: the MVP
-- lane: G · size: S · needs: M5.A2, M5.A6, M5.A7, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
+- lane: G · size: S · needs: M5.A2, M5.A6, M5.A7, M5.B2, M5.C1, M5.C3, M5.C4, M5.C6, M5.C7, M5.C8, M5.D2, M5.D3, M5.D4, M5.D5, M5.D6, M5.D7
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host; installed from it on a

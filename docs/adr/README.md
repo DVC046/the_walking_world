@@ -16,7 +16,7 @@ ADR at once may pick the same number: the ADR test fails, and the later one renu
 | [0008](0008-layouts-by-screen-class.md) | Layouts by screen class | accepted (2026-12-24) |
 | [0009](0009-browser-first-then-android-then-desktop.md) | Browser first, then Android, then desktop | accepted (2026-12-24) |
 | [0010](0010-touch-mouse-and-keyboard-from-day-one.md) | Touch, mouse and keyboard from day one; two thumbs at most | accepted (2026-12-24) |
-| [0011](0011-ui-carved-stone-and-resonance.md) | The interface: carved stone and resonance | accepted (2026-12-24) |
+| [0011](0011-ui-carved-stone-and-resonance.md) | The interface: carved stone and resonance | accepted (2026-12-24), amended 2026-12-26 by 0026 (the Shattered Ink look) |
 | [0012](0012-maps-from-modules-along-the-route.md) | Maps from hand-made modules along the colossus's route | accepted (2026-12-24) |
 | [0013](0013-effects-behaviours-and-attacks-by-primitive.md) | Effects, behaviours and attacks by primitive | accepted (2026-12-24) |
 | [0014](0014-circles-on-a-cell-grid.md) | Circles on a cell grid, no physics engine | accepted (2026-12-24) |
@@ -31,3 +31,4 @@ ADR at once may pick the same number: the ADR test fails, and the later one renu
 | [0023](0023-a-versioned-profile-behind-the-host-seam.md) | A versioned profile on the device behind the host seam | accepted (2026-12-24) |
 | [0024](0024-an-isometric-follow-camera.md) | An isometric follow camera with three compositions | accepted (2026-12-24), amended 2026-12-24 (M0.C4: the frames as GDD 11 has them, the yaw 225°), 2026-12-25 (M2.C2: |
 | [0025](0025-saves-at-safe-transitions.md) | Saves at safe transitions | accepted (2026-12-24) |
+| [0026](0026-ui-shattered-ink.md) | The interface: Shattered Ink | accepted (2026-12-26, the director) |
