@@ -63,11 +63,16 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 export const CACHE_RULES = [
   ['/', NO_CACHE],
   ['/index.html', NO_CACHE],
+  // The game's own page (the website is at `/`, docs/systems/site.md#the-route).
+  ['/play/', NO_CACHE],
+  ['/play/index.html', NO_CACHE],
   ['/sw.js', NO_CACHE],
   ['/manifest.webmanifest', NO_CACHE],
   ['/models/manifest.json', NO_CACHE],
   ['/assets/*', IMMUTABLE],
   ['/models/*', IMMUTABLE],
+  // The website's and the loading screens' paintings, named by their hash (docs/systems/site.md#the-paintings).
+  ['/art/*', IMMUTABLE],
   ['/icons/*', 'public, max-age=86400'],
 ];
 const COMMON = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
@@ -299,6 +304,9 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json',
   '.glb': 'model/gltf-binary',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
@@ -315,7 +323,7 @@ function serve(args) {
   const port = Number(option(args, 'port')) || 5536 + 10 * slot;
   createServer((req, res) => {
     const path = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/');
-    const file = normalize(join(site, path === '/' ? 'index.html' : path));
+    const file = normalize(join(site, path.endsWith('/') ? `${path}index.html` : path));
     if (
       !file.startsWith(site + sep) ||
       !existsSync(file) ||

@@ -10,6 +10,18 @@ describe('the flow', () => {
     expect(initialScreen('?lang=qps&gl=webgl2', true)).toBe('title');
   });
 
+  it('opens the website at / on the web, the game at /play/, in a shell and in an installed app', () => {
+    const web = (path: string) => ({ path, app: false });
+    expect(initialScreen('', false, web('/'))).toBe('site');
+    expect(initialScreen('?lang=qps', false, web('/index.html'))).toBe('site');
+    expect(initialScreen('', false, web('/play/'))).toBe('title');
+    expect(initialScreen('', false, web('/play'))).toBe('title');
+    expect(initialScreen('', false, { path: '/', app: true })).toBe('title');
+    // Development's screens open directly, wherever they are asked.
+    expect(initialScreen('?gallery', true, web('/'))).toBe('gallery');
+    expect(initialScreen('?play=causeway', true, web('/'))).toBe('play');
+  });
+
   it('carries an upgrade bought at the sanctuary in the journey under way, once; none held: nothing', () => {
     useFlow.setState({ journey: null });
     useFlow.getState().carryUpgrade('stone_knuckles');

@@ -29,7 +29,7 @@ const screen = (page: Page) => page.locator('[data-screen]');
 
 /** Opens the build and waits for its worker to control the page: every file of the build is cached by then. */
 async function load(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/play/');
   await expect(screen(page)).toHaveAttribute('data-screen', 'title');
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 60_000 });
 }

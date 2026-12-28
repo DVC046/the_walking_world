@@ -1,0 +1,268 @@
+/* A map's loading screen (LoadingScreen.tsx). Everything that moves is a transform or an opacity, so the
+   compositor keeps it moving while the page compiles the map's shaders. Colours only from the kit's tokens. */
+
+.ww-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-content: end;
+  overflow: hidden;
+  background: var(--ww-backdrop);
+  color: var(--ww-text);
+  pointer-events: none;
+  animation: ww-loading-in var(--ww-medium) var(--ww-ease) both;
+  transition: opacity 320ms var(--ww-ease);
+}
+
+.ww-loading[data-leaving] {
+  opacity: 0;
+}
+
+@keyframes ww-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ww-loading__art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: var(--focus-x, 50%) 50%;
+  animation: ww-loading-in 600ms var(--ww-ease) both;
+}
+
+.ww-loading__art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus-x, 50%) 50%;
+  transform: scale(1.06);
+  animation: ww-loading-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes ww-loading-drift {
+  from {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+/* Light through the dust: two warm bands sliding slowly. */
+.ww-loading__rays {
+  position: absolute;
+  inset: -20% -40% 30%;
+  background:
+    linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in srgb, var(--ww-gold-400) 10%, transparent) 38%,
+      transparent 44%
+    ),
+    linear-gradient(
+      110deg,
+      transparent 52%,
+      color-mix(in srgb, var(--ww-ash-50) 7%, transparent) 58%,
+      transparent 63%
+    );
+  mix-blend-mode: screen;
+  animation: ww-loading-rays 12s ease-in-out infinite alternate;
+}
+
+@keyframes ww-loading-rays {
+  from {
+    transform: translate3d(-6%, 0, 0);
+    opacity: 0.6;
+  }
+
+  to {
+    transform: translate3d(6%, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Embers rise from the ash, swaying, and fade. */
+.ww-loading__embers span {
+  position: absolute;
+  inset-block-end: -12px;
+  inset-inline-start: var(--x);
+  width: calc(3px + var(--i) * 0.35px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ww-ember-400);
+  box-shadow:
+    0 0 6px var(--ww-ember-400),
+    0 0 14px color-mix(in srgb, var(--ww-gold-400) 60%, transparent);
+  animation: ww-loading-ember calc(7s + var(--i) * 0.6s) linear infinite;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+
+@keyframes ww-loading-ember {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate3d(22px, -45vh, 0);
+  }
+
+  80% {
+    opacity: 0.7;
+  }
+
+  to {
+    transform: translate3d(-10px, -90vh, 0);
+    opacity: 0;
+  }
+}
+
+.ww-loading__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ww-basalt-950) 60%, transparent) 0%,
+    transparent 18%,
+    transparent 52%,
+    color-mix(in srgb, var(--ww-basalt-950) 88%, transparent) 82%,
+    var(--ww-basalt-950) 100%
+  );
+}
+
+.ww-loading__brand {
+  position: absolute;
+  inset-block-start: calc(var(--ww-gap-4) + env(safe-area-inset-top));
+  inset-inline-start: calc(var(--ww-gap-4) + env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  font-weight: 700;
+  text-shadow: 0 1px 10px var(--ww-basalt-950);
+}
+
+.ww-loading__words {
+  position: relative;
+  display: grid;
+  gap: var(--ww-gap-2);
+  width: min(100%, 640px);
+  margin-inline: auto;
+  padding: var(--ww-gap-5) var(--ww-gap-5) calc(var(--ww-gap-6) + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.ww-loading__words p {
+  margin: 0;
+}
+
+.ww-loading__region {
+  color: var(--ww-gold-400);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px var(--ww-basalt-950);
+}
+
+.ww-loading__place {
+  font-family: var(--ww-font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 2px 18px var(--ww-basalt-950);
+  animation: ww-loading-in 400ms var(--ww-ease) both;
+}
+
+.ww-loading__tip {
+  color: var(--ww-ash-300);
+  text-wrap: balance;
+}
+
+.ww-loading__bar {
+  position: relative;
+  height: 8px;
+  margin-block-start: var(--ww-gap-3);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-track);
+  box-shadow: 0 0 0 1px var(--ww-line);
+  overflow: hidden;
+}
+
+/* The fill follows the steps done. */
+.ww-loading__bar span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--ww-resonance-700),
+    var(--ww-resonance-500) 60%,
+    var(--ww-gold-400)
+  );
+  box-shadow: var(--ww-glow);
+  transform-origin: 0 50%;
+  transform: scaleX(calc(0.04 + var(--progress) * 0.96));
+  transition: transform 600ms var(--ww-ease);
+}
+
+.ww-loading__bar span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--ww-ash-50) 55%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: ww-loading-shine 1.6s ease-in-out infinite;
+}
+
+@keyframes ww-loading-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.ww-loading__step {
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+:root[data-motion="reduce"] .ww-loading,
+:root[data-motion="reduce"] .ww-loading * {
+  animation: none;
+  transition: none;
+}
+
+:root[data-motion="reduce"] .ww-loading__embers {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-loading,
+  .ww-loading * {
+    animation: none;
+    transition: none;
+  }
+
+  .ww-loading__embers {
+    display: none;
+  }
+}

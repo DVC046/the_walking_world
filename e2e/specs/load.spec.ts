@@ -51,7 +51,7 @@ test('the first load: under its budget, the title answering and drawn in time', 
 
   const desk = deskLoad();
   const from = Date.now();
-  await page.goto('/');
+  await page.goto('/play/');
   const begin = page.getByTestId('begin');
   await begin.waitFor({ state: 'visible', timeout: 30_000 });
   const shown = Date.now() - from;

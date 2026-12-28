@@ -1,0 +1,742 @@
+/* The website's frame (docs/systems/site.md): the box that scrolls, the bar, the hero, the calls, the paintings,
+   the last call and the footer. The sections are in site-sections.css. Colours only from the kit's tokens. */
+
+.site {
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--ww-resonance-700) var(--ww-basalt-950);
+  background: var(--ww-basalt-950);
+  color: var(--ww-text);
+  font-family: var(--ww-font-body);
+  line-height: 1.55;
+  -webkit-overflow-scrolling: touch;
+}
+
+:root[data-motion="reduce"] .site {
+  scroll-behavior: auto;
+}
+
+.site :where(a) {
+  color: inherit;
+}
+
+.site :focus-visible {
+  outline: 3px solid var(--ww-resonance-300);
+  outline-offset: 3px;
+  border-radius: var(--ww-radius-sm);
+}
+
+.site-skip {
+  position: absolute;
+  inset-inline-start: var(--ww-gap-4);
+  inset-block-start: -100px;
+  z-index: 30;
+  padding: var(--ww-gap-3) var(--ww-gap-4);
+  border-radius: var(--ww-radius-pill);
+  background: var(--ww-accent);
+  color: var(--ww-text-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-skip:focus {
+  inset-block-start: var(--ww-gap-3);
+}
+
+/* The scroll's glowing line. */
+.site-progress {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 25;
+  height: 3px;
+  margin-block-end: -3px;
+  background: linear-gradient(90deg, var(--ww-resonance-500), var(--ww-gold-400));
+  box-shadow: var(--ww-glow);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scrolled, 0));
+}
+
+/* ── The bar ─────────────────────────────────────────────────────────────────────────────────────── */
+
+.site-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-4);
+  height: 0;
+  padding-inline: max(var(--ww-gap-4), env(safe-area-inset-left))
+    max(var(--ww-gap-4), env(safe-area-inset-right));
+  overflow: visible;
+}
+
+.site-bar > * {
+  transform: translateY(calc(32px + env(safe-area-inset-top)));
+}
+
+.site-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(64px + env(safe-area-inset-top));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ww-basalt-950) 92%, transparent),
+    color-mix(in srgb, var(--ww-basalt-900) 70%, transparent)
+  );
+  border-block-end: 1px solid var(--ww-line);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity var(--ww-medium) var(--ww-ease);
+}
+
+.site--past-hero .site-bar::before {
+  opacity: 1;
+}
+
+.site-bar__home {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  min-height: var(--ww-target);
+  text-decoration: none;
+}
+
+.site-bar__home img {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ww-resonance-500) 60%, transparent));
+}
+
+.site-bar__name {
+  font-family: var(--ww-font-display);
+  font-size: clamp(var(--ww-text-md), 0.8rem + 1.2vw, var(--ww-text-xl));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* The smallest phones keep the icon and the call: the name is the hero's. */
+@media (max-width: 359px) {
+  .site-bar__name {
+    display: none;
+  }
+}
+
+.site-bar__nav {
+  display: none;
+  gap: var(--ww-gap-1);
+  margin-inline-start: auto;
+}
+
+.site-bar__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ww-target);
+  padding-inline: var(--ww-gap-3);
+  border-radius: var(--ww-radius-pill);
+  color: var(--ww-text-dim);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color var(--ww-fast),
+    background var(--ww-fast);
+}
+
+.site-bar__nav a:hover {
+  color: var(--ww-text);
+  background: var(--ww-track);
+}
+
+@media (min-width: 960px) {
+  .site-bar__nav {
+    display: flex;
+  }
+
+  .site-bar .site-cta--small {
+    margin-inline-start: var(--ww-gap-2);
+  }
+}
+
+/* ── The calls ───────────────────────────────────────────────────────────────────────────────────── */
+
+.site-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ww-gap-2);
+  min-height: var(--ww-button);
+  padding: var(--ww-gap-2) var(--ww-gap-5);
+  border: 1px solid var(--ww-line-strong);
+  border-radius: var(--ww-radius-pill);
+  background: color-mix(in srgb, var(--ww-basalt-800) 70%, transparent);
+  color: var(--ww-text);
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  font-weight: 700;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition:
+    transform var(--ww-fast) var(--ww-ease-squish),
+    box-shadow var(--ww-medium),
+    background var(--ww-fast);
+}
+
+.site-cta:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.site-cta:active {
+  transform: scale(0.97);
+}
+
+.site-cta--lead {
+  overflow: hidden;
+  border-color: transparent;
+  background: linear-gradient(
+    135deg,
+    var(--ww-resonance-300),
+    var(--ww-resonance-500) 55%,
+    var(--ww-resonance-700)
+  );
+  color: var(--ww-text-on-accent);
+  box-shadow: var(--ww-glow), var(--ww-shadow);
+  animation: site-pulse 3.2s var(--ww-ease) infinite;
+}
+
+/* A glint crosses the lead call now and then. */
+.site-cta--lead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in srgb, var(--ww-ash-50) 55%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: site-glint 5s var(--ww-ease) infinite 1.2s;
+}
+
+.site-cta--small {
+  min-height: var(--ww-target);
+  padding-inline: var(--ww-gap-4);
+  font-size: var(--ww-text-md);
+  border-color: transparent;
+  background: var(--ww-accent);
+  color: var(--ww-text-on-accent);
+  box-shadow: var(--ww-glow);
+}
+
+.site-bar .site-cta--small {
+  margin-inline-start: auto;
+}
+
+.site-cta--quiet {
+  background: transparent;
+  border-color: var(--ww-line);
+  font-family: var(--ww-font-body);
+  font-weight: 600;
+  font-size: var(--ww-text-md);
+}
+
+@keyframes site-pulse {
+  0%,
+  100% {
+    box-shadow: var(--ww-glow), var(--ww-shadow);
+  }
+
+  50% {
+    box-shadow:
+      0 0 38px color-mix(in srgb, var(--ww-resonance-500) 55%, transparent),
+      var(--ww-shadow);
+  }
+}
+
+@keyframes site-glint {
+  0%,
+  70% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* ── Paintings ───────────────────────────────────────────────────────────────────────────────────── */
+
+.site-art {
+  position: relative;
+  overflow: hidden;
+  background-size: cover;
+  background-position: var(--focus, 50% 50%);
+  background-color: var(--ww-basalt-900);
+}
+
+.site-art picture,
+.site-art__img,
+.site-art__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.site-art__img {
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+  transform: scale(1.04);
+}
+
+.site-art__gl {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s var(--ww-ease);
+}
+
+.site-art[data-alive] .site-art__gl {
+  opacity: 1;
+}
+
+/* Without the living canvas, the painting still breathes a little. */
+.site--moving .site-art:not([data-alive]) .site-art__img {
+  animation: site-breathe 18s ease-in-out infinite alternate;
+}
+
+@keyframes site-breathe {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: scale(1.09) translate3d(-1%, -0.6%, 0);
+  }
+}
+
+/* ── The hero ────────────────────────────────────────────────────────────────────────────────────── */
+
+.site-hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+.site-hero__art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.site-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ww-basalt-950) 55%, transparent) 0%,
+    transparent 22%,
+    transparent 45%,
+    color-mix(in srgb, var(--ww-basalt-950) 85%, transparent) 78%,
+    var(--ww-basalt-950) 100%
+  );
+}
+
+.site-hero__words {
+  display: grid;
+  justify-items: start;
+  gap: var(--ww-gap-3);
+  max-width: 620px;
+  padding: calc(96px + env(safe-area-inset-top)) var(--ww-gap-5) calc(var(--ww-gap-7) + 40px);
+}
+
+.site-hero__title {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: clamp(2.7rem, 1.6rem + 5.4vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  background: linear-gradient(
+    120deg,
+    var(--ww-ash-50) 0%,
+    var(--ww-resonance-300) 45%,
+    var(--ww-gold-400) 75%,
+    var(--ww-ash-50) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 24px color-mix(in srgb, var(--ww-resonance-500) 45%, transparent));
+  animation: site-sheen 9s ease-in-out infinite;
+}
+
+@keyframes site-sheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.site-hero__tagline {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ww-gold-400);
+  text-shadow: 0 2px 16px var(--ww-basalt-950);
+}
+
+.site-hero__pitch {
+  margin: 0;
+  max-width: 54ch;
+  font-size: var(--ww-text-lg);
+  color: var(--ww-ash-50);
+  text-shadow: 0 1px 12px var(--ww-basalt-950);
+}
+
+.site-hero__calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ww-gap-3);
+  margin-block-start: var(--ww-gap-3);
+}
+
+.site-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ww-gap-2) var(--ww-gap-4);
+  margin: var(--ww-gap-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+  font-weight: 600;
+}
+
+.site-hero__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+}
+
+.site-hero__facts svg {
+  color: var(--ww-resonance-300);
+}
+
+/* The hero's words rise in turn. */
+.site--moving .site-rise {
+  animation: site-rise 0.9s var(--ww-ease) both;
+}
+
+.site--moving .site-rise:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.site--moving .site-rise:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.site--moving .site-rise:nth-child(4) {
+  animation-delay: 0.28s;
+}
+
+.site--moving .site-rise:nth-child(5) {
+  animation-delay: 0.38s;
+}
+
+.site--moving .site-rise:nth-child(6) {
+  animation-delay: 0.48s;
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.site-hero__scroll {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--ww-gap-4);
+  display: grid;
+  justify-items: center;
+  gap: var(--ww-gap-1);
+  width: max-content;
+  margin-inline: auto;
+  min-height: var(--ww-target);
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.site-hero__chevron {
+  width: 14px;
+  height: 14px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.site--moving .site-hero__chevron {
+  animation: site-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes site-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(45deg);
+  }
+
+  50% {
+    transform: translateY(6px) rotate(45deg);
+  }
+}
+
+/* A phone or a tall screen: the painting fills the first screen, the giant clear in the upper half; the words
+   begin low on it, over a shade that deepens into the page, and may run past the first screen. */
+@media (max-width: 899px), (max-aspect-ratio: 4 / 5) {
+  .site-hero {
+    align-items: start;
+    min-height: 0;
+    padding-block-start: 52dvh;
+  }
+
+  .site-hero__art {
+    inset: 0 0 auto;
+    height: 100dvh;
+  }
+
+  .site-hero__shade {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ww-basalt-950) 50%, transparent) 0,
+      transparent 14dvh,
+      transparent 40dvh,
+      color-mix(in srgb, var(--ww-basalt-950) 80%, transparent) 62dvh,
+      var(--ww-basalt-950) 92dvh
+    );
+  }
+
+  .site-hero__words {
+    padding-block: 0 var(--ww-gap-7);
+  }
+
+  .site-hero__scroll {
+    display: none;
+  }
+}
+
+/* A desktop: the words on the calm left of the key art, in the middle of the screen. */
+@media (min-width: 900px) and (min-aspect-ratio: 4 / 5) {
+  .site-hero {
+    align-items: center;
+  }
+
+  .site-hero__shade {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ww-basalt-950) 88%, transparent) 0%,
+        color-mix(in srgb, var(--ww-basalt-950) 55%, transparent) 32%,
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ww-basalt-950) 45%, transparent) 0%,
+        transparent 18%,
+        transparent 80%,
+        var(--ww-basalt-950) 100%
+      );
+  }
+
+  .site-hero__words {
+    padding-inline-start: max(6vw, var(--ww-gap-6));
+    padding-block: 120px 120px;
+  }
+}
+
+/* ── Sections' common type ───────────────────────────────────────────────────────────────────────── */
+
+.site-eyebrow {
+  margin: 0;
+  color: var(--ww-resonance-300);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.site-title {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.site-lead {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-lg);
+  text-wrap: pretty;
+}
+
+.site-head {
+  display: grid;
+  gap: var(--ww-gap-3);
+  justify-items: center;
+  text-align: center;
+  margin-inline: auto;
+  max-width: 820px;
+  padding-inline: var(--ww-gap-4);
+}
+
+.site-section {
+  position: relative;
+  padding-block: clamp(72px, 10vw, 140px);
+  scroll-margin-block-start: 48px;
+}
+
+.site-content:focus {
+  outline: none;
+}
+
+/* Rising into view (effects.ts): hidden only while the page moves. */
+.site--moving .reveal {
+  opacity: 0;
+  transform: translateY(36px) scale(0.98);
+  transition:
+    opacity 0.8s var(--ww-ease),
+    transform 0.9s var(--ww-ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.site--moving .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── The last call and the footer ────────────────────────────────────────────────────────────────── */
+
+.site-finale {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(92dvh, 760px);
+  isolation: isolate;
+  text-align: center;
+}
+
+.site-finale__art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.site-finale__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      var(--ww-basalt-950) 0%,
+      transparent 25%,
+      transparent 70%,
+      var(--ww-basalt-950) 100%
+    ),
+    radial-gradient(
+      60% 50% at 50% 50%,
+      color-mix(in srgb, var(--ww-basalt-950) 55%, transparent),
+      transparent 75%
+    );
+}
+
+.site-finale__words {
+  display: grid;
+  justify-items: center;
+  gap: var(--ww-gap-4);
+  padding: var(--ww-gap-7) var(--ww-gap-4);
+}
+
+.site-finale__words .site-lead {
+  color: var(--ww-ash-50);
+  text-shadow: 0 1px 12px var(--ww-basalt-950);
+}
+
+.site-footer {
+  display: grid;
+  justify-items: center;
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-7) var(--ww-gap-4) calc(var(--ww-gap-7) + env(safe-area-inset-bottom));
+  background: var(--ww-basalt-950);
+  border-block-start: 1px solid var(--ww-line);
+  color: var(--ww-text-dim);
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer__name {
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  font-weight: 700;
+  color: var(--ww-text);
+}
+
+.site-footer .site-footer__small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ww-gap-2) var(--ww-gap-5);
+  margin-block-start: var(--ww-gap-3);
+  font-size: var(--ww-text-sm);
+}
+
+.site-footer__small a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ww-target);
+}
+
+/* Reduced motion: nothing loops. */
+:root[data-motion="reduce"] .site * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site * {
+    animation: none;
+  }
+}

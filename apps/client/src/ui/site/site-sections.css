@@ -1,0 +1,719 @@
+/* The website's sections (sections.tsx): the loop, the six powers, the Hollow, the three maps, the memory, the
+   Archive, the pillars, the road ahead and the questions. Colours only from the kit's tokens. */
+
+.site-content {
+  background:
+    radial-gradient(
+      80% 40% at 50% 0%,
+      color-mix(in srgb, var(--ww-basalt-700) 55%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--ww-basalt-950),
+      var(--ww-basalt-900) 30%,
+      var(--ww-basalt-950) 60%,
+      var(--ww-basalt-900) 85%,
+      var(--ww-basalt-950)
+    );
+}
+
+.site-section h3 {
+  margin: 0;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.site-section p {
+  margin: 0;
+}
+
+/* ── The loop ────────────────────────────────────────────────────────────────────────────────────── */
+
+.site-steps {
+  display: grid;
+  gap: clamp(56px, 8vw, 110px);
+  max-width: 1180px;
+  margin: clamp(48px, 6vw, 88px) auto 0;
+  padding: 0 var(--ww-gap-4);
+  list-style: none;
+}
+
+.site-step {
+  display: grid;
+  gap: var(--ww-gap-5);
+  align-items: center;
+}
+
+.site-step__art {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--ww-radius-lg);
+  overflow: hidden;
+  box-shadow:
+    0 20px 60px color-mix(in srgb, var(--ww-basalt-950) 80%, transparent),
+    0 0 0 1px var(--ww-line);
+  transform: translateY(var(--drift, 0));
+}
+
+.site-step__art .site-art {
+  position: absolute;
+  inset: 0;
+}
+
+.site-step__words {
+  position: relative;
+  display: grid;
+  gap: var(--ww-gap-3);
+  padding-inline: var(--ww-gap-2);
+}
+
+.site-step__words p:last-child {
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-lg);
+}
+
+.site-step__number {
+  position: absolute;
+  inset-block-start: -0.45em;
+  inset-inline-start: -0.08em;
+  z-index: -1;
+  font-family: var(--ww-font-display);
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ww-resonance-300) 30%, transparent);
+}
+
+.site-step h3 {
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+}
+
+@media (min-width: 900px) {
+  .site-step {
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--ww-gap-7);
+  }
+
+  .site-step[data-side="right"] .site-step__art {
+    order: 2;
+  }
+}
+
+/* ── The powers ──────────────────────────────────────────────────────────────────────────────────── */
+
+.site-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--ww-gap-5);
+  max-width: 1180px;
+  margin: clamp(48px, 6vw, 80px) auto 0;
+  padding: 0 var(--ww-gap-4);
+  list-style: none;
+  perspective: 1200px;
+}
+
+.site-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: var(--ww-radius-lg);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--ww-basalt-800), var(--ww-basalt-900));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--family) 45%, transparent),
+    0 18px 50px color-mix(in srgb, var(--ww-basalt-950) 80%, transparent);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform var(--ww-medium) var(--ww-ease),
+    box-shadow var(--ww-medium);
+}
+
+.site-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    40% 35% at var(--light-x, 50%) var(--light-y, 30%),
+    color-mix(in srgb, var(--family) 22%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--ww-medium);
+}
+
+.site-card:hover {
+  box-shadow:
+    0 0 0 1px var(--family),
+    0 0 36px color-mix(in srgb, var(--family) 35%, transparent),
+    0 24px 60px color-mix(in srgb, var(--ww-basalt-950) 80%, transparent);
+}
+
+.site-card:hover::after {
+  opacity: 1;
+}
+
+.site-card__art {
+  position: relative;
+  aspect-ratio: 4 / 3.6;
+}
+
+.site-card__art .site-art {
+  position: absolute;
+  inset: 0;
+}
+
+.site-card__art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, var(--ww-basalt-800));
+}
+
+.site-card__words {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-2) var(--ww-gap-5) var(--ww-gap-5);
+}
+
+.site-card__words p:last-child {
+  color: var(--ww-text-dim);
+}
+
+.site-card__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  color: var(--family);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-card__badge {
+  position: absolute;
+  inset-block-start: var(--ww-gap-3);
+  inset-inline-end: var(--ww-gap-3);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--ww-radius-pill);
+  background: color-mix(in srgb, var(--ww-basalt-950) 65%, transparent);
+  box-shadow:
+    0 0 0 1px var(--family),
+    0 0 18px color-mix(in srgb, var(--family) 45%, transparent);
+  color: var(--family);
+  backdrop-filter: blur(6px);
+}
+
+/* ── The Hollow ───────────────────────────────────────────────────────────────────────────────────── */
+
+.site-hollow {
+  padding-block-start: 0;
+}
+
+.site-band {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(440px, 60vw, 720px);
+  padding-block: var(--ww-gap-7);
+  isolation: isolate;
+}
+
+.site-band__art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.site-band__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      var(--ww-basalt-950) 0%,
+      transparent 18%,
+      transparent 75%,
+      var(--ww-basalt-950) 100%
+    ),
+    radial-gradient(
+      55% 45% at 50% 50%,
+      color-mix(in srgb, var(--ww-basalt-950) 70%, transparent),
+      transparent 80%
+    );
+}
+
+.site-band .site-lead {
+  color: var(--ww-ash-50);
+  text-shadow: 0 1px 12px var(--ww-basalt-950);
+}
+
+.site-foes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--ww-gap-4);
+  max-width: 1180px;
+  margin: calc(var(--ww-gap-7) * -0.6) auto 0;
+  padding: 0 var(--ww-gap-4);
+  list-style: none;
+}
+
+.site-foe {
+  display: grid;
+  align-content: start;
+  gap: var(--ww-gap-2);
+  padding: var(--ww-gap-4) var(--ww-gap-5) var(--ww-gap-5);
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  box-shadow:
+    0 0 0 1px var(--ww-line),
+    var(--ww-shadow);
+  backdrop-filter: blur(8px);
+  --role: var(--ww-hollow);
+}
+
+.site-foe h3 {
+  font-size: var(--ww-text-lg);
+}
+
+.site-foe p:last-child {
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-sm);
+}
+
+.site-foe__role {
+  justify-self: start;
+  padding: 2px var(--ww-gap-3);
+  border-radius: var(--ww-radius-pill);
+  background: color-mix(in srgb, var(--role) 18%, transparent);
+  color: var(--role);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-foe[data-role="pursuer"],
+.site-foe[data-role="ranged"] {
+  --role: var(--ww-warning);
+}
+
+.site-foe[data-role="elite"],
+.site-foe[data-role="boss"] {
+  --role: var(--ww-danger);
+}
+
+/* ── The maps ────────────────────────────────────────────────────────────────────────────────────── */
+
+.site-maps__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--ww-gap-5);
+  max-width: 1180px;
+  margin: clamp(48px, 6vw, 80px) auto 0;
+  padding: 0 var(--ww-gap-4);
+  list-style: none;
+}
+
+.site-map {
+  display: grid;
+  gap: var(--ww-gap-3);
+}
+
+.site-map__art {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--ww-radius-lg);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ww-warning) 40%, transparent),
+    0 16px 44px color-mix(in srgb, var(--ww-basalt-950) 80%, transparent);
+}
+
+.site-map__art .site-art {
+  position: absolute;
+  inset: 0;
+}
+
+.site-map h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  padding-inline: var(--ww-gap-2);
+}
+
+.site-map h3 svg {
+  color: var(--ww-warning);
+}
+
+/* The last map's boss: its card burns red. */
+.site-map[data-map="the_black_gate"] .site-map__art {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ww-danger) 55%, transparent),
+    0 0 40px color-mix(in srgb, var(--ww-danger) 18%, transparent),
+    0 16px 44px color-mix(in srgb, var(--ww-basalt-950) 80%, transparent);
+}
+
+.site-map .site-map__when {
+  padding-inline: var(--ww-gap-2);
+  color: var(--ww-gold-400);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-map p {
+  padding-inline: var(--ww-gap-2);
+  color: var(--ww-text-dim);
+}
+
+/* ── The memory and the Archive: a painting, the words over its calm left ───────────────────────── */
+
+.site-split {
+  display: grid;
+  align-items: center;
+  min-height: clamp(560px, 70vw, 860px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.site-split__art {
+  position: absolute;
+  inset: -60px 0;
+  z-index: -2;
+  transform: translateY(var(--drift, 0));
+}
+
+.site-split__art .site-art {
+  position: absolute;
+  inset: 0;
+}
+
+.site-split__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      var(--ww-basalt-950) 0%,
+      transparent 15%,
+      transparent 85%,
+      var(--ww-basalt-950) 100%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ww-basalt-950) 90%, transparent) 0%,
+      color-mix(in srgb, var(--ww-basalt-950) 60%, transparent) 45%,
+      transparent 75%
+    );
+}
+
+.site-split__words {
+  display: grid;
+  gap: var(--ww-gap-6);
+  max-width: 560px;
+  padding-inline: var(--ww-gap-4);
+}
+
+.site-split .site-head {
+  justify-items: start;
+  text-align: start;
+  margin: 0;
+  padding: 0;
+}
+
+.site-split .site-lead {
+  color: var(--ww-ash-300);
+}
+
+/* The memory's lines, as a shrine shows them: gilt rule, the words in the display face. */
+.site-memory__quote {
+  display: grid;
+  gap: var(--ww-gap-3);
+  margin: 0;
+  padding: var(--ww-gap-2) 0 var(--ww-gap-2) var(--ww-gap-5);
+  border-inline-start: 2px solid var(--ww-gold-400);
+  box-shadow: -14px 0 30px -18px var(--ww-gold-400);
+}
+
+.site-memory__quote p {
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  line-height: 1.5;
+  color: var(--ww-ash-50);
+  text-shadow: 0 1px 12px var(--ww-basalt-950);
+}
+
+.site-memory__quote footer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ww-gap-2);
+  color: var(--ww-gold-400);
+  font-size: var(--ww-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-kept {
+  display: grid;
+  gap: var(--ww-gap-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-kept li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ww-gap-4);
+  align-items: start;
+}
+
+.site-kept h3 {
+  font-size: var(--ww-text-lg);
+}
+
+.site-kept p {
+  color: var(--ww-text-dim);
+}
+
+.site-kept__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ww-radius-pill);
+  background: color-mix(in srgb, var(--ww-gold-400) 16%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ww-gold-400) 55%, transparent),
+    0 0 20px color-mix(in srgb, var(--ww-gold-400) 30%, transparent);
+  color: var(--ww-gold-400);
+}
+
+@media (min-width: 900px) {
+  .site-split__words {
+    padding-inline-start: max(6vw, var(--ww-gap-6));
+  }
+}
+
+/* ── The pillars ─────────────────────────────────────────────────────────────────────────────────── */
+
+.site-pillars__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: var(--ww-gap-4);
+  max-width: 1180px;
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding: 0 var(--ww-gap-4);
+  list-style: none;
+  perspective: 1000px;
+}
+
+.site-pillar {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--ww-gap-3);
+  padding: var(--ww-gap-5);
+  border-radius: var(--ww-radius-lg);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--ww-basalt-700) 70%, transparent),
+    color-mix(in srgb, var(--ww-basalt-900) 90%, transparent)
+  );
+  box-shadow:
+    0 0 0 1px var(--ww-line),
+    var(--ww-shadow);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--ww-medium) var(--ww-ease);
+  --family: var(--ww-resonance-500);
+}
+
+.site-pillar p {
+  color: var(--ww-text-dim);
+}
+
+.site-pillar__icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px 26px 22px 30px;
+  background: color-mix(in srgb, var(--ww-resonance-500) 16%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ww-resonance-500) 25%, transparent);
+  color: var(--ww-resonance-300);
+}
+
+/* ── The road ahead ──────────────────────────────────────────────────────────────────────────────── */
+
+.site-road__list {
+  position: relative;
+  display: grid;
+  gap: var(--ww-gap-6);
+  max-width: 980px;
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding: 0 var(--ww-gap-4);
+  list-style: none;
+}
+
+.site-road__stop {
+  position: relative;
+  display: grid;
+  gap: var(--ww-gap-2);
+  padding-inline-start: 44px;
+  --light: var(--ww-life);
+}
+
+.site-road__stop[data-when="next"] {
+  --light: var(--ww-energy);
+}
+
+.site-road__stop[data-when="later"] {
+  --light: var(--ww-gold-400);
+}
+
+.site-road__light {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--ww-radius-pill);
+  background: var(--light);
+  box-shadow: 0 0 18px var(--light);
+}
+
+.site--moving .site-road__light {
+  animation: site-lamp 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.5s);
+}
+
+@keyframes site-lamp {
+  0%,
+  100% {
+    box-shadow: 0 0 10px var(--light);
+  }
+
+  50% {
+    box-shadow: 0 0 26px var(--light);
+  }
+}
+
+.site-road__stop:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 30px calc(var(--ww-gap-6) * -1 + 4px);
+  inset-inline-start: 14px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--light), transparent);
+}
+
+.site-road__when {
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-xl);
+  font-weight: 700;
+  color: var(--light);
+}
+
+.site-road__stop p:last-child {
+  color: var(--ww-text-dim);
+  font-size: var(--ww-text-lg);
+}
+
+@media (min-width: 900px) {
+  .site-road__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .site-road__stop {
+    padding-inline-start: 0;
+    padding-block-start: 44px;
+  }
+
+  .site-road__light {
+    inset-inline-start: 0;
+  }
+
+  .site-road__stop:not(:last-child)::after {
+    inset-block: 12px auto;
+    inset-inline: 30px calc(var(--ww-gap-6) * -1 + 4px);
+    width: auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--light), transparent);
+  }
+}
+
+/* ── The questions ───────────────────────────────────────────────────────────────────────────────── */
+
+.site-faq__list {
+  display: grid;
+  gap: var(--ww-gap-3);
+  max-width: var(--ww-measure);
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding: 0 var(--ww-gap-4);
+}
+
+.site-faq__item {
+  border-radius: var(--ww-radius-md);
+  background: var(--ww-panel);
+  box-shadow: 0 0 0 1px var(--ww-line);
+}
+
+.site-faq__item[open] {
+  box-shadow:
+    0 0 0 1px var(--ww-line-strong),
+    var(--ww-glow);
+}
+
+.site-faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-gap-4);
+  min-height: 56px;
+  padding: var(--ww-gap-3) var(--ww-gap-5);
+  cursor: pointer;
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-lg);
+  font-weight: 700;
+  list-style: none;
+}
+
+.site-faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-faq__item summary::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-inline-end: 2px solid var(--ww-resonance-300);
+  border-block-end: 2px solid var(--ww-resonance-300);
+  transform: rotate(45deg);
+  transition: transform var(--ww-medium) var(--ww-ease);
+}
+
+.site-faq__item[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.site-faq__item p {
+  padding: 0 var(--ww-gap-5) var(--ww-gap-5);
+  color: var(--ww-text-dim);
+}

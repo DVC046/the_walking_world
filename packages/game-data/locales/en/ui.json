@@ -244,5 +244,18 @@
   "ui.dev.save_replay": "Save a replay",
   "ui.dev.replay_loading": "Loading the replay…",
   "ui.dev.replay_failed": "This replay cannot be played: {reason}",
-  "ui.perf.line": "{fps} fps · {ms} ms (worst {worst}) · {draws}/{budget} draws · {triangles}k triangles · ×{ratio}"
+  "ui.perf.line": "{fps} fps · {ms} ms (worst {worst}) · {draws}/{budget} draws · {triangles}k triangles · ×{ratio}",
+  "ui.loading.label": "Opening the map",
+  "ui.loading.step.game": "Waking the giant…",
+  "ui.loading.step.map": "Laying out the road…",
+  "ui.loading.step.models": "Raising the colossus…",
+  "ui.loading.step.prepare": "Lighting the way…",
+  "ui.loading.tip.0": "Everything that hurts warns first: rings fill on the ground before they strike. Read them, then move.",
+  "ui.loading.tip.1": "Mark a group and the colossus brings its fist down on it, faster when you stand inside its Wake.",
+  "ui.loading.tip.2": "Inside the Wake you heal and take less damage. Outside it, the Hollow Stalker hunts.",
+  "ui.loading.tip.3": "The Ravager's charge runs in a straight line: step out of it.",
+  "ui.loading.tip.4": "Silence the Screamer first: its scream makes the Hollow round it faster.",
+  "ui.loading.tip.5": "Too far from the giant? Hold the recall and the Resonator brings you back to its side.",
+  "ui.loading.tip.6": "A relic counts once you carry it into the Wake; fall outside and it drops where you fell.",
+  "ui.loading.tip.7": "A lost journey still keeps its materials, its memories and the Archive's entries."
 }

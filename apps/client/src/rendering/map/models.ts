@@ -19,6 +19,17 @@ import { materials } from '../materials/library';
 let manifest: Promise<AssetManifest> | null = null;
 const gltfs = new Map<string, Promise<GLTF>>();
 const looks = new Map<string, Promise<SlotGeometry[][]>>();
+/** Loads under way (the manifest, glb files): the loading screen waits for none (docs/systems/site.md#the-loading-screen). */
+let inFlight = 0;
+export const modelsLoading = (): number => inFlight;
+function tracked<T>(load: Promise<T>): Promise<T> {
+  inFlight++;
+  load.then(
+    () => inFlight--,
+    () => inFlight--,
+  );
+  return load;
+}
 
 if (import.meta.hot)
   import.meta.hot.on('ww:assets', () => {
@@ -28,16 +39,18 @@ if (import.meta.hot)
   });
 
 export function loadManifest(): Promise<AssetManifest> {
-  manifest ??= fetch(`${MODELS_URL}${MANIFEST_FILE}`, { cache: 'no-cache' })
-    .then((r) => {
-      if (!r.ok) throw new Error(`the asset manifest: ${r.status}`);
-      return r.json();
-    })
-    .then(parseManifest)
-    .catch((e) => {
-      manifest = null;
-      throw e;
-    });
+  manifest ??= tracked(
+    fetch(`${MODELS_URL}${MANIFEST_FILE}`, { cache: 'no-cache' })
+      .then((r) => {
+        if (!r.ok) throw new Error(`the asset manifest: ${r.status}`);
+        return r.json();
+      })
+      .then(parseManifest)
+      .catch((e) => {
+        manifest = null;
+        throw e;
+      }),
+  );
   return manifest;
 }
 
@@ -46,7 +59,7 @@ export async function loadModel(id: string): Promise<GLTF> {
   const url = modelUrl(await loadManifest(), id);
   let gltf = gltfs.get(url);
   if (!gltf) {
-    gltf = new GLTFLoader().loadAsync(url);
+    gltf = tracked(new GLTFLoader().loadAsync(url));
     gltfs.set(url, gltf);
     gltf.catch(() => gltfs.delete(url));
   }

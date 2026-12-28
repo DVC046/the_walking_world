@@ -13,8 +13,10 @@
 import type { JourneyState } from '@ww/game-core';
 import type { Zone } from '@ww/shared/schemas';
 import { create } from 'zustand';
+import { isNative } from '../platform/platform';
 
 export type Screen =
+  | 'site'
   | 'title'
   | 'journeys'
   | 'awakening'
@@ -137,18 +139,38 @@ export function journeySeed(n: number): string | undefined {
   return n > 0 ? `journey/${n}` : undefined;
 }
 
+/** Where the page was opened: its path, and whether it is the game's own app (a native shell, an installed web app). */
+export interface Place {
+  path: string;
+  app: boolean;
+}
+
+/** The game's own address: the website is at `/` (docs/systems/site.md#the-route). */
+export const GAME_PATH = '/play/';
+const IN_GAME: Place = { path: GAME_PATH, app: false };
+
+/** The website's address on the web: `/` (or its index.html), outside the game's own app. */
+export const isSitePath = (place: Place) => !place.app && /^\/(index\.html)?$/.test(place.path);
+
+/** This page's place: an installed web app opens in a window of its own (`display-mode: standalone`). */
+export function placeOf(where: { pathname: string } | undefined, native: boolean): Place {
+  const standalone = globalThis.matchMedia?.('(display-mode: standalone)').matches ?? false;
+  return { path: where?.pathname ?? GAME_PATH, app: native || standalone };
+}
+
 /**
- * Development: `/?gallery` opens the interface kit, `/?stage` the game canvas's material showcase, `/?input`
+ * The web opens on the website at `/` (docs/systems/site.md); `/play/`, a native shell and an installed app open
+ * the game's title. Development: `/?gallery` opens the interface kit, `/?stage` the game canvas's material showcase, `/?input`
  * the input pad, `/?play=<sample>` a session on a sample map (game/sample.ts; `/?play` alone: the causeway), `/?replay=<url>`
  * a saved replay played back (dev/replay/).
  */
-export function initialScreen(search: string, dev: boolean): Screen {
+export function initialScreen(search: string, dev: boolean, place: Place = IN_GAME): Screen {
   const params = new URLSearchParams(search);
   if (dev && params.has('gallery')) return 'gallery';
   if (dev && params.has('stage')) return 'stage';
   if (dev && params.has('input')) return 'input';
   if (dev && (params.has('play') || params.has('replay'))) return 'play';
-  return 'title';
+  return isSitePath(place) ? 'site' : 'title';
 }
 
 /** What follows a map's end (the rest, the result) waits behind the memories it triggered: the memory shows first. */
@@ -165,7 +187,11 @@ function through(
 }
 
 export const useFlow = create<FlowState>((set) => ({
-  screen: initialScreen(globalThis.location?.search ?? '', import.meta.env.DEV),
+  screen: initialScreen(
+    globalThis.location?.search ?? '',
+    import.meta.env.DEV,
+    placeOf(globalThis.location, isNative),
+  ),
   journeys: 0,
   chosen: null,
   journey: null,

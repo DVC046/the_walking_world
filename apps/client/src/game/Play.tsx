@@ -37,6 +37,7 @@ import { SKIES, type Sky } from '../rendering/materials/sky';
 import { useSettings } from '../settings/settings';
 import { Hud } from '../ui/hud/Hud';
 import { Button } from '../ui/kit/kit';
+import { loaded, loadReady, loadTitle } from '../ui/loading/load-store';
 import { LiftLight, SessionClock, WayfarerActor } from './actors';
 import { BossActor } from './boss/BossActor';
 import { BossGate } from './boss/BossGate';
@@ -48,6 +49,7 @@ import { siegeFocus } from './colossus/sight';
 import GameCanvas from './GameCanvas';
 import { HollowCrowd } from './hollow/HollowCrowd';
 import { afterMap, beginJourney, journeySample } from './journey';
+import { LoadWatch } from './LoadWatch';
 import { Lessons } from './lessons/Lessons';
 import { enterSession, leaveSession } from './live';
 import { END_BEAT_MS, resultOf } from './result';
@@ -167,6 +169,15 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     if (meter) attachMeter(made, meter);
     return made;
   }, [sample, input, replayed]);
+
+  // The loading screen's steps (docs/systems/site.md#the-loading-screen): this chunk is in, the map is laid out and
+  // named; LoadWatch, in the canvas, tells the models and the first frames. Without a map it steps aside at once.
+  useEffect(() => {
+    loaded('game');
+    loadTitle('problems' in sample ? null : sample.title);
+    if (session) loaded('map');
+    else loadReady();
+  }, [sample, session]);
 
   // The settings' controls (M5.C2): the stick's side, the Mark by tap or drag, auto-aim's strength.
   const side = useSettings((s) => s.stick);
@@ -302,6 +313,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
         {session ? (
           <GameCanvas follow={follow} sky={sky}>
             <CameraBridge hold={hold.current} />
+            <LoadWatch />
             <SessionClock session={session} />
             <GameSound session={session} />
             <Ground map={session.world.map} />

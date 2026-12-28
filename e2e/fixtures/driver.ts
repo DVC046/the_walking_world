@@ -194,7 +194,7 @@ export class GameDriver {
     // Firefox and WebKit reject the loads a page leaves under way (a lazy screen, a model) and report it
     // after the next page is there: a page is left once its loads settle, as a player's would be.
     if (this.loads && this.page.url().startsWith('http')) await this.settled();
-    await this.page.goto(query ? `/?${query}` : '/');
+    await this.page.goto(query ? `/play/?${query}` : '/play/');
     await expect(this.page.locator('[data-screen]')).toBeVisible();
   }
 

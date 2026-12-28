@@ -27,6 +27,7 @@ import { perfStats, sceneInventory } from './rendering/perf/stats';
 import { probeFrames, useProbe } from './rendering/probe/probe-store';
 import { adoptSettings } from './settings/settings';
 import { paintInk } from './ui/kit/ink/ink';
+import { followFlow } from './ui/loading/load-store';
 
 if (import.meta.env.DEV) {
   // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle).
@@ -88,6 +89,10 @@ armMenuSounds();
 useFlow.setState({ awakened: profile.awakening });
 // The journey saved at the rest between maps, cleared at its end (ADR 0025).
 keepJourney();
+// The website's chunk starts at once, while the profile opens: its first paint waits on nothing else.
+if (useFlow.getState().screen === 'site') void import('./ui/site/Site');
+// Each opening of the play screen is a new load for its loading screen (docs/systems/site.md#the-loading-screen).
+followFlow();
 // Offline play and updates at the title (card M5.D1): a production build on the web only.
 serveOffline();
 // The brush layer (ADR 0026) once the title has drawn: out of the first load.

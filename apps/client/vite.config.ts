@@ -1,10 +1,86 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin, transformWithOxc } from 'vite';
 import { assetsPlugin } from '../../tools/pipeline/src/vite.ts';
+
+/** The website's paintings (docs/systems/site.md#the-paintings): fetched as the page asks, never kept offline. */
+const SITE_ART = /^art\/web\//;
+
+/**
+ * The head the website needs to be found and shared (docs/systems/site.md#search-and-sharing): its title and
+ * description from the site's own copy (locales/en/site.json), Open Graph and X cards with the social card
+ * (src/ui/site/art.json), and JSON-LD for a VideoGame. `SITE_URL` (the environment or .env, set at deploy) makes
+ * the addresses absolute, as link previews want them.
+ */
+function headPlugin(root: string, siteUrl: string): Plugin {
+  const attr = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  return {
+    name: 'ww-head',
+    transformIndexHtml(html) {
+      const copy = JSON.parse(
+        readFileSync(resolve(root, 'packages/game-data/locales/en/site.json'), 'utf8'),
+      ) as Record<string, string>;
+      const art = JSON.parse(readFileSync(resolve(import.meta.dirname, 'src/ui/site/art.json'), 'utf8')) as {
+        social: string;
+      };
+      const base = siteUrl.replace(/\/$/, '');
+      const name = 'The Walking World';
+      const title = copy['site.meta.title'] ?? name;
+      const description = copy['site.hero.pitch'] ?? '';
+      const image = art.social ? `${base}/art/${art.social}` : '';
+      const game = {
+        '@context': 'https://schema.org',
+        '@type': 'VideoGame',
+        name,
+        description,
+        genre: ['Roguelite', 'Action', 'Survival'],
+        gamePlatform: ['Web browser'],
+        applicationCategory: 'Game',
+        operatingSystem: 'Any',
+        ...(base ? { url: `${base}/` } : {}),
+        ...(image ? { image } : {}),
+      };
+      const tags = [
+        `<meta property="og:type" content="website" />`,
+        `<meta property="og:site_name" content="${name}" />`,
+        `<meta property="og:title" content="${attr(title)}" />`,
+        `<meta property="og:description" content="${attr(description)}" />`,
+        ...(base
+          ? [`<meta property="og:url" content="${base}/" />`, `<link rel="canonical" href="${base}/" />`]
+          : []),
+        ...(image
+          ? [
+              `<meta property="og:image" content="${image}" />`,
+              `<meta property="og:image:width" content="1200" />`,
+              `<meta property="og:image:height" content="630" />`,
+              `<meta name="twitter:image" content="${image}" />`,
+            ]
+          : []),
+        `<meta name="twitter:card" content="summary_large_image" />`,
+        `<meta name="twitter:title" content="${attr(title)}" />`,
+        `<meta name="twitter:description" content="${attr(description)}" />`,
+        `<script type="application/ld+json">${JSON.stringify(game).replaceAll('<', '\\u003c')}</script>`,
+      ];
+      return html
+        .replace(
+          /<meta name="description" content="[^"]*" \/>/,
+          `<meta name="description" content="${attr(description)}" />`,
+        )
+        .replace('</head>', `    ${tags.join('\n    ')}\n  </head>`);
+    },
+  };
+}
 
 /**
  * The service worker (card M5.D1, src/platform/sw.ts): once the build is written (the models copied in by
@@ -20,10 +96,14 @@ function offlinePlugin(): Plugin {
       outDir = resolve(config.root, config.build.outDir);
     },
     async closeBundle() {
+      // The game's own address, `/play/`, gets its copy of the page, so a static host serves it without a rewrite
+      // rule (docs/systems/site.md#the-route).
+      mkdirSync(join(outDir, 'play'), { recursive: true });
+      copyFileSync(join(outDir, 'index.html'), join(outDir, 'play', 'index.html'));
       const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile())
         .map((f) => relative(outDir, join(f.parentPath, f.name)).replaceAll('\\', '/'))
-        .filter((f) => !f.endsWith('.map') && f !== 'sw.js')
+        .filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !SITE_ART.test(f))
         .sort();
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
@@ -102,7 +182,13 @@ export default defineConfig(({ command, mode }) => {
   return {
     envDir: root,
     // The models: built by tools/pipeline, served at /models/ and copied into the build (docs/systems/assets.md).
-    plugins: [react(), assetsPlugin({ root }), offlinePlugin(), previewGzipPlugin()],
+    plugins: [
+      react(),
+      assetsPlugin({ root }),
+      headPlugin(root, env.SITE_URL ?? ''),
+      offlinePlugin(),
+      previewGzipPlugin(),
+    ],
     define: {
       __APP_VERSION__: JSON.stringify(version),
       ...(profile ? { 'process.env.NODE_ENV': '"production"' } : {}),

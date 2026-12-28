@@ -2,6 +2,8 @@
 // Screens are presentational; which one shows is the flow store's.
 import { lazy, Suspense, useEffect } from 'react';
 import { I18nProvider } from '../i18n/i18n';
+import { LoadingScreen } from '../ui/loading/LoadingScreen';
+import { useLoad } from '../ui/loading/load-store';
 import { Awakening } from '../ui/screens/Awakening';
 import { Ending } from '../ui/screens/Ending';
 import { Rest } from '../ui/screens/Rest';
@@ -9,8 +11,11 @@ import { Result } from '../ui/screens/Result';
 import { Settings } from '../ui/screens/Settings';
 import { Title } from '../ui/screens/Title';
 import { useFlow } from './flow';
+import { watchRoute } from './route';
 import { useScreen, watchScreen } from './screen-class';
 
+// The website at `/` (docs/systems/site.md): its own chunk, fetched at once when the page opens on it (main.tsx).
+const Site = lazy(() => import('../ui/site/Site'));
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Stage = import.meta.env.DEV ? lazy(() => import('../ui/screens/Stage')) : null;
@@ -28,11 +33,18 @@ const Memory = lazy(() => import('../ui/screens/Memory'));
 
 export function App() {
   const screen = useFlow((s) => s.screen);
+  const load = useLoad((s) => s.load);
   const { cls, layout } = useScreen();
   useEffect(watchScreen, []);
+  useEffect(watchRoute, []);
   return (
     <I18nProvider>
       <main className="ww-app" data-screen={screen} data-class={cls} data-layout={layout}>
+        {screen === 'site' ? (
+          <Suspense fallback={null}>
+            <Site />
+          </Suspense>
+        ) : null}
         {screen === 'title' ? <Title /> : null}
         {screen === 'journeys' ? (
           <Suspense fallback={null}>
@@ -79,6 +91,9 @@ export function App() {
             <Play />
           </Suspense>
         ) : null}
+        {/* Over the map from the play screen's first moment to its first frames, the game's chunk too
+            (docs/systems/site.md#the-loading-screen). */}
+        {screen === 'play' ? <LoadingScreen key={load} /> : null}
       </main>
     </I18nProvider>
   );
