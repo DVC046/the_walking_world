@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:slow": "vitest run --mode slow"
+    "test:slow": "vitest run --mode slow",
+    "web-art": "node scripts/web-art.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.2.0",

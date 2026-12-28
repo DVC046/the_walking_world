@@ -29,3 +29,9 @@ docs/game/concept/*.png  filter=lfs diff=lfs merge=lfs -text
 *.docx binary
 *.ico binary
 *.woff2 binary
+
+# The website's and the loading screens' paintings: the masters and their cuts (docs/systems/site.md#the-paintings).
+apps/client/brand/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+apps/client/public/art/**/*.webp filter=lfs diff=lfs merge=lfs -text
+apps/client/public/art/**/*.avif filter=lfs diff=lfs merge=lfs -text
+apps/client/public/art/**/*.jpg  filter=lfs diff=lfs merge=lfs -text
