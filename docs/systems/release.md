@@ -46,9 +46,9 @@ next `CHANGES.md` starts there. A failed deploy leaves the host serving what it 
 | `cloudflare` (Pages) | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT` | `npx wrangler pages deploy site` |
 | `rsync` (any server over SSH) | `DEPLOY_RSYNC_TARGET` (`user@host:/path/`) | `rsync -az --delete site/ <target>` |
 
-Caching, so a new version reaches players at their next load (client.md#offline): `/`, `/index.html`, `/sw.js`,
-`/manifest.webmanifest` and `/models/manifest.json` are `no-cache`; `/assets/*` and the hashed models are immutable for
-a year; `/icons/*` a day. Netlify and Cloudflare Pages read `site/_headers`, which gives each file one Cache-Control
+Caching, so a new version reaches players at their next load (client.md#offline): `/`, `/index.html`, the game's
+`/play/` and its `index.html` (site.md#the-route), `/sw.js`, `/manifest.webmanifest` and `/models/manifest.json` are
+`no-cache`; `/assets/*`, the hashed models and the paintings (`/art/*`) are immutable for a year; `/icons/*` a day. Netlify and Cloudflare Pages read `site/_headers`, which gives each file one Cache-Control
 rule (both hosts join a header that two rules set; Cloudflare reads 100 rules at most, the script fails past that).
 On a server of your own (rsync) the same rules go in its configuration, e.g. nginx: `location = /sw.js` (and the other
 `no-cache` paths) `add_header Cache-Control no-cache;`, `location /assets/` `add_header Cache-Control "public,

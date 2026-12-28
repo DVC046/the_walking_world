@@ -3,7 +3,11 @@
 What a person can do in the running game today, and how to get there. Update it whenever that changes (a new Hollow,
 boon, site, upgrade, screen or dev parameter).
 
-`pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`). The title shows the Last Pilgrim walking across the ash (a
+`pnpm dev` → http://localhost:5530 (+10 per `DEV_SLOT`) opens the **website** (docs/systems/site.md): the key art and the
+Compendium's paintings alive (embers, ash, the teal core breathing, the Hollow's violet), the loop, the six powers, the
+Hollow, the three maps, the Keeper's Hands, the Archive, the road ahead, questions; every Play goes to the game at
+`/play/` (Back returns to the site). Each map opens behind a **loading screen**: one of five paintings (the map's own the
+first time), the map's name, a tip and a bar that follows the load. At `/play/` the title shows the Last Pilgrim walking across the ash (a
 diorama from primitives: knuckle-walking, the shrine on its back, the core pulsing, the Wayfarer beside its hand,
 pillars passing, embers), the version, the renderer and where saves live. The first time, **Begin the journey** begins the
 Ashen Marches expedition; after that it opens the **journey hub** (**Continue** when a journey waits between maps): Continue

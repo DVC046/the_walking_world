@@ -410,3 +410,8 @@ Open from the M0 log (archive/playtest-m0.md):
   read the line, its arrow, the HUD and the controls in one evaluate (polled until the line stands) and slew the dash's
   group once its lesson was under way; the dash line on the small screen looked at: under the HUD, clear of the
   buttons, the arrow over Dash.
+- 2026-12-28 site: `pnpm e2e site.spec` green on phone, small, desktop and WebGL 2 (10 of 10, the keyboard test skipped on touch);
+  `load` 29 requests, 693 kB, Begin at 971 ms (26, 682 kB before); `offline` green at `/play/`. Looked at: the hero
+  on phone and desktop (the bar's name kept to one line), the powers, the maps (each with its encounter's icon), the
+  loading screen. Found: in dev the map is named after the 0.7 s wait, so it showed another map's painting: now a
+  painting of no map, then the map's own in its place once. CHECK the website and a map's loading on a real phone.

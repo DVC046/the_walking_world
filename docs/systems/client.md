@@ -5,12 +5,12 @@
 
 ## The shell
 
-`src/app/App.tsx`: `I18nProvider` → `main.ww-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
+`src/app/App.tsx`: `I18nProvider` → `main.ww-app` (the window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, `chosen`, the `journey` under way, `rest`, `result`). Screens: `title`, `settings`, `gallery`, `stage`,
-`input` (development: `/?<name>`), `play` (development: `/?play=<sample>`), `journeys`, `rest`, `sanctuary` and `archive` (expedition.md), `awakening`, `ending` and `memory` (story.md), `result`.
-One line per screen; the round trip: journey.md#on-screen.
+`src/app/flow.ts`: the flow store (`screen`, `go`, `journeys`, `chosen`, the `journey` under way, `rest`, `result`). Screens: `site` (site.md), `title`, `settings`, `gallery`, `stage`,
+`input` (development: `/?<name>`), `play` (development: `/?play=<sample>`, loading: site.md), `journeys`, `rest`, `sanctuary` and `archive` (expedition.md), `awakening`, `ending` and `memory` (story.md), `result`.
+One line per screen; round trip: journey.md#on-screen.
 
 ## Screen classes
 
