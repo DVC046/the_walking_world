@@ -80,6 +80,14 @@ The Last Pilgrim's feet are the simulation's (`colossi/last_pilgrim.json`): the 
   its place; a smooth body's vertices by the limb's weight in their skin, so no seam opens. `pnpm rework` prints how far
   each moved: what the pose left to do (the Pilgrim's ≤ 0.16 m). feet.test.ts measures with the same `contactOf`.
 - `crop` (a box of the draft's space) keeps one of a pair the picture made (the Quake Fists' two gauntlets).
+- `blend` (node → how, card M5.B12) keeps a smooth body's bends to its joints. mesh2motion weighs half the Pilgrim's
+  chest to each arm and fuses each arm to its flank from the shoulder to the hip: a big swing stretched that seam into
+  sheets metres long. `band` [from, to] redraws a node's weight over that range of the draft's (`narrowSkin`: the
+  Pilgrim's arms from 0.55, so the half-weighted chest stays on the body); `bend` (metres) cuts a seam triangle further
+  than that from the node's joint wholly onto the side most of its corners ride (`cutSeams`: the arm leaves the flank,
+  no sheet; 1.8 m, the shoulder still bends). The slam's fists go over its head again (2.25 rad). Tried and dropped: a
+  reach about the limb's bones (the fists are wider than the flank is far). The Ashen Maw's slivers are at its neck
+  (body and head), not its forelegs: neither serves it (debt.md).
 - A source over the 2 MB a source may weigh is written meshopt-compressed (`compress.ts`), as the download is;
   `readSource` decodes it. The Pilgrim's: ~27,800 triangles, 2048 px, 1.8 MB.
 - The colossus is smooth: its sight fade (ColossusActor.tsx) fades a smooth vertex by its strongest node, a bone after the

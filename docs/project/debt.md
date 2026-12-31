@@ -42,7 +42,10 @@ ship with it).
   drafts cannot meet their contracts (Compendium entries). Their 3D prompts are sharpened for a new draft.
 - [M5.B10] The imported landmarks are smaller than their contracts' heights (the drafts' depth bounds them): the statue
   3.4 m of 5.5, the aqueduct 3.8 m of 7, so they barely show over 3 m cliffs.
-- [M5.B12] The imported Ashen Maw bends as the Pilgrim does: its `stagger` and `die` leave a few stretched slivers at the
-  shoulders (M5.B7); the joint-blend option M5.B12 makes for the Pilgrim serves it too (assets/boss/ashen_maw).
+- [M5.G1] The imported Ashen Maw's `stagger` and `die` leave a few slivers (0.3–0.7 m) where its neck meets its body
+  (the head's seam, y 4–4.7; M5.B7). M5.B12's `import.blend` does not serve it: a band made it no better, a cut would
+  open the neck (assets/boss/ashen_maw, reworks.md). Maybe a gentler head turn in those clips.
+- [M5.G1] The sanctuary's Head and Core hotspots still half overlap (`crown` over `chest` at rest, 2026-12-31; Back and
+  Legs parted by M5.B12). The Pilgrim's slam wind-up keeps one dark sliver at a raised shoulder (within the 1.8 m bend).
 - [M5.G1] `e2e boss` once missed the Wayfarer's keep by 0.005 (|x| 0.705 against 0.7, 2026-12-31): passed again on
   the rerun; the keep's slack (rig.ts `KEEP_LOW`, boss.spec) is marginal.

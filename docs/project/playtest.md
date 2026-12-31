@@ -466,3 +466,8 @@ Open from the M0 log (archive/playtest-m0.md):
   across and the splayed legs show; from the sheet's own angle (head towards the camera) it reads as forelegs thrown
   out, weaker. reads.test: 36–45 px across against the run's widest 32–35, every facing. CHECK: does the bow read in a
   crowd on the ash, at the phone's distance?
+- 2026-12-31 · M5.B12 · `pnpm e2e skills -g "marking a group"` and `sanctuary` on the upright phone (passed); the Pilgrim's
+  sheet and clip moments rendered large from the side and behind. Looked at: the slam's wind-up with both fists high over
+  its head (2.1 rad again), the long sheets from arm to hip gone; one dark sliver stays at the raised right shoulder,
+  and the opened flank shows a few dark strips by the left arm. The impact clean. The sanctuary: Legs now on the hind
+  knee, well apart from Back; Head still half over Core (debt). The Ravager's charge keeps its feet on the ash (reads.test).
