@@ -1,22 +1,15 @@
-// The crystal lens, simple (docs/game/compendium/ashen-marches.md#crystal-lens, card M2.B2): the "Now" of its
-// entry, the relic carried in both hands to the colossus. A gold ring standing on its edge, facing +z, and a
-// flat teal disc in it on its own node (`lens`, the strong glow); the largest pickup, the only one upright.
-// `spin` turns ring and lens as one about the vertical, with a small bob.
-import { cylinder, defineAsset, lathe, type Vec3 } from '@ww/assetkit';
+// The crystal lens, imported (docs/game/compendium/ashen-marches.md#crystal-lens, ADR 0027, card M5.B4): the AI
+// draft (`draft/props/crystal_lens.glb`: a teal crystal disc in an engraved gold frame) made into
+// `source/crystal_lens.glb` by `pnpm rework crystal_lens`; the relic carried in both hands to the colossus. Its
+// teal goes on `glow_energy` (the strong glow), the frame on `gold`; the middle on its own node (`lens`).
+// `spin` turns frame and lens as one about the vertical, with a small bob.
+import { defineAsset, type Vec3 } from '@ww/assetkit';
 import { spinClip } from '../../lib/spin';
 
 const RADIUS = 0.25;
-/** The ring's section: a triangle, inner edge to outer and back, `DEPTH` deep. */
-const DEPTH = 0.07;
-const RIM = 0.05;
 const CENTRE: Vec3 = [0, RADIUS, 0];
-
-/** A shape turned about +Y, stood up to face +z and centred on the ring's centre. */
-const upright = (mesh: ReturnType<typeof lathe>, depth: number) =>
-  mesh
-    .translate([0, -depth / 2, 0])
-    .rotate(0, Math.PI / 2)
-    .translate(CENTRE);
+/** The crystal inside the frame. */
+const INNER = 0.17;
 
 export default defineAsset({
   id: 'crystal_lens',
@@ -25,20 +18,10 @@ export default defineAsset({
   slots: ['gold', 'glow_energy'],
   nodes: { body: CENTRE, lens: CENTRE },
   clips: { spin: spinClip(['body', 'lens'], 0.05) },
-  build({ m }) {
-    const ring = lathe(
-      [
-        [RADIUS - RIM, 0],
-        [RADIUS, DEPTH / 2],
-        [RADIUS - RIM, DEPTH],
-        [RADIUS - RIM, 0],
-      ],
-      { segments: 8, caps: false },
-    );
-    m.part(upright(ring, DEPTH), { slot: 'gold', node: 'body' });
-    m.part(upright(cylinder(RADIUS - RIM + 0.005, RADIUS - RIM + 0.005, 0.035, 8), 0.035), {
-      slot: 'glow_energy',
-      node: 'lens',
-    });
+  import: {
+    slot: 'gold',
+    glow: { slot: 'glow_energy', hues: [150, 210] },
+    node: 'body',
+    regions: { lens: { min: [-INNER, RADIUS - INNER, -0.05], max: [INNER, RADIUS + INNER, 0.05] } },
   },
 });
