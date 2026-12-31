@@ -9,7 +9,7 @@ entry in this folder.
 | ----- | -------- | --------- | ----- | ----- | ------- | ----- | ------ | -------- |
 | `ancient_workshop` | structure | 394 / 1500 | `gold`, `ruin`, `ancient_metal`, `glow_ancient` | `door`, `glow` | — | `open`, `spent` | — | 1 |
 | `ash_ground` | terrain | 66 / 200 | `ash`, `dry_grass` | — | — | — | — | 3 |
-| `ashen_maw` | boss | 1266 / 2500 | `hollow_flesh`, `hollow_shell`, `ash`, `glow_hollow`, `glow_eye` | `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` | — | `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die` | — | 1 |
+| `ashen_maw` | boss | 23665 / 25000 | `hollow_flesh`, `glow_hollow` | `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` | — | `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die` | — | 1 |
 | `ashstone` | pickup | 472 / 500 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
 | `black_gate` | structure | 636 / 1500 | `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` | `door_l`, `door_r` | — | `open` | — | 1 |
 | `broken_aqueduct` | prop | 1414 / 1500 | `ruin` | — | — | — | — | 1 |
