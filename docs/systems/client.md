@@ -68,8 +68,8 @@ importing three.
 roughness and metalness, and for a glow slot its light and how dark it goes when out; the asset sheets read the same table
 (`tools/pipeline/src/looks.ts`), so a sheet shows what the game draws. `library.ts`: `materials()` builds one flat-shaded
 `MeshStandardNodeMaterial` per slot once, shared by every canvas; `glow(slot).value` (a TSL uniform: 0 out, 1 full, above 1 a
-flare) lights a glow slot; `dress(root)` gives a loaded glb's meshes the library's material named by their slot. The title's
-diorama draws in it too. `kitMaterial(name, lit)` (M5.D6): many slots one draw, each vertex its slot's
+flare) lights a glow slot; `dress(root)` gives a loaded glb's meshes the library's material of their slot (a texture: reworks.md). The title's
+diorama too. `kitMaterial(name, lit)` (M5.D6): many slots one draw, a vertex its slot's
 look and (lit) light.
 
 `sky.ts` (no three) and `Atmosphere.tsx`: the light and air of the sky a map names (`MapDef.sky`; `&sky=` in development):

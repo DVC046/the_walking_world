@@ -420,3 +420,7 @@ Open from the M0 log (archive/playtest-m0.md):
   black facets where simplified triangles stretched across the texture's gutters, now padded from the islands; the
   ashstone draft is a low wide heap, fitted it fills 53 % of its height. `pnpm e2e walk` and `load` green with the
   meshopt decoder. CHECK the textured pillar and ashstone in the game once M5.C10 draws textures.
+- 2026-12-31 M5.C10: `pnpm e2e stage --all` (6 of 6), `play` and `sites -g reworks` on phone (WebGPU) and WebGL 2, `fight`
+  on phone: green, 68 draws on the stage, 16–26 at the maps' starts. Looked at: the stage's pillar (fluted, its band of
+  figures) and ashstone (dark stone, amber cracks lit) on both backends, the pillar at the causeway's start; the
+  ashstone dropped by the workshop is a few pixels on a phone (asserted textured by the scene's list, not read by eye).

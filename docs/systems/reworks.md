@@ -18,8 +18,22 @@ step and the whole on a draft made in the test.
 
 The pipeline's `loadAsset` reads the source in (`readSource`, `withSource`; the texture decoded for the sheet);
 `buildAsset` checks it as any model and adds the spec's clips and motion; `pnpm assets` meshopt-compresses it
-(`compress.ts`) and the manifest's entry says `texture` (px). The client's loader decodes meshopt; it draws the
-texture from M5.C10. The sheet colours each triangle by its texel. A source that is a Git LFS pointer says
+(`compress.ts`) and the manifest's entry says `texture` (px). The client's loader decodes meshopt. The sheet colours each triangle by its texel. A source that is a Git LFS pointer says
 `git lfs pull`. Imported: `broken_pillar`, `ashstone`.
+
+## In the client
+
+Card M5.C10: every slot of an imported glb carries its one texture (`mapOf`, `rendering/materials/library.ts`), so
+the game draws it as any model, one batch or skinned mesh a texture. `kitMaterial(name, lit, map)`: the texel at the
+vertex's `uv` is the colour, the slot's roughness and metalness stay, shaded smooth on the draft's creased normals;
+lit, a glow slot keeps the texel's hue at its slot's brightest channel, on its uniform. `library.textured(slot, map)`
+does the same for a slot alone (made once a texture; `dress` gives it). `mergePieces` carries `uv` when any piece
+has one. Where: `pieceLooks` gives each look's `map`; `Ground.tsx` splits a family by texture (the broken pillar its
+own batch: one draw and one shadow more); `kitLook` makes an imported landmark one lit object, glows included;
+`skinBySlot` one skinned mesh for the parts from code and one a texture (`<root>/kit#<n>`, one skeleton); the
+Hollow's crowd its textured kit (faces flat: its vertices move, its normals do not); `Pickups.tsx` (the ashstone).
+`window.__game.scene('*')` marks a textured material `#`. The stage (`/?stage`) stands every imported rework by the
+walk's start; `sites.spec` finds the pillar and the dropped ashstone on the causeway on their textures. 2026-12-31:
+the stage 68 draws, the causeway's start 26 (150 the budget).
 
 Not yet: KTX2 textures, when a texture's memory shows on a phone.
