@@ -32,11 +32,24 @@ export interface ImportSpec {
   node?: string;
   /**
    * A static draft split by region: node → a box in the asset's space (after fitting). A triangle whose
-   * centre lies in a box goes on its node, the first that holds it.
+   * centre lies in a box goes on its node, the first that holds it. A smooth import's region rides its node
+   * alone, or with `fade` (metres) blends into it: a vertex weighs the node by its depth inside the box over
+   * `fade`, the rest staying on its own (a cloak hinged at the shoulders; the box's outer faces past the mesh).
    */
-  regions?: Record<string, { min: Vec3; max: Vec3 }>;
+  regions?: Record<string, { min: Vec3; max: Vec3; fade?: number }>;
   /** A skinned draft split by bone: bone → node. A triangle goes where its strongest bone does; a bone not named follows its parent. */
   bones?: Record<string, string>;
+  /**
+   * A skinned draft brought to the contract's rest before anything else (repose.ts): bone → its turn in radians
+   * about x, then y, then z of the draft's space, about where it stands; its children follow, the mesh bends by
+   * the draft's weights (the AI tools rig a T-pose; the game's clips start from the arms down).
+   */
+  pose?: Record<string, Vec3>;
+  /**
+   * A skinned draft's weights kept onto the nodes (two a vertex): the game bends the body at its joints instead of
+   * moving rigid parts (the Wayfarer's). The Hollow stay rigid: their crowd bakes each part's matrix.
+   */
+  smooth?: boolean;
   /** Faces that meet sharper than this (degrees) keep their edge (default 45). */
   crease?: number;
   /** Fewer triangles than the budget allows (default: the budget's). */
@@ -89,6 +102,15 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     if (!declared(node, nodes)) problems.push(`the region '${node}' is not a declared node`);
   for (const [bone, node] of Object.entries(spec.bones ?? {}))
     if (!declared(node, nodes)) problems.push(`the bone '${bone}' goes on '${node}', not a declared node`);
+  for (const [bone, turn] of Object.entries(spec.pose ?? {}))
+    if (
+      !Array.isArray(turn) ||
+      turn.length !== 3 ||
+      turn.some((x) => !Number.isFinite(x) || Math.abs(x) > Math.PI * 2)
+    )
+      problems.push(`its pose of '${bone}' is not three turns in radians`);
+  if (spec.smooth && !spec.bones)
+    problems.push('it is smooth without bones: only a skinned draft has weights');
   if (spec.crease !== undefined && !(spec.crease > 0 && spec.crease <= 180))
     problems.push(`its crease ${spec.crease}° is not from 0 to 180`);
   if (spec.triangles !== undefined && !(Number.isInteger(spec.triangles) && spec.triangles > 0))
@@ -137,10 +159,17 @@ export async function readSource(bytes: Uint8Array): Promise<ImportedSource> {
         positions[i + 2] = (positions[i + 2] as number) + tz;
       }
       const indices = Uint32Array.from(primitive.getIndices()?.getArray() ?? []);
+      const skin = primitive.getAttribute('_SKIN')?.getArray();
       parts.push({
         slot,
         node: name,
-        mesh: { positions, normals: read('NORMAL'), uvs: read('TEXCOORD_0'), indices },
+        mesh: {
+          positions,
+          normals: read('NORMAL'),
+          uvs: read('TEXCOORD_0'),
+          indices,
+          ...(skin && { skin: Float32Array.from(skin) }),
+        },
       });
       const image = material?.getBaseColorTexture();
       if (!texture && image?.getImage()) {

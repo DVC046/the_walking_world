@@ -2,11 +2,12 @@
 // source. Weld, simplify to the rework budget, turn its front to +Z, fit it to the spec's size, creased
 // normals, cut onto the nodes and slots, the texture as WebP at the budget's size; written as the kit
 // writes a glb, so the pipeline reads it back as parts (readSource) and checks it as any other.
-import { type Asset, assemble, toGlb } from '@ww/assetkit';
+import { type Asset, assemble, toGlb, type Vec3 } from '@ww/assetkit';
 import { REWORK_BUDGET } from '@ww/shared/rules/assets';
 import { flattenDraft, readDraftDocument } from './draft';
 import { creasedNormals, fitToSize, type ReducePass, reduce, triangleCount, turn, weld } from './mesh';
-import { cutParts } from './split';
+import { applyAffine, checkPose, nodeSkin, poseMatrices, repose } from './repose';
+import { boneNodes, cutParts, skinNodes } from './split';
 import { coverage, decodePixels, dilate, glows, pixelsToWebp, texel } from './texture';
 
 /** The most a source may weigh (it is kept in Git LFS). */
@@ -23,6 +24,11 @@ export interface ReworkReport {
   pass: ReducePass;
   /** The even scale that fitted it to the size. */
   scale: number;
+  /**
+   * Where each bone the spec names stands in the asset (a skinned draft's, posed and fitted), in the draft's order:
+   * a node's first is the pivot its spec declares, so the game's clips turn each part about its joint.
+   */
+  joints: Record<string, Vec3>;
   /** Triangles on the glow slot. */
   glowing: number;
   texture: number;
@@ -40,10 +46,33 @@ export async function rework(
   if (!spec) throw new Error(`${asset.id} is built from code: its spec has no import`);
   const draft = flattenDraft(await readDraftDocument(draftBytes));
   const budget = REWORK_BUDGET[asset.category];
+  const pose = spec.pose ?? {};
+  const poseProblems = checkPose(draft.bones, pose);
+  if (draft.influences) repose(draft.soup, draft.influences, draft.bones, pose);
+  else if (Object.keys(pose).length) poseProblems.push('it poses a draft that has no skin');
+  // Where the pose puts each bone the spec names (a node's first is its joint, the hand holds the blade).
+  const moves = poseMatrices(draft.bones, pose);
+  const jointNames = draft.bones.map((b) => b.name).filter((name) => spec.bones?.[name] !== undefined);
+  const jointAt = new Float32Array(
+    jointNames.flatMap((name) => {
+      const i = draft.bones.findIndex((b) => b.name === name);
+      const parent = draft.bones.findIndex((b) => b.name === draft.bones[i]?.parent);
+      const at = draft.bones[i]?.at as Vec3;
+      return parent >= 0 ? applyAffine(moves[parent] as Float64Array, at) : at;
+    }),
+  );
+  const order = skinNodes(asset.nodes);
+  const nodeIndex = (node: string | null) => Math.max(0, order.indexOf(node));
+  if (spec.smooth && draft.influences) {
+    const fallback = spec.node ?? null;
+    const nodeOfBone = boneNodes(draft.bones, spec.bones ?? {}, fallback).map(nodeIndex);
+    draft.soup.skin = nodeSkin(draft.influences, nodeOfBone, nodeIndex(fallback));
+  }
   const welded = weld(draft.soup);
   const { soup, pass } = await reduce(welded, Math.min(spec.triangles ?? budget.triangles, budget.triangles));
   turn(soup, spec.turn ?? 0);
-  const scale = fitToSize(soup, asset.size);
+  turn({ positions: jointAt } as typeof soup, spec.turn ?? 0);
+  const scale = fitToSize(soup, asset.size, jointAt);
   const shaded = creasedNormals(soup, spec.crease);
 
   // The texture, its gutters filled from the draft's islands (the simplified triangles stretch across them).
@@ -53,6 +82,7 @@ export async function rework(
   const glow = spec.glow;
   const parts = cutParts(shaded, spec, {
     bones: draft.bones,
+    nodeIndex,
     ...(glow && { glowAt: (u: number, v: number) => glows(texel(pixels, u, v), glow.hues) }),
   });
   const image = await pixelsToWebp(pixels, size);
@@ -61,7 +91,7 @@ export async function rework(
     texture: { image, mimeType: 'image/webp', width: size, height: size },
   };
   const bytes = await toGlb(built);
-  const problems = [...built.problems];
+  const problems = [...poseProblems, ...built.problems];
   if (bytes.length > MAX_SOURCE_BYTES)
     problems.push(
       `its source is ${(bytes.length / 1048576).toFixed(1)} MB, over the 2 MB a source may weigh`,
@@ -74,6 +104,12 @@ export async function rework(
       triangles: triangleCount(soup),
       pass,
       scale,
+      joints: Object.fromEntries(
+        jointNames.map((name, i) => [
+          name,
+          [0, 1, 2].map((k) => Math.round((jointAt[i * 3 + k] as number) * 1000) / 1000) as Vec3,
+        ]),
+      ),
       glowing: parts.filter((p) => p.slot === glow?.slot).reduce((n, p) => n + p.mesh.indices.length / 3, 0),
       texture: size,
       bytes: bytes.length,

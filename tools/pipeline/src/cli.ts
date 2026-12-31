@@ -133,6 +133,7 @@ async function reworkOne(args: string[]) {
     `${r.problems.length ? '!' : '✔'} ${id}: ${r.draft.triangles} triangles (${r.draft.vertices} vertices, ${r.welded} welded) → ${r.triangles} (${r.pass}), ` +
       `×${r.scale.toFixed(3)}, ${r.glowing} glowing, ${r.texture} px WebP, ${(r.bytes / 1024).toFixed(0)} KB → ${show(out)} (${Math.round(performance.now() - started)} ms)`,
   );
+  for (const [bone, at] of Object.entries(r.joints)) console.log(`  ${bone} at [${at.join(', ')}]`);
   for (const problem of r.problems) console.log(`  ! ${problem}`);
   if (r.problems.length) process.exit(1);
 }

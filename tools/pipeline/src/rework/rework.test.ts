@@ -156,9 +156,9 @@ describe('the steps', () => {
     expect(
       boneNodes(
         [
-          { name: 'hips', parent: null },
-          { name: 'spine', parent: 'hips' },
-          { name: 'hand', parent: 'spine' },
+          { name: 'hips', parent: null, at: [0, 0, 0] },
+          { name: 'spine', parent: 'hips', at: [0, 0, 0] },
+          { name: 'hand', parent: 'spine', at: [0, 0, 0] },
         ],
         { spine: 'torso' },
         null,

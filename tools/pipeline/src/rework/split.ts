@@ -22,7 +22,12 @@ export interface CutOptions {
   bones?: readonly Bone[];
   /** Whether the texture paints light at (u, v). */
   glowAt?: (u: number, v: number) => boolean;
+  /** A node's index in the skin's order (`skinNodes`): a region's triangles ride their node alone. */
+  nodeIndex?: (node: string | null) => number;
 }
+
+/** The nodes a smooth skin's indices name: the root (null), then the declared nodes in their order. */
+export const skinNodes = (nodes: Record<string, unknown>): (string | null)[] => [null, ...Object.keys(nodes)];
 
 /** Barycentric points a triangle's light is sampled at: its centre and towards each corner. */
 const SAMPLES: [number, number, number][] = [
@@ -39,7 +44,10 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
   const fromBone =
     soup.bone && options.bones?.length ? boneNodes(options.bones, spec.bones ?? {}, fallback) : undefined;
   const regions = Object.entries(spec.regions ?? {});
-  const groups = new Map<string, { node: string | null; slot: MaterialSlot; tris: number[] }>();
+  const groups = new Map<
+    string,
+    { node: string | null; slot: MaterialSlot; tris: number[]; region: boolean }
+  >();
   for (let t = 0; t < I.length / 3; t++) {
     const corners = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]] as [number, number, number];
     let node = fallback;
@@ -49,12 +57,13 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
       const bone = votes.find((b, i) => votes.indexOf(b) !== i) ?? (votes[0] as number);
       node = bone >= 0 ? (fromBone[bone] ?? fallback) : fallback;
     }
+    let region = false;
     if (regions.length) {
       const centre = [0, 1, 2].map((k) => corners.reduce((s, v) => s + (P[v * 3 + k] as number), 0) / 3);
       const hit = regions.find(([, { min, max }]) =>
         centre.every((x, k) => x >= (min[k] as number) && x <= (max[k] as number)),
       );
-      if (hit) node = hit[0];
+      if (hit) [node, region] = [hit[0], true];
     }
     let slot = spec.slot;
     if (spec.glow && options.glowAt) {
@@ -65,17 +74,43 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
       }).length;
       if (lit >= 2) slot = spec.glow.slot;
     }
-    const key = `${node ?? ''}|${slot}`;
-    const group = groups.get(key) ?? { node, slot, tris: [] };
-    group.tris.push(...corners);
+    const key = `${node ?? ''}|${slot}|${region}`;
+    const group = groups.get(key) ?? { node, slot, tris: [], region };
+    for (const c of corners) group.tris.push(c);
     groups.set(key, group);
   }
-  return [...groups.values()].map(({ node, slot, tris }) => {
+  return [...groups.values()].map(({ node, slot, tris, region }) => {
     const part = compact({ ...soup, indices: Uint32Array.from(tris) });
+    const skin = part.skin;
+    if (skin && region) {
+      // A region's triangles ride their node alone (the Resonator swells as a whole), or blend into it by
+      // their depth inside its box (a cloak hinged where it meets the body).
+      const at = options.nodeIndex?.(node) ?? 0;
+      const box = spec.regions?.[node ?? ''];
+      for (let v = 0; v < skin.length / 4; v++) {
+        let w = 1;
+        if (box?.fade) {
+          let depth = Infinity;
+          for (let k = 0; k < 3; k++) {
+            const x = part.positions[v * 3 + k] as number;
+            depth = Math.min(depth, x - (box.min[k] as number), (box.max[k] as number) - x);
+          }
+          w = Math.min(1, Math.max(0, depth / box.fade));
+        }
+        const own = skin[v * 4] as number;
+        skin.set(w >= 1 || own === at ? [at, at, 1, 0] : [at, own, w, 1 - w], v * 4);
+      }
+    }
     return {
       slot,
       node,
-      mesh: { positions: part.positions, normals: part.normals, uvs: part.uvs, indices: part.indices },
+      mesh: {
+        positions: part.positions,
+        normals: part.normals,
+        uvs: part.uvs,
+        indices: part.indices,
+        ...(skin && { skin }),
+      },
     };
   });
 }

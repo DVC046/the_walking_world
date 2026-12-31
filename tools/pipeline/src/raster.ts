@@ -116,7 +116,22 @@ export interface Tri {
 }
 
 /** Every triangle of one look (`built.nodes`, or a variant's) in the asset's space, at rest or posed. */
-export function trianglesOf(nodes: readonly BuiltNode[], pose: Pose = {}, texture?: ImportedTexture): Tri[] {
+/** The nodes a smooth rework's skin indexes (its `_skin`): the root, then the declared nodes in their order. */
+export const skinJoints = (nodes: Record<string, Vec3>): { name: string | null; pivot: Vec3 }[] => [
+  { name: null, pivot: [0, 0, 0] },
+  ...Object.entries(nodes).map(([name, pivot]) => ({ name, pivot })),
+];
+
+/**
+ * The nodes' triangles where `pose` puts them. A smooth rework's vertex (its mesh's `skin`, card M5.B5) goes where its two
+ * nodes would put it, blended by its weights (`joints`: `skinJoints` of the asset's nodes).
+ */
+export function trianglesOf(
+  nodes: readonly BuiltNode[],
+  pose: Pose = {},
+  texture?: ImportedTexture,
+  joints?: readonly { name: string | null; pivot: Vec3 }[],
+): Tri[] {
   const tris: Tri[] = [];
   const pixels = texture?.pixels;
   const sample = (uvs: Float32Array, a: number, b: number, c: number): Rgb | undefined => {
@@ -134,7 +149,24 @@ export function trianglesOf(nodes: readonly BuiltNode[], pose: Pose = {}, textur
       const placed = node.name === null ? undefined : pose[node.name];
       const at = (i: number): Vec3 => {
         const [x, y, z] = mesh.positions.subarray(i * 3, i * 3 + 3) as unknown as Vec3;
-        return placePoint([x, y, z], node.pivot, placed);
+        const skin = mesh.skin;
+        if (!skin || !joints) return placePoint([x, y, z], node.pivot, placed);
+        // Where each of its two nodes puts it, blended.
+        const world: Vec3 = [x + node.pivot[0], y + node.pivot[1], z + node.pivot[2]];
+        const out: Vec3 = [0, 0, 0];
+        for (let k = 0; k < 2; k++) {
+          const w = skin[i * 4 + 2 + k] as number;
+          const joint = joints[skin[i * 4 + k] as number];
+          if (!(w > 0) || !joint) continue;
+          const { pivot } = joint;
+          const q = placePoint(
+            [world[0] - pivot[0], world[1] - pivot[1], world[2] - pivot[2]],
+            pivot,
+            joint.name === null ? undefined : pose[joint.name],
+          );
+          for (let c = 0; c < 3; c++) out[c] = (out[c] as number) + w * (q[c] as number);
+        }
+        return out;
       };
       for (let k = 0; k < mesh.indices.length; k += 3) {
         const p: [Vec3, Vec3, Vec3] = [

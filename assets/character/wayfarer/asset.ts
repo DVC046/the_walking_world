@@ -4,17 +4,7 @@
 // hanging behind on its own node, and the Resonator, a bright disc in a metal rim, on the chest. Left is
 // −x, as the colossus's. The clips are whole key poses on the shared rig (assets/lib/pose.ts): the body
 // carries and turns the head, the arms, the cloak and the Resonator; the legs follow it where a clip says.
-import {
-  box,
-  cone,
-  cylinder,
-  defineAsset,
-  type Easing,
-  lathe,
-  type MaterialSlot,
-  type PolyMesh,
-  type Vec3,
-} from '@ww/assetkit';
+import { defineAsset, type Easing, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { poseClip, type Frame as RigFrame } from '../../lib/pose';
 
@@ -24,19 +14,19 @@ type Frame = RigFrame<NodeName>;
 
 /** The joints: the body turns about the hips, the head about the neck, the limbs about shoulder and hip. */
 const PIVOTS: Record<NodeName, Vec3> = {
-  body: [0, 0.8, 0],
-  head: [0, 1.36, 0],
-  arm_l: [-0.23, 1.3, 0],
-  arm_r: [0.23, 1.3, 0],
-  leg_l: [-0.09, 0.78, 0],
-  leg_r: [0.09, 0.78, 0],
-  cloak: [0, 1.34, -0.2],
-  resonator: [0, 1.12, 0.17],
+  body: [0.03, 0.8, 0.02],
+  head: [0.03, 1.27, 0.06],
+  arm_l: [-0.11, 1.32, 0.05],
+  arm_r: [0.155, 1.3, 0],
+  leg_l: [-0.19, 0.81, -0.045],
+  leg_r: [0.19, 0.81, -0.02],
+  cloak: [0.03, 1.3, -0.15],
+  resonator: [0.03, 1.15, 0.18],
 };
 /** Hip to sole: how far a leg's swing lifts its foot. */
-const LEG = 0.78;
+const LEG = 0.8;
 /** The right hand at rest, where the blade's grip sits (the arm hangs straight down to it). */
-const HAND_R: Vec3 = [0.23, 0.77, 0];
+const HAND_R: Vec3 = [0.21, 0.874, 0.067];
 /** The blade held forward and a little down from the hand. */
 const BLADE_DIR: Vec3 = [0, -0.35, 1];
 
@@ -241,8 +231,8 @@ const GRIP_MIDDLE = 0.1;
 export default defineAsset({
   id: 'wayfarer',
   category: 'character',
-  size: [0.8, 1.7, 0.8],
-  slots: ['cloth', 'leather', 'skin', 'metal', 'glow_resonator'],
+  size: [0.95, 1.7, 0.8],
+  slots: ['cloth', 'glow_resonator'],
   nodes: PIVOTS,
   sockets: {
     hand_r: {
@@ -266,71 +256,27 @@ export default defineAsset({
     fall: clip(fall, LEGS),
     rise: clip(rise, LEGS),
   },
-  build({ m }) {
-    const on = (node: NodeName) => (poly: PolyMesh, slot: MaterialSlot) => m.part(poly, { slot, node });
-    const body = on('body');
-    const head = on('head');
-
-    // The robe: six-sided, flared over the thighs, narrow at the waist, broad at the shoulders.
-    body(
-      lathe(
-        [
-          [0.2, 0.6],
-          [0.165, 0.84],
-          [0.15, 1.04],
-          [0.19, 1.28],
-          [0.09, 1.38],
-        ],
-        { segments: 6 },
-      ),
-      'cloth',
-    );
-    // The belt and its buckle, a satchel on the left of it.
-    body(cylinder(0.172, 0.168, 0.07, 6).translate([0, 0.86, 0]), 'leather');
-    body(box([0.05, 0.05, 0.02]).translate([0, 0.895, 0.172]), 'metal');
-    body(box([0.1, 0.1, 0.06]).translate([-0.11, 0.78, 0.15]), 'leather');
-
-    // The hood, pointed and tipped back; the face and two eyes under its brim.
-    head(cone(0.165, 0.36, 6).rotate(0, -0.3).translate([0, 1.35, -0.02]), 'cloth');
-    head(box([0.14, 0.11, 0.06]).translate([0, 1.46, 0.105]), 'skin');
-    head(box([0.032, 0.022, 0.02]).translate([0.035, 1.475, 0.14]).symmetric('x'), 'glow_resonator');
-
-    for (const side of [-1, 1] as const) {
-      const [x] = PIVOTS[side < 0 ? 'arm_l' : 'arm_r'];
-      const arm = on(side < 0 ? 'arm_l' : 'arm_r');
-      const leg = on(side < 0 ? 'leg_l' : 'leg_r');
-      // The arm: a sleeve from the shoulder, a bracer, a small hand.
-      arm(box([0.09, 0.44, 0.1]).translate([x, 1.08, 0]), 'cloth');
-      arm(box([0.1, 0.12, 0.11]).translate([x, 0.86, 0]), 'leather');
-      arm(box([0.075, 0.09, 0.085]).translate([x, HAND_R[1], 0]), 'skin');
-      // The leg: cloth to the shin, a boot.
-      const lx = PIVOTS[side < 0 ? 'leg_l' : 'leg_r'][0];
-      leg(box([0.11, 0.6, 0.13]).translate([lx, 0.48, 0]), 'cloth');
-      leg(box([0.13, 0.2, 0.21]).translate([lx, 0.1, 0.03]), 'leather');
-    }
-
-    // The cloak's back panel, hanging from the shoulders and widening to the hem.
-    on('cloak')(
-      box([0.34, 0.98, 0.03])
-        .map(([px, py, pz]) => [px * (1 + (0.49 - py) * 0.5), py, pz])
-        .translate([0, PIVOTS.cloak[1] - 0.49, PIVOTS.cloak[2]]),
-      'cloth',
-    );
-
-    // The Resonator: a metal rim and the bright disc in it, facing ahead.
-    const resonator = on('resonator');
-    const [, ry, rz] = PIVOTS.resonator;
-    resonator(
-      cylinder(0.095, 0.095, 0.02, 8)
-        .rotate(0, Math.PI / 2)
-        .translate([0, ry, rz - 0.015]),
-      'metal',
-    );
-    resonator(
-      cylinder(0.07, 0.06, 0.03, 8)
-        .rotate(0, Math.PI / 2)
-        .translate([0, ry, rz - 0.01]),
-      'glow_resonator',
-    );
+  import: {
+    draft: 'characters/wayfarer.glb',
+    slot: 'cloth',
+    glow: { slot: 'glow_resonator', hues: [150, 215] },
+    node: 'body',
+    smooth: true,
+    regions: {
+      resonator: { min: [-0.08, 1.05, 0.12], max: [0.14, 1.28, 0.4] },
+      cloak: { min: [-0.6, -0.1, -0.6], max: [0.6, 1.25, -0.12], fade: 0.25 },
+    },
+    // The draft is rigged in a T-pose: the arms come down to the sides. Its left (+x) is the contract's right.
+    pose: { upperarm_l: [0, 0, -1.35], upperarm_r: [0, 0, 1.35] },
+    bones: {
+      pelvis: 'body',
+      neck_01: 'head',
+      upperarm_r: 'arm_l',
+      hand_r: 'arm_l',
+      upperarm_l: 'arm_r',
+      hand_l: 'arm_r',
+      thigh_r: 'leg_l',
+      thigh_l: 'leg_r',
+    },
   },
 });

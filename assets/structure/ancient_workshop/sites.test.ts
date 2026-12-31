@@ -24,20 +24,21 @@ import {
   VIEWS,
 } from '@ww/pipeline';
 import { describe, expect, it } from 'vitest';
-import wayfarer from '../../character/wayfarer/asset';
+import wayfarerSpec from '../../character/wayfarer/asset';
 import pilgrim from '../../colossus/last_pilgrim/asset';
 import ashGround from '../../terrain/ash_ground/asset';
 import shrineSpec from '../forgotten_shrine/asset';
 import settlement from '../hidden_settlement/asset';
 import workshop from './asset';
 
-/** An imported rework (the shrine) comes with its source and texture through the pipeline. */
+/** An imported rework (the shrine, the Wayfarer) comes with its source and texture through the pipeline. */
 const sources = discoverAssets(pipelinePaths().assets).sources;
 async function loaded(spec: Asset): Promise<Asset> {
   const source = sources.find((s) => s.id === spec.id);
   return spec.import && source ? loadAsset(source) : spec;
 }
 const shrine = await loaded(shrineSpec);
+const wayfarer = await loaded(wayfarerSpec);
 
 /** The client's camera looks from the south-west: yaw 225 in the sheet's terms (assets/module.test.ts). */
 const VIEW = { ...VIEWS.game, yaw: 225, label: 'game angle' };

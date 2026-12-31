@@ -119,6 +119,34 @@ describe('skinBySlot', () => {
     expect(parts.every((p) => p.visible)).toBe(true);
   });
 
+  it('bends a smooth rework at its joints: each vertex on its two nodes by its weights (card M5.B5)', () => {
+    const root = new THREE.Group();
+    root.userData.ww = { nodes: { body: [0, 1, 0], arm: [0.2, 1.4, 0] } };
+    const node = (name: string) => {
+      const o = new THREE.Group();
+      o.userData.ww = { node: name };
+      return o;
+    };
+    const [body, arm] = [node('body'), node('arm')];
+    root.add(body, arm);
+    const g = triangle();
+    // Corner 0 on the body alone, corner 1 half the body and half the arm, corner 2 on the arm.
+    g.setAttribute(
+      '_skin',
+      new THREE.BufferAttribute(new Float32Array([1, 1, 1, 0, 1, 2, 0.5, 0.5, 2, 2, 1, 0]), 4),
+    );
+    body.add(new THREE.Mesh(g, new THREE.MeshStandardNodeMaterial({ name: 'cloth' })));
+    const skinned = skinBySlot(root);
+    const mesh = skinned.meshes[0] as THREE.SkinnedMesh;
+    // One part, then the root, the body and the arm as bones.
+    expect(mesh.skeleton.bones).toEqual([body.children[0], root, body, arm]);
+    const index = mesh.geometry.getAttribute('skinIndex');
+    const weight = mesh.geometry.getAttribute('skinWeight');
+    expect([index.getX(1), index.getY(1), weight.getX(1), weight.getY(1)]).toEqual([2, 3, 0.5, 0.5]);
+    expect([index.getX(2), weight.getX(2)]).toEqual([3, 1]);
+    skinned.dispose();
+  });
+
   it('draws an imported texture’s parts as a mesh of their own on it, bound to the same skeleton', () => {
     const root = new THREE.Group();
     const map = new THREE.Texture();

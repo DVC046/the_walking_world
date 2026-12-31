@@ -11,6 +11,7 @@ import {
   drawMarker,
   drawSolid,
   Frame,
+  skinJoints,
   type Tri,
   trianglesOf,
   type ViewSpec,
@@ -78,7 +79,7 @@ export function renderView(
   }
   const nodes = built.variants[state.variant ?? 0];
   if (!nodes) throw new Error(`${built.info.id} has no variant ${state.variant}`);
-  const tris = trianglesOf(nodes, state.pose, built.texture);
+  const tris = trianglesOf(nodes, state.pose, built.texture, skinJoints(built.info.nodes));
   drawSolid(frame, tris, (tri) => {
     const color = shadeOf(tri, looks, state.glow);
     return mode === 'wire' ? mix(ui.panel, color, 0.35) : color;

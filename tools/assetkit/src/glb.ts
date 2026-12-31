@@ -24,8 +24,10 @@ function addMesh(doc: Document, name: string, node: BuiltNode, materials: Map<Ma
   for (const { slot, mesh: part } of node.meshes) {
     const small = part.positions.length / 3 <= 0xffff;
     const indices = small ? Uint16Array.from(part.indices) : part.indices;
-    const accessor = (type: 'VEC2' | 'VEC3' | 'SCALAR', array: Float32Array | Uint16Array | Uint32Array) =>
-      doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+    const accessor = (
+      type: 'VEC2' | 'VEC3' | 'VEC4' | 'SCALAR',
+      array: Float32Array | Uint16Array | Uint32Array,
+    ) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
     const primitive = doc
       .createPrimitive()
       .setAttribute('POSITION', accessor('VEC3', part.positions))
@@ -33,6 +35,7 @@ function addMesh(doc: Document, name: string, node: BuiltNode, materials: Map<Ma
       .setIndices(accessor('SCALAR', indices))
       .setMaterial(materials.get(slot) ?? null);
     if (part.uvs) primitive.setAttribute('TEXCOORD_0', accessor('VEC2', part.uvs));
+    if (part.skin) primitive.setAttribute('_SKIN', accessor('VEC4', part.skin));
     mesh.addPrimitive(primitive);
   }
   return mesh;

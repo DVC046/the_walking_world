@@ -13,6 +13,11 @@ export interface Mesh {
   indices: Uint32Array;
   /** Texture coordinates, uv per vertex: an imported rework's only (imported.ts); the kit's own have none. */
   uvs?: Float32Array;
+  /**
+   * A smoothly skinned rework's (card M5.B5): per vertex its two nodes and their weights, [a, b, wa, wb], a and b
+   * indexing the root (0) then the declared nodes in their order. Written as the glb's `_SKIN`.
+   */
+  skin?: Float32Array;
 }
 
 function triangulate(poly: PolyMesh, face: number[]): [number, number, number][] {

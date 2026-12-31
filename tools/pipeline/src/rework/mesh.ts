@@ -15,6 +15,8 @@ export interface Soup {
   indices: Uint32Array;
   /** Per vertex: its strongest bone (an index into the draft's bones), âˆ’1 for none. */
   bone?: Int32Array;
+  /** Per vertex, a smoothly skinned draft's: its two strongest nodes and their weights, [a, b, wa, wb] (repose.ts). */
+  skin?: Float32Array;
 }
 
 /** A soup with normals: what the parts are cut from. */
@@ -75,11 +77,14 @@ export function weld(soup: Soup): Soup {
   const positions = new Float32Array(unique * 3);
   const uvs = new Float32Array(unique * 2);
   const bone = B ? new Int32Array(unique) : undefined;
+  const S = soup.skin;
+  const skin = S ? new Float32Array(unique * 4) : undefined;
   for (let u = 0; u < unique; u++) {
     const v = first[u] as number;
     positions.set(P.subarray(v * 3, v * 3 + 3), u * 3);
     uvs.set(U.subarray(v * 2, v * 2 + 2), u * 2);
     if (bone && B) bone[u] = B[v] as number;
+    if (skin && S) skin.set(S.subarray(v * 4, v * 4 + 4), u * 4);
   }
   const kept: number[] = [];
   const I = soup.indices;
@@ -89,7 +94,7 @@ export function weld(soup: Soup): Soup {
     const c = remap[I[k + 2] as number] as number;
     if (a !== b && b !== c && a !== c) kept.push(a, b, c);
   }
-  return { positions, uvs, indices: Uint32Array.from(kept), ...(bone && { bone }) };
+  return { positions, uvs, indices: Uint32Array.from(kept), ...(bone && { bone }), ...(skin && { skin }) };
 }
 
 /** Only the vertices the triangles use, in the order they first use them. */
@@ -112,6 +117,7 @@ export function compact<T extends Soup>(soup: T): T {
   };
   const out = { ...soup, indices, positions: pick(soup.positions, 3), uvs: pick(soup.uvs, 2) };
   if (soup.bone) out.bone = pick(soup.bone, 1) as unknown as Int32Array;
+  if (soup.skin) out.skin = pick(soup.skin, 4);
   if ('normals' in soup) (out as unknown as Shaded).normals = pick((soup as unknown as Shaded).normals, 3);
   return out;
 }
@@ -181,7 +187,7 @@ export function boundsOf(positions: Float32Array): { min: Vec3; max: Vec3 } {
  * Scales the soup evenly to fill `size` [x, y, z] as far as its shape allows, its footprint centred on
  * the origin and its lowest point on the floor (ASSET_CONTRACT). Returns the scale.
  */
-export function fitToSize(soup: Soup, size: Vec3): number {
+export function fitToSize(soup: Soup, size: Vec3, also?: Float32Array): number {
   const { min, max } = boundsOf(soup.positions);
   let scale = Infinity;
   for (let k = 0; k < 3; k++) {
@@ -196,7 +202,9 @@ export function fitToSize(soup: Soup, size: Vec3): number {
     (min[2] + max[2]) / 2,
   ];
   const P = soup.positions;
-  for (let i = 0; i < P.length; i++) P[i] = ((P[i] as number) - (centre[i % 3] as number)) * scale;
+  for (const points of also ? [P, also] : [P])
+    for (let i = 0; i < points.length; i++)
+      points[i] = ((points[i] as number) - (centre[i % 3] as number)) * scale;
   return scale;
 }
 
@@ -240,6 +248,7 @@ export function creasedNormals(soup: Soup, degrees = 45): Shaded {
   const uvs: number[] = [];
   const normals: number[] = [];
   const bone: number[] = [];
+  const skin: number[] = [];
   const indices = new Uint32Array(I.length);
   const made = new Map<string, number>();
   for (let f = 0; f < faces; f++)
@@ -276,6 +285,7 @@ export function creasedNormals(soup: Soup, degrees = 45): Shaded {
         uvs.push(soup.uvs[v * 2] as number, soup.uvs[v * 2 + 1] as number);
         normals.push(...unitN);
         if (soup.bone) bone.push(soup.bone[v] as number);
+        if (soup.skin) for (let k = 0; k < 4; k++) skin.push(soup.skin[v * 4 + k] as number);
       }
       indices[f * 3 + corner] = out;
     }
@@ -285,5 +295,6 @@ export function creasedNormals(soup: Soup, degrees = 45): Shaded {
     normals: Float32Array.from(normals),
     indices,
     ...(soup.bone && { bone: Int32Array.from(bone) }),
+    ...(soup.skin && { skin: Float32Array.from(skin) }),
   };
 }

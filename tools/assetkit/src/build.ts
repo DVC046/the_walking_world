@@ -123,6 +123,8 @@ export function mergeMeshes(meshes: Mesh[], pivot: Vec3): Mesh {
   const indices = new Uint32Array(meshes.reduce((n, m) => n + m.indices.length, 0));
   const textured = meshes.length > 0 && meshes.every((m) => m.uvs);
   const uvs = textured ? new Float32Array((positions.length / 3) * 2) : undefined;
+  const skinned = meshes.length > 0 && meshes.every((m) => m.skin);
+  const skin = skinned ? new Float32Array((positions.length / 3) * 4) : undefined;
   let v = 0;
   let k = 0;
   for (const m of meshes) {
@@ -130,11 +132,12 @@ export function mergeMeshes(meshes: Mesh[], pivot: Vec3): Mesh {
       positions[v + i] = (m.positions[i] as number) - (pivot[i % 3] as number);
     normals.set(m.normals, v);
     if (uvs && m.uvs) uvs.set(m.uvs, (v / 3) * 2);
+    if (skin && m.skin) skin.set(m.skin, (v / 3) * 4);
     for (let i = 0; i < m.indices.length; i++) indices[k + i] = (m.indices[i] as number) + v / 3;
     v += m.positions.length;
     k += m.indices.length;
   }
-  return { positions, normals, indices, ...(uvs && { uvs }) };
+  return { positions, normals, indices, ...(uvs && { uvs }), ...(skin && { skin }) };
 }
 
 /** Float32 positions read back as doubles carry noise past the seventh digit: keep 0.1 mm. */

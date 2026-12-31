@@ -148,8 +148,10 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
   });
   if (parts.length === 0) return { meshes: [], materials: [], bones: [], dispose() {} };
   const into = root.matrixWorld.clone().invert();
+  // A smooth rework's nodes (its `_skin` names them: the root, then the declared nodes), bones after the parts.
+  const nodes = skinNodesOf(root);
   // Any node serves as a bone: the skeleton reads only its world matrix.
-  const skeleton = new THREE.Skeleton(parts as unknown as THREE.Bone[]);
+  const skeleton = new THREE.Skeleton([...parts, ...nodes] as unknown as THREE.Bone[]);
   const slotOf = (p: THREE.Mesh) => (p.material as THREE.Material).name as MaterialSlot;
   const looks = parts.map((p) => kitTags(slotOf(p)));
   // One mesh for the parts from code, one an imported texture.
@@ -173,6 +175,12 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
         { name: 'dim', itemSize: 1, type: 'float', of: (i) => tag(i)?.dim ?? [] },
       ],
     );
+    if (nodes.length)
+      smoothSkin(
+        geometry,
+        list.map(({ p }) => p.geometry),
+        parts.length,
+      );
     const name = map ? `${root.name}/kit#${n}` : `${root.name}/kit`;
     const mesh = new THREE.SkinnedMesh(geometry, kitMaterial(name, true, map));
     mesh.name = name;
@@ -198,6 +206,51 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
       for (const p of parts) p.visible = true;
     },
   };
+}
+
+/** The objects a smooth rework's `_skin` indexes: its root (whose extras declare the nodes), then each node. */
+function skinNodesOf(root: THREE.Object3D): THREE.Object3D[] {
+  let asset: THREE.Object3D | undefined;
+  let skinned = false;
+  root.traverse((o) => {
+    if (!asset && (o.userData as { ww?: { nodes?: object } }).ww?.nodes) asset = o;
+    if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry?.getAttribute('_skin')) skinned = true;
+  });
+  if (!asset || !skinned) return [];
+  const top = asset;
+  const declared = Object.keys((top.userData as { ww: { nodes: object } }).ww.nodes);
+  const byNode = new Map<string, THREE.Object3D>();
+  top.traverse((o) => {
+    const node = (o.userData as { ww?: { node?: string } }).ww?.node;
+    if (node && !byNode.has(node)) byNode.set(node, o);
+  });
+  return [top, ...declared.map((name) => byNode.get(name) ?? top)];
+}
+
+/**
+ * A smooth rework's vertices (card M5.B5) skinned to their two nodes by their weights (`_skin`: [a, b, wa, wb], a and
+ * b indexing the nodes, which follow the parts in the skeleton); a part without it stays on itself.
+ */
+export function smoothSkin(
+  geometry: THREE.BufferGeometry,
+  pieces: readonly THREE.BufferGeometry[],
+  first: number,
+) {
+  const index = geometry.getAttribute('skinIndex') as THREE.BufferAttribute;
+  const weight = geometry.getAttribute('skinWeight') as THREE.BufferAttribute;
+  let at = 0;
+  for (const piece of pieces) {
+    const skin = piece.getAttribute('_skin');
+    const count = piece.getAttribute('position')?.count ?? 0;
+    if (skin)
+      for (let k = 0; k < count; k++) {
+        index.setXYZW(at + k, first + skin.getX(k), first + skin.getY(k), 0, 0);
+        weight.setXYZW(at + k, skin.getZ(k), skin.getW(k), 0, 0);
+      }
+    at += count;
+  }
+  index.needsUpdate = true;
+  weight.needsUpdate = true;
 }
 
 /** A part of a still look as `kitLook` gives it. */
