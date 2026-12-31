@@ -162,6 +162,18 @@ describe('the steps', () => {
     );
     const glowing = lit.find((p) => p.slot === 'glow_ancient');
     expect(glowing && Math.min(...glowing.mesh.positions.filter((_, i) => i % 3 === 1))).toBeGreaterThan(0.9);
+    // A glow region takes only the light in its box: the rest of the box stays on its node.
+    const blister = cutParts(
+      shaded,
+      {
+        slot: 'ruin',
+        node: 'base',
+        glow: { slot: 'glow_ancient', hues: [10, 50] },
+        regions: { weak: { min: [-2, -1, -2], max: [2, 3, 2], glow: true } },
+      },
+      { glowAt: (_, v) => v < 0.5 },
+    );
+    expect(blister.map((p) => `${p.node} ${p.slot}`).sort()).toEqual(['base ruin', 'weak glow_ancient']);
     expect(
       boneNodes(
         [

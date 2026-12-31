@@ -57,25 +57,28 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
       const bone = votes.find((b, i) => votes.indexOf(b) !== i) ?? (votes[0] as number);
       node = bone >= 0 ? (fromBone[bone] ?? fallback) : fallback;
     }
+    const lit =
+      spec.glow !== undefined &&
+      options.glowAt !== undefined &&
+      SAMPLES.filter((w) => {
+        const u = corners.reduce((s, v, i) => s + (w[i] as number) * (U[v * 2] as number), 0);
+        const v = corners.reduce((s, c, i) => s + (w[i] as number) * (U[c * 2 + 1] as number), 0);
+        return options.glowAt?.(u, v);
+      }).length >= 2;
     let region = false;
     if (regions.length) {
       const centre = [0, 1, 2].map((k) => corners.reduce((s, v) => s + (P[v * 3 + k] as number), 0) / 3);
-      const hit = regions.find(([, { min, max }]) =>
-        centre.every((x, k) => x >= (min[k] as number) && x <= (max[k] as number)),
+      // A glow region takes only the light in its box (the Maw's blisters: the flesh round them stays on its bone).
+      const hit = regions.find(
+        ([, { min, max, glow }]) =>
+          (!glow || lit) && centre.every((x, k) => x >= (min[k] as number) && x <= (max[k] as number)),
       );
       if (hit) [node, region] = [hit[0], true];
     }
     let slot = spec.slot;
-    if (spec.glow && options.glowAt) {
-      const lit = SAMPLES.filter((w) => {
-        const u = corners.reduce((s, v, i) => s + (w[i] as number) * (U[v * 2] as number), 0);
-        const v = corners.reduce((s, c, i) => s + (w[i] as number) * (U[c * 2 + 1] as number), 0);
-        return options.glowAt?.(u, v);
-      }).length;
-      if (lit >= 2) {
-        slot = spec.glow.slot;
-        if (spec.glow.node !== undefined) node = spec.glow.node;
-      }
+    if (spec.glow && lit) {
+      slot = spec.glow.slot;
+      if (spec.glow.node !== undefined && !region) node = spec.glow.node;
     }
     const key = `${node ?? ''}|${slot}|${region}`;
     const group = groups.get(key) ?? { node, slot, tris: [], region };

@@ -15,6 +15,7 @@ export {
   Camera,
   drawSolid,
   Frame,
+  skinJoints,
   type Tri,
   trianglesOf,
   VIEWS,

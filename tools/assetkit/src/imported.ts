@@ -55,9 +55,10 @@ export interface ImportSpec {
    * A static draft split by region: node → a box in the asset's space (after fitting). A triangle whose
    * centre lies in a box goes on its node, the first that holds it. A smooth import's region rides its node
    * alone, or with `fade` (metres) blends into it: a vertex weighs the node by its depth inside the box over
-   * `fade`, the rest staying on its own (a cloak hinged at the shoulders; the box's outer faces past the mesh).
+   * `fade`, the rest staying on its own (a cloak hinged at the shoulders; the box's outer faces past the mesh). With
+   * `glow`, only the glowing triangles in it (the Ashen Maw's blisters swell apart from the flesh round them).
    */
-  regions?: Record<string, { min: Vec3; max: Vec3; fade?: number }>;
+  regions?: Record<string, { min: Vec3; max: Vec3; fade?: number; glow?: boolean }>;
   /** A skinned draft split by bone: bone → node. A triangle goes where its strongest bone does; a bone not named follows its parent. */
   bones?: Record<string, string>;
   /**
@@ -164,8 +165,10 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     problems.push(`its turn ${String(spec.turn)} is not 0 to 3 quarter turns`);
   if (spec.node !== undefined && !declared(spec.node, nodes))
     problems.push(`it imports onto the node '${spec.node}', which it does not declare`);
-  for (const node of Object.keys(spec.regions ?? {}))
+  for (const [node, box] of Object.entries(spec.regions ?? {})) {
     if (!declared(node, nodes)) problems.push(`the region '${node}' is not a declared node`);
+    if (box.glow && !spec.glow) problems.push(`the region '${node}' takes the glow, but it has none`);
+  }
   for (const [bone, node] of Object.entries(spec.bones ?? {}))
     if (!declared(node, nodes)) problems.push(`the bone '${bone}' goes on '${node}', not a declared node`);
   for (const [bone, turn] of Object.entries(spec.pose ?? {}))
