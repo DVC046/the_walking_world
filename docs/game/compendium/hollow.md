@@ -6,10 +6,14 @@ Every attack has a pose the player learns (08-enemies.md); the telegraph itself 
 
 ## Hollowling
 
-`hollowling` · enemy · radius 0.35, 0.6 u high · slots: `hollow_flesh`, `glow_eye` · nodes: `root`, `body`, `jaw` · sockets: none · clips: `crawl`, `bite_wind`, `bite`, `hurt`, `die`
+`hollowling` · enemy · radius 0.35, 0.45 u high, 0.9 u long with its tail · slots: `hollow_flesh`, `glow_eye` · nodes: `root`, `body`, `jaw` · sockets: none · clips: `crawl`, `bite_wind`, `bite`, `hurt`, `die`
 
-- **Now:** a low spiky lump (a squashed icosahedron, `hollow_flesh`) on four stub legs, two `glow_eye` dots. `bite_wind`:
-  it rears back; `bite`: lunges. `die`: crumbles into ash.
+- **Now:** a ragged hound of black ash and shards, a spiked ridge, a long tail, violet eyes and cracks (`glow_eye`), on
+  one texture; rigid (the crowd bakes its parts): the jaw on its mouth bones, the rest on the body. `bite_wind`: it rears
+  back about its hind end and gapes; `bite`: lunges. `die`: crumbles into ash. (M5.B5: the hound is narrow and long, so
+  the box is 0.3 × 0.5 × 0.9, from 0.7 × 0.6 × 0.7.)
+- **Source:** `source/hollowling.glb`, by `pnpm rework` (M5.B5) from `draft/characters/hollowling.glb` (smart-assets: a Google
+  image, a v2fun model, mesh2motion's rig, 2026-12-30; licence unchecked).
 - **Redesign:** a dog-sized crawling thing of ash and shadow, ribs showing through a ragged hide, too many joints in
   its legs, a split jaw glowing violet inside. They come in packs and skitter.
 - **Image prompt:** A pack of small crawling shadow creatures of black ash and ragged hide with glowing violet eyes
@@ -19,12 +23,16 @@ Every attack has a pose the player learns (08-enemies.md); the telegraph itself 
 
 ## Ravager
 
-`ravager` · enemy · radius 0.7, 1.3 u high · slots: `hollow_flesh`, `hollow_shell`, `glow_eye` · nodes: `root`, `body`, `head`, `claw_l`, `claw_r` · sockets: none · clips: `run`, `charge_wind`, `charge`, `bite`, `climb`, `hurt`, `die`
+`ravager` · enemy · radius 0.7, 1 u high · slots: `hollow_flesh`, `glow_eye` · nodes: `root`, `body`, `head`, `claw_l`, `claw_r` · sockets: none · clips: `run`, `charge_wind`, `charge`, `bite`, `climb`, `hurt`, `die`
 
 The pursuer that goes for the colossus's legs.
 
-- **Now:** a hunched wolf-like body of boxes, `hollow_shell` plates on the back, long front claws. `charge_wind`: it
-  crouches and scrapes; `charge`: a straight run. `climb`: claws up against a leg.
+- **Now:** a lean hound of shadow with pale bone plates along its spine, hooked forefeet, violet eyes, on one texture;
+  rigid: the head and neck on `head`, each foreleg on its claw node at the shoulder (the draft's left, +x, is
+  `claw_r`). `charge_wind`: it crouches, head down, and scrapes (it reads weakly in black and white at 64 px: card
+  M5.B11); `charge`: a straight run. `climb`: forelegs up against a leg. (M5.B5: 0.5 × 1 × 1.6, from 0.9 × 1.3 × 1.6.)
+- **Source:** `source/ravager.glb`, by `pnpm rework` (M5.B5) from `draft/characters/ravager.glb` (smart-assets: a Google
+  image, a v2fun model, mesh2motion's rig, 2026-12-30; licence unchecked).
 - **Redesign:** a lean bull-sized hound of shadow with bone plates along its spine, long hooked foreclaws for climbing,
   a violet glow leaking from cracks in its shell.
 - **Image prompt:** A lean shadow hound with bone-white plates along its spine and long hooked claws, charging across
@@ -35,12 +43,15 @@ The pursuer that goes for the colossus's legs.
 
 ## Screamer
 
-`screamer` · enemy · radius 0.5, 1.6 u high · slots: `hollow_flesh`, `glow_hollow`, `glow_eye` · nodes: `root`, `body`, `head`, `sac` · sockets: none · clips: `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die`
+`screamer` · enemy · radius 0.5, 1.5 u high, 2 u long with its tail · slots: `hollow_flesh`, `glow_hollow` · nodes: `root`, `body`, `head`, `sac` · sockets: none · clips: `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die`
 
-- **Now:** a thin upright body on three stilt legs (knees above the hips), a long neck, an eyeless head with three
-  petal jaws round a `glow_eye` mouth, a `glow_hollow` sac on the throat that swells. `idle` sways (it moves with
-  it too). `spit_wind`: the sac swells and glows, the head draws back; `spit`: the head jerks forward. `scream_wind`: it
-  sinks on its stilts, the neck curled down; `scream`: the head throws back.
+- **Now:** a gaunt thing on four stilt legs with a long tail and a long curved neck, its head a dark flower of petals
+  round a violet light (`glow_hollow`), on one texture; rigid: the neck on `head` from its base, the flower is the
+  `sac`, carried by the neck's turn in every clip. `idle` sways. `spit_wind`: the flower swells to twice its size and
+  draws back; `spit`: it jerks forward. `scream_wind`: it sinks on its stilts, the neck tucked, the flower full;
+  `scream`: the head throws back. (M5.B5: the draft has no throat sac and four legs, not three.)
+- **Source:** `source/screamer.glb`, by `pnpm rework` (M5.B5) from `draft/characters/screamer.glb` (smart-assets: a Google
+  image, a v2fun model, mesh2motion's rig, 2026-12-30; licence unchecked).
 - **Redesign:** a tall, thin, stilt-legged horror with a long neck and an eyeless head that opens like a flower,
   a glowing violet throat sac that swells before it spits.
 - **Image prompt:** A tall thin shadow creature on three stilt legs with a long neck, an eyeless head opening like a
@@ -50,13 +61,19 @@ The pursuer that goes for the colossus's legs.
 
 ## Hollow Stalker
 
-`hollow_stalker` · enemy · radius 0.6, 2 u high · slots: `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` · nodes: `root`, `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` · sockets: none · clips: `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die`
+`hollow_stalker` · enemy · radius 0.6, 2 u high · slots: `hollow_flesh`, `glow_hollow` · nodes: `root`, `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` · sockets: none · clips: `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die`
 
 The elite that hunts outside the Wake.
 
-- **Now:** a tall lean biped, hunched, `hollow_shell` mask, long arms with blade fingers, a `glow_hollow` stripe down
-  the back, digitigrade legs on nodes of their own. `leap_wind`: it folds its legs and crouches deep, arms flung wide;
-  `leap`: an arc to the marked spot (the clip carries the height).
+- **Now:** a gaunt biped in a pale bone mask and a tattered shroud, bandaged limbs, clawed hands, a violet light in its
+  ribs (`glow_hollow`, a few triangles), on one texture; posed out of the draft's T-pose: the arms down to the ash,
+  hunched above the hips, the head up. Rigid: the head, each arm at its shoulder and each leg at its hip on nodes of
+  their own. `leap_wind`: it folds its legs and crouches deep, arms swept back; `leap`: an arc to the marked spot.
+- **Source:** `source/hollow_stalker.glb`, by `pnpm rework` (M5.B5) from `draft/characters/hollow_stalker-2.static.glb`
+  with the weights of `hollow_stalker-2.glb` (`import.skin`). Of the two drafts of one picture, `-2` is rigged
+  (`hollow_stalker.static.glb` has no skin: its T-pose could not come down to the hunch); its rig rebuilt the mesh torn
+  into borders no simplifier takes under ~18,000 triangles, so the clean static twin is the mesh (smart-assets, 2026-12-30;
+  licence unchecked).
 - **Redesign:** a gaunt hunter in a mask of pale bone, long blade-fingered arms trailing on the ground, a tattered
   shroud of shadow, a violet light in its chest where a heart should be.
 - **Image prompt:** A gaunt tall shadow hunter wearing a pale bone mask, long arms with blade fingers dragging on the

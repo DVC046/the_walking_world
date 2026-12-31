@@ -429,3 +429,11 @@ Open from the M0 log (archive/playtest-m0.md):
   outlined by seams: the code tiles stay), then the code ground with the imported trees (wide twisted crowns), ruin
   walls (cut blocks, textured), the aqueduct (dark, rough at 1,500 triangles) and the shrine (steps, carved columns, its
   gold bowl lit under the column). Stage 85 draws, 48k triangles (150 the budget).
+- 2026-12-31 · M5.B5 · `pnpm e2e combat` (4 passed, the first contact too) and `perf` on the upright phone; every sheet
+  and its clip strips, key frames large. Looked at: the Wayfarer hooded, cloaked and textured at the colossus's feet,
+  the blade in its hand, bending smoothly through run, attack, dash, burst, mark, kneel; Hollowlings and charging
+  Ravagers as dark hounds, violet when winding. The winds in black and white at 64 px: the Hollowling rears, the
+  Screamer's flower swells (spit) or sinks (scream), the Stalker crouches deep; the Ravager's `charge_wind` is weak
+  (card M5.B11). `perf` first failed on WebGPU's eight vertex buffers (the textured crowd and the Wayfarer: fixed);
+  then the causeway green (27 ms median under a 54–86 % busy desk), the Maw's step median 613 µs over its budget (debt
+  M5.G1, as before).

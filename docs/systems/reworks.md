@@ -39,4 +39,31 @@ Hollow's crowd its textured kit (faces flat: its vertices move, its normals do n
 walk's start; `sites.spec` finds the pillar and the dropped ashstone on the causeway on their textures. 2026-12-31:
 the stage 68 draws (85 with M5.B4's, 48k triangles), the causeway's start 26 (150 the budget).
 
+## Characters and the Hollow (card M5.B5)
+
+Contract first (the director, 2026-12-31): the AI rig only cuts the mesh onto the contract's nodes; the game's own clips
+play, `*_wind` included. The spec's `import` grows for them (`imported.ts`, `checkImport`):
+
+- `pose`: bone → a turn (radians about x, y, z of the draft) about where it stands at rest, its children following; every
+  vertex moves by its four strongest bones blended by their weights (`repose.ts`), so a T-posed draft comes down to the
+  contract's rest smoothly (the arms down, the Stalker's hunch). `draft.ts` keeps each bone's rest place (its inverse
+  bind matrix) and four influences a vertex.
+- `smooth`: the weights kept onto the nodes, two a vertex (`nodeSkin`, a mesh's `skin`: [a, b, wa, wb], a and b the root
+  then the declared nodes in order), written as the glb's `_SKIN`. Only the Wayfarer: the Hollow stay rigid (the crowd bakes
+  each part's matrix). A region of a smooth import rides its node alone, or with `fade` (metres) blends into it by its depth
+  inside the box (the cloak hinged at the shoulders).
+- `rotate` turns the whole draft first (the blade drawn leaning); `glow.node` puts the glowing triangles on a node (the
+  blade's `edge`); `skin` names a rigged draft whose weights a static one takes, nearest point to point, the two boxes
+  fitted (`transfer.ts`: the Stalker's rig rebuilt its mesh torn into borders no simplifier takes under ~18,000
+  triangles; its static twin simplifies to 3,759; slow: 7 min for 6 M vertices).
+- `pnpm rework` prints where each bone the spec names stands, posed and fitted: a node's first is the pivot its spec
+  declares, the hand the socket's point. The draft's left (+x) is the contract's right: map by place, not by name.
+
+The client skins a smooth body to its two nodes (`smoothSkin`, `merge.ts`: the nodes follow the parts as bones); the
+sheet bends it the same (`trianglesOf`'s joints). A WebGPU pipeline takes eight vertex buffers: a textured skinned body
+(position, normal, uv, two skin buffers, the kit's look, light and `trim` = [metalness, dim]) has eight, and the crowd
+drops its normals (it shades its faces flat). Imported: `wayfarer`, `wayfarers_blade`, `hollowling`, `ravager`,
+`screamer`, `hollow_stalker`; their boxes and slots changed to the drafts' (Compendium). The Screamer's flower is its `sac`,
+carried by the neck's turn in its clips.
+
 Not yet: KTX2 textures, when a texture's memory shows on a phone.
