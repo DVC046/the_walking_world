@@ -445,3 +445,11 @@ Open from the M0 log (archive/playtest-m0.md):
   sanctuary stretched like a hound, the knuckles bought and worn. The sanctuary's Back hotspot first lay under Legs
   (the hips' pivots 1 m under the back): the legs now turn in the thighs; they still half overlap (M5.B12). Causeway
   29 ms median under an 83 % busy desk (27 before).
+- 2026-12-31 M5.B7 (the Ashen Maw imported): `pnpm e2e boss` on the phone passed on its second run (the first missed the
+  Wayfarer's keep by 0.005: |x| 0.705 against 0.7, the camera's, not the model's); the boss frame 20.3 ms, 33 draws,
+  789k triangles. Seen on `e2e-boss-bar`/`-warning`: the beast stands as one textured body beside the colossus's foot,
+  reared in its `maul_wind` with both forelegs up before it, the shoulder blisters small violet points while shut (open,
+  they were not seen: the spec stops before 60 %). The sheet's clip strips (and 260 px strips, all four facings in
+  black and white): `maul_wind` and `ring_wind` tell apart from the walk in every facing (facing the camera only by
+  the forelegs and the spread: the rear lowers the tail); `stagger` and `die` keep a few stretched slivers at the
+  shoulders, as the Pilgrim's slam does (M5.B12).

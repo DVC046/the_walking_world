@@ -84,4 +84,12 @@ The Last Pilgrim's feet are the simulation's (`colossi/last_pilgrim.json`): the 
 
 Imported: `last_pilgrim`, `crystal_turret`, `quake_fists`, `stone_knuckles` (their Compendium entries say how and why).
 
+## The boss (card M5.B7)
+
+The Ashen Maw is smooth, as the colossus is (BossActor.tsx skins it by `skinBySlot`). A region with `glow` takes only the
+glowing triangles in its box (`split.ts`): its weak points are the shoulder blisters' light, the flesh round them on its
+bone; drawn alone on their own material (its texture kept, `mapOf`), they ride their forelegs in the asset's clips
+(the leg's turn about its shoulder, `ride`). Its clips are the contract's, written for the draft's body on four legs;
+a smooth body scales no node but a rigid one (the blisters) or its joints tear. Imported: `ashen_maw` (Compendium).
+
 Not yet: KTX2 textures, when a texture's memory shows on a phone.

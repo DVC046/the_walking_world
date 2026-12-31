@@ -44,3 +44,7 @@ ship with it).
   workshop stays code-made until the simplifier keeps glowing triangles.
 - [M5.B10] The imported landmarks are smaller than their contracts' heights (the drafts' depth bounds them): the statue
   3.4 m of 5.5, the aqueduct 3.8 m of 7, so they barely show over 3 m cliffs.
+- [M5.B12] The imported Ashen Maw bends as the Pilgrim does: its `stagger` and `die` leave a few stretched slivers at the
+  shoulders (M5.B7); the joint-blend option M5.B12 makes for the Pilgrim serves it too (assets/boss/ashen_maw).
+- [M5.G1] `e2e boss` once missed the Wayfarer's keep by 0.005 (|x| 0.705 against 0.7, 2026-12-31): passed again on
+  the rerun; the keep's slack (rig.ts `KEEP_LOW`, boss.spec) is marginal.

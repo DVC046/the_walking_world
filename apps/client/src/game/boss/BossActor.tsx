@@ -13,7 +13,7 @@ import type { Enemy } from '@ww/shared/schemas';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
-import { slotMaterial } from '../../rendering/materials/library';
+import { mapOf, slotMaterial } from '../../rendering/materials/library';
 import { isGlow } from '../../rendering/materials/looks';
 import { IDLE_RATE, STRIDE_RADII } from '../hollow/pose';
 import { type SkinnedBody, skinBySlot } from '../merge';
@@ -288,7 +288,8 @@ function dress(root: THREE.Object3D, all: readonly THREE.AnimationClip[], def: E
       if (!mesh.isMesh || !slot || !isGlow(slot)) return;
       let material = bySlot.get(slot);
       if (!material) {
-        const made = slotMaterial(slot);
+        // An imported rework's blister keeps its texture (card M5.B7).
+        const made = slotMaterial(slot, mapOf(mesh.material));
         material = made.material;
         // Named apart from its slot, so the merge by slot leaves it to be drawn (and lit) alone.
         material.name = `${slot}#${node.name}`;

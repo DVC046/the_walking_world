@@ -84,16 +84,26 @@ The elite that hunts outside the Wake.
 
 ## Ashen Maw
 
-`ashen_maw` · boss · radius 2.6, 5 u high · slots: `hollow_flesh`, `hollow_shell`, `ash`, `glow_hollow`, `glow_eye` · nodes: `root`, `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` · sockets: none · clips: `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die`
+`ashen_maw` · boss · radius 2.6, 5 u high · slots: `hollow_flesh`, `glow_hollow` · nodes: `root`, `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` · sockets: none · clips: `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die`
 
-The colossus breaker at the Black Gate. Two weak points (`weak_l`, `weak_r`) glow on its flanks.
+The colossus breaker at the Black Gate. Two weak points (`weak_l`, `weak_r`) glow on its shoulders.
 
-- **Now:** a huge hunched mass (`hollow_flesh`) with `hollow_shell` plates, a wide head with a lower jaw, two thick
-  arms knuckled on club fists, two `glow_hollow` blisters on the flanks (`weak_l`, `weak_r`, nodes of their own that
-  swell), `ash` heaped on the hump and down its back, two `glow_eye` embers. As wide as the Last Pilgrim's shoulders.
-  `walk`: a knuckle-walk. `maul_wind`: both fists rise over its head; `maul`: slammed down before it. `ring_wind`: it
-  rears, arms spread, the blisters swell; `ring`: it drops, the arms slam down at its sides. `roar`: head up, jaw wide.
-  `stagger`: it falls to its knees, weak points swollen open.
+- **Now:** a hunched beast of grey ash and fused bone on four legs, tower-thick forelegs on great clawed feet, a skull
+  with a huge lower jaw, a spined back and tail, violet blisters on its shoulders, chest and thighs, on one texture.
+  Smooth (its skin on its nodes, as the colossus): the body (hips, hind legs, tail) leans at the hips, `head` and
+  `jaw` turn on their bones, each foreleg at its shoulder (the draft's left, +x, is `arm_r`). The weak points are
+  the two shoulder blisters' glowing triangles alone (`weak_l`, `weak_r`, riding their forelegs in every clip); the
+  other blisters glow with the slot. About as wide as the Last Pilgrim's shoulders. `walk`: a prowl, the forelegs in
+  turn. `maul_wind`: it rears, both forelegs lifted high before it; `maul`: slammed down before it. `ring_wind`: a
+  half rear, the forelegs spread wide, the blisters swell; `ring`: it drops, the forelegs slam down at its sides.
+  `roar`: head up, jaw wide. `stagger`: the forelegs buckle, the chest drops, the weak points swell open. `die`: it
+  slumps and rolls onto its side (nothing scales but the blisters: the skin would tear); the client sinks it. Facing
+  the camera its rears lower the tail, its outline's top: they read by the forelegs and the spread (reads.test.ts).
+  (M5.B7: 7 × 5 × 8, the tail included, from 6.8 × 5 × 5.7; `hollow_shell`, `ash` and `glow_eye` left for the
+  texture.)
+- **Source:** `source/ashen_maw.glb`, by `pnpm rework` (M5.B7) from `draft/characters/ashen_maw.glb` (smart-assets: a
+  Google image, a v2fun model, mesh2motion's fox rig, 2026-12-30; licence unchecked): ~23,700 triangles, 2048 px,
+  1.7 MB.
 - **Redesign:** a mountain of ash and fused bone, an enormous lower jaw that drags a furrow, arms like collapsed
   towers, violet blisters pulsing on its sides; ash pours from its back.
 - **Image prompt:** A huge hunched monster of grey ash and fused bone with an enormous dragging lower jaw, arms like
