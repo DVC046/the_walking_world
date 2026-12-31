@@ -2,11 +2,22 @@
 // sac swells to half again its size on the screen; before a scream it sinks lower than it stands, then throws
 // its head back.
 import { buildAsset, rotate, type Vec3 } from '@ww/assetkit';
-import { Camera, poseAt, type Tri, trianglesOf, VIEWS } from '@ww/pipeline';
+import {
+  Camera,
+  discoverAssets,
+  loadAsset,
+  pipelinePaths,
+  poseAt,
+  type Tri,
+  trianglesOf,
+  VIEWS,
+} from '@ww/pipeline';
 import { expect, it } from 'vitest';
-import screamer from './asset';
 
-const built = buildAsset(screamer);
+/** Imported (card M5.B5): its source and texture through the pipeline. */
+const source = discoverAssets(pipelinePaths().assets).sources.find((s) => s.id === 'screamer');
+if (!source) throw new Error('no screamer');
+const built = buildAsset(await loadAsset(source));
 /** The client's camera looks from the south-west: yaw 225 in the sheet's terms (assets/module.test.ts). */
 const camera = new Camera({ ...VIEWS.game, yaw: 225 }, [0, 0.8, 0], 1.2, 400, 400);
 const FACINGS = [0, 1, 2, 3].map((k) => (k * Math.PI) / 2);

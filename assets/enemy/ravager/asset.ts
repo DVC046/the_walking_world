@@ -1,10 +1,10 @@
-// The Ravager, simple (docs/game/compendium/hollow.md#ravager, card M1.B1): the "Now" of its entry. A
-// hunched wolf of boxes 1.6 m long, high at the shoulders and low at the hips: a deep chest, lean
-// hindquarters on two bent hind legs, a tail, three `hollow_shell` plates along its spine, a long head
-// with a jaw and two glowing eyes, and two long forelimbs ending in hooked claws, each on its own node
-// (they are its front legs, and what it climbs with). The body carries everything. The warning reads
-// from above: before a charge it drops low, head down, and scrapes the ash with a claw.
-import { box, cone, defineAsset, type Easing, type PolyMesh, type Vec3 } from '@ww/assetkit';
+// The Ravager, imported (docs/game/compendium/hollow.md#ravager, ADR 0027, card M5.B5): the AI draft
+// (`draft/characters/ravager.glb`, a lean hound with bone plates rigged by mesh2motion) made into
+// `source/ravager.glb` by `pnpm rework ravager`. Rigid, as the crowd draws it: the body carries the hind legs and
+// the tail, the head and neck turn about the neck, each foreleg (what it climbs with) at its shoulder. The draft's
+// left (+x) is the contract's right. The warning reads from above: before a charge it drops low, head down, and
+// scrapes the ash with a claw.
+import { defineAsset, type Easing, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { poseClip, type Frame as RigFrame } from '../../lib/pose';
 
@@ -14,18 +14,11 @@ type Frame = RigFrame<NodeName>;
 
 /** The body leans and rears about its hips; the head turns about the neck, each forelimb at its shoulder. */
 const PIVOTS: Record<NodeName, Vec3> = {
-  body: [0, 0.68, -0.36],
-  head: [0, 0.9, 0.38],
-  claw_l: [-0.22, 0.95, 0.24],
-  claw_r: [0.22, 0.95, 0.24],
+  body: [0, 0.6, -0.24],
+  head: [0, 0.74, 0.5],
+  claw_l: [-0.1, 0.65, 0.39],
+  claw_r: [0.12, 0.65, 0.31],
 };
-/** The plates along the spine, front to back: [z, y, length, tilt]. */
-const PLATES: [number, number, number, number][] = [
-  [0.14, 1.22, 0.36, -0.2],
-  [-0.18, 1.08, 0.32, -0.4],
-  [-0.42, 0.9, 0.28, -0.3],
-];
-
 const rig = { nodes: NODES, pivots: PIVOTS, turned: ['head', 'claw_l', 'claw_r'] } as const;
 const clip = (frames: Frame[]) => poseClip<NodeName>(rig, frames);
 const TAU = Math.PI * 2;
@@ -131,24 +124,11 @@ const die: Frame[] = [
   },
 ];
 
-// ── The model ────────────────────────────────────────────────────────────────────────────────────────
-/** A box from `a` to `b` (its long axis), `w` wide and `h` thick, turned only by pitch (no roll). */
-function limb(a: Vec3, b: Vec3, w: number, h: number): PolyMesh {
-  const dy = b[1] - a[1];
-  const dz = b[2] - a[2];
-  const len = Math.hypot(dy, dz);
-  const pitch = Math.atan2(dz, dy);
-  return box([w, len, h])
-    .translate([0, len / 2, 0])
-    .rotate(0, pitch)
-    .translate(a);
-}
-
 export default defineAsset({
   id: 'ravager',
   category: 'enemy',
-  size: [0.9, 1.3, 1.6],
-  slots: ['hollow_flesh', 'hollow_shell', 'glow_eye'],
+  size: [0.5, 1, 1.6],
+  slots: ['hollow_flesh', 'glow_eye'],
   nodes: PIVOTS,
   clips: {
     run: clip(run),
@@ -159,85 +139,16 @@ export default defineAsset({
     hurt: clip(hurt),
     die: clip(die),
   },
-  build({ m }) {
-    const on =
-      (node: NodeName) =>
-      (poly: PolyMesh, slot: 'hollow_flesh' | 'hollow_shell' | 'glow_eye' = 'hollow_flesh') =>
-        m.part(poly, { slot, node });
-    const body = on('body');
-    const head = on('head');
-
-    // The chest, deep and high; the hindquarters lean and lower; a tail trailing behind.
-    body(box([0.46, 0.5, 0.52]).rotate(0, -0.2).translate([0, 0.95, 0.14]));
-    body(box([0.34, 0.34, 0.46]).rotate(0, -0.3).translate([0, 0.74, -0.3]));
-    body(
-      cone(0.08, 0.32, 4)
-        .rotate(Math.PI / 4)
-        .rotate(0, -2.4)
-        .translate([0, 0.74, -0.5]),
-    );
-    // The hind legs: a thigh back and down, a shin forward to the floor, a paw.
-    for (const x of [-0.15, 0.15]) {
-      body(limb([x, 0.74, -0.36], [x, 0.38, -0.5], 0.13, 0.18));
-      body(limb([x, 0.38, -0.5], [x, 0.04, -0.38], 0.09, 0.1));
-      body(box([0.12, 0.06, 0.16]).translate([x, 0.03, -0.34]));
-    }
-    // The bone plates along the spine, following the spine down from the shoulders.
-    for (const [z, y, length, tilt] of PLATES)
-      body(box([0.3, 0.07, length]).rotate(0, tilt).translate([0, y, z]), 'hollow_shell');
-    // The shoulder spurs, either side of the first plate.
-    body(
-      cone(0.05, 0.18, 4)
-        .rotate(Math.PI / 4)
-        .rotate(0, -0.7, 0.5)
-        .translate([-0.18, 1.15, 0.24])
-        .symmetric('x'),
-      'hollow_shell',
-    );
-
-    // The head: a skull, a long muzzle, a hanging jaw, two eyes on the brow and swept-back horns.
-    const [, hy, hz] = PIVOTS.head;
-    head(box([0.28, 0.22, 0.24]).translate([0, hy, hz + 0.1]));
-    head(
-      box([0.18, 0.12, 0.2])
-        .rotate(0, 0.15)
-        .translate([0, hy - 0.02, hz + 0.3]),
-    );
-    head(
-      box([0.16, 0.05, 0.2])
-        .rotate(0, -0.15)
-        .translate([0, hy - 0.11, hz + 0.24]),
-    );
-    head(
-      box([0.08, 0.055, 0.05])
-        .translate([0.072, hy + 0.06, hz + 0.215])
-        .symmetric('x'),
-      'glow_eye',
-    );
-    head(
-      cone(0.045, 0.2, 4)
-        .rotate(Math.PI / 4)
-        .rotate(0, -1.9, -0.3)
-        .translate([-0.1, hy + 0.1, hz + 0.05])
-        .symmetric('x'),
-      'hollow_shell',
-    );
-
-    // The forelimbs: an upper arm, a long forearm to the floor and three hooked claws forward.
-    for (const side of [-1, 1] as const) {
-      const node = side < 0 ? 'claw_l' : 'claw_r';
-      const claw = on(node);
-      const [x, y, z] = PIVOTS[node];
-      claw(limb([x, y, z], [x, 0.5, z + 0.12], 0.14, 0.17));
-      claw(limb([x, 0.5, z + 0.12], [x, 0.05, z + 0.02], 0.1, 0.11));
-      for (const dx of [-0.04, 0, 0.04])
-        claw(
-          cone(0.025, 0.2, 4)
-            .rotate(Math.PI / 4)
-            .rotate(0, 1.35)
-            .translate([x + dx, 0.05, z + 0.04]),
-          'hollow_shell',
-        );
-    }
+  import: {
+    slot: 'hollow_flesh',
+    glow: { slot: 'glow_eye', hues: [255, 310] },
+    node: 'body',
+    // The draft's left (+x) is the contract's right.
+    bones: {
+      hips: 'body',
+      spine_5: 'head',
+      front_leg_shoulder_r: 'claw_l',
+      front_leg_shoulder_l: 'claw_r',
+    },
   },
 });
