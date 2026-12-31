@@ -29,9 +29,9 @@ import pilgrimSpec from '../../colossus/last_pilgrim/asset';
 import ashGround from '../../terrain/ash_ground/asset';
 import shrineSpec from '../forgotten_shrine/asset';
 import settlement from '../hidden_settlement/asset';
-import workshop from './asset';
+import workshopSpec from './asset';
 
-/** An imported rework (the shrine, the Wayfarer, the colossus) comes with its source and texture through the pipeline. */
+/** An imported rework (the shrine, the workshop, the Wayfarer, the colossus) comes with its source and texture through the pipeline. */
 const sources = discoverAssets(pipelinePaths().assets).sources;
 async function loaded(spec: Asset): Promise<Asset> {
   const source = sources.find((s) => s.id === spec.id);
@@ -40,6 +40,7 @@ async function loaded(spec: Asset): Promise<Asset> {
 const shrine = await loaded(shrineSpec);
 const wayfarer = await loaded(wayfarerSpec);
 const pilgrim = await loaded(pilgrimSpec);
+const workshop = await loaded(workshopSpec);
 
 /** The client's camera looks from the south-west: yaw 225 in the sheet's terms (assets/module.test.ts). */
 const VIEW = { ...VIEWS.game, yaw: 225, label: 'game angle' };
