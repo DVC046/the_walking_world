@@ -29,8 +29,10 @@ The pursuer that goes for the colossus's legs.
 
 - **Now:** a lean hound of shadow with pale bone plates along its spine, hooked forefeet, violet eyes, on one texture;
   rigid: the head and neck on `head`, each foreleg on its claw node at the shoulder (the draft's left, +x, is
-  `claw_r`). `charge_wind`: it crouches, head down, and scrapes (it reads weakly in black and white at 64 px: card
-  M5.B11); `charge`: a straight run. `climb`: forelegs up against a leg. (M5.B5: 0.5 × 1 × 1.6, from 0.9 × 1.3 × 1.6.)
+  `claw_r`). `charge_wind` (card M5.B11): it bows, chest and head to the ash and haunches high, its forelegs thrown out
+  wide, and paws the ash with its right claw: at 64 px its outline is wider than at any moment of its run, every facing
+  (`reads.test.ts`); `charge`: a straight run. `climb`: forelegs up against a leg. (M5.B5: 0.5 × 1 × 1.6, from
+  0.9 × 1.3 × 1.6.)
 - **Source:** `source/ravager.glb`, by `pnpm rework` (M5.B5) from `draft/characters/ravager.glb` (smart-assets: a Google
   image, a v2fun model, mesh2motion's rig, 2026-12-30; licence unchecked).
 - **Redesign:** a lean bull-sized hound of shadow with bone plates along its spine, long hooked foreclaws for climbing,

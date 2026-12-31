@@ -459,3 +459,10 @@ Open from the M0 log (archive/playtest-m0.md):
   lanterns (grown 2.9×) that read as lamps; a pale cyan arch beside the porch is the draft's painted window rim, lit, not
   a glow. After the find the burst's flash hides the door. The draft's lamps sit under the eave: from the porch's side
   (sites.test turn 2) the porch hides them, the column carries it there. CHECK: are the grown lanterns too big?
+- 2026-12-31 · M5.B11 (the Ravager's wind-up) · `pnpm e2e combat` on the upright phone (4 passed). The clip strips
+  looked at by eye (64 px in black and white, enlarged, all four facings): the old `charge_wind` was the run's outline
+  sunk 0.28 m into the ash, its feet under the floor; the new bow (head to the ash, haunches high, forelegs thrown out
+  wide and forward, the right claw pawing) reads apart from the run side-on and from behind, where the outline grows
+  across and the splayed legs show; from the sheet's own angle (head towards the camera) it reads as forelegs thrown
+  out, weaker. reads.test: 36–45 px across against the run's widest 32–35, every facing. CHECK: does the bow read in a
+  crowd on the ash, at the phone's distance?
