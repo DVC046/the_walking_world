@@ -20,7 +20,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   moves (acceleration, facing, sliding on the cells), the colossus walks and fights (colossus.md), attacks warn then strike through one damage path (combat.md), the Hollow fight (hollow.md), a map ends won or lost (journey.md), skills run in the step, and a run is a file: the input log, `run` replaying it, golden runs pinned, scripted players over 50 seeds (scripted.md); `worldgen` assembles a map by seed (5,000 seeds a pass) and checks the colossus's feet, the Wayfarer's
   reach and a safe start; `tools/assetkit` builds checked low-poly models from code into
   deterministic glb files (clips, motion, variants, sockets), and `tools/pipeline` builds them to hashed files with a manifest
-  the client is served, and review sheets; `pnpm rework` imports an AI draft onto its contract (ADR 0027); the game's assets: the Last Pilgrim, the Wayfarer, the ground kit, the Hollow and the Maw, landmarks; `host` keeps a versioned profile (settings, a journey, what maps gave), never silently reset.
+  the client is served, and review sheets; the game's assets: the Last Pilgrim, the Wayfarer, the ground kit, the Hollow and the Maw, landmarks; `host` keeps a versioned profile (settings, a journey, what maps gave), never silently reset.
 
 ## Next
 
