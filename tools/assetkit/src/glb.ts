@@ -8,9 +8,11 @@
 // A second variant is a second scene, `<id>#1`, built the same way. The bytes depend only on the built
 // asset: a rebuild is byte-identical. Ported from underkeep's kit.
 import { Document, Logger, type Material, type Node, WebIO } from '@gltf-transform/core';
+import { EXTTextureWebP } from '@gltf-transform/extensions';
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
 import type { AssetInfo, BuiltAsset, BuiltNode } from './build';
 import type { BakedAnimation, Channel, ChannelPath } from './clips';
+import { assetIO } from './imported';
 import type { Vec3 } from './kernel/vec';
 import { directionOf, keep, type Socket, socketRotation } from './sockets';
 
@@ -22,16 +24,16 @@ function addMesh(doc: Document, name: string, node: BuiltNode, materials: Map<Ma
   for (const { slot, mesh: part } of node.meshes) {
     const small = part.positions.length / 3 <= 0xffff;
     const indices = small ? Uint16Array.from(part.indices) : part.indices;
-    const accessor = (type: 'VEC3' | 'SCALAR', array: Float32Array | Uint16Array | Uint32Array) =>
+    const accessor = (type: 'VEC2' | 'VEC3' | 'SCALAR', array: Float32Array | Uint16Array | Uint32Array) =>
       doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
-    mesh.addPrimitive(
-      doc
-        .createPrimitive()
-        .setAttribute('POSITION', accessor('VEC3', part.positions))
-        .setAttribute('NORMAL', accessor('VEC3', part.normals))
-        .setIndices(accessor('SCALAR', indices))
-        .setMaterial(materials.get(slot) ?? null),
-    );
+    const primitive = doc
+      .createPrimitive()
+      .setAttribute('POSITION', accessor('VEC3', part.positions))
+      .setAttribute('NORMAL', accessor('VEC3', part.normals))
+      .setIndices(accessor('SCALAR', indices))
+      .setMaterial(materials.get(slot) ?? null);
+    if (part.uvs) primitive.setAttribute('TEXCOORD_0', accessor('VEC2', part.uvs));
+    mesh.addPrimitive(primitive);
   }
   return mesh;
 }
@@ -85,6 +87,13 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
   const materials = new Map<MaterialSlot, Material>();
   for (const slot of info.slots)
     materials.set(slot, doc.createMaterial(slot).setRoughnessFactor(1).setMetallicFactor(0));
+  if (built.texture) {
+    // An imported rework: one texture, on every slot's material (the client still owns the look).
+    const { image, mimeType } = built.texture;
+    if (mimeType === 'image/webp') doc.createExtension(EXTTextureWebP).setRequired(true);
+    const texture = doc.createTexture(info.id).setImage(image).setMimeType(mimeType);
+    for (const material of materials.values()) material.setBaseColorTexture(texture);
+  }
 
   const moving = addScene(
     doc,
@@ -123,7 +132,7 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
         );
     }
   }
-  return new WebIO().writeBinary(doc);
+  return new WebIO().registerExtensions([EXTTextureWebP]).writeBinary(doc);
 }
 
 export interface ReadNode {
@@ -179,7 +188,7 @@ function measure(node: Node, min: Vec3, max: Vec3) {
 
 /** Reads a glb the kit wrote, with gltf-transform: what it says of itself and what it holds. */
 export async function readGlb(bytes: Uint8Array): Promise<ReadAsset> {
-  const doc = await new WebIO().readBinary(bytes);
+  const doc = await (await assetIO()).readBinary(bytes);
   const root = doc.getRoot().listScenes()[0]?.listChildren()[0];
   if (!root) throw new Error('the glb has no nodes');
   const info = wwOf(root) as unknown as AssetInfo;

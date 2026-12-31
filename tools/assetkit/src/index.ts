@@ -48,6 +48,17 @@ export {
   MIN_GAP,
 } from './clips';
 export { type ReadAsset, type ReadNode, readGlb, toGlb } from './glb';
+export {
+  assetIO,
+  checkImport,
+  type ImportedSource,
+  type ImportedTexture,
+  type ImportSpec,
+  readSource,
+  TEXTURE_SIZES,
+  type TextureSize,
+  withSource,
+} from './imported';
 export * from './kernel';
 export { bakeMotion, checkMotion, MAX_PERIOD, type Motion, type MotionSpec } from './motion';
 export {

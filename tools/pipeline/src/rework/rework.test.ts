@@ -1,0 +1,227 @@
+// The import pinned (ADR 0027): a draft made here as the AI tools write them (every triangle's corners
+// apart, no normals, a texture painted with light on its top half, the wrong size, off the origin), then
+// each step and the whole of `rework` on it.
+import { Document, NodeIO } from '@gltf-transform/core';
+import { buildAsset, defineAsset, readGlb, readSource, withSource } from '@ww/assetkit';
+import sharp from 'sharp';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { compressGlb } from '../compress';
+import { boundsOf, creasedNormals, fitToSize, reduce, type Soup, turn, weld } from './mesh';
+import { rework } from './rework';
+import { boneNodes, cutParts } from './split';
+import { coverage, dilate, glows } from './texture';
+
+/** A lat-long sphere, `rings` × `around`, its triangles' corners written apart; u round, v down. */
+function sphere(
+  rings: number,
+  around: number,
+  radius: [number, number, number],
+  at: [number, number, number],
+) {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const corner = (i: number, j: number) => {
+    const lat = (Math.PI * i) / rings;
+    const lon = (2 * Math.PI * j) / around;
+    positions.push(
+      at[0] + radius[0] * Math.sin(lat) * Math.cos(lon),
+      at[1] + radius[1] * Math.cos(lat),
+      at[2] - radius[2] * Math.sin(lat) * Math.sin(lon),
+    );
+    uvs.push(j / around, i / rings);
+  };
+  for (let i = 0; i < rings; i++)
+    for (let j = 0; j < around; j++) {
+      if (i > 0)
+        for (const [a, b] of [
+          [i, j],
+          [i + 1, j],
+          [i, j + 1],
+        ])
+          corner(a as number, b as number);
+      if (i < rings - 1)
+        for (const [a, b] of [
+          [i, j + 1],
+          [i + 1, j],
+          [i + 1, j + 1],
+        ])
+          corner(a as number, b as number);
+    }
+  const soup: Soup = {
+    positions: Float32Array.from(positions),
+    uvs: Float32Array.from(uvs),
+    indices: Uint32Array.from({ length: positions.length / 3 }, (_, i) => i),
+  };
+  return soup;
+}
+
+/** Amber on the top half of the texture (the sphere's top), grey below. */
+async function painted(): Promise<Uint8Array> {
+  const data = Buffer.alloc(64 * 64 * 3);
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < 64; x++) data.set(y < 32 ? [240, 150, 30] : [90, 90, 95], (y * 64 + x) * 3);
+  return new Uint8Array(
+    await sharp(data, { raw: { width: 64, height: 64, channels: 3 } })
+      .png()
+      .toBuffer(),
+  );
+}
+
+async function draftGlb(soup: Soup, png: Uint8Array): Promise<Uint8Array> {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const texture = doc.createTexture('paint').setImage(png).setMimeType('image/png');
+  const material = doc.createMaterial('TexTransfer_PBR').setBaseColorTexture(texture).setMetallicFactor(1);
+  const primitive = doc
+    .createPrimitive()
+    .setMaterial(material)
+    .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(soup.positions).setBuffer(buffer))
+    .setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(soup.uvs).setBuffer(buffer));
+  const node = doc.createNode('Mesh_0').setMesh(doc.createMesh('Mesh_0').addPrimitive(primitive));
+  doc.createScene('world').addChild(node);
+  return new NodeIO().writeBinary(doc);
+}
+
+const relic = defineAsset({
+  id: 'test_relic',
+  category: 'pickup',
+  size: [0.4, 0.3, 0.4],
+  slots: ['stone_dark', 'glow_ancient'],
+  nodes: { body: [0, 0.15, 0] },
+  import: { slot: 'stone_dark', glow: { slot: 'glow_ancient', hues: [10, 50] }, node: 'body' },
+});
+
+describe('the steps', () => {
+  it('welds the corners a draft writes apart', () => {
+    const soup = sphere(8, 12, [1, 1, 1], [0, 0, 0]);
+    const welded = weld(soup);
+    expect(welded.indices.length).toBe(soup.indices.length);
+    // One vertex per place and uv: the seam at u = 0 and 1 and the poles stay apart (u 0 at the top
+    // pole and u 1 at the bottom one are never used).
+    expect(welded.positions.length / 3).toBe((8 + 1) * (12 + 1) - 2);
+  });
+
+  it('simplifies to the budget', async () => {
+    const welded = weld(sphere(40, 60, [1, 1, 1], [0, 0, 0]));
+    const { soup } = await reduce(welded, 300);
+    expect(soup.indices.length / 3).toBeLessThanOrEqual(300);
+    expect(soup.indices.length / 3).toBeGreaterThan(150);
+    expect(Math.max(...soup.indices)).toBe(soup.positions.length / 3 - 1);
+  });
+
+  it('turns by quarters and fits the size, centred on the floor', () => {
+    const soup = weld(sphere(6, 8, [2, 0.5, 0.25], [5, 3, -1]));
+    turn(soup, 1);
+    const scale = fitToSize(soup, [1, 1, 1]);
+    const { min, max } = boundsOf(soup.positions);
+    // Long along x, turned a quarter: long along z, filling it.
+    expect(max[2] - min[2]).toBeCloseTo(1, 2);
+    expect(max[0] - min[0]).toBeCloseTo(0.125, 2);
+    expect(min[1]).toBeCloseTo(0, 5);
+    expect((min[0] + max[0]) / 2).toBeCloseTo(0, 5);
+    expect(scale).toBeCloseTo(0.25, 2);
+  });
+
+  it('creases sharp edges and smooths soft ones', () => {
+    const shaded = creasedNormals(weld(sphere(12, 16, [1, 1, 1], [0, 0, 0])));
+    expect(shaded.normals.length).toBe(shaded.positions.length);
+    // On a sphere every normal points out from the centre.
+    for (let v = 0; v < shaded.positions.length / 3; v++) {
+      const p = [0, 1, 2].map((k) => shaded.positions[v * 3 + k] as number);
+      const n = [0, 1, 2].map((k) => shaded.normals[v * 3 + k] as number);
+      expect(p.reduce((s, x, k) => s + x * (n[k] as number), 0) / Math.hypot(...p)).toBeGreaterThan(0.95);
+    }
+    // A cube's corners split: three normals at each.
+    const cube = weld(sphere(2, 4, [1, 1, 1], [0, 0, 0]));
+    expect(creasedNormals(cube, 30).positions.length).toBeGreaterThan(cube.positions.length);
+  });
+
+  it('cuts onto nodes by region and by bone, and onto the glow slot by hue', () => {
+    const shaded = creasedNormals(weld(sphere(8, 8, [1, 1, 1], [0, 1, 0])));
+    const top = cutParts(
+      shaded,
+      { slot: 'ruin', node: 'base', regions: { top: { min: [-2, 1, -2], max: [2, 3, 2] } } },
+      {},
+    );
+    expect(top.map((p) => p.node).sort()).toEqual(['base', 'top']);
+    const lit = cutParts(
+      shaded,
+      { slot: 'ruin', glow: { slot: 'glow_ancient', hues: [10, 50] } },
+      {
+        glowAt: (_, v) => v < 0.5,
+      },
+    );
+    const glowing = lit.find((p) => p.slot === 'glow_ancient');
+    expect(glowing && Math.min(...glowing.mesh.positions.filter((_, i) => i % 3 === 1))).toBeGreaterThan(0.9);
+    expect(
+      boneNodes(
+        [
+          { name: 'hips', parent: null },
+          { name: 'spine', parent: 'hips' },
+          { name: 'hand', parent: 'spine' },
+        ],
+        { spine: 'torso' },
+        null,
+      ),
+    ).toEqual([null, 'torso', 'torso']);
+  });
+
+  it('tells painted light by its hue', () => {
+    expect(glows([240, 150, 30], [10, 50])).toBe(true);
+    expect(glows([90, 90, 95], [10, 50])).toBe(false);
+    expect(glows([60, 38, 8], [10, 50])).toBe(false); // amber but dark
+    expect(glows([30, 200, 220], [170, 200])).toBe(true);
+    expect(glows([240, 20, 40], [350, 10])).toBe(true); // round the wheel
+  });
+
+  it('fills the gutters from the nearest island', () => {
+    const uvs = Float32Array.from([0.1, 0.1, 0.4, 0.1, 0.1, 0.4]);
+    const mask = coverage(uvs, Uint32Array.from([0, 1, 2]), 10);
+    expect(mask[1 * 10 + 1]).toBe(1);
+    expect(mask[8 * 10 + 8]).toBe(0);
+    const data = new Uint8Array(300);
+    data.set([200, 100, 50], (1 * 10 + 1) * 3);
+    const one = new Uint8Array(100);
+    one[11] = 1;
+    dilate({ width: 10, height: 10, data }, one);
+    expect([...data.subarray(297, 300)]).toEqual([200, 100, 50]);
+  });
+});
+
+describe('rework', () => {
+  let out: Awaited<ReturnType<typeof rework>>;
+  beforeAll(async () => {
+    out = await rework(relic, await draftGlb(sphere(60, 80, [3, 1.5, 3], [10, 4, -2]), await painted()));
+  });
+
+  it('meets the budget and the contract', () => {
+    const { report } = out;
+    expect(report.draft.triangles).toBe(60 * 80 * 2 - 2 * 80);
+    expect(report.draft.vertices).toBe(report.draft.triangles * 3);
+    expect(report.welded).toBeLessThan(report.draft.vertices / 4);
+    expect(report.triangles).toBeLessThanOrEqual(500);
+    expect(report.texture).toBe(256);
+    expect(report.problems).toEqual([]);
+    expect(report.glowing).toBeGreaterThan(0);
+  });
+
+  it('writes a source the pipeline builds, its texture WebP', async () => {
+    const source = await readSource(out.bytes);
+    expect(source.texture).toMatchObject({ mimeType: 'image/webp', width: 256, height: 256 });
+    expect(source.parts.every((p) => p.node === 'body' && p.mesh.uvs && p.mesh.normals)).toBe(true);
+    const built = buildAsset(withSource(relic, source));
+    expect(built.info.stats.bounds.min[1]).toBeCloseTo(0, 3);
+    expect(built.info.slots).toEqual(['stone_dark', 'glow_ancient']);
+    // The glow is the draft's top, where its texture is painted amber.
+    const glow = source.parts.find((p) => p.slot === 'glow_ancient');
+    const ys = [...(glow?.mesh.positions ?? [])].filter((_, i) => i % 3 === 1);
+    // The draft is 0.2 m high once fitted: its top half from 0.1 m up, the band at the seam blurred.
+    expect(Math.min(...ys)).toBeGreaterThan(0.05);
+    expect(ys.reduce((a, y) => a + y, 0) / ys.length).toBeGreaterThan(0.13);
+
+    const compressed = await compressGlb(out.bytes);
+    expect(compressed.length).toBeLessThan(out.bytes.length);
+    const read = await readGlb(compressed);
+    expect(read.triangles).toBe(built.info.stats.triangles);
+  });
+});

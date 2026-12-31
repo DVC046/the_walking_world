@@ -1,19 +1,21 @@
 // The pipeline's commands (docs/systems/assets.md#the-pipeline):
 //   pnpm assets [--force]                                   every asset to .build/assets and manifest.json
 //   pnpm asset <id> [--view <name>] [--baseline] [--diff]   one review sheet in .build/sheets
+//   pnpm rework <id> [--from <draft.glb>]                   a draft made into the asset's source (ADR 0027)
 // Ported from underkeep's pipeline.
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { type Asset, buildAsset, toGlb } from '@ww/assetkit';
 import { buildAssets } from './build';
-import { discoverAssets, loadAsset } from './discover';
+import { discoverAssets, loadAsset, sourceFile } from './discover';
 import { BODY_OF } from './fit';
 import { decodePng, diffImages, encodePng, type Image } from './image';
 import { loadSheetLooks } from './looks';
 import { pipelinePaths, REPO } from './paths';
 import { VIEWS, type ViewName } from './raster';
+import { rework } from './rework/rework';
 import { drawSheet } from './sheet';
 import { renderView } from './view';
 
@@ -102,7 +104,45 @@ async function sheet(args: string[]) {
   }
 }
 
+/** The draft of `id`: `--from`, the spec's `import.draft`, else the first `draft/<family>/<id>.glb`. */
+function draftOf(id: string, named: string | undefined, from: string | undefined): string {
+  if (from) return resolve(from);
+  if (named) return join(paths.drafts, named);
+  const families = existsSync(paths.drafts) ? readdirSync(paths.drafts).sort() : [];
+  const found = families.map((family) => join(paths.drafts, family, `${id}.glb`)).find((f) => existsSync(f));
+  return found ?? fail(`no draft/<family>/${id}.glb (the drafts are local: draft/ is gitignored)`);
+}
+
+async function reworkOne(args: string[]) {
+  const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--from');
+  if (!id) fail('which asset? pnpm rework <id> [--from <draft.glb>]');
+  const source = discoverAssets(paths.assets).sources.find((s) => s.id === id);
+  if (!source) fail(`no asset '${id}' under ${show(paths.assets)}/<category>/${id}/asset.ts`);
+  const asset = await loadAsset(source);
+  if (!asset.import)
+    fail(`${id} is built from code: give its spec an import (docs/systems/assets.md#imported-reworks)`);
+  const fromAt = args.indexOf('--from');
+  const draft = draftOf(id, asset.import.draft, fromAt >= 0 ? args[fromAt + 1] : undefined);
+  if (!existsSync(draft)) fail(`no draft at ${draft}`);
+  const started = performance.now();
+  const { bytes, report } = await rework(asset, new Uint8Array(readFileSync(draft)));
+  const out = sourceFile(source);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, bytes);
+  const r = report;
+  console.log(
+    `${r.problems.length ? '!' : '✔'} ${id}: ${r.draft.triangles} triangles (${r.draft.vertices} vertices, ${r.welded} welded) → ${r.triangles} (${r.pass}), ` +
+      `×${r.scale.toFixed(3)}, ${r.glowing} glowing, ${r.texture} px WebP, ${(r.bytes / 1024).toFixed(0)} KB → ${show(out)} (${Math.round(performance.now() - started)} ms)`,
+  );
+  for (const problem of r.problems) console.log(`  ! ${problem}`);
+  if (r.problems.length) process.exit(1);
+}
+
 const [command, ...args] = process.argv.slice(2);
 if (command === 'assets') await assets(args);
 else if (command === 'asset') await sheet(args);
-else fail('pnpm assets [--force] · pnpm asset <id> [--view <name>] [--baseline] [--diff]');
+else if (command === 'rework') await reworkOne(args);
+else
+  fail(
+    'pnpm assets [--force] · pnpm asset <id> [--view <name>] [--baseline] [--diff] · pnpm rework <id> [--from <draft.glb>]',
+  );

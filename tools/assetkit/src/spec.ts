@@ -13,6 +13,7 @@ import {
   type MaterialSlot,
 } from '@ww/shared/rules/assets';
 import { type ClipSpec, checkClips, clipChannels } from './clips';
+import { checkImport, type ImportedSource, type ImportSpec } from './imported';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
 import { checkMotion, type Motion, type MotionSpec, motionPath } from './motion';
@@ -83,12 +84,21 @@ export interface AssetSpec {
    * of the simple stage's `ASSET_BUDGET`.
    */
   detailed?: boolean;
-  /** Adds the parts. */
-  build: (ctx: BuildContext) => void;
+  /** Adds the parts: a model from code. */
+  build?: (ctx: BuildContext) => void;
+  /**
+   * Instead of `build`: a rework imported from a draft (imported.ts, ADR 0027). `pnpm rework <id>` writes
+   * its source, `source/<id>.glb`; the pipeline reads it in. Held to `REWORK_BUDGET`.
+   */
+  import?: ImportSpec;
 }
 
 /** A spec that passed its checks, its defaults filled in. */
-export interface Asset extends Required<Omit<AssetSpec, 'motion' | 'sockets' | 'on'>> {
+export interface Asset extends Required<Omit<AssetSpec, 'motion' | 'sockets' | 'on' | 'build' | 'import'>> {
+  build?: (ctx: BuildContext) => void;
+  import?: ImportSpec;
+  /** An imported asset's meshes and texture, read from its source by the pipeline (`withSource`). */
+  source?: ImportedSource;
   /** With its defaults filled in. */
   motion: Record<string, Motion>;
   /** Each with its direction of unit length. */
@@ -180,7 +190,10 @@ export function defineAsset(spec: AssetSpec): Asset {
         `a character declares every socket it holds things on; it lacks ${missing.map((s) => `'${s}'`).join(', ')}`,
       );
   }
-  if (typeof spec.build !== 'function') problems.push('the spec has no build()');
+  const imports = spec.import !== undefined;
+  if (imports === (typeof spec.build === 'function'))
+    problems.push(imports ? 'it has both build() and import: one or the other' : 'the spec has no build()');
+  if (spec.import) problems.push(...checkImport(spec.import, slots, nodes));
 
   if (problems.length) throw new AssetSpecError(id, problems);
   return {
@@ -194,7 +207,8 @@ export function defineAsset(spec: AssetSpec): Asset {
     motion,
     variants,
     ...(spec.on !== undefined && { on: [...spec.on] }),
-    detailed: spec.detailed === true,
-    build: spec.build,
+    detailed: spec.detailed === true || imports,
+    ...(spec.build && { build: spec.build }),
+    ...(spec.import && { import: spec.import }),
   };
 }

@@ -7,11 +7,13 @@ import { join } from 'node:path';
 import { type Asset, buildAsset } from '@ww/assetkit';
 import {
   Camera,
+  discoverAssets,
   drawSolid,
   drawText,
   encodePng,
   Frame,
   Image,
+  loadAsset,
   loadSheetLooks,
   pipelinePaths,
   type Rgb,
@@ -48,9 +50,14 @@ let looks: SheetLooks;
 const views = new Map<string, Image>();
 beforeAll(async () => {
   looks = await loadSheetLooks();
-  for (const [id, asset] of PICKUPS) {
+  const sources = discoverAssets(pipelinePaths().assets).sources;
+  for (const [id, spec] of PICKUPS) {
+    // An imported rework (ashstone) comes with its source and texture through the pipeline.
+    const source = sources.find((s) => s.id === id);
+    const asset = spec.import && source ? await loadAsset(source) : spec;
+    const built = buildAsset(asset);
     const frame = new Frame(new Camera(VIEW, [0, 0.22, 0], 0.32, PX * SUPER, PX * SUPER), BACK);
-    drawSolid(frame, trianglesOf(buildAsset(asset).nodes), (tri) => shadeOf(tri, looks));
+    drawSolid(frame, trianglesOf(built.nodes, {}, built.texture), (tri) => shadeOf(tri, looks));
     views.set(id, frame.img.downsample(SUPER));
   }
 });

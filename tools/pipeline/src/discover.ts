@@ -1,11 +1,12 @@
 // Finding and loading the specs: `assets/<category>/<id>/asset.ts`, one asset each, its id the
 // folder's name and its category the parent's. `assets/lib/` may hold helpers several specs share.
 // Ported from underkeep's pipeline.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Asset } from '@ww/assetkit';
+import { type Asset, readSource, withSource } from '@ww/assetkit';
 import { ASSET_CATEGORIES, type AssetCategory } from '@ww/shared/rules/assets';
+import { decodePixels } from './rework/texture';
 
 export interface AssetSource {
   id: string;
@@ -54,12 +55,14 @@ const isAsset = (value: unknown): value is Asset =>
   typeof value === 'object' &&
   value !== null &&
   typeof (value as Asset).id === 'string' &&
-  typeof (value as Asset).build === 'function';
+  (typeof (value as Asset).build === 'function' || typeof (value as Asset).import === 'object');
 
 /**
  * Imports the spec (the pipeline runs under tsx) and checks it is the one its folder names. `version`:
  * the spec's source hash, so that a process that builds twice (a test, `pnpm gen`) reads a changed spec
- * anew instead of the module it imported before.
+ * anew instead of the module it imported before. An imported rework comes with its source read in
+ * (`source/<id>.glb`, its texture decoded for the sheet); without one, building it says to run
+ * `pnpm rework <id>`.
  */
 export async function loadAsset(source: AssetSource, version?: string): Promise<Asset> {
   const url = pathToFileURL(source.file).href + (version ? `?v=${version.slice(0, 12)}` : '');
@@ -72,5 +75,13 @@ export async function loadAsset(source: AssetSource, version?: string): Promise<
   if (asset.id !== source.id) throw new Error(`${where} defines '${asset.id}': the id is the folder's name`);
   if (asset.category !== source.category)
     throw new Error(`${where} says category '${asset.category}' but sits in assets/${source.category}`);
-  return asset;
+  if (!asset.import) return asset;
+  const file = sourceFile(source);
+  if (!existsSync(file)) return asset;
+  const read = await readSource(new Uint8Array(readFileSync(file)));
+  const pixels = await decodePixels(read.texture.image);
+  return withSource(asset, { ...read, texture: { ...read.texture, pixels: pixels.data } });
 }
+
+/** Where an imported rework's source lives: `assets/<category>/<id>/source/<id>.glb` (Git LFS). */
+export const sourceFile = (source: AssetSource) => join(source.dir, 'source', `${source.id}.glb`);

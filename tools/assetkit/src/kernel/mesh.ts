@@ -11,6 +11,8 @@ export interface Mesh {
   normals: Float32Array;
   /** Three per triangle, counter-clockwise from outside. */
   indices: Uint32Array;
+  /** Texture coordinates, uv per vertex: an imported rework's only (imported.ts); the kit's own have none. */
+  uvs?: Float32Array;
 }
 
 function triangulate(poly: PolyMesh, face: number[]): [number, number, number][] {

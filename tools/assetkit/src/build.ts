@@ -13,6 +13,7 @@ import {
   REWORK_BUDGET,
 } from '@ww/shared/rules/assets';
 import { type BakedAnimation, bakeClips } from './clips';
+import type { ImportedTexture } from './imported';
 import { type Mesh, toMesh } from './kernel/mesh';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
@@ -92,6 +93,8 @@ export interface BuiltAsset {
   animations: BakedAnimation[];
   /** Empty unless the build was asked not to be strict. */
   problems: string[];
+  /** An imported rework's texture (imported.ts): every slot draws with it. */
+  texture?: ImportedTexture;
 }
 
 /** A build the contract or the budget refuses. */
@@ -118,17 +121,20 @@ export function mergeMeshes(meshes: Mesh[], pivot: Vec3): Mesh {
   const positions = new Float32Array(meshes.reduce((n, m) => n + m.positions.length, 0));
   const normals = new Float32Array(positions.length);
   const indices = new Uint32Array(meshes.reduce((n, m) => n + m.indices.length, 0));
+  const textured = meshes.length > 0 && meshes.every((m) => m.uvs);
+  const uvs = textured ? new Float32Array((positions.length / 3) * 2) : undefined;
   let v = 0;
   let k = 0;
   for (const m of meshes) {
     for (let i = 0; i < m.positions.length; i++)
       positions[v + i] = (m.positions[i] as number) - (pivot[i % 3] as number);
     normals.set(m.normals, v);
+    if (uvs && m.uvs) uvs.set(m.uvs, (v / 3) * 2);
     for (let i = 0; i < m.indices.length; i++) indices[k + i] = (m.indices[i] as number) + v / 3;
     v += m.positions.length;
     k += m.indices.length;
   }
-  return { positions, normals, indices };
+  return { positions, normals, indices, ...(uvs && { uvs }) };
 }
 
 /** Float32 positions read back as doubles carry noise past the seventh digit: keep 0.1 mm. */
@@ -218,11 +224,20 @@ export type MeshPart = UsedPart & { mesh: Mesh };
  * `AssetBuildError` when it breaks its contract or budget, unless `strict` is false.
  */
 export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset {
+  if (asset.import) {
+    if (!asset.source)
+      throw new AssetBuildError(asset.id, [
+        `it is imported: the pipeline reads its source/${asset.id}.glb in (withSource), which pnpm rework ${asset.id} writes`,
+      ]);
+    return { ...assemble(asset, asset.source.parts, options), texture: asset.source.texture };
+  }
+  const build = asset.build;
+  if (!build) throw new AssetBuildError(asset.id, ['the spec has no build()']);
   const looks: MeshPart[][] = [];
   for (let variant = 0; variant < asset.variants; variant++) {
     const b = new Builder();
     const stream = variant === 0 ? `asset/${asset.id}` : `asset/${asset.id}#${variant}`;
-    asset.build({ m: b, rng: new Rng(stream), variant });
+    build({ m: b, rng: new Rng(stream), variant });
     if (b.parts.length === 0)
       throw new AssetBuildError(asset.id, [
         `build() added no parts${asset.variants > 1 ? ` to variant ${variant}` : ''}`,

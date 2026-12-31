@@ -1,0 +1,159 @@
+// An imported rework (ADR 0027, docs/systems/assets.md#imported-reworks): a spec with `import` instead of
+// `build`. `pnpm rework <id>` (tools/pipeline/src/rework) turns a draft into the asset's source,
+// `assets/<category>/<id>/source/<id>.glb`: a glb as the kit writes it, with texture coordinates and one
+// texture. The pipeline reads that source back into parts (`readSource`) and hands them to the spec
+// (`withSource`); `buildAsset` then checks them against the contract as it checks a model from code. The
+// kit stays isomorphic: it never touches a file.
+import { type Document, WebIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
+import { MeshoptDecoder } from 'meshoptimizer';
+import type { MeshPart } from './build';
+import type { Vec3 } from './kernel/vec';
+
+/** The texture sizes a rework may have (`REWORK_BUDGET`). */
+export const TEXTURE_SIZES = [256, 512, 1024, 2048, 4096] as const;
+export type TextureSize = (typeof TEXTURE_SIZES)[number];
+
+/** How a draft becomes the asset: which slot its surface is on, how it is turned, what moves. */
+export interface ImportSpec {
+  /** The draft's file under `draft/` (default the first `draft/<family>/<id>.glb`). */
+  draft?: string;
+  /** The slot the textured surface is on. */
+  slot: MaterialSlot;
+  /**
+   * Light the texture paints: triangles whose texels are of these hues (degrees, from…to round the
+   * wheel), saturated and bright, go on this glow slot, which the game lights by its uniform.
+   */
+  glow?: { slot: MaterialSlot; hues: [number, number] };
+  /** Quarter turns about +Y (counter-clockwise from above) that bring the draft's front to +Z. */
+  turn?: 0 | 1 | 2 | 3;
+  /** A declared node the triangles go on unless a region or a bone says otherwise (default the body). */
+  node?: string;
+  /**
+   * A static draft split by region: node → a box in the asset's space (after fitting). A triangle whose
+   * centre lies in a box goes on its node, the first that holds it.
+   */
+  regions?: Record<string, { min: Vec3; max: Vec3 }>;
+  /** A skinned draft split by bone: bone → node. A triangle goes where its strongest bone does; a bone not named follows its parent. */
+  bones?: Record<string, string>;
+  /** Faces that meet sharper than this (degrees) keep their edge (default 45). */
+  crease?: number;
+  /** Fewer triangles than the budget allows (default: the budget's). */
+  triangles?: number;
+  /** A smaller texture than the budget's (phones first). */
+  texture?: TextureSize;
+}
+
+/** The import's texture: one per asset, shared by its slots. */
+export interface ImportedTexture {
+  /** The encoded image (WebP from `pnpm rework`). */
+  image: Uint8Array;
+  mimeType: string;
+  width: number;
+  height: number;
+  /** RGB, row by row from the top, as the pipeline decodes it for the sheet (absent in the glb). */
+  pixels?: Uint8Array;
+}
+
+/** What the pipeline reads from a source: the parts at rest in the asset's space, and the texture. */
+export interface ImportedSource {
+  parts: MeshPart[];
+  texture: ImportedTexture;
+}
+
+const declared = (node: string, nodes: Record<string, Vec3>) => node in nodes;
+
+/** One sentence per problem in a spec's `import`. */
+export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], nodes: Record<string, Vec3>) {
+  const problems: string[] = [];
+  const slot = (s: unknown, what: string) => {
+    if (!MATERIAL_SLOTS.includes(s as MaterialSlot))
+      problems.push(`its ${what} '${String(s)}' is not a slot`);
+    else if (!slots.includes(s as MaterialSlot))
+      problems.push(`its ${what} '${String(s)}' is not one of the slots it declares`);
+  };
+  slot(spec.slot, 'import slot');
+  if (spec.glow) {
+    slot(spec.glow.slot, 'glow slot');
+    if (spec.glow.slot === spec.slot) problems.push('its glow slot is the surface slot');
+    const hues = spec.glow.hues;
+    if (!Array.isArray(hues) || hues.length !== 2 || hues.some((h) => !(h >= 0 && h <= 360)))
+      problems.push('its glow hues are not two degrees from 0 to 360');
+  }
+  if (spec.turn !== undefined && ![0, 1, 2, 3].includes(spec.turn))
+    problems.push(`its turn ${String(spec.turn)} is not 0 to 3 quarter turns`);
+  if (spec.node !== undefined && !declared(spec.node, nodes))
+    problems.push(`it imports onto the node '${spec.node}', which it does not declare`);
+  for (const node of Object.keys(spec.regions ?? {}))
+    if (!declared(node, nodes)) problems.push(`the region '${node}' is not a declared node`);
+  for (const [bone, node] of Object.entries(spec.bones ?? {}))
+    if (!declared(node, nodes)) problems.push(`the bone '${bone}' goes on '${node}', not a declared node`);
+  if (spec.crease !== undefined && !(spec.crease > 0 && spec.crease <= 180))
+    problems.push(`its crease ${spec.crease}° is not from 0 to 180`);
+  if (spec.triangles !== undefined && !(Number.isInteger(spec.triangles) && spec.triangles > 0))
+    problems.push(`its triangles ${spec.triangles} are not a whole number above 0`);
+  if (spec.texture !== undefined && !TEXTURE_SIZES.includes(spec.texture))
+    problems.push(`its texture ${spec.texture} is not one of ${TEXTURE_SIZES.join(', ')} px`);
+  return problems;
+}
+
+/** A WebIO that reads what the pipeline writes: WebP textures, meshopt-compressed buffers. */
+export async function assetIO(): Promise<WebIO> {
+  await MeshoptDecoder.ready;
+  return new WebIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+    'meshopt.decoder': MeshoptDecoder,
+  });
+}
+
+/** The parts and texture of a source glb (`source/<id>.glb`, written by `pnpm rework`). */
+export async function readSource(bytes: Uint8Array): Promise<ImportedSource> {
+  const LFS = 'version https://git-lfs';
+  if (bytes.length < 400 && [...LFS].every((c, i) => bytes[i] === c.charCodeAt(0)))
+    throw new Error('the source is a Git LFS pointer: git lfs pull');
+  const doc: Document = await (await assetIO()).readBinary(bytes);
+  const root = doc.getRoot().listScenes()[0]?.listChildren()[0];
+  if (!root) throw new Error('the source has no nodes');
+  const parts: MeshPart[] = [];
+  let texture: ImportedTexture | undefined;
+  for (const node of [root, ...root.listChildren()]) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const name = node === root ? null : node.getName();
+    const [tx, ty, tz] = node === root ? [0, 0, 0] : node.getTranslation();
+    for (const primitive of mesh.listPrimitives()) {
+      const material = primitive.getMaterial();
+      const slot = material?.getName() as MaterialSlot;
+      if (!MATERIAL_SLOTS.includes(slot)) throw new Error(`'${slot}' is not a material slot of the library`);
+      const read = (semantic: string) => {
+        const array = primitive.getAttribute(semantic)?.getArray();
+        if (!array) throw new Error(`a primitive on '${slot}' has no ${semantic}`);
+        return Float32Array.from(array);
+      };
+      const positions = read('POSITION');
+      for (let i = 0; i < positions.length; i += 3) {
+        positions[i] = (positions[i] as number) + tx;
+        positions[i + 1] = (positions[i + 1] as number) + ty;
+        positions[i + 2] = (positions[i + 2] as number) + tz;
+      }
+      const indices = Uint32Array.from(primitive.getIndices()?.getArray() ?? []);
+      parts.push({
+        slot,
+        node: name,
+        mesh: { positions, normals: read('NORMAL'), uvs: read('TEXCOORD_0'), indices },
+      });
+      const image = material?.getBaseColorTexture();
+      if (!texture && image?.getImage()) {
+        const [width, height] = image.getSize() ?? [0, 0];
+        texture = { image: image.getImage() as Uint8Array, mimeType: image.getMimeType(), width, height };
+      }
+    }
+  }
+  if (!texture) throw new Error('the source has no texture');
+  return { parts, texture };
+}
+
+/** The spec with its source read in: what `buildAsset` builds an imported asset from. */
+export function withSource<A extends { import?: ImportSpec }>(asset: A, source: ImportedSource): A {
+  return { ...asset, source };
+}

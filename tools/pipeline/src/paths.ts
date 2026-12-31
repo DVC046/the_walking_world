@@ -16,6 +16,8 @@ export interface PipelinePaths {
   sheets: string;
   /** The sheets `--baseline` keeps and `--diff` compares with. */
   baselines: string;
+  /** The AI drafts `pnpm rework` reads (`draft/<family>/<id>.glb`, local and gitignored). */
+  drafts: string;
 }
 
 export function pipelinePaths(root = REPO): PipelinePaths {
@@ -25,5 +27,6 @@ export function pipelinePaths(root = REPO): PipelinePaths {
     cache: join(root, '.build', 'assets-cache.json'),
     sheets: join(root, '.build', 'sheets'),
     baselines: join(root, '.baselines', 'assets'),
+    drafts: join(root, 'draft'),
   };
 }

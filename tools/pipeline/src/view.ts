@@ -33,7 +33,7 @@ export function shadeOf(tri: Tri, looks: SheetLooks, glow = 1): Rgb {
   const lit =
     0.38 + 0.62 * Math.max(0, tri.normal[0] * LIGHT[0] + tri.normal[1] * LIGHT[1] + tri.normal[2] * LIGHT[2]);
   const shade = look.shade ?? 1;
-  const color = mix(0, look.color, lit * (shade + (1 - shade) * g));
+  const color = mix(0, tri.color ?? look.color, lit * (shade + (1 - shade) * g));
   if (!look.emissive) return color;
   return mix(color, look.emissive.color, Math.min(0.6, look.emissive.strength * 0.3) * g);
 }
@@ -78,7 +78,7 @@ export function renderView(
   }
   const nodes = built.variants[state.variant ?? 0];
   if (!nodes) throw new Error(`${built.info.id} has no variant ${state.variant}`);
-  const tris = trianglesOf(nodes, state.pose);
+  const tris = trianglesOf(nodes, state.pose, built.texture);
   drawSolid(frame, tris, (tri) => {
     const color = shadeOf(tri, looks, state.glow);
     return mode === 'wire' ? mix(ui.panel, color, 0.35) : color;

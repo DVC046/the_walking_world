@@ -45,6 +45,11 @@ export interface ManifestEntry {
   variants: number;
   /** The first variant's. */
   triangles: number;
+  /**
+   * An imported rework's (ADR 0027): its texture's size in px. Every slot's material carries the texture
+   * (WebP) and the glb is meshopt-compressed (EXT_meshopt_compression). Absent: a model from code.
+   */
+  texture?: number;
 }
 
 export interface AssetManifest {

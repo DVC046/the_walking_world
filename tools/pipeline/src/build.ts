@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { buildAsset, toGlb } from '@ww/assetkit';
+import { compressGlb } from './compress';
 import { type AssetSource, discoverAssets, loadAsset } from './discover';
 import { type FitInfo, fitInfo, fitProblems } from './fit';
 import { type AssetManifest, MANIFEST_FILE, MANIFEST_VERSION, type ManifestEntry } from './manifest';
@@ -94,7 +95,8 @@ export async function buildOne(
   version?: string,
 ): Promise<{ bytes: Uint8Array; entry: ManifestEntry; fit: FitInfo }> {
   const built = buildAsset(await loadAsset(source, version));
-  const bytes = await toGlb(built);
+  // An imported rework is textured and heavier: meshopt-compressed for the download.
+  const bytes = built.texture ? await compressGlb(await toGlb(built)) : await toGlb(built);
   const hash = sha(bytes).slice(0, 10);
   const { info } = built;
   return {
@@ -116,6 +118,7 @@ export async function buildOne(
       ),
       variants: info.variants,
       triangles: info.stats.triangles,
+      ...(built.texture && { texture: built.texture.width }),
     },
   };
 }

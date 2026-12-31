@@ -10,10 +10,10 @@ entry in this folder.
 | `ancient_workshop` | structure | 394 / 1500 | `gold`, `ruin`, `ancient_metal`, `glow_ancient` | `door`, `glow` | — | `open`, `spent` | — | 1 |
 | `ash_ground` | terrain | 66 / 200 | `ash`, `dry_grass` | — | — | — | — | 3 |
 | `ashen_maw` | boss | 1266 / 2500 | `hollow_flesh`, `hollow_shell`, `ash`, `glow_hollow`, `glow_eye` | `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` | — | `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die` | — | 1 |
-| `ashstone` | pickup | 58 / 80 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
+| `ashstone` | pickup | 472 / 500 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
 | `black_gate` | structure | 636 / 1500 | `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` | `door_l`, `door_r` | — | `open` | — | 1 |
 | `broken_aqueduct` | prop | 204 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
-| `broken_pillar` | prop | 152 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
+| `broken_pillar` | prop | 1425 / 1500 | `ruin` | — | — | — | — | 1 |
 | `cliff` | terrain | 78 / 200 | `ash`, `cliff` | — | — | — | — | 3 |
 | `crystal_lens` | pickup | 76 / 80 | `gold`, `glow_energy` | `body`, `lens` | — | `spin` | — | 1 |
 | `crystal_turret` | attachment | 144 / 400 | `gold`, `ancient_metal`, `glow_energy` | `head`, `crystal` | — | `aim`, `fire`, `idle` | — | 1 |

@@ -11,6 +11,7 @@ import {
   parseManifest,
 } from '@ww/pipeline/manifest';
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type * as THREE from 'three/webgpu';
@@ -59,7 +60,8 @@ export async function loadModel(id: string): Promise<GLTF> {
   const url = modelUrl(await loadManifest(), id);
   let gltf = gltfs.get(url);
   if (!gltf) {
-    gltf = tracked(new GLTFLoader().loadAsync(url));
+    // An imported rework is meshopt-compressed (manifest `texture`, ADR 0027).
+    gltf = tracked(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url));
     gltfs.set(url, gltf);
     gltf.catch(() => gltfs.delete(url));
   }

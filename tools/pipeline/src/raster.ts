@@ -1,7 +1,7 @@
-// A small software renderer for the review sheets: flat-shaded triangles with a depth buffer, lines
+﻿// A small software renderer for the review sheets: flat-shaded triangles with a depth buffer, lines
 // with or without occlusion, markers. Deterministic (dsin/dcos, no GPU), so a sheet can be diffed
 // against its baseline pixel for pixel.
-import type { BuiltNode, Vec3 } from '@ww/assetkit';
+import type { BuiltNode, ImportedTexture, Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
 import { Image, type Rgb } from './image';
@@ -109,13 +109,26 @@ export class Frame {
 export interface Tri {
   p: [Vec3, Vec3, Vec3];
   slot: MaterialSlot;
+  /** An imported rework's: the texture's colour at the triangle's centre (else the slot's). */
+  color?: Rgb;
   /** Unit, outward. */
   normal: Vec3;
 }
 
 /** Every triangle of one look (`built.nodes`, or a variant's) in the asset's space, at rest or posed. */
-export function trianglesOf(nodes: readonly BuiltNode[], pose: Pose = {}): Tri[] {
+export function trianglesOf(nodes: readonly BuiltNode[], pose: Pose = {}, texture?: ImportedTexture): Tri[] {
   const tris: Tri[] = [];
+  const pixels = texture?.pixels;
+  const sample = (uvs: Float32Array, a: number, b: number, c: number): Rgb | undefined => {
+    if (!texture || !pixels) return undefined;
+    const centre = (k: number) =>
+      ((uvs[a * 2 + k] as number) + (uvs[b * 2 + k] as number) + (uvs[c * 2 + k] as number)) / 3;
+    const wrap = (t: number) => t - Math.floor(t);
+    const x = Math.min(texture.width - 1, Math.floor(wrap(centre(0)) * texture.width));
+    const y = Math.min(texture.height - 1, Math.floor(wrap(centre(1)) * texture.height));
+    const i = (y * texture.width + x) * 3;
+    return ((pixels[i] as number) << 16) | ((pixels[i + 1] as number) << 8) | (pixels[i + 2] as number);
+  };
   for (const node of nodes)
     for (const { slot, mesh } of node.meshes) {
       const placed = node.name === null ? undefined : pose[node.name];
@@ -129,7 +142,20 @@ export function trianglesOf(nodes: readonly BuiltNode[], pose: Pose = {}): Tri[]
           at(mesh.indices[k + 1] as number),
           at(mesh.indices[k + 2] as number),
         ];
-        tris.push({ p, slot, normal: normalize(cross(sub(p[1], p[0]), sub(p[2], p[0]))) });
+        const color = mesh.uvs
+          ? sample(
+              mesh.uvs,
+              mesh.indices[k] as number,
+              mesh.indices[k + 1] as number,
+              mesh.indices[k + 2] as number,
+            )
+          : undefined;
+        tris.push({
+          p,
+          slot,
+          normal: normalize(cross(sub(p[1], p[0]), sub(p[2], p[0]))),
+          ...(color !== undefined && { color }),
+        });
       }
     }
   return tris;
