@@ -211,6 +211,17 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - do: The imported Ravager's `charge_wind` is weak at 64 px (M5.B5): crouch deeper; a test, as `reads.test.ts`.
 - done when: the test; e2e combat.
 
+### M5.B12 · The Last Pilgrim's bends
+- lane: B · size: S · needs: M5.B6
+- touches: assets/colossus/**, tools/pipeline/src/rework/**, tools/assetkit/src/imported.ts, docs/game/compendium/colossus.md
+- read: docs/systems/reworks.md#the-colossus-and-its-attachments-card-m5b6
+- do: The imported Pilgrim is smooth: its rig's weights blend body and limb over a wide band, so a big swing stretches
+  the shoulders into long dark slivers (M5.B6: the slam's fists were lowered to the brow for it; a few slivers stay in the
+  wind-up, the sweep and the rest pose). Narrow the blend at each joint (the weights raised to a power, an import
+  option), then let the slam rise over the head again. The sanctuary's Back and Legs hotspots still half overlap on the
+  resting body: move the back's sockets or the legs' anchor apart.
+- done when: e2e skills (the wind-up) and sanctuary screenshots without slivers or overlap; feet.test green.
+
 ## Lane C
 
 ### M5.C1 · Sound in the game

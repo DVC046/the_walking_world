@@ -437,3 +437,11 @@ Open from the M0 log (archive/playtest-m0.md):
   (card M5.B11). `perf` first failed on WebGPU's eight vertex buffers (the textured crowd and the Wayfarer: fixed);
   then the causeway green (27 ms median under a 54–86 % busy desk), the Maw's step median 613 µs over its budget (debt
   M5.G1, as before).
+- 2026-12-31 · M5.B6 · `pnpm e2e walk`, `stage`, `sanctuary`, `growth -g turrets`, `skills -g "marking a group"` and
+  `perf` on the upright phone (all passed after two fixes); the four sheets. Looked at: the imported Pilgrim walking,
+  mossy stone plates and roots, crystals on its shoulders, the temple on its back, mid-stride from behind; two bronze
+  astrolabe turrets side by side on its back, flashing; the slam's wind-up rearing with a fist raised (at 2.1 rad the
+  shoulders tore into long dark sheets: lowered to 1.45, a few slivers stay, card M5.B12) and its fall; at rest in the
+  sanctuary stretched like a hound, the knuckles bought and worn. The sanctuary's Back hotspot first lay under Legs
+  (the hips' pivots 1 m under the back): the legs now turn in the thighs; they still half overlap (M5.B12). Causeway
+  29 ms median under an 83 % busy desk (27 before).
