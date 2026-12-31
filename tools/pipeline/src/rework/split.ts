@@ -72,7 +72,10 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
         const v = corners.reduce((s, c, i) => s + (w[i] as number) * (U[c * 2 + 1] as number), 0);
         return options.glowAt?.(u, v);
       }).length;
-      if (lit >= 2) slot = spec.glow.slot;
+      if (lit >= 2) {
+        slot = spec.glow.slot;
+        if (spec.glow.node !== undefined) node = spec.glow.node;
+      }
     }
     const key = `${node ?? ''}|${slot}|${region}`;
     const group = groups.get(key) ?? { node, slot, tris: [], region };

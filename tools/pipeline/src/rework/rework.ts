@@ -6,7 +6,7 @@ import { type Asset, assemble, toGlb, type Vec3 } from '@ww/assetkit';
 import { REWORK_BUDGET } from '@ww/shared/rules/assets';
 import { flattenDraft, readDraftDocument } from './draft';
 import { creasedNormals, fitToSize, type ReducePass, reduce, triangleCount, turn, weld } from './mesh';
-import { applyAffine, checkPose, nodeSkin, poseMatrices, repose } from './repose';
+import { applyAffine, checkPose, nodeSkin, poseMatrices, repose, rotatePoints } from './repose';
 import { boneNodes, cutParts, skinNodes } from './split';
 import { coverage, decodePixels, dilate, glows, pixelsToWebp, texel } from './texture';
 
@@ -67,6 +67,10 @@ export async function rework(
     const fallback = spec.node ?? null;
     const nodeOfBone = boneNodes(draft.bones, spec.bones ?? {}, fallback).map(nodeIndex);
     draft.soup.skin = nodeSkin(draft.influences, nodeOfBone, nodeIndex(fallback));
+  }
+  if (spec.rotate) {
+    rotatePoints(draft.soup.positions, spec.rotate);
+    rotatePoints(jointAt, spec.rotate);
   }
   const welded = weld(draft.soup);
   const { soup, pass } = await reduce(welded, Math.min(spec.triangles ?? budget.triangles, budget.triangles));

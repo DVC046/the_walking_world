@@ -23,9 +23,15 @@ export interface ImportSpec {
   slot: MaterialSlot;
   /**
    * Light the texture paints: triangles whose texels are of these hues (degrees, from…to round the
-   * wheel), saturated and bright, go on this glow slot, which the game lights by its uniform.
+   * wheel), saturated and bright, go on this glow slot, which the game lights by its uniform; with `node`, on
+   * that node too (the blade's edge, which its clip stretches).
    */
-  glow?: { slot: MaterialSlot; hues: [number, number] };
+  glow?: { slot: MaterialSlot; hues: [number, number]; node?: string };
+  /**
+   * The whole draft turned before anything else, in radians about x, then y, then z of its space (a sword
+   * drawn leaning, a slab on its side): what `turn` cannot do.
+   */
+  rotate?: Vec3;
   /** Quarter turns about +Y (counter-clockwise from above) that bring the draft's front to +Z. */
   turn?: 0 | 1 | 2 | 3;
   /** A declared node the triangles go on unless a region or a bone says otherwise (default the body). */
@@ -94,6 +100,13 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     if (!Array.isArray(hues) || hues.length !== 2 || hues.some((h) => !(h >= 0 && h <= 360)))
       problems.push('its glow hues are not two degrees from 0 to 360');
   }
+  if (spec.glow?.node !== undefined && !declared(spec.glow.node, nodes))
+    problems.push(`its glow goes on the node '${spec.glow.node}', which it does not declare`);
+  if (
+    spec.rotate !== undefined &&
+    (!Array.isArray(spec.rotate) || spec.rotate.length !== 3 || spec.rotate.some((x) => !Number.isFinite(x)))
+  )
+    problems.push('its rotate is not three turns in radians');
   if (spec.turn !== undefined && ![0, 1, 2, 3].includes(spec.turn))
     problems.push(`its turn ${String(spec.turn)} is not 0 to 3 quarter turns`);
   if (spec.node !== undefined && !declared(spec.node, nodes))

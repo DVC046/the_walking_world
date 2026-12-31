@@ -86,6 +86,15 @@ export function poseMatrices(bones: readonly Bone[], pose: Pose): Affine[] {
   return bones.map((_, i) => of(i));
 }
 
+/** Turns every point (xyz, packed) by `turn` (x, then y, then z, radians) about the origin. */
+export function rotatePoints(points: Float32Array, turn: Vec3): void {
+  const m = turnAbout(turn, [0, 0, 0]);
+  for (let i = 0; i < points.length; i += 3) {
+    const q = applyAffine(m, [points[i] as number, points[i + 1] as number, points[i + 2] as number]);
+    points.set(q, i);
+  }
+}
+
 /** One sentence per pose entry that names no bone of the draft. */
 export function checkPose(bones: readonly Bone[], pose: Pose): string[] {
   const names = new Set(bones.map((b) => b.name));
