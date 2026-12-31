@@ -140,11 +140,11 @@ export function mergeMeshes(meshes: Mesh[], pivot: Vec3): Mesh {
   return { positions, normals, indices, ...(uvs && { uvs }), ...(skin && { skin }) };
 }
 
-/** Float32 positions read back as doubles carry noise past the seventh digit: keep 0.1 mm. */
+/** Float32 positions read back as doubles carry noise past the seventh digit: keep 0.1 mm (never −0: JSON writes 0). */
 const tenthsOfMm = (v: Vec3): Vec3 => [
-  Math.round(v[0] * 1e4) / 1e4,
-  Math.round(v[1] * 1e4) / 1e4,
-  Math.round(v[2] * 1e4) / 1e4,
+  Math.round(v[0] * 1e4) / 1e4 + 0,
+  Math.round(v[1] * 1e4) / 1e4 + 0,
+  Math.round(v[2] * 1e4) / 1e4 + 0,
 ];
 const m = (metres: number): string => `${Math.round(metres * 1000) / 1000} m`;
 const TOLERANCE = 1e-3;
