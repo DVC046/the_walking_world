@@ -1,4 +1,4 @@
-// An imported rework (ADR 0027, docs/systems/assets.md#imported-reworks): a spec with `import` instead of
+// An imported rework (ADR 0027, docs/systems/reworks.md): a spec with `import` instead of
 // `build`. `pnpm rework <id>` (tools/pipeline/src/rework) turns a draft into the asset's source,
 // `assets/<category>/<id>/source/<id>.glb`: a glb as the kit writes it, with texture coordinates and one
 // texture. The pipeline reads that source back into parts (`readSource`) and hands them to the spec

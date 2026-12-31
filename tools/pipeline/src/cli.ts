@@ -119,8 +119,7 @@ async function reworkOne(args: string[]) {
   const source = discoverAssets(paths.assets).sources.find((s) => s.id === id);
   if (!source) fail(`no asset '${id}' under ${show(paths.assets)}/<category>/${id}/asset.ts`);
   const asset = await loadAsset(source);
-  if (!asset.import)
-    fail(`${id} is built from code: give its spec an import (docs/systems/assets.md#imported-reworks)`);
+  if (!asset.import) fail(`${id} is built from code: give its spec an import (docs/systems/reworks.md)`);
   const fromAt = args.indexOf('--from');
   const draft = draftOf(id, asset.import.draft, fromAt >= 0 ? args[fromAt + 1] : undefined);
   if (!existsSync(draft)) fail(`no draft at ${draft}`);

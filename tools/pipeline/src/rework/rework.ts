@@ -1,4 +1,4 @@
-// `pnpm rework <id>` (ADR 0027, docs/systems/assets.md#imported-reworks): a draft made into the asset's
+// `pnpm rework <id>` (ADR 0027, docs/systems/reworks.md): a draft made into the asset's
 // source. Weld, simplify to the rework budget, turn its front to +Z, fit it to the spec's size, creased
 // normals, cut onto the nodes and slots, the texture as WebP at the budget's size; written as the kit
 // writes a glb, so the pipeline reads it back as parts (readSource) and checks it as any other.
