@@ -415,3 +415,8 @@ Open from the M0 log (archive/playtest-m0.md):
   on phone and desktop (the bar's name kept to one line), the powers, the maps (each with its encounter's icon), the
   loading screen. Found: in dev the map is named after the 0.7 s wait, so it showed another map's painting: now a
   painting of no map, then the map's own in its place once. CHECK the website and a map's loading on a real phone.
+- 2026-12-31 M5.B3: `pnpm rework` on the broken_pillar and ashstone drafts (about 2 M triangles, 8k PNGs, 11 s each):
+  1,425 and 472 triangles, 143 and 56 KB sources; their sheets drawn from the texture. Found: the first import drew
+  black facets where simplified triangles stretched across the texture's gutters, now padded from the islands; the
+  ashstone draft is a low wide heap, fitted it fills 53 % of its height. `pnpm e2e walk` and `load` green with the
+  meshopt decoder. CHECK the textured pillar and ashstone in the game once M5.C10 draws textures.
