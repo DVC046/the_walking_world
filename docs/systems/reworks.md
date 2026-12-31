@@ -66,4 +66,22 @@ drops its normals (it shades its faces flat). Imported: `wayfarer`, `wayfarers_b
 `screamer`, `hollow_stalker`; their boxes and slots changed to the drafts' (Compendium). The Screamer's flower is its `sac`,
 carried by the neck's turn in its clips.
 
+## The colossus and its attachments (card M5.B6)
+
+The Last Pilgrim's feet are the simulation's (`colossi/last_pilgrim.json`): the model stands on them, not they under it.
+
+- `pose` does the bulk: the limbs turned at the shoulders and hips into the data's stance, each wrist and ankle turned
+  back so fists and soles stay flat. `shift` (metres) moves the fitted draft so its feet, not its box, are centred.
+- `feet` (node → x, z) does the last centimetres: once cut, each limb moves so its lowest point is on the floor and
+  the middle of what touches (`contactOf`, assetkit: the points within `CONTACT_BAND`, 0.2 m, of its lowest) is on
+  its place; a smooth body's vertices by the limb's weight in their skin, so no seam opens. `pnpm rework` prints how far
+  each moved: what the pose left to do (the Pilgrim's ≤ 0.16 m). feet.test.ts measures with the same `contactOf`.
+- `crop` (a box of the draft's space) keeps one of a pair the picture made (the Quake Fists' two gauntlets).
+- A source over the 2 MB a source may weigh is written meshopt-compressed (`compress.ts`), as the download is;
+  `readSource` decodes it. The Pilgrim's: ~27,800 triangles, 2048 px, 1.8 MB.
+- The colossus is smooth: its sight fade (ColossusActor.tsx) fades a smooth vertex by its strongest node, a bone after the
+  parts (`SkinnedBody.nodes`, merge.ts).
+
+Imported: `last_pilgrim`, `crystal_turret`, `quake_fists`, `stone_knuckles` (their Compendium entries say how and why).
+
 Not yet: KTX2 textures, when a texture's memory shows on a phone.

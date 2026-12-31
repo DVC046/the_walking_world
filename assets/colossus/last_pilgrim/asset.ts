@@ -18,14 +18,17 @@ export const FEET: Record<'fore_l' | 'fore_r' | 'leg_l' | 'leg_r', [number, numb
   fore_r: [2.4, 3],
 };
 
-/** The joints each node turns from (the draft's, `pnpm rework last_pilgrim`): the hips carry the torso. */
+/**
+ * The joints each node turns from (the draft's, `pnpm rework last_pilgrim`): the hips carry the torso. The hind legs turn
+ * lower than the draft's hip joints (7.86 m), in the thighs: the sanctuary's Legs stands apart from its Back there.
+ */
 const PIVOTS: Record<NodeName, Vec3> = {
   body: [0.04, 9.09, -1.36],
   head: [0.04, 8, 1.5],
   fore_l: [-3.07, 10.1, 0.43],
   fore_r: [3.3, 10.1, 0.31],
-  leg_l: [-1.59, 7.86, -2.54],
-  leg_r: [1.43, 7.86, -2.65],
+  leg_l: [-1.59, 6.6, -2.54],
+  leg_r: [1.43, 6.6, -2.65],
   core: [0, 5.8, 1.6],
 };
 
@@ -93,8 +96,11 @@ const idle: Frame[] = [
   { t: 1 },
 ];
 
-/** Both fists rise high as it rears on its hind legs, then fall together. */
-const raised = { rotate: [0, -2.1, 0] as Vec3 };
+/**
+ * Both fists rise as it rears on its hind legs, then fall together: to the height of its brow, not over its head (the
+ * imported body bends at the shoulders, and a higher swing tears them into long sheets).
+ */
+const raised = { rotate: [0, -1.45, 0] as Vec3 };
 const struck = { rotate: [0, -0.3, 0] as Vec3 };
 const slam: Frame[] = [
   { t: 0 },
@@ -109,8 +115,8 @@ const slam: Frame[] = [
     own: {
       head: { rotate: [0, -0.3, 0] },
       core: swell(1.25),
-      fore_l: { rotate: [0, -2.25, 0] },
-      fore_r: { rotate: [0, -2.25, 0] },
+      fore_l: { rotate: [0, -1.55, 0] },
+      fore_r: { rotate: [0, -1.55, 0] },
     },
   },
   {

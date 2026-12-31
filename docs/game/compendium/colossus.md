@@ -5,19 +5,28 @@ their origin on the socket point.
 
 ## The Last Pilgrim
 
-`last_pilgrim` · colossus · 14 u high, 12 u long, 7 u wide; feet at the data's four places · slots: `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_core`, `glow_energy` · nodes: `root`, `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` · sockets: `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` · clips: `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest`
+`last_pilgrim` · colossus · 12.07 u high (the shrine's pediment), 9 u long, 8.2 u wide; feet at the data's four places · slots: `stone`, `glow_core` · nodes: `root`, `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` · sockets: `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` · clips: `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest`
 
 The game's face: seen at a slant from above for minutes at a time, it must read as **old, huge, warm and alive**. It
 knuckle-walks on four limbs with a lateral gait: long front arms and shorter hind legs, the head low and forward.
 
-- **Now:** a broad faceted torso (two stretched octahedra, `stone` over `stone_dark`), a low wedge head with two
-  `glow_energy` eyes, long front arms of three boxes ending in fists, short hind legs of two boxes, roots (`root`)
-  winding round the joints, mossy `tissue` patches on the shoulders, a small ruined shrine of pillars and an arch on the
-  back (`ruin`, `gold` trim), a teal crystal on each shoulder, a `glow_core` octahedron in the chest that pulses. `walk`:
-  the lateral gait, left hind, left front, right hind, right front, the body swaying 4° and bobbing with each fall.
-  `slam`: both fists rise over 45 steps and fall. `pulse`: the core flares, the body straightens. `sweep`: one arm
-  swings low across 9 m. `stagger`: it sags to one knee. `fall` / `rise`: it lies down and climbs back; `rest`: lying like a resting hound, the arms laid forward side by side, breathing slowly; the
-  core swells in `idle`. The shrine stands over the shoulders, `back_1` and `back_2` in a row on the hindquarters.
+- **Now:** the redesign as an AI draft on one texture (2048 px, ~27,800 triangles): a broad body of mossy stone
+  plates bound by roots, a calm bearded stone face with teal eyes, teal crystal clusters on both shoulders, glowing teal
+  cracks in the chest, a ruined temple with broken columns and an arched gate on its back. Posed into a wide stance so
+  that its four limbs stand on the data's feet: the arms brought in under the shoulders, the hind legs back and out,
+  fists and soles kept flat; the last few centimetres by moving each limb onto its place (`import.feet`). Smooth: the
+  rig's weights kept onto the nodes, so the shoulders and hips bend rather than tear when the limbs swing; the head with
+  its beard and the chest's glowing plates (the `core`) are boxes blended into the body. Every teal light (eyes,
+  crystals, chest) is on `glow_core`. The clips are the simple model's, the core swelling a third as far (it is the chest
+  now, not a gem): `walk`, the lateral gait swaying 4°; `slam`, both fists rise over 45 steps and fall; `pulse`, the
+  chest flares and the body straightens; `sweep`, one arm low across 9 m; `stagger`, onto one knee; `fall`/`rise`/
+  `rest`, lying like a resting hound. The turrets stand side by side on the flat of the back behind the temple.
+- **Source:** `source/last_pilgrim.glb`, by `pnpm rework` (M5.B6) from `draft/characters/last_pilgrim.rig-2.glb`
+  (smart-assets, 2026-12-30; licence unchecked). Of mesh2motion's two horse rigs, `rig-2` (turned 0°) is taken: the first
+  (turned "Auto") laid the skeleton across the body, one side's fore and hind legs on the two fists, so no limb could be
+  cut; the second stands it along the body, each limb in its own. The draft is squat beside the contract's long walker:
+  stood on the data's feet it is 12 u high, not 14 (the data's `height`, which the recall's arc and the HUD aim at, is
+  kept).
 - **Redesign:** an ancient guardian grown from a mountain. Weathered basalt plates fitted like armour over a body of
   root and living stone, deep cracks glowing faintly teal; moss and small white flowers along the spine; a ruined
   temple with three broken columns and a gold-trimmed arch on its back, steps carved into its flank; shoulder
@@ -38,10 +47,13 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
 
 ## Stone Knuckles
 
-`stone_knuckles` · attachment · 1.4 u across, on `arm_l` and `arm_r` · slots: `stone_dark`, `gold` · nodes: `root` · sockets: `arm_l`, `arm_r` · clips: none
+`stone_knuckles` · attachment · 1.5 × 0.3 × 1.9 u, on `arm_l` and `arm_r` · slots: `stone_dark`, `gold` · nodes: `root` · sockets: `arm_l`, `arm_r` · clips: none
 
-- **Now:** a ring of four blunt `stone_dark` blocks on the outer face of each fist (the socket points out of it), a
-  thin `gold` band round them.
+- **Now:** the AI draft (512 px, 3,800 triangles): a heavy knuckle-duster of dark stone, four rings and a grip with
+  gold-inlaid runes (the runes' bright gold on `gold`), laid flat against the outer face of each fist (the socket points
+  out of it), its rings in a row along the fist.
+- **Source:** `source/stone_knuckles.glb`, by `pnpm rework` (M5.B6) from `draft/props/stone_knuckles.glb`, drawn leaning
+  45° and laid flat (`rotate`) (smart-assets, 2026-12-30; licence unchecked).
 - **Redesign:** heavy rings of dark stone bolted round the knuckles with gold-inlaid runes, chipped from use.
 - **Image prompt:** Massive dark stone knuckle guards with gold-inlaid runes fitted on a stone giant's fist, chipped
   edges, isometric view, ash wasteland.
@@ -50,10 +62,13 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
 
 ## Quake Fists
 
-`quake_fists` · attachment · 1.6 u across, on `arm_l` and `arm_r` · slots: `stone_dark`, `gold`, `glow_energy` · nodes: `root`, `glow` · sockets: `arm_l`, `arm_r` · clips: `charge`
+`quake_fists` · attachment · 1 × 0.95 × 1.9 u, on `arm_l` and `arm_r` · slots: `stone_dark`, `glow_energy` · nodes: `root`, `glow` · sockets: `arm_l`, `arm_r` · clips: `charge`
 
-- **Now:** the knuckles' blocks grown taller, two `gold` bands, and a cross of `glow_energy` seams between them on
-  the `glow` node. `charge`: the seams swell out of the stone during the Groundbreaker's wind-up.
+- **Now:** the AI draft (512 px, 3,800 triangles): a stone gauntlet strapped in bronze, cracked with teal light (on
+  `glow_energy` and the `glow` node), laid along the outer side of each fist, pointing forward. `charge`: the cracks swell
+  out of the stone during the Groundbreaker's wind-up.
+- **Source:** `source/quake_fists.glb`, by `pnpm rework` (M5.B6) from `draft/props/quake_fists.glb`, which holds a pair:
+  one gauntlet of the two (`crop`) (smart-assets, 2026-12-30; licence unchecked).
 - **Redesign:** the knuckle guards split open to show teal light inside; cracks spread up the forearm as it charges.
 - **Image prompt:** Giant stone fists with split armour glowing teal from within, cracks of light running up the
   forearms, raised to strike the ground, isometric view.
@@ -62,11 +77,13 @@ knuckle-walks on four limbs with a lateral gait: long front arms and shorter hin
 
 ## Crystal Turret
 
-`crystal_turret` · attachment · 1.2 u wide, 2 u high, on `back_1` / `back_2` · slots: `ancient_metal`, `gold`, `glow_energy` · nodes: `root`, `head`, `crystal` · sockets: `back_1`, `back_2` · clips: `aim`, `fire`, `idle`
+`crystal_turret` · attachment · 1.2 u wide, 1.4 u high, on `back_1` / `back_2` · slots: `ancient_metal`, `glow_energy` · nodes: `root`, `head`, `crystal` · sockets: `back_1`, `back_2` · clips: `aim`, `fire`, `idle`
 
-- **Now:** a short `ancient_metal` drum with a `gold` band, a swivelling `head` (a turntable and a `gold` yoke)
-  holding a long teal `crystal` prism that points +Z. `aim`: the head and crystal turn to its target. `fire`: the
+- **Now:** the AI draft (512 px, 3,800 triangles): an ancient bronze astrolabe, a stepped pedestal, two carved arcs and
+  a ring (the `head`, turning over the pedestal) round a teal `crystal` lens facing +Z. `aim`: the head and crystal turn to its target. `fire`: the
   crystal flashes (it swells) and kicks back. `idle`: it looks a little to each side.
+- **Source:** `source/crystal_turret.glb`, by `pnpm rework` (M5.B6) from `draft/props/crystal_turret.glb` (smart-assets,
+  2026-12-30; licence unchecked).
 - **Redesign:** a bronze-and-gold ancient mechanism like an astrolabe, rings turning round a floating crystal lens that
   focuses a beam of teal light.
 - **Image prompt:** An ancient bronze and gold turret mounted on a stone giant's back, turning rings around a floating
