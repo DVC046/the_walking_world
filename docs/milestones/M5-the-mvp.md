@@ -152,11 +152,9 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - lane: B · size: L · needs: M5.B3, M5.C10
 - touches: assets/character/**, assets/weapon/**, assets/enemy/**, docs/game/compendium/**
 - read: docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md#the-hollow · docs/game/compendium/hollow.md
-- do: wayfarer, wayfarers_blade, hollowling, ravager, screamer, hollow_stalker (two drafts: pick, note why). Their
-  mesh2motion bones map onto the contract's nodes; the Wayfarer's weights stay smooth, the Hollow's rigid (one node a
-  vertex: the crowd bakes parts). The game's clips play; `hand_r` holds the blade; every `*_wind` still reads in black
-  and white (states.ts). Character 8k, enemy 4k triangles.
-- done when: e2e combat screenshots; the sheets' clip strips read; `perf` at the crowd within its numbers.
+- do: wayfarer, wayfarers_blade, hollowling, ravager, screamer, hollow_stalker (of two drafts). Bones onto
+  the nodes, the Wayfarer smooth, the Hollow rigid; the game's clips play; every `*_wind` reads.
+- done when: e2e combat screenshots; the clip strips read; `perf` within its numbers.
 
 ### M5.B6 · The Last Pilgrim and its attachments, imported
 - lane: B · size: L · needs: M5.B5
@@ -205,6 +203,13 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   3.4 m and 3.8 m). Each through `pnpm rework` on its contract; the ground judged in the game as in M5.B4 (seams or bumps
   between cells: the code tiles stay).
 - done when: e2e screenshots of the three maps, the siege and the gate; `pnpm assets` green; draws within budget.
+
+### M5.B11 · The Ravager's wind-up
+- lane: B · size: S · needs: M5.B5
+- touches: assets/enemy/**, docs/game/compendium/hollow.md
+- read: docs/systems/reworks.md
+- do: The imported Ravager's `charge_wind` is weak at 64 px (M5.B5): crouch deeper; a test, as `reads.test.ts`.
+- done when: the test; e2e combat.
 
 ## Lane C
 
