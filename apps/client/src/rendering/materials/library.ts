@@ -136,10 +136,12 @@ export function kitMaterial(
   if (map) material.userData.map = map;
   material.colorNode = base;
   material.roughnessNode = look.w;
-  material.metalnessNode = attribute('metal', 'float');
+  // [metalness, dim] in one buffer: a textured skinned body (uv, two skin buffers) stays within a pipeline's eight.
+  const trim = attribute('trim', 'vec2');
+  material.metalnessNode = trim.x;
   if (!lit) return material;
   const glow = attribute('glow', 'vec4');
-  const dim = attribute('dim', 'float');
+  const dim = trim.y;
   const library = materials();
   let level: THREE.Node<'float'> = float(1);
   GLOW_SLOTS.forEach((slot, i) => {
@@ -171,15 +173,14 @@ const linear = new THREE.Color();
  */
 export function kitTags(slot: MaterialSlot): {
   kit: number[];
-  metal: number[];
+  trim: number[];
   glow: number[];
-  dim: number[];
 } {
   const look = SLOT_LOOKS[slot];
   linear.setHex(look.color);
   const kit = [linear.r, linear.g, linear.b, look.roughness];
   const at = GLOW_SLOTS.indexOf(slot as GlowSlot) + 1;
-  if (!look.emissive || at === 0) return { kit, metal: [look.metalness], glow: [0, 0, 0, 0], dim: [1] };
+  if (!look.emissive || at === 0) return { kit, trim: [look.metalness, 1], glow: [0, 0, 0, 0] };
   linear.setHex(look.emissive.color).multiplyScalar(look.emissive.strength);
-  return { kit, metal: [look.metalness], glow: [linear.r, linear.g, linear.b, at], dim: [look.dim ?? 1] };
+  return { kit, trim: [look.metalness, look.dim ?? 1], glow: [linear.r, linear.g, linear.b, at] };
 }

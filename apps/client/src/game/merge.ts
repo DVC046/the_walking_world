@@ -170,9 +170,8 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
         { name: 'skinIndex', itemSize: 4, type: 'uint16', of: (i) => [list[i]?.j ?? 0, 0, 0, 0] },
         { name: 'skinWeight', itemSize: 4, type: 'float', of: () => [1, 0, 0, 0] },
         { name: 'kit', itemSize: 4, type: 'float', of: (i) => tag(i)?.kit ?? [] },
-        { name: 'metal', itemSize: 1, type: 'float', of: (i) => tag(i)?.metal ?? [] },
+        { name: 'trim', itemSize: 2, type: 'float', of: (i) => tag(i)?.trim ?? [] },
         { name: 'glow', itemSize: 4, type: 'float', of: (i) => tag(i)?.glow ?? [] },
-        { name: 'dim', itemSize: 1, type: 'float', of: (i) => tag(i)?.dim ?? [] },
       ],
     );
     if (nodes.length)
@@ -285,12 +284,9 @@ export function kitLook(
   const tags = solid.map((s) => kitTags(s.slot));
   const geometry = mergePieces(solid, [
     { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
-    { name: 'metal', itemSize: 1, type: 'float', of: (i) => tags[i]?.metal ?? [] },
+    { name: 'trim', itemSize: 2, type: 'float', of: (i) => tags[i]?.trim ?? [] },
     ...(map
-      ? [
-          { name: 'glow', itemSize: 4, type: 'float' as const, of: (i: number) => tags[i]?.glow ?? [] },
-          { name: 'dim', itemSize: 1, type: 'float' as const, of: (i: number) => tags[i]?.dim ?? [] },
-        ]
+      ? [{ name: 'glow', itemSize: 4, type: 'float' as const, of: (i: number) => tags[i]?.glow ?? [] }]
       : []),
   ]);
   return [{ slot: 'solid', geometry, merged: true, map }, ...glows];

@@ -104,7 +104,7 @@ function familyBatch(
   map: THREE.Texture | null,
 ): Batch {
   const pieces: { geometry: THREE.BufferGeometry }[] = [];
-  const tags: { look: number; kit: number[]; metal: number[] }[] = [];
+  const tags: { look: number; kit: number[]; trim: number[] }[] = [];
   const firsts: [KitRole, number][] = [];
   let look = 0;
   for (const role of family) {
@@ -120,7 +120,7 @@ function familyBatch(
   const geometry = mergePieces(pieces, [
     { name: 'look', itemSize: 1, type: 'float', of: (i) => [tags[i]?.look ?? 0] },
     { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
-    { name: 'metal', itemSize: 1, type: 'float', of: (i) => tags[i]?.metal ?? [] },
+    { name: 'trim', itemSize: 2, type: 'float', of: (i) => tags[i]?.trim ?? [] },
   ]);
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
   pick.setUsage(THREE.DynamicDrawUsage);

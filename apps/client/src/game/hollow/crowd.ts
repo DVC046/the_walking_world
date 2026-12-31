@@ -58,6 +58,16 @@ export function mergedKind(baked: BakedKind): MergedKind {
   return made;
 }
 
+/**
+ * A crowd's geometry without its normals: its material shades the faces flat (`crowdMaterial`), and a textured kind's `uv`
+ * with the parts' tags, the look's and the bodies' buffers would pass the eight vertex buffers a WebGPU pipeline may
+ * have (card M5.B5: the imported Hollow).
+ */
+function flat(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  geometry.deleteAttribute('normal');
+  return geometry;
+}
+
 /** The row of `clip`'s key `frame` in the keys. */
 export const keyRow = (clip: number, frame: number): number => Math.max(0, clip) * (FRAMES + 1) + frame;
 
@@ -68,17 +78,19 @@ function merge(baked: BakedKind): MergedKind {
   const parts = baked.parts.map((p, i) => ({ ...p, i }));
   const slots = [...bySlot(parts, (p) => drawnAs(p.slot))].map(([slot, list]) => ({
     slot,
-    geometry: mergePieces(
-      list.map((p) => ({ geometry: p.geometry })),
-      [
-        { name: 'part', itemSize: 1, type: 'float', of: (j) => [4 * (list[j]?.i ?? 0)] },
-        ...(slot === 'solid'
-          ? [
-              { name: 'kit', itemSize: 4, type: 'float' as const, of: (j: number) => kitOf(list[j]).kit },
-              { name: 'metal', itemSize: 1, type: 'float' as const, of: (j: number) => kitOf(list[j]).metal },
-            ]
-          : []),
-      ],
+    geometry: flat(
+      mergePieces(
+        list.map((p) => ({ geometry: p.geometry })),
+        [
+          { name: 'part', itemSize: 1, type: 'float', of: (j) => [4 * (list[j]?.i ?? 0)] },
+          ...(slot === 'solid'
+            ? [
+                { name: 'kit', itemSize: 4, type: 'float' as const, of: (j: number) => kitOf(list[j]).kit },
+                { name: 'trim', itemSize: 2, type: 'float' as const, of: (j: number) => kitOf(list[j]).trim },
+              ]
+            : []),
+        ],
+      ),
     ),
     shadow: list.some((p) => p.shadow),
     map: list.find((p) => p.map)?.map ?? null,
