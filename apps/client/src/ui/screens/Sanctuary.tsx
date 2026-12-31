@@ -25,11 +25,11 @@ const RestCanvas = lazy(() => import('../../rendering/rest/RestCanvas'));
 /** The zones the sanctuary shows, in its order: the GDD's arms and back, then the ones that open after the MVP. */
 const ZONES: readonly Zone[] = ['arms', 'back', 'legs', 'head', 'core'];
 
-/** Where each zone's hotspot stands on the body: the model's nodes (its sockets, its legs), the nearest one shown. */
+/** Where each zone's hotspot stands on the body: the model's sockets, the nearest one shown. */
 const ANCHORS: Readonly<Record<string, readonly string[]>> = {
   arms: ['arm_l', 'arm_r'],
   back: ['back_1', 'back_2'],
-  legs: ['leg_l', 'leg_r'],
+  legs: ['knee_l', 'knee_r'],
   head: ['crown'],
   core: ['chest'],
 };

@@ -75,6 +75,14 @@ export interface ImportSpec {
    */
   smooth?: boolean;
   /**
+   * A smooth import's bends kept to its joints, node → how (repose.ts). An AI rig weighs a limb far into the body, and may
+   * fuse it to the flank all down its length: a big swing then stretches the seam into long sheets (the Last Pilgrim's
+   * slam). `band` [from, to]: the weight the draft gives the node from which a vertex starts to follow it and to which
+   * it follows wholly (`narrowSkin`: from above a half keeps a half-and-half chest on the body). `bend` (metres): a
+   * seam further than this from the node's joint is cut, not bent (`cutSeams`): the limb leaves the flank.
+   */
+  blend?: Record<string, { band?: [number, number]; bend?: number }>;
+  /**
    * A skinned draft of the same model (under `draft/`) whose weights a static draft takes, nearest point to point (an
    * AI rig may rebuild the mesh it rigs into one that cannot be simplified to the budget: reworks.md).
    */
@@ -182,6 +190,15 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
       turn.some((x) => !Number.isFinite(x) || Math.abs(x) > Math.PI * 2)
     )
       problems.push(`its pose of '${bone}' is not three turns in radians`);
+  for (const [node, { band, bend }] of Object.entries(spec.blend ?? {})) {
+    if (!declared(node, nodes)) problems.push(`the blend of '${node}' is not a declared node's`);
+    const [from, to] = band ?? [0, 1];
+    if (!(from >= 0 && to > from && to <= 1))
+      problems.push(`the blend of '${node}' is not a band of its weight (from, to) within 0 to 1`);
+    if (bend !== undefined && !(bend > 0))
+      problems.push(`the blend of '${node}' bends within ${bend} m, not above 0`);
+  }
+  if (spec.blend && !spec.smooth) problems.push('it narrows its blend, but it is not smooth');
   if (spec.smooth && !spec.bones)
     problems.push('it is smooth without bones: only a skinned draft has weights');
   if (spec.crease !== undefined && !(spec.crease > 0 && spec.crease <= 180))

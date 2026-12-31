@@ -56,7 +56,9 @@ test('from the title: the arms on the body, Stone Knuckles built and worn at onc
 
   // The hotspots stand on the body once it has loaded, in view above the panel.
   await expect(page.getByTestId('spot-arms')).toBeVisible({ timeout: 20_000 });
-  for (const zone of ['arms', 'back']) expect(await onTop(page, zone), `the ${zone} hotspot`).toBe(true);
+  // Each apart from the others (the Back on the rump, the Legs at the hind knees: card M5.B12).
+  for (const zone of ['arms', 'back', 'legs'])
+    expect(await onTop(page, zone), `the ${zone} hotspot`).toBe(true);
 
   // A locked zone, by its hotspot or its tab: later in the journey.
   await page.getByTestId('zone-legs').click();

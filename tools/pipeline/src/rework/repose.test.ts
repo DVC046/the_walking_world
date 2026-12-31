@@ -2,7 +2,7 @@
 // about its shoulder, its hand following; a vertex shared by two bones bends half way.
 import { describe, expect, it } from 'vitest';
 import type { Bone } from './draft';
-import { checkPose, nodeSkin, poseMatrices, repose } from './repose';
+import { checkPose, cutSeams, narrowSkin, nodeSkin, poseMatrices, repose } from './repose';
 import { cutParts, skinNodes } from './split';
 
 const BONES: Bone[] = [
@@ -79,5 +79,33 @@ describe('a smooth skin', () => {
     expect(parts.map((p) => p.node)).toEqual(['body', 'disc']);
     expect([...(parts[0]?.mesh.skin ?? [])].slice(0, 4)).toEqual([1, 2, 0.5, 0.5]);
     expect([...(parts[1]?.mesh.skin ?? [])]).toEqual([2, 2, 1, 0, 2, 2, 1, 0, 2, 2, 1, 0]);
+  });
+});
+
+describe("a limb's bends kept to its joint (card M5.B12)", () => {
+  it('keeps a half-and-half vertex on the body, a mostly-limb one on the limb', () => {
+    // Node 1 the body, node 2 the arm (banded from 0.55): half and half, 0.8 on the arm, wholly the body's.
+    const skin = Float32Array.from([1, 2, 0.5, 0.5, 2, 1, 0.8, 0.2, 1, 1, 1, 0]);
+    narrowSkin(skin, [undefined, undefined, [0.55, 1]]);
+    expect([...skin.subarray(0, 4)]).toEqual([1, 1, 1, 0]);
+    expect([...skin.subarray(4, 8)].map((v) => Math.round(v * 100) / 100)).toEqual([2, 1, 0.56, 0.44]);
+    expect([...skin.subarray(8, 12)]).toEqual([1, 1, 1, 0]);
+  });
+
+  it('cuts a seam far from the joint, keeps one near it bent', () => {
+    // Two triangles across the arm's seam: one by its shoulder (y 10), one 5 m below it.
+    const soup = {
+      positions: Float32Array.from([0, 10, 0, 1, 10, 0, 0, 9.5, 0, 0, 5, 0, 1, 5, 0, 0, 4.5, 0]),
+      normals: new Float32Array(18),
+      uvs: new Float32Array(12),
+      indices: Uint32Array.from([0, 1, 2, 3, 4, 5]),
+      skin: Float32Array.from([2, 2, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 2, 2, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0]),
+    };
+    const cut = cutSeams(soup, [{ node: 2, pivot: [0, 10, 0], bend: 1.8 }]);
+    // The near one still spans the seam; the far one goes wholly to the body, its arm corner copied.
+    expect([...cut.indices]).toEqual([0, 1, 2, 6, 4, 5]);
+    expect([...(cut.skin ?? new Float32Array()).subarray(24, 28)]).toEqual([1, 1, 1, 0]);
+    expect([...cut.positions.subarray(18, 21)]).toEqual([0, 5, 0]);
+    expect(cut.positions.length).toBe(21);
   });
 });

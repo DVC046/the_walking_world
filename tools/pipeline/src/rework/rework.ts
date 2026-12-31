@@ -17,7 +17,17 @@ import {
   turn,
   weld,
 } from './mesh';
-import { applyAffine, checkPose, nodeSkin, poseMatrices, repose, rotatePoints } from './repose';
+import {
+  applyAffine,
+  type Band,
+  checkPose,
+  cutSeams,
+  narrowSkin,
+  nodeSkin,
+  poseMatrices,
+  repose,
+  rotatePoints,
+} from './repose';
 import { boneNodes, cutParts, litTriangles, skinNodes } from './split';
 import { coverage, decodePixels, dilate, glows, pixelsToWebp, texel } from './texture';
 import { transferSkin } from './transfer';
@@ -130,6 +140,11 @@ export async function rework(
     const fallback = spec.node ?? null;
     const nodeOfBone = boneNodes(draft.bones, spec.bones ?? {}, fallback).map(nodeIndex);
     draft.soup.skin = nodeSkin(draft.influences, nodeOfBone, nodeIndex(fallback));
+    if (spec.blend) {
+      const bands: Band[] = [];
+      for (const [node, { band }] of Object.entries(spec.blend)) if (band) bands[nodeIndex(node)] = band;
+      narrowSkin(draft.soup.skin, bands);
+    }
   }
   if (spec.rotate) {
     rotatePoints(draft.soup.positions, spec.rotate);
@@ -152,7 +167,12 @@ export async function rework(
   turn({ positions: jointAt } as typeof soup, spec.turn ?? 0);
   const scale = fitToSize(soup, asset.size, jointAt);
   if (spec.shift) for (const points of [soup.positions, jointAt]) shiftPoints(points, spec.shift);
-  const shaded = creasedNormals(soup, spec.crease);
+  // Each limb's seam cut where it lies further from its joint than it bends (once fitted: the asset's space).
+  const cuts = Object.entries(spec.blend ?? {}).flatMap(([node, { bend }]) => {
+    const pivot = asset.nodes[node];
+    return bend === undefined || !pivot ? [] : [{ node: nodeIndex(node), pivot, bend }];
+  });
+  const shaded = cutSeams(creasedNormals(soup, spec.crease), cuts);
 
   const parts = cutParts(shaded, spec, {
     bones: draft.bones,

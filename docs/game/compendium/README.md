@@ -31,7 +31,7 @@ structures, enemies, pickups, sites) has a complete entry. An asset's spec repea
 - World units: 1 u = 1 m = a map cell. +Y up, **+Z is the front**, the origin at the centre of the footprint on the
   ground. Cliffs are 3 u high (`ASSET_CONTRACT`).
 - **The colossus** is one rig (ADR 0015): named sockets (`COLOSSUS_SOCKETS`: `back_1`, `back_2`, `back_shrine`,
-  `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`) carry attachments; an attachment's origin sits on its
+  `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`, `knee_l`, `knee_r`) carry attachments; an attachment's origin sits on its
   socket, its +Y along the socket's **direction** (the back, the shrine and the crown up, the shoulders up and out, the
   arms out of the fists, the chest +Z), within the socket's **room**; a socket rides the node it moves with. A
   character's `hand_r` (`CHARACTER_SOCKETS`) holds its weapon. A socket and a node never share a name

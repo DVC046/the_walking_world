@@ -112,6 +112,8 @@ export const COLOSSUS_SOCKETS = [
   'arm_r',
   'crown',
   'chest',
+  'knee_l',
+  'knee_r',
 ] as const;
 export type ColossusSocket = (typeof COLOSSUS_SOCKETS)[number];
 

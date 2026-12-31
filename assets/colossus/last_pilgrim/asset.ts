@@ -97,10 +97,10 @@ const idle: Frame[] = [
 ];
 
 /**
- * Both fists rise as it rears on its hind legs, then fall together: to the height of its brow, not over its head (the
- * imported body bends at the shoulders, and a higher swing tears them into long sheets).
+ * Both fists rise high over its head as it rears on its hind legs, then fall together (the arms leave the flanks they are
+ * fused to: `import.blend`, card M5.B12).
  */
-const raised = { rotate: [0, -1.45, 0] as Vec3 };
+const raised = { rotate: [0, -2.1, 0] as Vec3 };
 const struck = { rotate: [0, -0.3, 0] as Vec3 };
 const slam: Frame[] = [
   { t: 0 },
@@ -115,8 +115,8 @@ const slam: Frame[] = [
     own: {
       head: { rotate: [0, -0.3, 0] },
       core: swell(1.25),
-      fore_l: { rotate: [0, -1.55, 0] },
-      fore_r: { rotate: [0, -1.55, 0] },
+      fore_l: { rotate: [0, -2.25, 0] },
+      fore_r: { rotate: [0, -2.25, 0] },
     },
   },
   {
@@ -273,6 +273,9 @@ export default defineAsset({
     crown: { at: [0, 9.4, 1.9], dir: [0, 1, 0], node: 'head', room: [1.2, 0.8, 1.2] },
     // Before the glowing plates of the chest.
     chest: { at: [0, 5.8, 2.3], dir: [0, 0, 1], node: 'body', room: [1.4, 0.8, 1.4] },
+    // Out of the outer face of each hind knee, riding its leg (the sanctuary's Legs; the legs' upgrades after the MVP).
+    knee_l: { at: [-2.7, 3.3, -2.8], dir: [-1, 0, 0], node: 'leg_l', room: [1.2, 1.6, 1.6] },
+    knee_r: { at: [2.7, 3.3, -2.9], dir: [1, 0, 0], node: 'leg_r', room: [1.2, 1.6, 1.6] },
   },
   clips: {
     walk: clip(PIVOTS, walk),
@@ -292,6 +295,9 @@ export default defineAsset({
     glow: { slot: 'glow_core', hues: [150, 205] },
     node: 'body',
     smooth: true,
+    // The rig hangs half the chest on each arm and fuses the arm to its flank from the shoulder to the hip: the chest
+    // stays on the body, and the arm bends within 1.8 m of its shoulder, cut from the flank below (the slam's sheets).
+    blend: { fore_l: { band: [0.55, 1], bend: 1.8 }, fore_r: { band: [0.55, 1], bend: 1.8 } },
     pose: stance(),
     feet: FEET,
     shift: [-0.0585, 0, -0.296],
