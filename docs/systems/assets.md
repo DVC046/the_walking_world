@@ -36,6 +36,7 @@ docs/architecture/technical-design.md#assets; this page is what the code does no
   and a problem says which. An asset with clips or motion has one look.
 - `detailed`: a rework, held to `REWORK_BUDGET` instead of `ASSET_BUDGET`.
 - `build({ m, rng, variant })` adds parts: `m.part(poly, { slot, node? })`; `rng` is the asset's own stream.
+- `import` instead of `build`: an imported rework (below), `detailed` of itself.
 
 A wrong spec throws `AssetSpecError` at once, every problem in one sentence each.
 
@@ -94,7 +95,8 @@ mesh; each node is a child at its pivot with its own mesh; each socket an **empt
 the node it moves with (else of the root), at its point and **turned from +Y to its direction** by the shortest arc
 (straight down: half a turn about +Z), its extras `ww.socket`; the client finds it by name. One primitive
 per slot, the material named by the slot and nothing else (the client owns the look); POSITION and NORMAL, no
-textures, no extensions. The root's extras carry `ww`: the `AssetInfo` (id, category, size, slots, nodes, sockets,
+textures, no extensions (an imported rework adds TEXCOORD_0 and its one WebP texture on every slot's material:
+below). The root's extras carry `ww`: the `AssetInfo` (id, category, size, slots, nodes, sockets,
 `on`, stats, clips, motion, variants). `readGlb` reads each socket back from its node: point, direction, node (the
 room from the extras). Each clip is an animation by its name, each motion `motion/<node>`, LINEAR keys only.
 Each further variant is a **scene of its own**, `<id>#<n>`. The bytes depend only on the spec; `glb.test.ts` pins
@@ -162,8 +164,31 @@ attachment's sheet ends with its body bare and fitted, at the game's angle (`fit
 slots, nodes, sockets, clips, motion, variants; a broken one gets its row with its problem count). `assets/assets.test.ts`
 holds every spec to its folder, budget and contract, to the same bytes twice, read back as built.
 
+## Imported reworks
+
+ADR 0027: the AI drafts in `draft/<family>/<id>.glb` (local, gitignored) come in contract first. A spec takes
+`import` instead of `build` (`imported.ts`): the `slot` its surface is on; a `glow` slot and the `hues`
+(degrees, round the wheel) whose saturated, bright texels go on it; `turn` (quarter turns to +Z); the `node` the
+rest rides; `regions` (node → box, a static draft) or `bones` (bone → node, a skinned one; an unnamed bone follows
+its parent); `crease` (45°); `triangles` and `texture` below the budget (phones first); `draft` (another file).
+
+**`pnpm rework <id> [--from <glb>]`** (`tools/pipeline/src/rework`; pnpm's own `import` took the name): the draft
+flattened (`draft.ts`: its base colour only), welded by place and uv, simplified to `REWORK_BUDGET` with
+meshoptimizer (keeping the uv seams, then across them weighing the uvs, last by clustering: `mesh.ts`), turned,
+fitted evenly to `size` (footprint centred, lowest point on the floor), creased normals, cut onto nodes and slots
+(`split.ts`: a triangle glows when two of four points sampled on it do), the texture's gutters filled from the
+draft's islands so stretched triangles sample stone, WebP at the size (`texture.ts`). It writes
+`assets/<category>/<id>/source/<id>.glb` (Git LFS, ≤ 2 MB) as the kit writes a glb, prints one line (triangles,
+the pass, scale, glowing, KB) and every contract problem; tune the spec, run it again. `rework.test.ts` pins each
+step and the whole on a draft made in the test.
+
+The pipeline's `loadAsset` reads the source in (`readSource`, `withSource`; the texture decoded for the sheet);
+`buildAsset` checks it as any model and adds the spec's clips and motion; `pnpm assets` meshopt-compresses it
+(`compress.ts`) and the manifest's entry says `texture` (px). The client's loader decodes meshopt; it draws the
+texture from M5.C10. The sheet colours each triangle by its texel. A source that is a Git LFS pointer says
+`git lfs pull`. Imported: `broken_pillar`, `ashstone`.
+
 ## Not yet
 
-Card pictures and a `pnpm asset` command for scenes: when a card
-asks. Reworks from a 3D tool (`source/*.glb`, meshopt, KTX2):
-after the MVP.
+Card pictures and a `pnpm asset` command for scenes: when a card asks. KTX2 textures: when a texture's memory
+shows on a phone.

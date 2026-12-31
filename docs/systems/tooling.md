@@ -30,7 +30,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | `pnpm quiet <script> [args]` | Any script with its output in `.logs/<script>.log`: one line when green, the first failure (≤ 60 lines) when red |
 | `pnpm quick [files…]` | After a step: the changed files' Biome (written), `tsc -b`, the related Vitest tests per package, content and i18n when touched, the docs tests when a doc changed; one line, the log in `.logs/quick.log` |
 | `pnpm e2e <area>` | Playwright specs whose file name matches, on the upright phone; `--all` runs all five screens and WebGL 2 (`tools/scripts/e2e.mjs`, docs/systems/testing.md) |
-| `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) |
+| `pnpm assets` · `pnpm asset <id>` · `pnpm rework <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) · a draft to its source (assets.md#imported-reworks) |
 | `pnpm ink` | The Shattered Ink textures, drawn by the seeded brush in the e2e's Chromium, to `apps/client/public/ink/` as WebP; commit them with the recipe (ink.md) |
 | `pnpm work …` · `pnpm sync` | The board (docs/project/collaboration.md) |
 

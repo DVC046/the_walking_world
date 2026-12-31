@@ -80,7 +80,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm -F <pkg> exec vitest run <file>` | iterate on one test file (from PowerShell on Windows) |
 | `pnpm gen` · `pnpm content:validate` · `pnpm i18n:report` · `pnpm fix` | regenerate · content · texts · Biome --write |
 | `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2; `--browsers`: Firefox, WebKit); `screenshots/` |
-| `pnpm assets` · `pnpm asset <id>` · `pnpm ink` | every asset to `.build/assets` + manifest · one review sheet (`--diff`) · the brush textures to `public/ink` |
+| `pnpm assets` · `pnpm asset <id>` · `pnpm rework <id>` · `pnpm ink` | every asset to `.build/assets` + manifest · one review sheet (`--diff`) · an AI draft to its source (ADR 0027) · the brush textures to `public/ink` |
 
 ## Where things live
 

@@ -129,7 +129,7 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - lane: B · size: L · needs: M5.B2
 - touches: tools/pipeline/**, tools/assetkit/**, packages/shared/src/rules/assets.ts, package.json, docs/adr/**, assets/prop/broken_pillar/**, assets/pickup/ashstone/**
 - read: docs/systems/assets.md · docs/adr/0005-simple-low-poly-assets-on-a-lasting-contract.md · docs/game/compendium/README.md#reworking-an-asset
-- do: ADR 0027 (the director, 2026-12-31): AI reworks before the MVP, contract first. `pnpm import <id>` reads
+- do: ADR 0027 (the director, 2026-12-31): AI reworks before the MVP, contract first. `pnpm rework <id>` reads
   `draft/<family>/<id>.glb` (local, gitignored: ~2M triangles, unwelded, 4k PNGs): weld, simplify to `REWORK_BUDGET`
   (meshoptimizer), creased normals, WebP at the budget's size (sharp), turned to +Z, fitted to the spec's `size`, split
   onto its nodes (a skinned draft by a bone → node map; a static one by region), glow slots by hue; writes
@@ -142,9 +142,10 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - lane: B · size: L · needs: M5.B3, M5.C10
 - touches: assets/prop/**, assets/pickup/**, assets/structure/**, assets/terrain/**, docs/game/compendium/**
 - read: docs/systems/assets.md · docs/game/compendium/README.md#reworking-an-asset · docs/game/compendium/ashen-marches.md
-- do: The rest of `draft/props` (not the colossus's attachments) and `draft/environment` through `pnpm import`: pickups
+- do: The rest of `draft/props` (not the colossus's attachments) and `draft/environment` through `pnpm rework`: pickups
   keep `body`'s spin, sites their glow and light columns. The ground (ash_ground, stone_path, cliff) is judged in the
-  game (the director): seams or bumps between cells → the code tiles stay, noted in debt. Each entry's "Now".
+  game (the director): seams or bumps between cells → the code tiles stay, noted in debt. Each entry's "Now", and
+  those of broken_pillar and ashstone (imported in M5.B3; the pillar's facts line now slots `ruin` alone).
 - done when: e2e screenshots of the three maps and a site; `pnpm assets` green; draw calls within budget.
 
 ### M5.B5 · The Wayfarer, the blade and the Hollow, imported
