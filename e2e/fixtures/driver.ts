@@ -434,6 +434,20 @@ export class GameDriver {
   }
 
   /**
+   * Walks next to a piece of the ground kit (`role`: `pillar`, `wall`…, rendering/map/pieces.ts), the nearest one
+   * a way reaches, by the corners of a way round the map's walls; returns where it stands and the piece.
+   */
+  async walkToPiece(role: 'pillar' | 'wall' | 'tree' | 'cliff'): Promise<{ at: PlayState; piece: MapPoint }> {
+    const { piecesOn } = (await tsImport('./path.ts', import.meta.url)) as typeof import('./path');
+    const now = await this.state();
+    const piece = piecesOn(this.search(), role, now.wayfarer)[0];
+    if (!piece) throw new Error(`walkToPiece(${role}): none on the map`);
+    await this.followWay(piece);
+    await this.release();
+    return { at: await this.steps(4), piece };
+  }
+
+  /**
    * Walks to a site of the map by the corners of a way round its walls (`fixtures/path.ts`, found in Node on the map
    * the browser plays) and returns once it is in reach: the Interact button offers it, or, found already, within its
    * reach. A leg that does not arrive in twice its time (a Hollow in the way, the colossus's foot, a shove) finds the

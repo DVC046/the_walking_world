@@ -11,7 +11,7 @@ export interface SceneGroup {
   readonly instances: number;
   readonly shadows: number;
   readonly transparent: number;
-  /** Its objects one by one (`name/material`, `*` when it casts a shadow), when asked for by its owner. */
+  /** Its objects one by one (`name/material`, `#` on an imported texture, `*` when it casts a shadow), when asked for by its owner. */
   readonly list?: readonly string[];
 }
 
@@ -78,7 +78,7 @@ export function inventory(scene: THREE.Scene, camera: THREE.Camera, detail?: str
       if (owner === detail || detail === '*') {
         g.list = g.list ?? [];
         g.list.push(
-          `${o.name || o.type}/${list.map((m) => m.name || m.type).join('+')}${o.castShadow ? '*' : ''}`,
+          `${o.name || o.type}/${list.map((m) => `${m.name || m.type}${m.userData.map ? '#' : ''}`).join('+')}${o.castShadow ? '*' : ''}`,
         );
       }
       groups.set(owner, g);

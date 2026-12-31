@@ -1,5 +1,6 @@
 // The map's landmark on the game canvas (card M3.C4, docs/game/01-world.md#landmarks): the prop its data names
-// (`MapDef.landmark`) on every landmark anchor (`layLandmarks`), by instances, one batch for its solid slots (the kit, game/merge.ts) and one a glow slot. A map
+// (`MapDef.landmark`) on every landmark anchor (`layLandmarks`), by instances, one batch for its solid slots (the kit, game/merge.ts) and one a glow slot
+// (an imported rework: one batch, its texture on the lit kit, card M5.C10). A map
 // holds one or two, so they are never culled: seen from afar, only the fog takes them (rendering/materials/sky.ts).
 import { useEffect, useState } from 'react';
 import * as THREE from 'three/webgpu';
@@ -10,6 +11,18 @@ import { layLandmarks } from './pieces';
 
 const matrix = new THREE.Matrix4();
 let kit: THREE.MeshStandardNodeMaterial | undefined;
+const textured = new WeakMap<THREE.Texture, THREE.MeshStandardNodeMaterial>();
+
+/** A landmark's kit: its solid slots, or an imported rework's every slot on its texture (lit). */
+function landmarkKit(map: THREE.Texture | null): THREE.MeshStandardNodeMaterial {
+  if (!map) {
+    kit ??= kitMaterial('landmark_kit');
+    return kit;
+  }
+  const made = textured.get(map) ?? kitMaterial('landmark_kit', true, map);
+  textured.set(map, made);
+  return made;
+}
 
 export function Landmarks({ id, anchors }: { id: string; anchors: readonly { x: number; z: number }[] }) {
   const [meshes, setMeshes] = useState<THREE.InstancedMesh[]>([]);
@@ -26,9 +39,8 @@ export function Landmarks({ id, anchors }: { id: string; anchors: readonly { x: 
         const library = materials();
         const parts = kitLook(looks[0] ?? []);
         own = parts.filter((p) => p.merged).map((p) => p.geometry);
-        made = parts.map(({ slot, geometry }) => {
-          kit ??= kitMaterial('landmark_kit');
-          const material = slot === 'solid' ? kit : library.get(slot);
+        made = parts.map(({ slot, geometry, map }) => {
+          const material = slot === 'solid' ? landmarkKit(map) : library.get(slot);
           const mesh = new THREE.InstancedMesh(geometry, material, placed.length);
           mesh.name = `${id}/${slot}`;
           placed.forEach((p, i) => {

@@ -15,7 +15,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type * as THREE from 'three/webgpu';
-import { materials } from '../materials/library';
+import { mapOf, materials } from '../materials/library';
 
 let manifest: Promise<AssetManifest> | null = null;
 const gltfs = new Map<string, Promise<GLTF>>();
@@ -80,6 +80,8 @@ export function variantScene(gltf: GLTF, id: string, k: number): THREE.Object3D 
 export interface SlotGeometry {
   readonly slot: MaterialSlot;
   readonly geometry: THREE.BufferGeometry;
+  /** An imported rework's texture (the geometry has its `uv`; every slot of a model shares it), else null. */
+  readonly map: THREE.Texture | null;
 }
 
 const isSlot = (name: string | undefined): name is MaterialSlot =>
@@ -95,16 +97,19 @@ export function pieceLooks(id: string): Promise<SlotGeometry[][]> {
         const scene = variantScene(gltf, id, k);
         scene.updateMatrixWorld(true);
         const bySlot = new Map<MaterialSlot, THREE.BufferGeometry[]>();
+        let map: THREE.Texture | null = null;
         scene.traverse((o) => {
           const mesh = o as THREE.Mesh;
           const name = (mesh.material as THREE.Material | undefined)?.name;
           if (!mesh.isMesh || !isSlot(name)) return;
+          map ??= mapOf(mesh.material);
           const g = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
           bySlot.set(name, [...(bySlot.get(name) ?? []), g]);
         });
         all.push(
           [...bySlot].map(([slot, parts]) => ({
             slot,
+            map,
             geometry:
               (parts.length > 1 ? mergeGeometries(parts) : null) ?? (parts[0] as THREE.BufferGeometry),
           })),

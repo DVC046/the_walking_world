@@ -203,3 +203,51 @@ test('the workshop: found by F or a thumb, its rewards drop as pickups that drif
     )
     .toBeGreaterThanOrEqual(2);
 });
+
+/** The objects the play screen draws now, each `name/material` (rendering/perf/inventory.ts). */
+const drawnObjects = (page: Page) =>
+  page.evaluate(() =>
+    (
+      window as unknown as { __game: { scene(owner: string): { groups: { list?: string[] }[] } | null } }
+    ).__game
+      .scene('*')
+      ?.groups.flatMap((g) => g.list ?? []),
+  );
+
+test('the imported reworks drawn on their textures: the broken pillar, the ashstone dropped (card M5.C10)', async ({
+  page,
+  game,
+  shot,
+  hasTouch,
+}) => {
+  test.setTimeout(240_000);
+  await game.play('broken_causeway', 'e2e-sites');
+  // The ground draws the pillars as a batch of their own, on their texture (the textured kit, `ground_kit#`).
+  await game.walkToPiece('pillar');
+  await expect
+    .poll(() => drawnObjects(page))
+    .toContainEqual(expect.stringMatching(/^broken_pillar\/ground_kit#\*?$/));
+  await shot('sites-rework-pillar');
+
+  // The workshop's rewards drop as ashstone, drawn on its texture as they drift in.
+  await game.visit('ancient_workshop');
+  const interact = page.getByTestId('hud-interact');
+  await expect(interact).toBeVisible();
+  await holdInteract(page, interact, hasTouch, () => game.waitFor('site_found', 1200));
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __game: { effects(): { pickups: number } } }).__game.effects().pickups,
+        ),
+      {
+        intervals: [16],
+      },
+    )
+    .toBeGreaterThan(0);
+  expect(await drawnObjects(page)).toContainEqual(
+    expect.stringMatching(/^ashstone\/stone_dark\/stone_dark#/),
+  );
+  await shot('sites-rework-ashstone');
+});

@@ -5,6 +5,7 @@
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
 import * as THREE from 'three/webgpu';
 import { loadModel, variantScene } from '../../rendering/map/models';
+import { mapOf } from '../../rendering/materials/library';
 
 /** Keys per clip, its end included once more (a clip is of normalized length: the client stretches it). */
 export const FRAMES = 24;
@@ -13,6 +14,8 @@ export interface BakedPart {
   /** The glb's own geometry (the model's cache owns it: never disposed here). */
   readonly geometry: THREE.BufferGeometry;
   readonly slot: MaterialSlot;
+  /** An imported rework's texture (the geometry has its `uv`), else null (card M5.C10). */
+  readonly map: THREE.Texture | null;
   /** Per clip, `FRAMES + 1` matrices of 16 numbers: the part in the model's frame at each key. */
   readonly keys: readonly Float32Array[];
   /** One part of a kind casts its shadow: the biggest (a shadow draw per kind, not per part). */
@@ -89,6 +92,7 @@ function bake(source: THREE.Object3D, animations: readonly THREE.AnimationClip[]
     parts: meshes.map((mesh, m) => ({
       geometry: mesh.geometry,
       slot: (mesh.material as THREE.Material).name as MaterialSlot,
+      map: mapOf(mesh.material),
       keys: keys[m] ?? [],
       shadow: m === biggest,
     })),

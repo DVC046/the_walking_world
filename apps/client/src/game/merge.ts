@@ -2,10 +2,11 @@
 // geometry, each vertex tagged with its part and its slot's look (the kit material), so a body costs one draw (and one
 // shadow draw) instead of one a part and a slot. The Hollow's crowd picks each part's baked matrix by its tag
 // (hollow/crowd.ts); a skinned body skins each part to its own node, the node a bone (actors.tsx), so its clips play
-// as before. Made when a screen opens, never per frame.
+// as before. An imported rework's parts keep their `uv` and draw on its texture, one object a texture (card M5.C10).
+// Made when a screen opens, never per frame.
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
 import * as THREE from 'three/webgpu';
-import { kitMaterial, kitTags } from '../rendering/materials/library';
+import { kitMaterial, kitTags, mapOf } from '../rendering/materials/library';
 import { isGlow } from '../rendering/materials/looks';
 
 export interface Piece {
@@ -28,7 +29,10 @@ const TURN = [0, 2, 1] as const;
 const v = new THREE.Vector3();
 const normals = new THREE.Matrix3();
 
-/** The pieces as one indexed geometry: positions, normals and `tags`, a mirrored piece's triangles turned back. */
+/**
+ * The pieces as one indexed geometry: positions, normals, their `uv` when any has one (an imported rework's; 0 for
+ * the rest) and `tags`, a mirrored piece's triangles turned back.
+ */
 export function mergePieces(pieces: readonly Piece[], tags: readonly Tag[] = []): THREE.BufferGeometry {
   let vertices = 0;
   let corners = 0;
@@ -39,6 +43,7 @@ export function mergePieces(pieces: readonly Piece[], tags: readonly Tag[] = [])
   }
   const position = new Float32Array(vertices * 3);
   const normal = new Float32Array(vertices * 3);
+  const uv = pieces.some((p) => p.geometry.getAttribute('uv')) ? new Float32Array(vertices * 2) : null;
   const index = vertices > 0xffff ? new Uint32Array(corners) : new Uint16Array(corners);
   const tagged = tags.map((t) =>
     t.type === 'uint16' ? new Uint16Array(vertices * t.itemSize) : new Float32Array(vertices * t.itemSize),
@@ -48,7 +53,13 @@ export function mergePieces(pieces: readonly Piece[], tags: readonly Tag[] = [])
   pieces.forEach((p, i) => {
     const pos = p.geometry.getAttribute('position');
     const nor = p.geometry.getAttribute('normal');
+    const tex = p.geometry.getAttribute('uv');
     if (!pos) return;
+    if (uv && tex)
+      for (let k = 0; k < pos.count; k++) {
+        uv[(at + k) * 2] = tex.getX(k);
+        uv[(at + k) * 2 + 1] = tex.getY(k);
+      }
     if (p.matrix) normals.getNormalMatrix(p.matrix);
     for (let k = 0; k < pos.count; k++) {
       v.fromBufferAttribute(pos, k);
@@ -79,6 +90,7 @@ export function mergePieces(pieces: readonly Piece[], tags: readonly Tag[] = [])
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(position, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   tags.forEach((t, j) => {
     g.setAttribute(t.name, new THREE.BufferAttribute(tagged[j] as Float32Array | Uint16Array, t.itemSize));
@@ -100,9 +112,9 @@ export function bySlot<T, K = MaterialSlot>(items: readonly T[], slotOf: (item: 
 }
 
 export interface SkinnedBody {
-  /** The body's one (`<root>/kit`, none without parts), under its root. */
+  /** The body's one (`<root>/kit`, none without parts) and one an imported texture (`<root>/kit#<n>`), under its root. */
   readonly meshes: readonly THREE.SkinnedMesh[];
-  /** Its material, the body's own (to fade it alone): the lit kit (rendering/materials/library.ts). */
+  /** Their materials, the body's own (to fade it alone): the lit kit (rendering/materials/library.ts). */
   readonly materials: readonly THREE.Material[];
   /** The parts in the skeleton's order: a vertex's `skinIndex.x` names its part here. */
   readonly bones: readonly THREE.Object3D[];
@@ -118,7 +130,7 @@ export const drawnAs = (slot: MaterialSlot): MaterialSlot | 'solid' => (isGlow(s
 
 /**
  * The meshes of the slots under `root` (at rest) as one skinned mesh, each vertex tagged with its slot's look and
- * light (the lit `kitMaterial`, card M5.D6: three's cost is per object). Each part is a bone of itself, kept where it
+ * light (the lit `kitMaterial`, card M5.D6: three's cost is per object; one mesh a texture, M5.C10). Each part is a bone of itself, kept where it
  * was but not drawn, so whatever moves its node (the clips, an attachment's socket) moves its vertices as before. A
  * part on a material of its own (not named by a slot: the Maw's weak points) is left to be drawn alone.
  */
@@ -140,29 +152,38 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
   const skeleton = new THREE.Skeleton(parts as unknown as THREE.Bone[]);
   const slotOf = (p: THREE.Mesh) => (p.material as THREE.Material).name as MaterialSlot;
   const looks = parts.map((p) => kitTags(slotOf(p)));
-  const geometry = mergePieces(
-    parts.map((p) => ({
-      geometry: p.geometry,
-      matrix: new THREE.Matrix4().multiplyMatrices(into, p.matrixWorld),
-    })),
-    [
-      { name: 'skinIndex', itemSize: 4, type: 'uint16', of: (j) => [j, 0, 0, 0] },
-      { name: 'skinWeight', itemSize: 4, type: 'float', of: () => [1, 0, 0, 0] },
-      { name: 'kit', itemSize: 4, type: 'float', of: (j) => looks[j]?.kit ?? [] },
-      { name: 'metal', itemSize: 1, type: 'float', of: (j) => looks[j]?.metal ?? [] },
-      { name: 'glow', itemSize: 4, type: 'float', of: (j) => looks[j]?.glow ?? [] },
-      { name: 'dim', itemSize: 1, type: 'float', of: (j) => looks[j]?.dim ?? [] },
-    ],
+  // One mesh for the parts from code, one an imported texture.
+  const byMap = bySlot(
+    parts.map((p, j) => ({ p, j })),
+    ({ p }) => mapOf(p.material),
   );
-  const mesh = new THREE.SkinnedMesh(geometry, kitMaterial(`${root.name}/kit`, true));
-  mesh.name = `${root.name}/kit`;
-  mesh.castShadow = parts.some((p) => p.castShadow);
-  mesh.receiveShadow = parts.some((p) => p.receiveShadow);
-  // Its bounds move with its bones: it is always near the camera's look.
-  mesh.frustumCulled = false;
-  root.add(mesh);
-  mesh.bind(skeleton);
-  const meshes = [mesh];
+  const meshes = [...byMap].map(([map, list], n) => {
+    const tag = (i: number) => looks[list[i]?.j ?? 0];
+    const geometry = mergePieces(
+      list.map(({ p }) => ({
+        geometry: p.geometry,
+        matrix: new THREE.Matrix4().multiplyMatrices(into, p.matrixWorld),
+      })),
+      [
+        { name: 'skinIndex', itemSize: 4, type: 'uint16', of: (i) => [list[i]?.j ?? 0, 0, 0, 0] },
+        { name: 'skinWeight', itemSize: 4, type: 'float', of: () => [1, 0, 0, 0] },
+        { name: 'kit', itemSize: 4, type: 'float', of: (i) => tag(i)?.kit ?? [] },
+        { name: 'metal', itemSize: 1, type: 'float', of: (i) => tag(i)?.metal ?? [] },
+        { name: 'glow', itemSize: 4, type: 'float', of: (i) => tag(i)?.glow ?? [] },
+        { name: 'dim', itemSize: 1, type: 'float', of: (i) => tag(i)?.dim ?? [] },
+      ],
+    );
+    const name = map ? `${root.name}/kit#${n}` : `${root.name}/kit`;
+    const mesh = new THREE.SkinnedMesh(geometry, kitMaterial(name, true, map));
+    mesh.name = name;
+    mesh.castShadow = list.some(({ p }) => p.castShadow);
+    mesh.receiveShadow = list.some(({ p }) => p.receiveShadow);
+    // Its bounds move with its bones: it is always near the camera's look.
+    mesh.frustumCulled = false;
+    root.add(mesh);
+    mesh.bind(skeleton);
+    return mesh;
+  });
   for (const p of parts) p.visible = false;
   return {
     meshes,
@@ -179,20 +200,45 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
   };
 }
 
+/** A part of a still look as `kitLook` gives it. */
+export interface KitPart {
+  /** A glow slot drawn alone on the library's material, or the slots on the kit. */
+  readonly slot: MaterialSlot | 'solid';
+  readonly geometry: THREE.BufferGeometry;
+  /** Made here: the caller disposes it. */
+  readonly merged: boolean;
+  /** An imported rework's texture: its every slot on the lit kit (`kitMaterial(name, true, map)`), glows included. */
+  readonly map: THREE.Texture | null;
+}
+
 /**
  * A still look's slots drawn as few objects (card M5.D6): its solid slots as one geometry on the kit (each vertex its
- * slot's look; `merged` true: the caller disposes it), each glow slot as it was.
+ * slot's look), each glow slot as it was. An imported rework (its texture, card M5.C10) is one geometry on the lit
+ * kit, its glow slots too: one object a texture.
  */
 export function kitLook(
-  look: readonly { readonly slot: MaterialSlot; readonly geometry: THREE.BufferGeometry }[],
-): { slot: MaterialSlot | 'solid'; geometry: THREE.BufferGeometry; merged: boolean }[] {
-  const solid = look.filter((s) => !isGlow(s.slot));
-  const glows = look.filter((s) => isGlow(s.slot)).map((s) => ({ ...s, merged: false }));
+  look: readonly {
+    readonly slot: MaterialSlot;
+    readonly geometry: THREE.BufferGeometry;
+    readonly map?: THREE.Texture | null;
+  }[],
+): KitPart[] {
+  const map = look.find((s) => s.map)?.map ?? null;
+  const solid = map ? [...look] : look.filter((s) => !isGlow(s.slot));
+  const glows = map
+    ? []
+    : look.filter((s) => isGlow(s.slot)).map((s) => ({ ...s, merged: false, map: null }));
   if (solid.length === 0) return glows;
   const tags = solid.map((s) => kitTags(s.slot));
   const geometry = mergePieces(solid, [
     { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
     { name: 'metal', itemSize: 1, type: 'float', of: (i) => tags[i]?.metal ?? [] },
+    ...(map
+      ? [
+          { name: 'glow', itemSize: 4, type: 'float' as const, of: (i: number) => tags[i]?.glow ?? [] },
+          { name: 'dim', itemSize: 1, type: 'float' as const, of: (i: number) => tags[i]?.dim ?? [] },
+        ]
+      : []),
   ]);
-  return [{ slot: 'solid', geometry, merged: true }, ...glows];
+  return [{ slot: 'solid', geometry, merged: true, map }, ...glows];
 }

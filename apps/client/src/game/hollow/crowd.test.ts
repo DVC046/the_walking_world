@@ -21,9 +21,9 @@ function kind(): BakedKind {
   return {
     clips: ['walk', 'die'],
     parts: [
-      { geometry: triangle(), slot: 'hollow_flesh', keys: keys(0), shadow: false },
-      { geometry: triangle(), slot: 'glow_eye', keys: keys(1), shadow: false },
-      { geometry: triangle(), slot: 'hollow_flesh', keys: keys(2), shadow: true },
+      { geometry: triangle(), slot: 'hollow_flesh', keys: keys(0), shadow: false, map: null },
+      { geometry: triangle(), slot: 'glow_eye', keys: keys(1), shadow: false, map: null },
+      { geometry: triangle(), slot: 'hollow_flesh', keys: keys(2), shadow: true, map: null },
     ],
   };
 }

@@ -2,48 +2,69 @@
 // looks in `looks.ts` and shared by every canvas (the title and the game). A glow slot's light is one
 // uniform the game drives (`glow(slot).value`: 0 out, 1 full, above 1 a flare), so a hundred Hollow eyes
 // stay one material and one draw per batch. A model names slots, never colours: `dress` swaps the
-// placeholder materials of a loaded `.glb` (named by slot, tools/assetkit/src/glb.ts) for the library's.
+// placeholder materials of a loaded `.glb` (named by slot, tools/assetkit/src/glb.ts) for the library's. An imported
+// rework's slots carry its texture (ADR 0027, card M5.C10): drawn with it as their colour, on the slot's roughness and
+// light, shaded smooth on the draft's creased normals.
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
-import { attribute, clamp, color, float, select, uniform } from 'three/tsl';
+import { attribute, clamp, color, float, select, texture, uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { type GlowSlot, isGlow, SLOT_LOOKS } from './looks';
 
 export interface MaterialLibrary {
   get(slot: MaterialSlot): THREE.MeshStandardNodeMaterial;
+  /** The slot drawn with an imported model's texture (`get` without one), made once a texture; a glow on its uniform. */
+  textured(slot: MaterialSlot, map: THREE.Texture | null): THREE.MeshStandardNodeMaterial;
   /** The uniform that lights a glow slot. */
   glow(slot: GlowSlot): { value: number };
-  /** Gives every mesh under `root` the library's material for the slot its material is named after. */
+  /** Gives every mesh under `root` the library's material for the slot its material is named after (and its texture). */
   dress(root: THREE.Object3D): void;
 }
 
+/** An imported model's texture its material carries (the glb's `map`, or the library's own), null for one from code. */
+export function mapOf(material: THREE.Material | THREE.Material[] | undefined | null): THREE.Texture | null {
+  const m = (Array.isArray(material) ? material[0] : material) as THREE.MeshStandardMaterial | undefined;
+  return m?.map ?? (m?.userData.map as THREE.Texture | undefined) ?? null;
+}
+
 /**
- * A slot's material on its looks, with its own light (`level`: a glow slot's, null for the rest). The library holds
- * one per slot; an actor that lights one part alone (the Maw's weak points, card M3.C2) makes its own.
+ * A slot's material on its looks, with its own light (`level`: a glow slot's, null for the rest; `shared`: one
+ * already made). The library holds one per slot; an actor that lights one part alone (the Maw's weak points, card
+ * M3.C2) makes its own. With `map`, the texture is its colour (an imported rework, card M5.C10), shaded smooth.
  */
-export function slotMaterial(slot: MaterialSlot): {
+export function slotMaterial(
+  slot: MaterialSlot,
+  map: THREE.Texture | null = null,
+  shared?: { value: number },
+): {
   material: THREE.MeshStandardNodeMaterial;
   level: { value: number } | null;
 } {
   const look = SLOT_LOOKS[slot];
   const material = new THREE.MeshStandardNodeMaterial({
     name: slot,
-    flatShading: true,
+    flatShading: !map,
     roughness: look.roughness,
     metalness: look.metalness,
   });
+  const base = map ? texture(map).rgb : color(look.color);
+  if (map) material.userData.map = map;
   if (!(isGlow(slot) && look.emissive)) {
-    material.colorNode = color(look.color);
+    material.colorNode = base;
     return { material, level: null };
   }
-  const level = uniform(1);
+  // The library's own uniform when shared (a textured copy lights with its slot), as `kitMaterial` reads it.
+  const level = (shared ?? uniform(1)) as unknown as THREE.Node<'float'> & { value: number };
   const dim = look.dim ?? 1;
   // The base darkens toward `dim` as the light goes out; the light scales with the level.
-  material.colorNode = color(look.color).mul(
+  material.colorNode = base.mul(
     clamp(level, 0, 1)
       .mul(1 - dim)
       .add(dim),
   );
-  material.emissiveNode = color(look.emissive.color).mul(level.mul(float(look.emissive.strength)));
+  // A texture's glow keeps its own hue (the draft's amber cracks), at the slot's strength.
+  material.emissiveNode = (map ? base : color(look.emissive.color)).mul(
+    level.mul(float(look.emissive.strength)),
+  );
   return { material, level };
 }
 
@@ -56,15 +77,29 @@ function build(): MaterialLibrary {
     made.set(slot, material);
   }
   const get = (slot: MaterialSlot) => made.get(slot) as THREE.MeshStandardNodeMaterial;
+  const withMap = new WeakMap<THREE.Texture, Map<MaterialSlot, THREE.MeshStandardNodeMaterial>>();
+  const textured = (slot: MaterialSlot, map: THREE.Texture | null) => {
+    if (!map) return get(slot);
+    const bySlot = withMap.get(map) ?? new Map<MaterialSlot, THREE.MeshStandardNodeMaterial>();
+    withMap.set(map, bySlot);
+    let material = bySlot.get(slot);
+    if (!material) {
+      material = slotMaterial(slot, map, isGlow(slot) ? levels.get(slot) : undefined).material;
+      bySlot.set(slot, material);
+    }
+    return material;
+  };
   return {
     get,
+    textured,
     glow: (slot) => levels.get(slot) as { value: number },
     dress(root) {
       root.traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
         const name = (mesh.material as THREE.Material | undefined)?.name;
-        if (name && made.has(name as MaterialSlot)) mesh.material = get(name as MaterialSlot);
+        if (name && made.has(name as MaterialSlot))
+          mesh.material = textured(name as MaterialSlot, mapOf(mesh.material));
       });
     },
   };
@@ -86,12 +121,20 @@ const GLOW_SLOTS = MATERIAL_SLOTS.filter(isGlow);
  * `kit` (linear colour and roughness) and `metal` attributes `kitTags` gives. Many slots then draw as one object:
  * on a mid phone three's cost is per object (docs/systems/performance.md). `lit`: the glow slots too, from the
  * `glow` (light, its slot's place in `GLOW_SLOTS`) and `dim` attributes, each lit by its slot's uniform as the
- * slot's own material is. `name` tells the objects apart in a trace.
+ * slot's own material is. `name` tells the objects apart in a trace. With `map` (an imported rework's texture, card
+ * M5.C10) the colour is the texel at the vertex's `uv` instead, shaded smooth on the model's own normals; one
+ * material a texture, so one batch a texture.
  */
-export function kitMaterial(name: string, lit = false): THREE.MeshStandardNodeMaterial {
-  const material = new THREE.MeshStandardNodeMaterial({ name, flatShading: true });
+export function kitMaterial(
+  name: string,
+  lit = false,
+  map: THREE.Texture | null = null,
+): THREE.MeshStandardNodeMaterial {
+  const material = new THREE.MeshStandardNodeMaterial({ name, flatShading: !map });
   const look = attribute('kit', 'vec4');
-  material.colorNode = look.xyz;
+  const base = map ? texture(map).rgb : look.xyz;
+  if (map) material.userData.map = map;
+  material.colorNode = base;
   material.roughnessNode = look.w;
   material.metalnessNode = attribute('metal', 'float');
   if (!lit) return material;
@@ -112,8 +155,11 @@ export function kitMaterial(name: string, lit = false): THREE.MeshStandardNodeMa
   });
   const at = level.toVertexStage();
   // As `slotMaterial`: the base darkens toward `dim` as the light goes out; the light scales with the level.
-  material.colorNode = look.xyz.mul(clamp(at, 0, 1).mul(float(1).sub(dim)).add(dim));
-  material.emissiveNode = glow.xyz.mul(at);
+  material.colorNode = base.mul(clamp(at, 0, 1).mul(float(1).sub(dim)).add(dim));
+  // A texture's glow keeps its own hue, as bright as the slot's light at its brightest channel.
+  material.emissiveNode = map
+    ? texture(map).rgb.mul(glow.x.max(glow.y).max(glow.z)).mul(at)
+    : glow.xyz.mul(at);
   return material;
 }
 

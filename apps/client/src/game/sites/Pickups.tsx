@@ -74,7 +74,8 @@ export function Pickups({ session }: { session: Session }) {
         .then((baked) => {
           if (!live || !group.current) return;
           const meshes = baked.parts.map((p) => {
-            const mesh = new THREE.InstancedMesh(p.geometry, library.get(p.slot), LYING + 1);
+            // An imported rework (ashstone) draws on its texture (card M5.C10).
+            const mesh = new THREE.InstancedMesh(p.geometry, library.textured(p.slot, p.map), LYING + 1);
             mesh.name = `${res.asset}/${p.slot}`;
             mesh.count = 0;
             mesh.frustumCulled = false;

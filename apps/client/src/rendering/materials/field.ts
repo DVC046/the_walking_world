@@ -51,6 +51,18 @@ export function fieldBoxes(seed = 'stage'): FieldBox[] {
 /** The walk starts on the camera's side of the block, in view (the camera's direction on the ground). */
 const WALK_START = Math.atan2(Math.cos(YAW), Math.sin(YAW));
 
+/**
+ * Where the imported reworks stand (card M5.C10): `n` spots 1.6 m apart just inside the walk, ahead of where it
+ * starts, so the first frames see them.
+ */
+export function reworkSpots(n: number): { x: number; z: number }[] {
+  const r = WALK_RADIUS - 1.6;
+  return Array.from({ length: n }, (_, i) => {
+    const a = WALK_START + (0.6 + 1.6 * i) / r;
+    return { x: Math.cos(a) * r, z: Math.sin(a) * r };
+  });
+}
+
 /** Where the stand-in Wayfarer is after `t` seconds. */
 export function walkerAt(t: number): { x: number; z: number } {
   const a = (t * WALK_SPEED) / WALK_RADIUS + WALK_START;

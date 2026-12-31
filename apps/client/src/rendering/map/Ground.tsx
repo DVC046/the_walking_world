@@ -5,13 +5,14 @@
 // three's cost is per object, so a few more vertices cost less than more batches. A module is tens of thousands of
 // triangles and a map many modules, so each batch holds only the pieces in view: when the
 // camera has moved, the cells under its view (and a margin for the shadows of what stands just outside) are
-// gathered again. Under it all a wide plain of ash, so the map's edge never shows the void.
+// gathered again. An imported rework draws on its texture (card M5.C10), so a family's roles split by texture: one batch
+// a texture. Under it all a wide plain of ash, so the map's edge never shows the void.
 import { useFrame, useThree } from '@react-three/fiber';
 import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { attribute, positionLocal, select } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { mergePieces } from '../../game/merge';
+import { bySlot, mergePieces } from '../../game/merge';
 import { kitMaterial, kitTags, materials } from '../materials/library';
 import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
@@ -80,14 +81,18 @@ function lay(byCell: readonly (readonly Placement[])[], roles: Map<KitRole, Role
 
 const matrix = new THREE.Matrix4();
 let kit: THREE.MeshStandardNodeMaterial | undefined;
+const textured = new WeakMap<THREE.Texture, THREE.MeshStandardNodeMaterial>();
 
-/** The ground's one material: the solid kit (library.ts), showing only its instance's look. */
-function groundMaterial(): THREE.MeshStandardNodeMaterial {
-  if (kit) return kit;
-  kit = kitMaterial('ground_kit');
+/** The ground's material: the solid kit (library.ts) or an imported rework's texture on it, showing only its instance's look. */
+function groundMaterial(map: THREE.Texture | null): THREE.MeshStandardNodeMaterial {
+  const made = map ? textured.get(map) : kit;
+  if (made) return made;
+  const material = kitMaterial('ground_kit', false, map);
   const shown = attribute('look', 'float').sub(attribute('pick', 'float')).abs().lessThan(0.5);
-  kit.positionNode = positionLocal.mul(select(shown, 1, 0));
-  return kit;
+  material.positionNode = positionLocal.mul(select(shown, 1, 0));
+  if (map) textured.set(map, material);
+  else kit = material;
+  return material;
 }
 
 /** A family's looks (each of its roles' variants, in order) as one batch with room for `n` instances. */
@@ -96,6 +101,7 @@ function familyBatch(
   looksOf: (role: KitRole) => readonly SlotGeometry[][],
   n: number,
   roles: Map<KitRole, RoleBatch>,
+  map: THREE.Texture | null,
 ): Batch {
   const pieces: { geometry: THREE.BufferGeometry }[] = [];
   const tags: { look: number; kit: number[]; metal: number[] }[] = [];
@@ -119,7 +125,7 @@ function familyBatch(
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
   pick.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('pick', pick);
-  const mesh = new THREE.InstancedMesh(geometry, groundMaterial(), n);
+  const mesh = new THREE.InstancedMesh(geometry, groundMaterial(map), n);
   mesh.name = family.map((role) => MARCHES_KIT[role]).join('+');
   mesh.count = 0;
   mesh.frustumCulled = false;
@@ -174,10 +180,12 @@ export function Ground({ map }: { map: GroundMap }) {
         const layout = layGround(map, (role) => byRole.get(role)?.length ?? 1);
         const roles = new Map<KitRole, RoleBatch>();
         made = [];
-        for (const family of FAMILIES) {
-          const n = family.reduce((sum, role) => sum + layout.counts[role], 0);
-          if (n > 0) made.push(familyBatch(family, (role) => byRole.get(role) ?? [], n, roles));
-        }
+        const mapOf = (role: KitRole) => byRole.get(role)?.[0]?.[0]?.map ?? null;
+        for (const family of FAMILIES)
+          for (const [map, group] of bySlot(family, mapOf)) {
+            const n = group.reduce((sum, role) => sum + layout.counts[role], 0);
+            if (n > 0) made.push(familyBatch(group, (role) => byRole.get(role) ?? [], n, roles, map));
+          }
         layingRef.current = lay(layout.byCell, roles);
         seen.current.x = Number.NaN;
         setBatches(made);

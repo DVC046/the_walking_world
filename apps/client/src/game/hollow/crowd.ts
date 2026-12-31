@@ -30,6 +30,8 @@ export interface MergedSlot {
   readonly geometry: THREE.BufferGeometry;
   /** It holds the part that casts the kind's shadow. */
   readonly shadow: boolean;
+  /** An imported rework's texture (every part of a model shares it; card M5.C10), else null. */
+  readonly map: THREE.Texture | null;
 }
 
 export interface MergedKind {
@@ -79,6 +81,7 @@ function merge(baked: BakedKind): MergedKind {
       ],
     ),
     shadow: list.some((p) => p.shadow),
+    map: list.find((p) => p.map)?.map ?? null,
   }));
   const width = 4 * Math.max(1, parts.length);
   const rows = baked.clips.length * (FRAMES + 1);
@@ -135,6 +138,8 @@ export function crowdMaterial(
   b: CrowdBuffers,
 ): THREE.MeshStandardNodeMaterial {
   const material = base.clone();
+  // The vertex is moved here but its normal is not: the faces' own (a textured kit shades smooth elsewhere).
+  material.flatShading = true;
   const place = perBody(b.place);
   const turn = perBody(b.turn);
   material.positionNode = Fn(() => {

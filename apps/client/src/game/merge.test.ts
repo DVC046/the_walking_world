@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { SLOT_LOOKS } from '../rendering/materials/looks';
-import { bySlot, mergePieces, skinBySlot } from './merge';
+import { bySlot, kitLook, mergePieces, skinBySlot } from './merge';
 
 /** One triangle, indexed. */
 function triangle(): THREE.BufferGeometry {
@@ -9,6 +9,13 @@ function triangle(): THREE.BufferGeometry {
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
   g.setIndex([0, 1, 2]);
+  return g;
+}
+
+/** One triangle of an imported rework: its uv, as the glb's (quantized, normalized). */
+function textured(): THREE.BufferGeometry {
+  const g = triangle();
+  g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array([0, 0, 65535, 0, 0, 32768]), 2, true));
   return g;
 }
 
@@ -30,6 +37,40 @@ describe('mergePieces', () => {
     expect(Array.from(g.index?.array ?? [])).toEqual([0, 2, 1]);
     // The normal is mirrored with it, still of unit length.
     expect(g.getAttribute('normal').getZ(0)).toBeCloseTo(1);
+  });
+
+  it('keeps an imported piece’s uv (card M5.C10), the rest at 0, and none when no piece has one', () => {
+    const g = mergePieces([{ geometry: triangle() }, { geometry: textured() }]);
+    const uv = g.getAttribute('uv');
+    expect(uv.count).toBe(6);
+    expect(uv.getX(0)).toBe(0);
+    expect(uv.getX(4)).toBeCloseTo(1);
+    expect(uv.getY(5)).toBeCloseTo(0.5, 3);
+    expect(mergePieces([{ geometry: triangle() }]).getAttribute('uv')).toBeUndefined();
+  });
+});
+
+describe('kitLook', () => {
+  it('draws a look from code as its solid slots and each glow alone, an imported one whole on its texture', () => {
+    const plain = kitLook([
+      { slot: 'stone', geometry: triangle() },
+      { slot: 'glow_ancient', geometry: triangle() },
+    ]);
+    expect(plain.map((p) => [p.slot, p.map])).toEqual([
+      ['solid', null],
+      ['glow_ancient', null],
+    ]);
+    const map = new THREE.Texture();
+    const imported = kitLook([
+      { slot: 'stone_dark', geometry: textured(), map },
+      { slot: 'glow_ancient', geometry: textured(), map },
+    ]);
+    expect(imported.map((p) => [p.slot, p.map])).toEqual([['solid', map]]);
+    const g = imported[0]?.geometry as THREE.BufferGeometry;
+    expect(g.getAttribute('uv').count).toBe(6);
+    // Its glow on the lit kit: the cracks' slot named, the stone's none.
+    expect(g.getAttribute('glow').getW(0)).toBe(0);
+    expect(g.getAttribute('glow').getW(3)).toBeGreaterThan(0);
   });
 });
 
@@ -76,5 +117,25 @@ describe('skinBySlot', () => {
     body.dispose();
     expect(root.children).not.toContain(flesh);
     expect(parts.every((p) => p.visible)).toBe(true);
+  });
+
+  it('draws an imported texture’s parts as a mesh of their own on it, bound to the same skeleton', () => {
+    const root = new THREE.Group();
+    const map = new THREE.Texture();
+    const own = new THREE.MeshStandardNodeMaterial({ name: 'stone' });
+    own.userData.map = map;
+    root.add(
+      new THREE.Mesh(triangle(), new THREE.MeshStandardNodeMaterial({ name: 'cloth' })),
+      new THREE.Mesh(textured(), own),
+    );
+    const body = skinBySlot(root);
+    expect(body.meshes.map((m) => m.name.split('/').pop())).toEqual(['kit', 'kit#1']);
+    const [plain, tex] = body.meshes as THREE.SkinnedMesh[];
+    expect(plain?.skeleton).toBe(tex?.skeleton);
+    expect(tex?.geometry.getAttribute('skinIndex').getX(0)).toBe(1);
+    expect(tex?.geometry.getAttribute('uv').count).toBe(3);
+    expect(plain?.geometry.getAttribute('uv')).toBeUndefined();
+    expect(body.materials[1]?.userData.map).toBe(map);
+    body.dispose();
   });
 });

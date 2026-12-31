@@ -1,14 +1,17 @@
 // The material showcase on the game canvas (`/?stage`): the field of boxes in every slot round the 14 m
 // block, a stand-in Wayfarer walking round it, the camera following with the chosen frame. Draws as the
-// game will: one instanced batch per slot (`field.ts`).
+// game will: one instanced batch per slot (`field.ts`). Beside the walk's start, every imported rework (the manifest's
+// `texture`, ADR 0027) as the map draws a landmark: textured on the kit (card M5.C10).
 import { useFrame } from '@react-three/fiber';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import GameCanvas, { reducedMotion } from '../../game/GameCanvas';
 import type { Frame } from '../camera/framing';
 import type { CameraRig, Focus } from '../camera/rig';
-import { BLOCK, FIELD, type FieldBox, fieldBoxes, walkerAt } from './field';
+import { Landmarks } from '../map/Landmarks';
+import { loadManifest } from '../map/models';
+import { BLOCK, FIELD, type FieldBox, fieldBoxes, reworkSpots, walkerAt } from './field';
 import { materials } from './library';
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
@@ -72,6 +75,30 @@ function Field() {
   );
 }
 
+/** The imported reworks, one on each spot by the walk's start. */
+function Reworks() {
+  const [ids, setIds] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadManifest()
+      .then((m) => {
+        if (live) setIds(Object.keys(m.assets).filter((id) => m.assets[id]?.texture));
+      })
+      .catch((e) => console.error('the asset manifest could not be loaded', e));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const spots = useMemo(() => reworkSpots(ids.length).map((s) => [s]), [ids]);
+  return (
+    <>
+      {ids.map((id, i) => (
+        <Landmarks key={id} id={id} anchors={spots[i] ?? []} />
+      ))}
+    </>
+  );
+}
+
 /** The stand-in Wayfarer: 1.7 m, cloaked, the Resonator's light at the hip. */
 function Walker({ at }: { at: { x: number; z: number } }) {
   const self = useRef<THREE.Group>(null);
@@ -116,6 +143,7 @@ export default function Showcase({ frame, rig }: { frame: Frame; rig?: CameraRig
     <GameCanvas follow={follow} rig={rig}>
       <Clock at={at} still={still} />
       <Field />
+      <Reworks />
       <Walker at={at} />
     </GameCanvas>
   );

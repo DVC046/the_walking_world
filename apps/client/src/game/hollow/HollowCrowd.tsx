@@ -41,6 +41,13 @@ const TELL = [1.35, 0.75, 2.1] as const;
 const FLASH = 4;
 /** The solid slots' material, the base of every kind's copy (crowd.ts). */
 let hollowKit: THREE.MeshStandardNodeMaterial | undefined;
+const texturedKits = new WeakMap<THREE.Texture, THREE.MeshStandardNodeMaterial>();
+/** The crowd's kit on an imported rework's texture, made once a texture. */
+function texturedKit(map: THREE.Texture): THREE.MeshStandardNodeMaterial {
+  const made = texturedKits.get(map) ?? kitMaterial('hollow_kit', false, map);
+  texturedKits.set(map, made);
+  return made;
+}
 /** A roused guard's eyes at their brightest: a multiplier of the eyes' colour over the body's tint. */
 const EYES = 3.2;
 /** How far a fallen body sinks into the ash (m), squashing as it goes. */
@@ -111,7 +118,9 @@ export function HollowCrowd({ session }: { session: Session }) {
           const buffers = crowdBuffers(size);
           const meshes = kind.slots.map((s) => {
             hollowKit ??= kitMaterial('hollow_kit');
-            const base = s.slot === 'solid' ? hollowKit : library.get(s.slot);
+            // An imported rework: its texture (card M5.C10); the copy below is the batch's own either way.
+            const base =
+              s.slot !== 'solid' ? library.textured(s.slot, s.map) : s.map ? texturedKit(s.map) : hollowKit;
             const material = crowdMaterial(base, kind.keys, buffers);
             const mesh = new THREE.InstancedMesh(s.geometry, material, size);
             mesh.name = `${def.asset}/${s.slot}`;

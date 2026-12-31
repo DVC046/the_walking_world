@@ -4,6 +4,7 @@
 // over cells with a cell of clearance on every side (none where that finds no way), cut down to the corners a straight
 // walk can join. Loaded through tsx (`replayInNode`'s reason: the game's JSON content).
 import { playSample } from '../../apps/client/src/game/sample';
+import { type KitRole, layGround } from '../../apps/client/src/rendering/map/pieces';
 
 export interface Point {
   x: number;
@@ -62,6 +63,18 @@ export function pathOn(search: string, from: Point, to: Point): Point[] {
   const way = corners.map((c) => ({ x: c.x + 0.5, z: c.z + 0.5 }));
   way[way.length - 1] = { x: to.x, z: to.z };
   return way;
+}
+
+/** Where the ground kit puts `role`'s pieces on the map `search` opens (rendering/map/pieces.ts), nearest `from` first. */
+export function piecesOn(search: string, role: KitRole, from: Point): Point[] {
+  const built = playSample(`?${search}`);
+  if ('problems' in built) throw new Error(`no sample for '${search}': ${built.problems.join('; ')}`);
+  const layout = layGround(built.options.map, () => 1);
+  return layout.byCell
+    .flat()
+    .filter((p) => p.role === role)
+    .map((p) => ({ x: p.x, z: p.z }))
+    .sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z));
 }
 
 /** Breadth-first over the four neighbours: the cells from `start` to `goal`, or null. */
