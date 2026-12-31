@@ -81,10 +81,11 @@ Also the hidden workshop's model (the hidden one is found off the map's route).
 
 - **Now:** a stone house of the Keepers under a broken gabled roof, a bronze door in a round arch at the front (on
   `door`), a timber porch over a bench of gears and lenses, rubble round it; 4.7 m wide and 3.5 m high (the rubble
-  makes the draft as deep as it is wide). Its two teal lamps either side of the door are its light (`glow_ancient`): the
-  one by the door on `glow`, where the column of light stands, the other on `lamp`; the draft's panes, 0.2 m wide, are
-  grown three times round their bronze (`scale` on their regions) so they show from the game's camera. `open`: the door
-  slides into the wall and the lamps flare. `spent`: they sink to embers.
+  makes the draft as deep as it is wide). Its two teal lamps either side of the door are its light (`glow_ancient`):
+  the one by the door on `glow`, where the column of light stands, the other on `lamp`; the draft's lamps,
+  0.25 m wide, are grown whole 2.9 times about their backs (`scale` on their regions) so they show from the game's
+  camera, from its front's left (from the porch's side the porch hides them). `open`: the door slides into the wall and
+  the lamps flare. `spent`: they sink to embers.
 - **Source:** `source/ancient_workshop.glb`, by `pnpm rework` (M5.B9) from `draft/environment/ancient_workshop.glb`
   (smart-assets: a Google image, a v2fun model, 2026-12-30; licence unchecked): 2 M triangles to 11,206, the lamps'
   757 locked through the simplifier.

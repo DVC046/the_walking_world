@@ -453,3 +453,9 @@ Open from the M0 log (archive/playtest-m0.md):
   black and white): `maul_wind` and `ring_wind` tell apart from the walk in every facing (facing the camera only by
   the forelegs and the spread: the rear lowers the tail); `stagger` and `die` keep a few stretched slivers at the
   shoulders, as the Pilgrim's slam does (M5.B12).
+- 2026-12-31 · M5.B9 (the workshop imported) · `pnpm e2e sites -g "reworks on broken_causeway|the workshop: found"` on
+  the upright phone (2 passed; new shot `rework-workshop`): the workshop on its texture at the causeway's edge, a stone
+  house under a broken roof on a wide apron of pale flagstones, the gold column over the lamp by the door, two teal
+  lanterns (grown 2.9×) that read as lamps; a pale cyan arch beside the porch is the draft's painted window rim, lit, not
+  a glow. After the find the burst's flash hides the door. The draft's lamps sit under the eave: from the porch's side
+  (sites.test turn 2) the porch hides them, the column carries it there. CHECK: are the grown lanterns too big?

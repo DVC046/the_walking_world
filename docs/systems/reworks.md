@@ -23,7 +23,7 @@ The pipeline's `loadAsset` reads the source in (`readSource`, `withSource`; the 
 `git lfs pull`. Imported: `broken_pillar`, `ashstone` (M5.B3); the pickups, `ruin_wall`, `dead_tree`,
 `fallen_statue`, `broken_aqueduct`, `forgotten_shrine` (M5.B4; the drafts that could not meet their contracts, and why:
 their Compendium entries, card M5.B10); `ancient_workshop` (M5.B9: its lamps, ~760 of 2 M triangles, locked
-through the simplifier, then grown round their bronze by `scale` on their regions, which grows a region about its
+through the simplifier, then grown whole by `scale` on their regions, which grows a region about its
 node's pivot once cut). A draft on its side (`stone_path`'s) is stood up before `--from`:
 `turn` turns only about +Y.
 

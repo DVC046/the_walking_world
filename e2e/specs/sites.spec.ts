@@ -253,11 +253,11 @@ test('the imported reworks drawn on their textures: the broken pillar, the ashst
 });
 
 // The reworks of card M5.B4 in the game (docs/systems/reworks.md): each map's start, a tree and a wall where it has
-// them, and the shrine on the causeway, to judge the imported props, pickups and sites (and any trial of the ground)
-// among the rest. Screenshots: `rework-<map>`, `rework-<map>-tree`, `rework-<map>-wall`, `rework-shrine`.
+// them, and the shrine and the workshop on the causeway, to judge the imported props, pickups and sites (and any trial of the ground)
+// among the rest. Screenshots: `rework-<map>`, `rework-<map>-tree`, `rework-<map>-wall`, `rework-shrine`, `rework-workshop`.
 const REWORK_MAPS = ['broken_causeway', 'hollow_ravine', 'the_black_gate'] as const;
 for (const map of REWORK_MAPS)
-  test(`the reworks on ${map} (card M5.B4)`, async ({ game, shot }) => {
+  test(`the reworks on ${map} (card M5.B4)`, async ({ page, game, shot }) => {
     test.setTimeout(240_000);
     await game.play(map, 'e2e-sites');
     await game.steps(30);
@@ -270,5 +270,12 @@ for (const map of REWORK_MAPS)
       await game.visit('forgotten_shrine');
       await game.steps(30);
       await shot('rework-shrine');
+      // The imported workshop (card M5.B9): its two teal lamps by the door, the column over them.
+      await game.visit('ancient_workshop');
+      await game.steps(30);
+      const drawn = await drawnObjects(page);
+      expect(drawn).toContainEqual(expect.stringMatching(/^ancient_workshop[^/]*\/ruin#/));
+      expect(drawn).toContainEqual(expect.stringMatching(/lamp[^/]*\/glow_ancient#/));
+      await shot('rework-workshop');
     }
   });

@@ -1,8 +1,8 @@
 // The three sites read as "something to find" (card M2.B1): each one's light (the shrine's stone, the
-// workshop's lamp, the camp's fire) shows from the client's camera, the south-west at the game's pitch, when
+// workshop's lamps, the camp's fire) shows from the client's camera, the south-west at the game's pitch, when
 // the site is turned by quarters as the client may set it (a site open all round, at every turn; the workshop,
-// whenever its door faces the camera's half: from behind, the column of light the client draws on top carries
-// it, M2.C3). And the picture: the three at the game angle beside the Last Pilgrim and the Wayfarer, for
+// when the camera looks at its front from the left: its lamps hang on the front wall under the eave, and from the
+// porch's side or behind, the column of light the client draws on top carries it, M2.C3, card M5.B9). And the picture: the three at the game angle beside the Last Pilgrim and the Wayfarer, for
 // scale, to `.build/sheets/sites.png`. Lives beside the workshop for want of a folder of its own.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -89,7 +89,7 @@ function lightPixels(tris: Tri[], alone: boolean): number {
 /** The turns at which the light must show; the front (+z) turned by `yaw` points at (sin, cos). */
 const SITES: [string, Asset, number[]][] = [
   ['forgotten_shrine', shrine, [0, 1, 2, 3]],
-  ['ancient_workshop', workshop, [2, 3]],
+  ['ancient_workshop', workshop, [3]],
   ['hidden_settlement', settlement, [0, 1, 2, 3]],
 ];
 
