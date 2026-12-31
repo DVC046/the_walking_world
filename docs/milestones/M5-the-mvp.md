@@ -185,6 +185,26 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - done when: e2e screenshots of every clip; the blade in the hand through the attack.
 
 
+### M5.B9 · Small lights kept through the import; the workshop imported
+- lane: B · size: M · needs: M5.B4
+- touches: tools/pipeline/src/rework/**, assets/structure/ancient_workshop/**, docs/systems/reworks.md, docs/game/compendium/ashen-marches.md
+- read: docs/systems/reworks.md · docs/game/compendium/ashen-marches.md#ancient-workshop
+- do: `pnpm rework` loses small lights: the workshop's two teal lamps (hundreds of triangles in the draft) vanish when
+  1.3 M triangles are simplified to 12,000. Lock the glowing triangles' vertices while simplifying (or simplify them
+  apart), then import ancient_workshop: `glow` on its lamp, `door` on its bronze door (regions), `open` and `spent` as now.
+- done when: `rework.test.ts` holds a small glow through the simplifier; sites.test green with the workshop imported; an
+  e2e screenshot of it on the causeway.
+
+### M5.B10 · The environment redrafted and imported
+- lane: B · size: M · needs: M5.B4 · hold: the director makes the drafts again from the sharpened 3D prompts (M5.B4)
+- touches: assets/terrain/**, assets/structure/**, assets/prop/fallen_rocks/**, docs/game/compendium/ashen-marches.md
+- read: docs/systems/reworks.md · docs/game/compendium/ashen-marches.md
+- do: The drafts M5.B4 could not take, made again: ash_ground and stone_path flat and level to their edges, the cliff
+  three times as tall as wide, the fallen rocks a row 6 m wide, the Black Gate open to the sky, the settlement with
+  its fire. Each through `pnpm rework` on its contract; the ground judged in the game as in M5.B4 (seams or bumps
+  between cells: the code tiles stay).
+- done when: e2e screenshots of the three maps, the siege and the gate; `pnpm assets` green; draws within budget.
+
 ## Lane C
 
 ### M5.C1 · Sound in the game
