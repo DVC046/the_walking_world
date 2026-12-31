@@ -15,8 +15,12 @@
     "test:slow": "vitest run --mode slow"
   },
   "dependencies": {
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@ww/assetkit": "workspace:*",
     "@ww/shared": "workspace:*",
+    "meshoptimizer": "^1.1.1",
+    "sharp": "^0.34.5",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
