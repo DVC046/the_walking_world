@@ -75,15 +75,19 @@ Carried in both hands to the colossus (a relic, 05-exploration.md).
 
 ## Ancient Workshop
 
-`ancient_workshop` · structure · 6 × 5 u, 4 u high · slots: `ruin`, `ancient_metal`, `gold`, `glow_ancient` · nodes: `root`, `door`, `glow` · sockets: none · clips: `open`, `spent`
+`ancient_workshop` · structure · 6 × 5 u, 4 u high · slots: `ruin`, `glow_ancient` · nodes: `root`, `door`, `glow`, `lamp` · sockets: none · clips: `open`, `spent`
 
 Also the hidden workshop's model (the hidden one is found off the map's route).
 
-- **Now:** a stone room sunk in the ash, its walls broken to uneven heights, half its roof on and half fallen in; a
-  stone arch with a bronze door, a bronze wheel on the front wall, a `glow_ancient` lamp hung in the doorway, a bench
-  with a gear inside. `open`: the door slides into the wall and the lamp flares. `spent`: the lamp sinks to an ember.
-- **Draft** (2026-12-30): not imported (M5.B4): its two teal lamps vanish when its 1.3 M
-  triangles are simplified to 12,000, leaving nothing for `glow`; the simple one stays (M5.B9).
+- **Now:** a stone house of the Keepers under a broken gabled roof, a bronze door in a round arch at the front (on
+  `door`), a timber porch over a bench of gears and lenses, rubble round it; 4.7 m wide and 3.5 m high (the rubble
+  makes the draft as deep as it is wide). Its two teal lamps either side of the door are its light (`glow_ancient`): the
+  one by the door on `glow`, where the column of light stands, the other on `lamp`; the draft's panes, 0.2 m wide, are
+  grown three times round their bronze (`scale` on their regions) so they show from the game's camera. `open`: the door
+  slides into the wall and the lamps flare. `spent`: they sink to embers.
+- **Source:** `source/ancient_workshop.glb`, by `pnpm rework` (M5.B9) from `draft/environment/ancient_workshop.glb`
+  (smart-assets: a Google image, a v2fun model, 2026-12-30; licence unchecked): 2 M triangles to 11,206, the lamps'
+  757 locked through the simplifier.
 - **Redesign:** a workshop of the Keepers sunk into the ash: a stone arch with a bronze door, gears and lenses on a
   long bench under a collapsed roof, cold teal lamps still burning.
 - **Image prompt:** A half-buried ancient stone workshop with a collapsed roof, a bronze door in a stone arch, gears and

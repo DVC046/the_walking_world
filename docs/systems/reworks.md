@@ -8,7 +8,8 @@ its parent); `crease` (45°); `triangles` and `texture` below the budget (phones
 
 **`pnpm rework <id> [--from <glb>]`** (`tools/pipeline/src/rework`; pnpm's own `import` took the name): the draft
 flattened (`draft.ts`: its base colour only), welded by place and uv, simplified to `REWORK_BUDGET` with
-meshoptimizer (keeping the uv seams, then across them weighing the uvs, last by clustering: `mesh.ts`), turned,
+meshoptimizer (keeping the uv seams, then across them weighing the uvs, last by clustering: `mesh.ts`; a small light, its
+glowing triangles at most `SMALL_LIGHT` of the budget, locked through every pass: `lockOf`, card M5.B9), turned,
 fitted evenly to `size` (footprint centred, lowest point on the floor), creased normals, cut onto nodes and slots
 (`split.ts`: a triangle glows when two of four points sampled on it do), the texture's gutters filled from the
 draft's islands so stretched triangles sample stone, WebP at the size (`texture.ts`). It writes
@@ -21,7 +22,9 @@ The pipeline's `loadAsset` reads the source in (`readSource`, `withSource`; the 
 (`compress.ts`) and the manifest's entry says `texture` (px). The client's loader decodes meshopt. The sheet colours each triangle by its texel. A source that is a Git LFS pointer says
 `git lfs pull`. Imported: `broken_pillar`, `ashstone` (M5.B3); the pickups, `ruin_wall`, `dead_tree`,
 `fallen_statue`, `broken_aqueduct`, `forgotten_shrine` (M5.B4; the drafts that could not meet their contracts, and why:
-their Compendium entries, cards M5.B9, M5.B10). A draft on its side (`stone_path`'s) is stood up before `--from`:
+their Compendium entries, card M5.B10); `ancient_workshop` (M5.B9: its lamps, ~760 of 2 M triangles, locked
+through the simplifier, then grown round their bronze by `scale` on their regions, which grows a region about its
+node's pivot once cut). A draft on its side (`stone_path`'s) is stood up before `--from`:
 `turn` turns only about +Y.
 
 ## In the client
