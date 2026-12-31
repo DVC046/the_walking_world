@@ -1,7 +1,7 @@
 // Cutting a shaded soup into the asset's parts (ADR 0027): each triangle onto a node (a static draft's by
 // region, a skinned draft's by its strongest bone) and a slot (the glow slot where the texture paints
 // light, else the surface's). Triangles keep their order within a part.
-import type { ImportSpec, MeshPart } from '@ww/assetkit';
+import type { ImportSpec, MeshPart, Vec3 } from '@ww/assetkit';
 import type { MaterialSlot } from '@ww/shared/rules/assets';
 import type { Bone } from './draft';
 import { compact, type Shaded } from './mesh';
@@ -24,6 +24,8 @@ export interface CutOptions {
   glowAt?: (u: number, v: number) => boolean;
   /** A node's index in the skin's order (`skinNodes`): a region's triangles ride their node alone. */
   nodeIndex?: (node: string | null) => number;
+  /** The asset's node pivots: a region with `scale` grows about its node's. */
+  pivots?: Record<string, Vec3>;
 }
 
 /** The nodes a smooth skin's indices name: the root (null), then the declared nodes in their order. */
@@ -37,10 +39,31 @@ const SAMPLES: [number, number, number][] = [
   [1 / 6, 1 / 6, 2 / 3],
 ];
 
+/** Per triangle, 1 where the texture paints light: at two of its four sample points. */
+export function litTriangles(
+  soup: Pick<Shaded, 'uvs' | 'indices'>,
+  glowAt: (u: number, v: number) => boolean,
+): Uint8Array {
+  const { uvs: U, indices: I } = soup;
+  const lit = new Uint8Array(I.length / 3);
+  for (let t = 0; t < lit.length; t++) {
+    const corners = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]] as [number, number, number];
+    let hits = 0;
+    for (const w of SAMPLES) {
+      const u = corners.reduce((s, c, i) => s + (w[i] as number) * (U[c * 2] as number), 0);
+      const v = corners.reduce((s, c, i) => s + (w[i] as number) * (U[c * 2 + 1] as number), 0);
+      if (glowAt(u, v) && ++hits >= 2) break;
+    }
+    lit[t] = hits >= 2 ? 1 : 0;
+  }
+  return lit;
+}
+
 /** The parts, one per node and slot used. */
 export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {}): MeshPart[] {
-  const { positions: P, uvs: U, indices: I } = soup;
+  const { positions: P, indices: I } = soup;
   const fallback = spec.node ?? null;
+  const litAt = spec.glow && options.glowAt ? litTriangles(soup, options.glowAt) : undefined;
   const fromBone =
     soup.bone && options.bones?.length ? boneNodes(options.bones, spec.bones ?? {}, fallback) : undefined;
   const regions = Object.entries(spec.regions ?? {});
@@ -57,14 +80,7 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
       const bone = votes.find((b, i) => votes.indexOf(b) !== i) ?? (votes[0] as number);
       node = bone >= 0 ? (fromBone[bone] ?? fallback) : fallback;
     }
-    const lit =
-      spec.glow !== undefined &&
-      options.glowAt !== undefined &&
-      SAMPLES.filter((w) => {
-        const u = corners.reduce((s, v, i) => s + (w[i] as number) * (U[v * 2] as number), 0);
-        const v = corners.reduce((s, c, i) => s + (w[i] as number) * (U[c * 2 + 1] as number), 0);
-        return options.glowAt?.(u, v);
-      }).length >= 2;
+    const lit = litAt?.[t] === 1;
     let region = false;
     if (regions.length) {
       const centre = [0, 1, 2].map((k) => corners.reduce((s, v) => s + (P[v * 3 + k] as number), 0) / 3);
@@ -106,6 +122,14 @@ export function cutParts(soup: Shaded, spec: ImportSpec, options: CutOptions = {
         const own = skin[v * 4] as number;
         skin.set(w >= 1 || own === at ? [at, at, 1, 0] : [at, own, w, 1 - w], v * 4);
       }
+    }
+    // A region grown about its node's pivot (the workshop's lamps, small in the draft).
+    const grow = region ? spec.regions?.[node ?? '']?.scale : undefined;
+    const pivot = node === null ? undefined : options.pivots?.[node];
+    if (grow !== undefined && pivot) {
+      const P = part.positions;
+      for (let i = 0; i < P.length; i++)
+        P[i] = (pivot[i % 3] as number) + ((P[i] as number) - (pivot[i % 3] as number)) * grow;
     }
     return {
       slot,

@@ -6,9 +6,9 @@ import { buildAsset, contactOf, defineAsset, readGlb, readSource, withSource } f
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { compressGlb } from '../compress';
-import { boundsOf, creasedNormals, crop, fitToSize, reduce, type Soup, turn, weld } from './mesh';
+import { boundsOf, creasedNormals, crop, fitToSize, lockOf, reduce, type Soup, turn, weld } from './mesh';
 import { rework } from './rework';
-import { boneNodes, cutParts } from './split';
+import { boneNodes, cutParts, litTriangles } from './split';
 import { coverage, dilate, glows } from './texture';
 
 /** A lat-long sphere, `rings` × `around`, its triangles' corners written apart; u round, v down. */
@@ -280,4 +280,68 @@ describe('a body stood on its feet (card M5.B6)', () => {
     const body = boundsOf(Float32Array.from(of('body')));
     expect((body.min[0] + body.max[0]) / 2).toBeCloseTo(0.02, 2);
   });
+});
+
+describe('a small light (card M5.B9)', () => {
+  // A sphere of ~9,400 triangles painted grey, but for an amber spot a few dozen triangles big: the
+  // workshop's lamps in small (a few hundred of two million triangles).
+  const SPOT = [0.5, 0.55] as const;
+  const inSpot = (u: number, v: number) => u >= SPOT[0] && u < SPOT[1] && v >= SPOT[0] && v < SPOT[1];
+  const count = (lit: Uint8Array) => lit.reduce((n, x) => n + x, 0);
+
+  async function spotted(): Promise<Uint8Array> {
+    const size = 512;
+    const data = Buffer.alloc(size * size * 3);
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++)
+        data.set(inSpot(x / size, y / size) ? [240, 150, 30] : [90, 90, 95], (y * size + x) * 3);
+    return new Uint8Array(
+      await sharp(data, { raw: { width: size, height: size, channels: 3 } })
+        .png()
+        .toBuffer(),
+    );
+  }
+
+  it('keeps the light locked where the simplifier alone loses it', async () => {
+    const welded = weld(sphere(60, 80, [3, 1.5, 3], [10, 4, -2]));
+    const lit = litTriangles(welded, inSpot);
+    expect(count(lit)).toBeGreaterThan(20);
+    expect(count(lit)).toBeLessThan(60);
+    const loose = await reduce(welded, 500);
+    expect(count(litTriangles(loose.soup, inSpot))).toBeLessThan(count(lit) / 4);
+    const kept = await reduce(welded, 500, lockOf(welded, lit));
+    expect(kept.soup.indices.length / 3).toBeLessThanOrEqual(500);
+    expect(count(litTriangles(kept.soup, inSpot))).toBeGreaterThanOrEqual(count(lit));
+  });
+
+  it('carries it through the whole rework onto the glow slot', async () => {
+    const { bytes, report } = await rework(
+      relic,
+      await draftGlb(sphere(60, 80, [3, 1.5, 3], [10, 4, -2]), await spotted()),
+    );
+    expect(report.problems).toEqual([]);
+    expect(report.triangles).toBeLessThanOrEqual(500);
+    expect(report.locked).toBeGreaterThan(20);
+    expect(report.glowing).toBeGreaterThanOrEqual(report.locked);
+    const { parts } = await readSource(bytes);
+    expect(parts.some((p) => p.slot === 'glow_ancient' && p.mesh.indices.length / 3 >= report.locked)).toBe(
+      true,
+    );
+  });
+});
+
+it('grows a region about its node by its scale (the workshop lamps, card M5.B9)', () => {
+  const shaded = creasedNormals(weld(sphere(8, 8, [1, 1, 1], [0, 1, 0])));
+  const parts = cutParts(
+    shaded,
+    { slot: 'ruin', regions: { lamp: { min: [-2, 1.5, -2], max: [2, 3, 2], scale: 2 } } },
+    { pivots: { lamp: [0, 2, 0] } },
+  );
+  const lamp = parts.find((p) => p.node === 'lamp');
+  const ys = [...(lamp?.mesh.positions ?? [])].filter((_, i) => i % 3 === 1);
+  // The cap from ~1.6 m to 2 m, doubled about 2 m: down to ~1.2 m, its top still at 2 m.
+  expect(Math.max(...ys)).toBeCloseTo(2, 3);
+  expect(Math.min(...ys)).toBeLessThan(1.4);
+  const body = parts.find((p) => p.node === null);
+  expect(Math.max(...[...(body?.mesh.positions ?? [])].filter((_, i) => i % 3 === 1))).toBeLessThan(1.8);
 });

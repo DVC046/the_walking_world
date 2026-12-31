@@ -137,7 +137,7 @@ async function reworkOne(args: string[]) {
   const r = report;
   console.log(
     `${r.problems.length ? '!' : '✔'} ${id}: ${r.draft.triangles} triangles (${r.draft.vertices} vertices, ${r.welded} welded) → ${r.triangles} (${r.pass}), ` +
-      `×${r.scale.toFixed(3)}, ${r.glowing} glowing, ${r.texture} px WebP, ${(r.bytes / 1024).toFixed(0)} KB → ${show(out)} (${Math.round(performance.now() - started)} ms)`,
+      `×${r.scale.toFixed(3)}, ${r.glowing} glowing${r.locked ? ` (${r.locked} locked)` : ''}, ${r.texture} px WebP, ${(r.bytes / 1024).toFixed(0)} KB → ${show(out)} (${Math.round(performance.now() - started)} ms)`,
   );
   for (const [bone, at] of Object.entries(r.joints)) console.log(`  ${bone} at [${at.join(', ')}]`);
   for (const [node, by] of Object.entries(r.feet))

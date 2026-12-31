@@ -145,17 +145,35 @@ export function compact<T extends Soup>(soup: T): T {
 export type ReducePass = 'seams' | 'permissive' | 'sloppy';
 
 /**
+ * The vertices of the triangles `lit` marks (litTriangles, split.ts), to lock through the simplifier: a small
+ * light (the workshop's lamps, ~760 of two million triangles) would otherwise go to nothing.
+ */
+export function lockOf(soup: Pick<Soup, 'indices' | 'positions'>, lit: Uint8Array): Uint8Array {
+  const lock = new Uint8Array(soup.positions.length / 3);
+  for (let t = 0; t < lit.length; t++)
+    if (lit[t]) for (let k = 0; k < 3; k++) lock[soup.indices[t * 3 + k] as number] = 1;
+  return lock;
+}
+
+/**
  * Simplifies a welded soup to at most `max` triangles. First keeping the texture's seams (AI unwraps cut
  * thousands of islands, which may stop it above the mark), then across them with the uvs weighed in (the
- * texture smears a little where it does), last by clustering.
+ * texture smears a little where it does), last by clustering. Locked vertices (`lockOf`) stay in every pass.
  */
-export async function reduce(soup: Soup, max: number): Promise<{ soup: Soup; pass: ReducePass }> {
+export async function reduce(
+  soup: Soup,
+  max: number,
+  lock: Uint8Array | null = null,
+): Promise<{ soup: Soup; pass: ReducePass }> {
   await MeshoptSimplifier.ready;
   const { indices, positions, uvs } = soup;
   if (triangleCount(soup) <= max) return { soup, pass: 'seams' };
   const want = Math.floor(max * 0.95) * 3;
   let pass: ReducePass = 'seams';
-  let [out] = MeshoptSimplifier.simplify(indices, positions, 3, want, 0.1, []);
+  // The uvs weigh nothing in the first pass: they are there for the lock (plain `simplify` takes none).
+  let [out] = lock
+    ? MeshoptSimplifier.simplifyWithAttributes(indices, positions, 3, uvs, 2, [0, 0], lock, want, 0.1, [])
+    : MeshoptSimplifier.simplify(indices, positions, 3, want, 0.1, []);
   if (out.length / 3 > max) {
     pass = 'permissive';
     [out] = MeshoptSimplifier.simplifyWithAttributes(
@@ -165,7 +183,7 @@ export async function reduce(soup: Soup, max: number): Promise<{ soup: Soup; pas
       uvs,
       2,
       [0.5, 0.5],
-      null,
+      lock,
       want,
       0.5,
       ['Permissive'],
@@ -173,7 +191,7 @@ export async function reduce(soup: Soup, max: number): Promise<{ soup: Soup; pas
   }
   if (out.length / 3 > max) {
     pass = 'sloppy';
-    [out] = MeshoptSimplifier.simplifySloppy(indices, positions, 3, null, want, 1);
+    [out] = MeshoptSimplifier.simplifySloppy(indices, positions, 3, lock, want, 1);
   }
   return { soup: compact({ ...soup, indices: Uint32Array.from(out) }), pass };
 }

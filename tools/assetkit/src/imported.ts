@@ -56,9 +56,11 @@ export interface ImportSpec {
    * centre lies in a box goes on its node, the first that holds it. A smooth import's region rides its node
    * alone, or with `fade` (metres) blends into it: a vertex weighs the node by its depth inside the box over
    * `fade`, the rest staying on its own (a cloak hinged at the shoulders; the box's outer faces past the mesh). With
-   * `glow`, only the glowing triangles in it (the Ashen Maw's blisters swell apart from the flesh round them).
+   * `glow`, only the glowing triangles in it (the Ashen Maw's blisters swell apart from the flesh round them). With
+   * `scale`, its triangles grow about the node's pivot once cut (the workshop's lamps, small in the draft, to the lamp
+   * its contract asks for).
    */
-  regions?: Record<string, { min: Vec3; max: Vec3; fade?: number; glow?: boolean }>;
+  regions?: Record<string, { min: Vec3; max: Vec3; fade?: number; glow?: boolean; scale?: number }>;
   /** A skinned draft split by bone: bone → node. A triangle goes where its strongest bone does; a bone not named follows its parent. */
   bones?: Record<string, string>;
   /**
@@ -168,6 +170,8 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
   for (const [node, box] of Object.entries(spec.regions ?? {})) {
     if (!declared(node, nodes)) problems.push(`the region '${node}' is not a declared node`);
     if (box.glow && !spec.glow) problems.push(`the region '${node}' takes the glow, but it has none`);
+    if (box.scale !== undefined && !(box.scale > 0 && box.scale <= 4))
+      problems.push(`the region '${node}' scales by ${String(box.scale)}, not above 0 to 4`);
   }
   for (const [bone, node] of Object.entries(spec.bones ?? {}))
     if (!declared(node, nodes)) problems.push(`the bone '${bone}' goes on '${node}', not a declared node`);
