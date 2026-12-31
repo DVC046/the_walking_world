@@ -2,12 +2,24 @@
 // from the client's camera whichever way it faces: the maul's arms rise over its head, the ring's rear lifts it
 // and spreads its arms, the stagger drops it to its knees with the weak points swollen open.
 import { buildAsset, rotate, type Vec3 } from '@ww/assetkit';
-import { Camera, poseAt, type Tri, trianglesOf, VIEWS } from '@ww/pipeline';
+import {
+  Camera,
+  discoverAssets,
+  loadAsset,
+  pipelinePaths,
+  poseAt,
+  type Tri,
+  trianglesOf,
+  VIEWS,
+} from '@ww/pipeline';
 import { expect, it } from 'vitest';
-import pilgrim from '../../colossus/last_pilgrim/asset';
 import maw from './asset';
 
 const built = buildAsset(maw);
+/** The colossus is imported (card M5.B6): its source through the pipeline. */
+const pilgrimSource = discoverAssets(pipelinePaths().assets).sources.find((s) => s.id === 'last_pilgrim');
+if (!pilgrimSource) throw new Error('no last_pilgrim');
+const pilgrim = await loadAsset(pilgrimSource);
 /** The client's camera looks from the south-west: yaw 225 in the sheet's terms (assets/module.test.ts). */
 const camera = new Camera({ ...VIEWS.game, yaw: 225 }, [0, 2.5, 0], 6, 400, 400);
 const FACINGS = [0, 1, 2, 3].map((k) => (k * Math.PI) / 2);

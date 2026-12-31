@@ -116,7 +116,7 @@ function limbsOf(root: THREE.Object3D, feet: readonly { x: number; z: number }[]
  * Every moving node (glTF extras `ww.node`) and the body the asset's root carries: the meshes of each, as places among
  * the merged body's `bones`, and its box in its own frame (to fade one part alone).
  */
-function partsOf(root: THREE.Object3D, bones: readonly THREE.Object3D[]): Part[] {
+function partsOf(root: THREE.Object3D, { bones, nodes }: Pick<SkinnedBody, 'bones' | 'nodes'>): Part[] {
   const moving: THREE.Object3D[] = [];
   root.traverse((o) => {
     if ((o.userData as { ww?: { node?: string } }).ww?.node) moving.push(o);
@@ -144,6 +144,10 @@ function partsOf(root: THREE.Object3D, bones: readonly THREE.Object3D[]): Part[]
       else o.traverse(visit);
     }
     if (!mine.length || box.isEmpty()) continue;
+    // A smooth body's vertices (card M5.B6) fade by their strongest node, a bone after the parts.
+    nodes.forEach((n, j) => {
+      if (n === node) mine.push(bones.length + j);
+    });
     const centre = box.getCenter(new THREE.Vector3());
     box.min.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
     box.max.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
@@ -159,7 +163,7 @@ function partsOf(root: THREE.Object3D, bones: readonly THREE.Object3D[]): Part[]
  */
 function mergeBody(root: THREE.Object3D): { body: SkinnedBody; fades: number[] } {
   const body = skinBySlot(root);
-  const fades = body.bones.map(() => 1);
+  const fades = [...body.bones, ...body.nodes].map(() => 1);
   const opacity = uniformArray(fades, 'float').element(attribute('skinIndex', 'uvec4').x).toVertexStage();
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[]) {
     m.alphaHash = true;
@@ -231,7 +235,7 @@ export function ColossusActor({ session }: { session: Session }) {
           idle: action('idle'),
           moves,
           limbs: limbsOf(root, def.feet),
-          parts: partsOf(root, merged.body.bones),
+          parts: partsOf(root, merged.body),
           ...merged,
         };
         setBody(root);

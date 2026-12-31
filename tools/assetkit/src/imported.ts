@@ -32,6 +32,16 @@ export interface ImportSpec {
    * drawn leaning, a slab on its side): what `turn` cannot do.
    */
   rotate?: Vec3;
+  /**
+   * Metres the draft moves once fitted (its footprint centred, its lowest point on the floor): a body whose feet must
+   * stand on the data's places, not about its box's centre (the Last Pilgrim's). The declared size holds it moved.
+   */
+  shift?: Vec3;
+  /**
+   * Limbs stood on their places: node → (x, z). Once cut, each named node's triangles move (a little: the pose does the
+   * rest) so that its lowest point is on the floor and the middle of what touches it (`contactOf`) is at (x, z).
+   */
+  feet?: Record<string, [number, number]>;
   /** Quarter turns about +Y (counter-clockwise from above) that bring the draft's front to +Z. */
   turn?: 0 | 1 | 2 | 3;
   /** A declared node the triangles go on unless a region or a bone says otherwise (default the body). */
@@ -86,6 +96,26 @@ export interface ImportedSource {
   texture: ImportedTexture;
 }
 
+/** How far above a limb's lowest point it still touches the ground (m): a fist's knuckles, a sole's lumps. */
+export const CONTACT_BAND = 0.2;
+
+/**
+ * Where points (xyz, packed) touch the ground: their lowest height, and the middle (x, z) of those within
+ * `CONTACT_BAND` of it. A carved fist or sole is lumpy: the middle of its points, not of their box.
+ */
+export function contactOf(points: ArrayLike<number>): { low: number; x: number; z: number } {
+  let low = Infinity;
+  for (let i = 1; i < points.length; i += 3) low = Math.min(low, points[i] as number);
+  let [x, z, n] = [0, 0, 0];
+  for (let i = 0; i < points.length; i += 3)
+    if ((points[i + 1] as number) <= low + CONTACT_BAND) {
+      x += points[i] as number;
+      z += points[i + 2] as number;
+      n++;
+    }
+  return { low, x: x / n, z: z / n };
+}
+
 const declared = (node: string, nodes: Record<string, Vec3>) => node in nodes;
 
 /** One sentence per problem in a spec's `import`. */
@@ -112,6 +142,16 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     (!Array.isArray(spec.rotate) || spec.rotate.length !== 3 || spec.rotate.some((x) => !Number.isFinite(x)))
   )
     problems.push('its rotate is not three turns in radians');
+  if (
+    spec.shift !== undefined &&
+    (!Array.isArray(spec.shift) || spec.shift.length !== 3 || spec.shift.some((x) => !Number.isFinite(x)))
+  )
+    problems.push('its shift is not three distances in metres');
+  for (const [node, at] of Object.entries(spec.feet ?? {})) {
+    if (!declared(node, nodes)) problems.push(`the foot '${node}' is not a declared node`);
+    if (!Array.isArray(at) || at.length !== 2 || at.some((x) => !Number.isFinite(x)))
+      problems.push(`the foot '${node}' is not two distances (x, z) in metres`);
+  }
   if (spec.turn !== undefined && ![0, 1, 2, 3].includes(spec.turn))
     problems.push(`its turn ${String(spec.turn)} is not 0 to 3 quarter turns`);
   if (spec.node !== undefined && !declared(spec.node, nodes))

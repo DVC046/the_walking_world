@@ -118,6 +118,8 @@ export interface SkinnedBody {
   readonly materials: readonly THREE.Material[];
   /** The parts in the skeleton's order: a vertex's `skinIndex.x` names its part here. */
   readonly bones: readonly THREE.Object3D[];
+  /** A smooth rework's nodes, bones after the parts: a smooth vertex's `skinIndex.x` is `bones.length` + its node's place here. */
+  readonly nodes: readonly THREE.Object3D[];
   /** Takes the merged meshes away and shows the parts again. */
   dispose(): void;
 }
@@ -146,7 +148,7 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
     )
       parts.push(mesh);
   });
-  if (parts.length === 0) return { meshes: [], materials: [], bones: [], dispose() {} };
+  if (parts.length === 0) return { meshes: [], materials: [], bones: [], nodes: [], dispose() {} };
   const into = root.matrixWorld.clone().invert();
   // A smooth rework's nodes (its `_skin` names them: the root, then the declared nodes), bones after the parts.
   const nodes = skinNodesOf(root);
@@ -196,6 +198,7 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
     meshes,
     materials: meshes.map((m) => m.material as THREE.Material),
     bones: parts,
+    nodes,
     dispose() {
       for (const m of meshes) {
         m.removeFromParent();

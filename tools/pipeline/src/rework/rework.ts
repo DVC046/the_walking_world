@@ -2,8 +2,9 @@
 // source. Weld, simplify to the rework budget, turn its front to +Z, fit it to the spec's size, creased
 // normals, cut onto the nodes and slots, the texture as WebP at the budget's size; written as the kit
 // writes a glb, so the pipeline reads it back as parts (readSource) and checks it as any other.
-import { type Asset, assemble, toGlb, type Vec3 } from '@ww/assetkit';
+import { type Asset, assemble, contactOf, type MeshPart, toGlb, type Vec3 } from '@ww/assetkit';
 import { REWORK_BUDGET } from '@ww/shared/rules/assets';
+import { compressGlb } from '../compress';
 import { flattenDraft, readDraftDocument } from './draft';
 import { creasedNormals, fitToSize, type ReducePass, reduce, triangleCount, turn, weld } from './mesh';
 import { applyAffine, checkPose, nodeSkin, poseMatrices, repose, rotatePoints } from './repose';
@@ -30,12 +31,48 @@ export interface ReworkReport {
    * a node's first is the pivot its spec declares, so the game's clips turn each part about its joint.
    */
   joints: Record<string, Vec3>;
+  /** How far each foot (`import.feet`) moved to stand on its place: what the pose left to do. */
+  feet: Record<string, Vec3>;
   /** Triangles on the glow slot. */
   glowing: number;
   texture: number;
   bytes: number;
   /** The contract's and budget's problems, one sentence each (empty when it builds). */
   problems: string[];
+}
+
+/** Moves every point (xyz, packed) by `by`. */
+function shiftPoints(points: Float32Array, by: Vec3): void {
+  for (let i = 0; i < points.length; i++) points[i] = (points[i] as number) + (by[i % 3] as number);
+}
+
+/**
+ * Moves a node's parts so that it stands on the floor at (x, z) (`import.feet`): its contact there, its lowest at 0.
+ * A smooth body's vertices move by the node's weight in their skin, so no seam opens where the limb meets the body.
+ */
+function standOn(parts: MeshPart[], node: string, [x, z]: [number, number], index: number): Vec3 {
+  const mine = parts.filter((p) => p.node === node);
+  if (mine.length === 0) return [0, 0, 0];
+  const all = new Float32Array(mine.reduce((n, p) => n + p.mesh.positions.length, 0));
+  let at = 0;
+  for (const p of mine) {
+    all.set(p.mesh.positions, at);
+    at += p.mesh.positions.length;
+  }
+  const touch = contactOf(all);
+  const by: Vec3 = [x - touch.x, -touch.low, z - touch.z];
+  for (const p of parts) {
+    const { positions: P, skin } = p.mesh;
+    if (!skin && p.node !== node) continue;
+    for (let v = 0; v < P.length / 3; v++) {
+      const w = skin
+        ? (skin[v * 4] === index ? (skin[v * 4 + 2] as number) : 0) +
+          (skin[v * 4 + 1] === index && skin[v * 4 + 1] !== skin[v * 4] ? (skin[v * 4 + 3] as number) : 0)
+        : 1;
+      for (let k = 0; k < 3; k++) P[v * 3 + k] = (P[v * 3 + k] as number) + w * (by[k] as number);
+    }
+  }
+  return by;
 }
 
 /** The source's bytes for `asset` from the draft's, and what happened on the way. */
@@ -81,6 +118,7 @@ export async function rework(
   turn(soup, spec.turn ?? 0);
   turn({ positions: jointAt } as typeof soup, spec.turn ?? 0);
   const scale = fitToSize(soup, asset.size, jointAt);
+  if (spec.shift) for (const points of [soup.positions, jointAt]) shiftPoints(points, spec.shift);
   const shaded = creasedNormals(soup, spec.crease);
 
   // The texture, its gutters filled from the draft's islands (the simplified triangles stretch across them).
@@ -93,12 +131,17 @@ export async function rework(
     nodeIndex,
     ...(glow && { glowAt: (u: number, v: number) => glows(texel(pixels, u, v), glow.hues) }),
   });
+  const feet = Object.entries(spec.feet ?? {}).map(
+    ([node, at]) => [node, standOn(parts, node, at, nodeIndex(node))] as const,
+  );
   const image = await pixelsToWebp(pixels, size);
   const built = {
     ...assemble(asset, parts, { strict: false }),
     texture: { image, mimeType: 'image/webp', width: size, height: size },
   };
-  const bytes = await toGlb(built);
+  // A heavy source (the colossus) is kept meshopt-compressed, as the download is: readSource decodes it.
+  let bytes = await toGlb(built);
+  if (bytes.length > MAX_SOURCE_BYTES) bytes = await compressGlb(bytes);
   const problems = [...poseProblems, ...built.problems];
   if (bytes.length > MAX_SOURCE_BYTES)
     problems.push(
@@ -117,6 +160,9 @@ export async function rework(
           name,
           [0, 1, 2].map((k) => Math.round((jointAt[i * 3 + k] as number) * 1000) / 1000) as Vec3,
         ]),
+      ),
+      feet: Object.fromEntries(
+        feet.map(([node, by]) => [node, by.map((x) => Math.round(x * 1000) / 1000) as Vec3]),
       ),
       glowing: parts.filter((p) => p.slot === glow?.slot).reduce((n, p) => n + p.mesh.indices.length / 3, 0),
       texture: size,

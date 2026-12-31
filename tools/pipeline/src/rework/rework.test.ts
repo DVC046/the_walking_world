@@ -2,7 +2,7 @@
 // apart, no normals, a texture painted with light on its top half, the wrong size, off the origin), then
 // each step and the whole of `rework` on it.
 import { Document, NodeIO } from '@gltf-transform/core';
-import { buildAsset, defineAsset, readGlb, readSource, withSource } from '@ww/assetkit';
+import { buildAsset, contactOf, defineAsset, readGlb, readSource, withSource } from '@ww/assetkit';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { compressGlb } from '../compress';
@@ -223,5 +223,40 @@ describe('rework', () => {
     expect(compressed.length).toBeLessThan(out.bytes.length);
     const read = await readGlb(compressed);
     expect(read.triangles).toBe(built.info.stats.triangles);
+  });
+});
+
+describe('a body stood on its feet (card M5.B6)', () => {
+  // The relic, its lower third a foot that must stand at (0.05, −0.05), the whole moved 2 cm along x.
+  const walker = defineAsset({
+    ...relic,
+    id: 'test_walker',
+    // The height fits it; room round it for the moves.
+    size: [0.8, 0.3, 0.8],
+    nodes: { body: [0, 0.15, 0], foot: [0, 0.07, 0] },
+    import: {
+      ...relic.import,
+      slot: 'stone_dark',
+      shift: [0.02, 0, 0],
+      regions: { foot: { min: [-1, -1, -1], max: [1, 0.07, 1] } },
+      feet: { foot: [0.05, -0.05] },
+    },
+  });
+
+  it('moves the foot onto its place, its lowest on the floor, and the rest by the shift', async () => {
+    const { bytes, report } = await rework(
+      walker,
+      await draftGlb(sphere(30, 40, [3, 1.5, 3], [10, 4, -2]), await painted()),
+    );
+    expect(report.problems).toEqual([]);
+    const { parts } = await readSource(bytes);
+    const of = (node: string) => parts.filter((p) => p.node === node).flatMap((p) => [...p.mesh.positions]);
+    const foot = contactOf(of('foot'));
+    expect(foot.low).toBeCloseTo(0, 4);
+    expect(foot.x).toBeCloseTo(0.05, 4);
+    expect(foot.z).toBeCloseTo(-0.05, 4);
+    expect(report.feet.foot?.[0]).toBeCloseTo(0.05 - 0.02, 2);
+    const body = boundsOf(Float32Array.from(of('body')));
+    expect((body.min[0] + body.max[0]) / 2).toBeCloseTo(0.02, 2);
   });
 });

@@ -140,6 +140,8 @@ async function reworkOne(args: string[]) {
       `×${r.scale.toFixed(3)}, ${r.glowing} glowing, ${r.texture} px WebP, ${(r.bytes / 1024).toFixed(0)} KB → ${show(out)} (${Math.round(performance.now() - started)} ms)`,
   );
   for (const [bone, at] of Object.entries(r.joints)) console.log(`  ${bone} at [${at.join(', ')}]`);
+  for (const [node, by] of Object.entries(r.feet))
+    console.log(`  ${node} moved [${by.join(', ')}] onto its foot`);
   for (const problem of r.problems) console.log(`  ! ${problem}`);
   if (r.problems.length) process.exit(1);
 }

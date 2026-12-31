@@ -1,22 +1,12 @@
-// The Last Pilgrim, simple (docs/game/compendium/colossus.md#the-last-pilgrim, card M0.B4): the "Now" of
-// its entry. A broad faceted torso of two stretched octahedra (stone over stone_dark), a low wedge head,
-// long front arms of three boxes ending in fists, short hind legs, roots round the joints, moss on the
-// shoulders, a ruined shrine on the back, a crystal on each shoulder and a core in the chest. Its four feet
-// stand on the data's places (`colossi/last_pilgrim.json`, checked by feet.test.ts); left is −x, as the
-// data's frame. The clips are whole key poses (pose.ts) the client stretches and blends.
-import {
-  type BuildContext,
-  bevelBox,
-  box,
-  cylinder,
-  defineAsset,
-  dome,
-  lathe,
-  type MaterialSlot,
-  type Point2,
-  type PolyMesh,
-  type Vec3,
-} from '@ww/assetkit';
+// The Last Pilgrim, imported (docs/game/compendium/colossus.md#the-last-pilgrim, ADR 0027, card M5.B6): the AI draft of
+// its redesign, a knuckle-walking guardian of mossy stone with teal crystals on its shoulders, a glowing chest and a ruined
+// temple on its back, made into `source/last_pilgrim.glb` by `pnpm rework last_pilgrim`. Of its two rigs (mesh2motion's
+// horse) `last_pilgrim.rig-2.glb` is taken: the first turned the skeleton across the body (one side's fore and hind legs
+// on the two fists), the second stands it along it, each limb in its own. Contract first: the rig only cuts the mesh onto
+// the nodes and poses it so that its four feet stand on the data's places (`colossi/last_pilgrim.json`, feet.test.ts):
+// the arms brought in under the shoulders and a little forward, the hind legs back and out, fists and soles kept flat.
+// The draft's left (+x) is the contract's right. The clips are whole key poses (pose.ts) the client stretches and blends.
+import { defineAsset, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { clip, type Frame, type NodeName } from './pose';
 
@@ -28,48 +18,23 @@ export const FEET: Record<'fore_l' | 'fore_r' | 'leg_l' | 'leg_r', [number, numb
   fore_r: [2.4, 3],
 };
 
-/** The joints each node turns from: the hips carry the torso, so it sways and rears about them. */
+/** The joints each node turns from (the draft's, `pnpm rework last_pilgrim`): the hips carry the torso. */
 const PIVOTS: Record<NodeName, Vec3> = {
-  body: [0, 6.5, -3],
-  head: [0, 7.2, 3.6],
-  fore_l: [-2.4, 9.6, 3],
-  fore_r: [2.4, 9.6, 3],
-  leg_l: [-2, 6, -3],
-  leg_r: [2, 6, -3],
-  core: [0, 9, 3.8],
+  body: [0.04, 9.09, -1.36],
+  head: [0.04, 8, 1.5],
+  fore_l: [-3.07, 10.1, 0.43],
+  fore_r: [3.3, 10.1, 0.31],
+  leg_l: [-1.59, 7.86, -2.54],
+  leg_r: [1.43, 7.86, -2.65],
+  core: [0, 5.8, 1.6],
 };
 
 /** Shoulder to knuckles, hip to sole: what a limb's swing lifts the far end by. */
-const ARM = 9.6;
-const LEG = 6;
-const SQRT_HALF = dsin(Math.PI / 4);
+const ARM = Math.hypot(PIVOTS.fore_r[1], PIVOTS.fore_r[2] - FEET.fore_r[1]);
+const LEG = Math.hypot(PIVOTS.leg_r[1], PIVOTS.leg_r[2] - FEET.leg_r[1]);
 
-/** The torso's two masses (centre, half-extents) and what stands on them. */
-const CHEST = { at: [0, 8.6, 1] as Vec3, half: [2.3, 3.4, 3.1] as Vec3 };
-const HIPS = { at: [0, 7, -3] as Vec3, half: [2.1, 2.4, 2.5] as Vec3 };
-/** How far the torso leans, its front up (a pitch < 0 lifts +z). */
-const LEAN = -0.12;
-/** The hindquarters' flat top (the profile's 0.55 of its half-height) at z from their centre. */
-const hipsTop = (dz: number) => 7 + 0.55 * 2.4 - dz * dsin(LEAN);
-const SHRINE_FLOOR = 10.7;
-const SHRINE_Z = 1;
-
-/** A stretched octahedron (four sides about +Y) whose waist is the rectangle ±hx by ±hz at y = 0. */
-const octahedron = (profile: Point2[], [hx, hy, hz]: Vec3) =>
-  lathe(profile, { segments: 4 })
-    .rotate(Math.PI / 4)
-    .scale([hx / SQRT_HALF, hy, hz / SQRT_HALF]);
-const POINTED: Point2[] = [
-  [0, -1],
-  [1, 0],
-  [0, 1],
-];
-/** Cut flat on top (the back the shrine and the turrets stand on), a deep keel under the belly. */
-const FLAT_TOPPED: Point2[] = [
-  [0, -1.4],
-  [1, 0],
-  [0.62, 0.55],
-];
+/** The core is the chest's glowing plates: it swells a third as far as the clips say (they were written for a gem). */
+const swell = (k: number) => ({ scale: 1 + (k - 1) / 3 });
 
 // ── Clips ────────────────────────────────────────────────────────────────────────────────────────────
 const TAU = Math.PI * 2;
@@ -118,13 +83,13 @@ const walk: Frame[] = Array.from({ length: WALK_KEYS + 1 }, (_, i) => {
 
 const idle: Frame[] = [
   { t: 0 },
-  { t: 0.25, own: { head: { rotate: [0.06, -0.02, 0] }, core: { scale: 1.06 } } },
+  { t: 0.25, own: { head: { rotate: [0.06, -0.02, 0] }, core: swell(1.06) } },
   {
     t: 0.5,
     body: { translate: [0, 0.1, 0] },
-    own: { head: { rotate: [0, -0.04, 0] }, core: { scale: 1.12 } },
+    own: { head: { rotate: [0, -0.04, 0] }, core: swell(1.12) },
   },
-  { t: 0.75, own: { head: { rotate: [-0.06, -0.02, 0] }, core: { scale: 1.06 } } },
+  { t: 0.75, own: { head: { rotate: [-0.06, -0.02, 0] }, core: swell(1.06) } },
   { t: 1 },
 ];
 
@@ -136,14 +101,14 @@ const slam: Frame[] = [
   {
     t: 0.5,
     body: { rotate: [0, -0.22, 0], translate: [0, 0.2, 0] },
-    own: { head: { rotate: [0, -0.25, 0] }, core: { scale: 1.2 }, fore_l: raised, fore_r: raised },
+    own: { head: { rotate: [0, -0.25, 0] }, core: swell(1.2), fore_l: raised, fore_r: raised },
   },
   {
     t: 0.6,
     body: { rotate: [0, -0.24, 0], translate: [0, 0.25, 0] },
     own: {
       head: { rotate: [0, -0.3, 0] },
-      core: { scale: 1.25 },
+      core: swell(1.25),
       fore_l: { rotate: [0, -2.25, 0] },
       fore_r: { rotate: [0, -2.25, 0] },
     },
@@ -151,12 +116,12 @@ const slam: Frame[] = [
   {
     t: 0.7,
     body: { rotate: [0, 0.1, 0], translate: [0, -0.2, 0] },
-    own: { head: { rotate: [0, 0.12, 0] }, core: { scale: 1.4 }, fore_l: struck, fore_r: struck },
+    own: { head: { rotate: [0, 0.12, 0] }, core: swell(1.4), fore_l: struck, fore_r: struck },
   },
   {
     t: 0.8,
     body: { rotate: [0, 0.07, 0], translate: [0, -0.15, 0] },
-    own: { head: { rotate: [0, 0.08, 0] }, core: { scale: 1.2 }, fore_l: struck, fore_r: struck },
+    own: { head: { rotate: [0, 0.08, 0] }, core: swell(1.2), fore_l: struck, fore_r: struck },
   },
   { t: 1, ease: 'out-back' },
 ];
@@ -167,12 +132,12 @@ const pulse: Frame[] = [
   {
     t: 0.3,
     body: { rotate: [0, -0.1, 0], translate: [0, 0.3, 0] },
-    own: { head: { rotate: [0, -0.18, 0] }, core: { scale: 1.7 } },
+    own: { head: { rotate: [0, -0.18, 0] }, core: swell(1.7) },
   },
   {
     t: 0.5,
     body: { rotate: [0, -0.1, 0], translate: [0, 0.3, 0] },
-    own: { head: { rotate: [0, -0.15, 0] }, core: { scale: 1.55 } },
+    own: { head: { rotate: [0, -0.15, 0] }, core: swell(1.55) },
   },
   { t: 1 },
 ];
@@ -205,7 +170,7 @@ const sagged: Frame = {
   body: { rotate: [0, 0.08, 0.08], translate: [0, -1.4, 0] },
   own: {
     head: { rotate: [0, 0.3, 0] },
-    core: { scale: 0.8 },
+    core: swell(0.8),
     fore_l: { rotate: [0, 0, -0.2] },
     fore_r: { rotate: [0, 0, 0.15] },
     leg_l: { rotate: [0, -0.35, 0] },
@@ -219,7 +184,7 @@ const hurt: Frame[] = [
   {
     t: 0.12,
     body: { rotate: [0, -0.06, 0.04], translate: [0, 0.1, 0] },
-    own: { head: { rotate: [0.1, -0.2, 0] }, core: { scale: 1.3 } },
+    own: { head: { rotate: [0.1, -0.2, 0] }, core: swell(1.3) },
   },
   { t: 0.35, body: { rotate: [0, 0.03, -0.02] }, own: { head: { rotate: [0, 0.05, 0] } } },
   { t: 1, ease: 'out-back' },
@@ -235,7 +200,7 @@ const lying = (t: number, ease?: Frame['ease'], breath = 0): Frame => ({
   body: { rotate: [0, 0.05, 0], translate: [0, -3.5 + breath, 0] },
   own: {
     head: { rotate: [0, 0.4, 0] },
-    core: { scale: 0.85 + breath },
+    core: swell(0.85 + breath),
     fore_l: { rotate: [0, -0.95, -0.2] },
     fore_r: { rotate: [0, -0.95, 0.2] },
     leg_l: { rotate: [0, 1.15, 0] },
@@ -248,7 +213,7 @@ const kneeling: Frame = {
   body: { rotate: [0, 0.1, 0], translate: [0, -1.8, 0] },
   own: {
     head: { rotate: [0, 0.25, 0] },
-    core: { scale: 0.9 },
+    core: swell(0.9),
     fore_l: { rotate: [0, -0.8, -0.1] },
     fore_r: { rotate: [0, -0.8, 0.1] },
     leg_l: { rotate: [0, 0.5, 0] },
@@ -258,183 +223,50 @@ const kneeling: Frame = {
 const LIMBS: NodeName[] = ['fore_l', 'fore_r', 'leg_l', 'leg_r'];
 const ARMS: NodeName[] = ['fore_l', 'fore_r'];
 
-/** A square frustum standing on y = 0: half-sides `bottom` and `top`, of `height` (limbs, the snout). */
-const frustum = (bottom: number, top: number, height: number) =>
-  cylinder(bottom / SQRT_HALF, top / SQRT_HALF, height, 4).rotate(Math.PI / 4);
-
-function build({ m, rng }: BuildContext) {
-  const wear = rng.fork('wear');
-  const body = (poly: PolyMesh, slot: MaterialSlot) => m.part(poly, { slot, node: 'body' });
-
-  // The torso: a great stone chest and shoulders over dark hindquarters, both flat on top.
-  // Both lean forward and up (LEAN), so the back slopes from the high shoulders down to the rump.
-  body(
-    octahedron(FLAT_TOPPED, CHEST.half).rotate(0, LEAN).translate(CHEST.at).jitter(wear, [0.08, 0, 0.08]),
-    'stone',
-  );
-  body(
-    octahedron(FLAT_TOPPED, HIPS.half).rotate(0, LEAN).translate(HIPS.at).jitter(wear, [0.06, 0, 0.06]),
-    'stone_dark',
-  );
-
-  // The core in the chest, between the plates.
-  m.part(octahedron(POINTED, [0.5, 0.7, 0.5]).translate(PIVOTS.core), { slot: 'glow_core', node: 'core' });
-
-  // The head: a long low wedge held forward under the chest, a dark brow, two eyes.
-  const head = (poly: PolyMesh, slot: MaterialSlot) => m.part(poly, { slot, node: 'head' });
-  head(
-    frustum(1.3, 0.9, 2.6)
-      .rotate(0, Math.PI / 2)
-      .scale([1, 0.7, 1])
-      .translate([0, 6.6, 3.38]),
-    'stone',
-  );
-  head(bevelBox([2.2, 0.4, 0.6], 0.1).translate([0, 7.45, 4.8]), 'stone_dark');
-  head(box([0.4, 0.2, 0.3]).translate([0.5, 7.25, 5.4]).symmetric('x'), 'glow_energy');
-
-  for (const s of [-1, 1]) {
-    const fore = s < 0 ? 'fore_l' : 'fore_r';
-    const leg = s < 0 ? 'leg_l' : 'leg_r';
-    const arm = (poly: PolyMesh, slot: MaterialSlot) => m.part(poly, { slot, node: fore });
-    const limb = (poly: PolyMesh, slot: MaterialSlot) => m.part(poly, { slot, node: leg });
-    const [fx, fz] = FEET[fore];
-    const [lx, lz] = FEET[leg];
-
-    // The front arm: a heavy upper arm, a forearm, a fist on its knuckles; roots round elbow and wrist.
-    arm(
-      frustum(0.72, 0.88, 5.1)
-        .rotate(0, 0, s * 0.06)
-        .translate([s * 2.7, 5, fz]),
-      'stone',
-    );
-    arm(
-      frustum(0.8, 0.64, 4)
-        .rotate(0, 0, -s * 0.075)
-        .translate([fx, 1.2, fz]),
-      'stone',
-    );
-    arm(bevelBox([2, 1.5, 2.2], 0.22).translate([fx, 0.75, fz]), 'stone_dark');
-    // The shoulder's hump over the joint, a root wound under it.
-    arm(
-      bevelBox([1.75, 1.7, 2.1], 0.35)
-        .rotate(0, 0, s * 0.2)
-        .translate([s * 2.5, 9.7, fz]),
-      'stone',
-    );
-    arm(
-      cylinder(0.98, 0.92, 0.45, 6)
-        .rotate(0, -0.2, s * 0.3)
-        .translate([s * 2.6, 8.2, fz]),
-      'root',
-    );
-    arm(
-      cylinder(0.92, 0.88, 0.45, 6)
-        .rotate(0, 0.3, s * 0.25)
-        .translate([s * 2.62, 4.95, fz]),
-      'root',
-    );
-    arm(
-      cylinder(0.95, 0.9, 0.35, 6)
-        .rotate(0, -0.25, -s * 0.2)
-        .translate([fx, 1.4, fz]),
-      'root',
-    );
-
-    // The hind leg: thigh, shin, a broad flat foot; a root round the knee.
-    // The knee forward of hip and foot: the thigh leans back to the hip, the shin forward from the ankle.
-    limb(
-      frustum(0.62, 0.9, 3.7)
-        .rotate(0, -0.245)
-        .translate([lx, 2.9, lz + 0.6]),
-      'stone',
-    );
-    limb(frustum(0.55, 0.62, 2.7).rotate(0, 0.224).translate([lx, 0.5, lz]), 'stone');
-    limb(bevelBox([1.8, 0.6, 2.2], 0.15).translate([lx, 0.3, lz]), 'stone_dark');
-    limb(
-      cylinder(0.95, 0.9, 0.4, 6)
-        .rotate(0, 0.25, -s * 0.2)
-        .translate([lx, 2.95, lz + 0.6]),
-      'root',
-    );
-    limb(
-      cylinder(1.15, 1.1, 0.45, 6)
-        .rotate(0, -0.3, s * 0.25)
-        .translate([s * 2.05, 5.4, lz - 0.1]),
-      'root',
-    );
-
-    // Moss on the shoulder, crystals behind it.
-    body(
-      dome(1, { height: 0.45, segments: 6 })
-        .scale([1, 1, 1.3])
-        .rotate(0, 0, -s * 0.5)
-        .translate([s * 1.85, 9.5, 3]),
-      'tissue',
-    );
-    body(
-      lathe(
-        [
-          [0.32, 0],
-          [0.45, 0.55],
-          [0, 1.8],
-        ],
-        { segments: 5 },
-      )
-        .rotate(0, -0.25, -s * 0.5)
-        .translate([s * 2, 9.1, 1.2]),
-      'glow_energy',
-    );
-    body(
-      lathe(
-        [
-          [0.2, 0],
-          [0.28, 0.3],
-          [0, 1.1],
-        ],
-        { segments: 5 },
-      )
-        .rotate(0, 0.25, -s * 0.85)
-        .translate([s * 2.2, 8.8, 2]),
-      'glow_energy',
-    );
+/** The arms in under the shoulders and forward, the hind legs back and out; each wrist and ankle turned back flat. */
+const ARM_IN = { l: [0.0376, 0.2558, 0.0138], r: [0.006, 0.2371, -0.122] };
+const LEG_OUT = { l: [0.2062, 0.1006, 0.0702], r: [0.2227, 0.1227, 0.0471] };
+/** The draft's `_l` side (+x, the contract's right) turns about z one way, its `_r` the other. */
+function stance(): Record<string, Vec3> {
+  const pose: Record<string, Vec3> = {};
+  for (const [side, sign] of [
+    ['l', 1],
+    ['r', -1],
+  ] as const) {
+    const [forward, inward, elbow] = ARM_IN[side];
+    const [back, out, knee] = LEG_OUT[side];
+    pose[`front_scapula_${side}`] = [-forward, 0, -sign * inward];
+    pose[`front_leg_lower_${side}`] = [elbow, 0, 0];
+    pose[`front_leg_ankle_${side}`] = [forward - elbow, 0, sign * inward];
+    pose[`back_leg_upper_${side}`] = [back, 0, sign * out];
+    pose[`back_leg_lower_${side}`] = [knee, 0, 0];
+    pose[`back_leg_ankle_${side}`] = [-back - knee, 0, -sign * out];
   }
-
-  // The shrine over the shoulders: a floor, two posts and a gold-trimmed arch at its back, two broken pillars.
-  const [x0, z0] = [1.1, SHRINE_Z];
-  body(bevelBox([2.9, 0.6, 2.6], 0.08).translate([0, SHRINE_FLOOR - 0.3, z0]), 'ruin');
-  const pillar = (x: number, z: number, height: number) =>
-    cylinder(0.34, 0.3, height, 5)
-      .translate([x, SHRINE_FLOOR, z])
-      .jitter(rng.fork(`pillar ${x} ${z}`), [0.03, 0, 0.03]);
-  body(pillar(-x0, z0 - 0.85, 2.6), 'ruin');
-  body(pillar(x0, z0 - 0.85, 2.6), 'ruin');
-  body(pillar(-x0, z0 + 0.85, 1.7), 'ruin');
-  body(pillar(x0, z0 + 0.85, 0.9), 'ruin');
-  body(bevelBox([3, 0.4, 0.75], 0.08).translate([0, SHRINE_FLOOR + 2.8, z0 - 0.85]), 'ruin');
-  body(box([3.1, 0.12, 0.82]).translate([0, SHRINE_FLOOR + 3.06, z0 - 0.85]), 'gold');
-  body(bevelBox([0.5, 0.3, 0.86], 0.06).translate([0, SHRINE_FLOOR + 3.12, z0 - 0.85]), 'gold');
+  return pose;
 }
 
 export default defineAsset({
   id: 'last_pilgrim',
   category: 'colossus',
-  // 7 u wide (fists and crystals), 14 u high at the shrine's arch, 12 u long (rump to snout).
-  size: [7, 14, 12],
-  slots: ['stone', 'stone_dark', 'tissue', 'root', 'gold', 'ruin', 'glow_core', 'glow_energy'],
+  // 8.2 u wide (the shoulders' crystals), 12.07 u high at the shrine's pediment (the height fits it), 8.5 u long.
+  size: [8.2, 12.07, 9],
+  slots: ['stone', 'glow_core'],
   nodes: PIVOTS,
   sockets: {
-    // The back: two flat places in a row on the hindquarters, and the shrine's floor over the shoulders.
-    back_1: { at: [0, hipsTop(0.85), -2.15], dir: [0, 1, 0], node: 'body', room: [1.6, 2.4, 1.2] },
-    back_2: { at: [0, hipsTop(-0.85), -3.85], dir: [0, 1, 0], node: 'body', room: [1.6, 2.4, 1.2] },
-    back_shrine: { at: [0, SHRINE_FLOOR, SHRINE_Z], dir: [0, 1, 0], node: 'body', room: [1.4, 2.4, 1.2] },
-    // Up and out over the mossy shoulders.
-    shoulder_l: { at: [-1.95, 10, 3], dir: [-0.5, 1, 0], node: 'body', room: [1.2, 1.4, 1.2] },
-    shoulder_r: { at: [1.95, 10, 3], dir: [0.5, 1, 0], node: 'body', room: [1.2, 1.4, 1.2] },
-    // Out of each fist, riding its arm (the knuckle upgrades).
-    arm_l: { at: [-3.4, 0.8, 3], dir: [-1, 0, 0], node: 'fore_l', room: [1.8, 1, 2] },
-    arm_r: { at: [3.4, 0.8, 3], dir: [1, 0, 0], node: 'fore_r', room: [1.8, 1, 2] },
-    crown: { at: [0, 7.45, 4.1], dir: [0, 1, 0], node: 'head', room: [1.2, 0.8, 1.2] },
-    chest: { at: [0, 9.9, 3.3], dir: [0, 0, 1], node: 'body', room: [1.4, 0.8, 1.4] },
+    // Side by side on the flat of the back between the shrine and the rump.
+    back_1: { at: [-0.8, 9, -2], dir: [0, 1, 0], node: 'body', room: [1.6, 2.4, 1.2] },
+    back_2: { at: [0.8, 9, -2], dir: [0, 1, 0], node: 'body', room: [1.6, 2.4, 1.2] },
+    // The shrine's step before its arch.
+    back_shrine: { at: [0, 9.5, 0.9], dir: [0, 1, 0], node: 'body', room: [1.4, 2.4, 1.2] },
+    // Up and out over the crystals of each shoulder.
+    shoulder_l: { at: [-3, 9.4, 1], dir: [-0.5, 1, 0], node: 'body', room: [1.2, 1.4, 1.2] },
+    shoulder_r: { at: [3, 9.4, 1], dir: [0.5, 1, 0], node: 'body', room: [1.2, 1.4, 1.2] },
+    // Out of the outer face of each fist, riding its arm (the knuckle upgrades).
+    arm_l: { at: [-3.4, 0.9, 2.95], dir: [-1, 0, 0], node: 'fore_l', room: [1.8, 1, 2] },
+    arm_r: { at: [3.45, 0.9, 2.95], dir: [1, 0, 0], node: 'fore_r', room: [1.8, 1, 2] },
+    crown: { at: [0, 9.4, 1.9], dir: [0, 1, 0], node: 'head', room: [1.2, 0.8, 1.2] },
+    // Before the glowing plates of the chest.
+    chest: { at: [0, 5.8, 2.3], dir: [0, 0, 1], node: 'body', room: [1.4, 0.8, 1.4] },
   },
   clips: {
     walk: clip(PIVOTS, walk),
@@ -448,5 +280,32 @@ export default defineAsset({
     rise: clip(PIVOTS, [lying(0), kneeling, { t: 1, ease: 'out-back' }], LIMBS),
     rest: clip(PIVOTS, [lying(0), lying(0.5, undefined, 0.08), lying(1)], LIMBS),
   },
-  build,
+  import: {
+    draft: 'characters/last_pilgrim.rig-2.glb',
+    slot: 'stone',
+    glow: { slot: 'glow_core', hues: [150, 205] },
+    node: 'body',
+    smooth: true,
+    pose: stance(),
+    feet: FEET,
+    shift: [-0.0585, 0, -0.296],
+    texture: 2048,
+    triangles: 30_000,
+    crease: 60,
+    regions: {
+      // The whole head with its beard (its bones hold only the brow), then the chest's glowing plates.
+      head: { min: [-1.1, 7.1, 1.2], max: [1.1, 9.7, 2.8], fade: 0.4 },
+      core: { min: [-1.3, 4.2, 0.9], max: [1.3, 7.2, 2.2], fade: 0.5 },
+    },
+    bones: {
+      hips: 'body',
+      spine_5: 'head',
+      front_scapula_l: 'fore_r',
+      front_scapula_r: 'fore_l',
+      back_leg_pelvis_l: 'body',
+      back_leg_pelvis_r: 'body',
+      back_leg_upper_l: 'leg_r',
+      back_leg_upper_r: 'leg_l',
+    },
+  },
 });
