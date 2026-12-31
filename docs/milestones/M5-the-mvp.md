@@ -125,6 +125,65 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   side modules, the reach still met from outside it. What moves on screen rather than in a model is M5.C4's.
 - done when: Sheets of every asset and the three maps looked at; playtest notes on looks closed or carded.
 
+### M5.B3 · Imported reworks: the import and the optimizer
+- lane: B · size: L · needs: M5.B2
+- touches: tools/pipeline/**, tools/assetkit/**, packages/shared/src/rules/assets.ts, package.json, docs/adr/**, assets/prop/broken_pillar/**, assets/pickup/ashstone/**
+- read: docs/systems/assets.md · docs/adr/0005-simple-low-poly-assets-on-a-lasting-contract.md · docs/game/compendium/README.md#reworking-an-asset
+- do: ADR 0027 (the director, 2026-12-31): AI reworks before the MVP, contract first. `pnpm import <id>` reads
+  `draft/<family>/<id>.glb` (local, gitignored: ~2M triangles, unwelded, 4k PNGs): weld, simplify to `REWORK_BUDGET`
+  (meshoptimizer), creased normals, WebP at the budget's size (sharp), turned to +Z, fitted to the spec's `size`, split
+  onto its nodes (a skinned draft by a bone → node map; a static one by region), glow slots by hue; writes
+  `assets/<cat>/<id>/source/<id>.glb` (LFS, ≤ 2 MB). A spec takes `import` instead of `build`; `pnpm assets` checks
+  the contract, adds clips and motion, meshopt-compresses. The sheet samples the texture. Keeper's
+  `tools/src/character-import/mesh.ts` is the reference.
+- done when: broken_pillar and ashstone import, build within budget and draw on their sheets; tests pin the import.
+
+### M5.B4 · Props, pickups, sites and ground, imported
+- lane: B · size: L · needs: M5.B3, M5.C10
+- touches: assets/prop/**, assets/pickup/**, assets/structure/**, assets/terrain/**, docs/game/compendium/**
+- read: docs/systems/assets.md · docs/game/compendium/README.md#reworking-an-asset · docs/game/compendium/ashen-marches.md
+- do: The rest of `draft/props` (not the colossus's attachments) and `draft/environment` through `pnpm import`: pickups
+  keep `body`'s spin, sites their glow and light columns. The ground (ash_ground, stone_path, cliff) is judged in the
+  game (the director): seams or bumps between cells → the code tiles stay, noted in debt. Each entry's "Now".
+- done when: e2e screenshots of the three maps and a site; `pnpm assets` green; draw calls within budget.
+
+### M5.B5 · The Wayfarer, the blade and the Hollow, imported
+- lane: B · size: L · needs: M5.B3, M5.C10
+- touches: assets/character/**, assets/weapon/**, assets/enemy/**, docs/game/compendium/**
+- read: docs/systems/assets.md#sockets-and-attachments · docs/systems/effects.md#the-hollow · docs/game/compendium/hollow.md
+- do: wayfarer, wayfarers_blade, hollowling, ravager, screamer, hollow_stalker (two drafts: pick, note why). Their
+  mesh2motion bones map onto the contract's nodes; the Wayfarer's weights stay smooth, the Hollow's rigid (one node a
+  vertex: the crowd bakes parts). The game's clips play; `hand_r` holds the blade; every `*_wind` still reads in black
+  and white (states.ts). Character 8k, enemy 4k triangles.
+- done when: e2e combat screenshots; the sheets' clip strips read; `perf` at the crowd within its numbers.
+
+### M5.B6 · The Last Pilgrim and its attachments, imported
+- lane: B · size: L · needs: M5.B5
+- touches: assets/colossus/**, assets/attachment/**, docs/game/compendium/colossus.md
+- read: docs/systems/assets.md#sockets-and-attachments · docs/systems/client.md#the-colossus · docs/game/compendium/colossus.md
+- do: last_pilgrim (rig or rig-2: pick), crystal_turret, quake_fists, stone_knuckles: one family. Fitted so each limb's
+  foot stands on `FEET` (feet.test.ts) and the limb nodes pivot at its joints; every socket placed on the new body with
+  its room, the attachments fit (`fit.ts`); the core glows by `glow_core`; the sight fade still hides it.
+  Texture 2048 (phones), 60k triangles.
+- done when: feet, fit and pose tests green; e2e of a walk, the slam and an upgrade shown on its body.
+
+### M5.B7 · The Ashen Maw, imported
+- lane: B · size: M · needs: M5.B5
+- touches: assets/boss/**, docs/game/compendium/hollow.md
+- read: docs/systems/boss.md · docs/game/compendium/hollow.md
+- do: ashen_maw onto its nodes (`jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r`): the weak points stay readable in their
+  glow slot; its winds read in black and white. 25k triangles, 2048.
+- done when: e2e of the Maw's fight; the boss's sheet and clip strips looked at.
+
+### M5.B8 · The Wayfarer on its own skeleton
+- lane: B · size: L · needs: M5.B5 · hold: the director decides after seeing M5.B5 in the game
+- touches: assets/character/wayfarer/**, tools/pipeline/**, apps/client/src/game/actors.tsx
+- read: docs/systems/assets.md · docs/systems/client.md#the-session
+- do: The draft's mesh2motion skeleton and clips (Idle_A, Jog, Sword_Attack, Dodge_back, Power_Burst…) mapped to the
+  contract's clip names, smooth knees and elbows; `hand_r` on the hand bone; the clips stretched to the state as now.
+- done when: e2e screenshots of every clip; the blade in the hand through the attack.
+
+
 ## Lane C
 
 ### M5.C1 · Sound in the game
@@ -230,6 +289,17 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
   mid-check (the spec says a warning may at any step): hold the step while the line is measured (the dev handle's pause)
   or wait for a calm moment as the move's check does; never loosen what is asserted.
 - done when: `pnpm e2e lessons --all` green three runs in a row.
+
+### M5.C10 · Textured models in the client
+- lane: C · size: M · needs: M5.B3
+- touches: apps/client/src/rendering/**, apps/client/src/game/merge.ts, apps/client/src/game/hollow/**, apps/client/src/game/colossus/**
+- read: docs/systems/client.md#materials · docs/systems/effects.md#the-hollow · docs/systems/performance.md
+- do: An imported asset (the manifest says so) draws with its texture: a textured kit material (its map, the slot's
+  roughness, glow slots on their uniforms), UVs through `mergePieces`, one batch a texture in `Ground.tsx` and
+  `Landmarks.tsx`, the Hollow's crowd and the skinned colossus textured. The meshopt decoder for the GLTF loader.
+  The ink outlines stay. Proven on M5.B3's pillar and ashstone.
+- done when: Both draw textured on WebGPU and WebGL 2 (e2e `stage` and the causeway); 150 draw calls kept.
+
 
 ## Lane D
 
