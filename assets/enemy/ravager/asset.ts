@@ -32,7 +32,7 @@ const gallop = (keys: number, stride: number, low: number) =>
     const c = dcos(TAU * t);
     return {
       t,
-      body: { rotate: [0, low + 0.08 * c, 0], translate: [0, -0.04 * Math.abs(s) - low * 0.3, 0] },
+      body: { rotate: [0, low + 0.08 * c, 0], translate: [0, -0.04 * Math.abs(s) + low * 0.6, 0] },
       own: {
         head: { rotate: [0, -0.08 * c - low * 0.5, 0] },
         claw_l: { rotate: [0, -stride * s, 0] },

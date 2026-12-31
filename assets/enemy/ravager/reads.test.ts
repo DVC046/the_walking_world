@@ -48,9 +48,10 @@ it('bows its head to the ash', () => {
   for (const t of HELD) expect(height('charge_wind', t) / run, `at ${t}`).toBeLessThan(0.45);
 });
 
-it('keeps its feet on the ash while it runs and winds up', () => {
+it('keeps its feet on the ash while it runs, winds up and charges', () => {
   for (const [clip, t] of [
     ...RUN.map((t) => ['run', t] as const),
+    ...RUN.map((t) => ['charge', t] as const),
     ...HELD.map((t) => ['charge_wind', t] as const),
   ]) {
     const low = Math.min(...posed(clip, t).map((p) => p[1]));
