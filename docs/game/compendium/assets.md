@@ -12,24 +12,24 @@ entry in this folder.
 | `ashen_maw` | boss | 1266 / 2500 | `hollow_flesh`, `hollow_shell`, `ash`, `glow_hollow`, `glow_eye` | `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` | — | `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die` | — | 1 |
 | `ashstone` | pickup | 472 / 500 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
 | `black_gate` | structure | 636 / 1500 | `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` | `door_l`, `door_r` | — | `open` | — | 1 |
-| `broken_aqueduct` | prop | 204 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
+| `broken_aqueduct` | prop | 1414 / 1500 | `ruin` | — | — | — | — | 1 |
 | `broken_pillar` | prop | 1425 / 1500 | `ruin` | — | — | — | — | 1 |
 | `cliff` | terrain | 78 / 200 | `ash`, `cliff` | — | — | — | — | 3 |
-| `crystal_lens` | pickup | 76 / 80 | `gold`, `glow_energy` | `body`, `lens` | — | `spin` | — | 1 |
+| `crystal_lens` | pickup | 254 / 500 | `gold`, `glow_energy` | `body`, `lens` | — | `spin` | — | 1 |
 | `crystal_turret` | attachment | 144 / 400 | `gold`, `ancient_metal`, `glow_energy` | `head`, `crystal` | — | `aim`, `fire`, `idle` | — | 1 |
-| `dead_tree` | prop | 82 / 250 | `dead_wood` | — | — | — | — | 1 |
+| `dead_tree` | prop | 1418 / 1500 | `dead_wood` | — | — | — | — | 1 |
 | `fallen_rocks` | prop | 220 / 250 | `ash`, `cliff` | `piece_1`, `piece_2`, `piece_3` | — | `break` | — | 1 |
-| `fallen_statue` | prop | 192 / 250 | `stone`, `stone_dark` | — | — | — | — | 1 |
-| `forgotten_shrine` | structure | 276 / 1500 | `gold`, `ruin`, `ruin_dark`, `glow_discovery` | `altar`, `glow` | — | `wake`, `spent` | — | 1 |
+| `fallen_statue` | prop | 1421 / 1500 | `stone` | — | — | — | — | 1 |
+| `forgotten_shrine` | structure | 11385 / 12000 | `ruin`, `glow_discovery` | `altar`, `glow` | — | `wake`, `spent` | — | 1 |
 | `hidden_settlement` | structure | 382 / 1500 | `cloth`, `ruin`, `dead_wood`, `glow_discovery` | `fire` | — | `wake` | — | 1 |
 | `hollow_stalker` | enemy | 276 / 500 | `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` | — | `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die` | — | 1 |
 | `hollowling` | enemy | 140 / 500 | `hollow_flesh`, `glow_eye` | `body`, `jaw` | — | `crawl`, `bite_wind`, `bite`, `hurt`, `die` | — | 1 |
 | `last_pilgrim` | colossus | 1024 / 6000 | `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_energy`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
 | `quake_fists` | attachment | 296 / 400 | `stone_dark`, `gold`, `glow_energy` | `glow` | — | `charge` | — | 1 |
 | `ravager` | enemy | 306 / 500 | `hollow_flesh`, `hollow_shell`, `glow_eye` | `body`, `head`, `claw_l`, `claw_r` | — | `run`, `charge_wind`, `charge`, `bite`, `climb`, `hurt`, `die` | — | 1 |
-| `relic_parts` | pickup | 72 / 80 | `gold`, `ancient_metal` | `body` | — | `spin` | — | 1 |
-| `resonance_fragment` | pickup | 8 / 80 | `glow_energy` | `body` | — | `spin` | — | 1 |
-| `ruin_wall` | prop | 180 / 250 | `ruin`, `ruin_dark` | — | — | — | — | 1 |
+| `relic_parts` | pickup | 466 / 500 | `gold` | `body` | — | `spin` | — | 1 |
+| `resonance_fragment` | pickup | 475 / 500 | `glow_energy` | `body` | — | `spin` | — | 1 |
+| `ruin_wall` | prop | 1424 / 1500 | `ruin` | — | — | — | — | 1 |
 | `screamer` | enemy | 214 / 500 | `hollow_flesh`, `glow_hollow`, `glow_eye` | `body`, `head`, `sac` | — | `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die` | — | 1 |
 | `stone_knuckles` | attachment | 224 / 400 | `stone_dark`, `gold` | — | — | — | — | 1 |
 | `stone_path` | terrain | 152 / 200 | `ash`, `road` | — | — | — | — | 3 |

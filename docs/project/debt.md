@@ -36,3 +36,11 @@ ship with it).
 - [M5.G1] Two tabs: one taking an update at the title drops the old version's cache under a tab still in a map (offline,
   its later fetches fail; client.md#offline); rare. A server of our own (rsync) must send the cache headers itself
   (release.md#hosts); Netlify and Cloudflare Pages read the release's `_headers`.
+- [M5.B10] The imported ground was tried in the game (M5.B4, `e2e-rework-*` screenshots): ash_ground's draft is a raised
+  block with earthen sides (0.28 u), stone_path's a 0.23 u slab with a kerb of blocks; every cell showed outlined by dark
+  seams, so the code tiles stay. The cliff, the fallen rocks, the Black Gate and the settlement were not tried: their
+  drafts cannot meet their contracts (Compendium entries). Their 3D prompts are sharpened for a new draft.
+- [M5.B9] `pnpm rework` loses lights a few hundred draft triangles big when it simplifies (the workshop's lamps): the
+  workshop stays code-made until the simplifier keeps glowing triangles.
+- [M5.B10] The imported landmarks are smaller than their contracts' heights (the drafts' depth bounds them): the statue
+  3.4 m of 5.5, the aqueduct 3.8 m of 7, so they barely show over 3 m cliffs.

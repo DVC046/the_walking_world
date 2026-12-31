@@ -197,11 +197,12 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 
 ### M5.B10 · The environment redrafted and imported
 - lane: B · size: M · needs: M5.B4 · hold: the director makes the drafts again from the sharpened 3D prompts (M5.B4)
-- touches: assets/terrain/**, assets/structure/**, assets/prop/fallen_rocks/**, docs/game/compendium/ashen-marches.md
+- touches: assets/terrain/**, assets/structure/**, assets/prop/**, docs/game/compendium/ashen-marches.md
 - read: docs/systems/reworks.md · docs/game/compendium/ashen-marches.md
 - do: The drafts M5.B4 could not take, made again: ash_ground and stone_path flat and level to their edges, the cliff
   three times as tall as wide, the fallen rocks a row 6 m wide, the Black Gate open to the sky, the settlement with
-  its fire. Each through `pnpm rework` on its contract; the ground judged in the game as in M5.B4 (seams or bumps
+  its fire; the statue and the aqueduct drafted again to their heights (5.5 m, 7 m: the imported ones are
+  3.4 m and 3.8 m). Each through `pnpm rework` on its contract; the ground judged in the game as in M5.B4 (seams or bumps
   between cells: the code tiles stay).
 - done when: e2e screenshots of the three maps, the siege and the gate; `pnpm assets` green; draws within budget.
 

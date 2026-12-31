@@ -424,3 +424,8 @@ Open from the M0 log (archive/playtest-m0.md):
   on phone: green, 68 draws on the stage, 16–26 at the maps' starts. Looked at: the stage's pillar (fluted, its band of
   figures) and ashstone (dark stone, amber cracks lit) on both backends, the pillar at the causeway's start; the
   ashstone dropped by the workshop is a few pixels on a phone (asserted textured by the scene's list, not read by eye).
+- 2026-12-31 · M5.B4 · `pnpm e2e sites` (6 passed) and `stage` on the upright phone: the new `rework-*` shots of the three
+  maps' starts, a tree and a wall on each, and the shrine. Looked at: the imported ground tried first (every cell
+  outlined by seams: the code tiles stay), then the code ground with the imported trees (wide twisted crowns), ruin
+  walls (cut blocks, textured), the aqueduct (dark, rough at 1,500 triangles) and the shrine (steps, carved columns, its
+  gold bowl lit under the column). Stage 85 draws, 48k triangles (150 the budget).

@@ -19,7 +19,10 @@ step and the whole on a draft made in the test.
 The pipeline's `loadAsset` reads the source in (`readSource`, `withSource`; the texture decoded for the sheet);
 `buildAsset` checks it as any model and adds the spec's clips and motion; `pnpm assets` meshopt-compresses it
 (`compress.ts`) and the manifest's entry says `texture` (px). The client's loader decodes meshopt. The sheet colours each triangle by its texel. A source that is a Git LFS pointer says
-`git lfs pull`. Imported: `broken_pillar`, `ashstone`.
+`git lfs pull`. Imported: `broken_pillar`, `ashstone` (M5.B3); the pickups, `ruin_wall`, `dead_tree`,
+`fallen_statue`, `broken_aqueduct`, `forgotten_shrine` (M5.B4; the drafts that could not meet their contracts, and why:
+their Compendium entries, cards M5.B9, M5.B10). A draft on its side (`stone_path`'s) is stood up before `--from`:
+`turn` turns only about +Y.
 
 ## In the client
 
@@ -34,6 +37,6 @@ own batch: one draw and one shadow more); `kitLook` makes an imported landmark o
 Hollow's crowd its textured kit (faces flat: its vertices move, its normals do not); `Pickups.tsx` (the ashstone).
 `window.__game.scene('*')` marks a textured material `#`. The stage (`/?stage`) stands every imported rework by the
 walk's start; `sites.spec` finds the pillar and the dropped ashstone on the causeway on their textures. 2026-12-31:
-the stage 68 draws, the causeway's start 26 (150 the budget).
+the stage 68 draws (85 with M5.B4's, 48k triangles), the causeway's start 26 (150 the budget).
 
 Not yet: KTX2 textures, when a texture's memory shows on a phone.
