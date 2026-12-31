@@ -33,5 +33,5 @@ entry in this folder.
 | `screamer` | enemy | 214 / 500 | `hollow_flesh`, `glow_hollow`, `glow_eye` | `body`, `head`, `sac` | — | `idle`, `spit_wind`, `spit`, `scream_wind`, `scream`, `hurt`, `die` | — | 1 |
 | `stone_knuckles` | attachment | 224 / 400 | `stone_dark`, `gold` | — | — | — | — | 1 |
 | `stone_path` | terrain | 152 / 200 | `ash`, `road` | — | — | — | — | 3 |
-| `wayfarer` | character | 334 / 700 | `cloth`, `leather`, `skin`, `metal`, `glow_resonator` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r`, `cloak`, `resonator` | `hand_r`, `back`, `chest` | `idle`, `run`, `attack`, `dash`, `burst`, `mark`, `interact`, `hurt`, `fall`, `rise` | — | 1 |
+| `wayfarer` | character | 7576 / 8000 | `cloth`, `glow_resonator` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r`, `cloak`, `resonator` | `hand_r`, `back`, `chest` | `idle`, `run`, `attack`, `dash`, `burst`, `mark`, `interact`, `hurt`, `fall`, `rise` | — | 1 |
 | `wayfarers_blade` | weapon | 84 / 120 | `metal`, `glow_energy` | `edge` | — | `swing` | — | 1 |
