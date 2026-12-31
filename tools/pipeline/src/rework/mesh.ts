@@ -97,6 +97,25 @@ export function weld(soup: Soup): Soup {
   return { positions, uvs, indices: Uint32Array.from(kept), ...(bone && { bone }), ...(skin && { skin }) };
 }
 
+/** Only the triangles whose centre lies in the box (`import.crop`), and the vertices they use. */
+export function crop(soup: Soup, { min, max }: { min: Vec3; max: Vec3 }): Soup {
+  const P = soup.positions;
+  const I = soup.indices;
+  const kept: number[] = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const inside = [0, 1, 2].every((k) => {
+      const c =
+        ((P[(I[t] as number) * 3 + k] as number) +
+          (P[(I[t + 1] as number) * 3 + k] as number) +
+          (P[(I[t + 2] as number) * 3 + k] as number)) /
+        3;
+      return c >= min[k] && c <= max[k];
+    });
+    if (inside) kept.push(I[t] as number, I[t + 1] as number, I[t + 2] as number);
+  }
+  return compact({ ...soup, indices: Uint32Array.from(kept) });
+}
+
 /** Only the vertices the triangles use, in the order they first use them. */
 export function compact<T extends Soup>(soup: T): T {
   const remap = new Int32Array(soup.positions.length / 3).fill(-1);

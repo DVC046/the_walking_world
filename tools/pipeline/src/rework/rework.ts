@@ -6,7 +6,7 @@ import { type Asset, assemble, contactOf, type MeshPart, toGlb, type Vec3 } from
 import { REWORK_BUDGET } from '@ww/shared/rules/assets';
 import { compressGlb } from '../compress';
 import { flattenDraft, readDraftDocument } from './draft';
-import { creasedNormals, fitToSize, type ReducePass, reduce, triangleCount, turn, weld } from './mesh';
+import { creasedNormals, crop, fitToSize, type ReducePass, reduce, triangleCount, turn, weld } from './mesh';
 import { applyAffine, checkPose, nodeSkin, poseMatrices, repose, rotatePoints } from './repose';
 import { boneNodes, cutParts, skinNodes } from './split';
 import { coverage, decodePixels, dilate, glows, pixelsToWebp, texel } from './texture';
@@ -85,6 +85,11 @@ export async function rework(
   const spec = asset.import;
   if (!spec) throw new Error(`${asset.id} is built from code: its spec has no import`);
   const read = flattenDraft(await readDraftDocument(draftBytes));
+  const cropProblems: string[] = [];
+  if (spec.crop) {
+    if (read.influences) cropProblems.push('it crops a skinned draft: only a static one');
+    else read.soup = crop(read.soup, spec.crop);
+  }
   const draft = skinBytes ? transferSkin(read, flattenDraft(await readDraftDocument(skinBytes))) : read;
   const budget = REWORK_BUDGET[asset.category];
   const pose = spec.pose ?? {};
@@ -142,7 +147,7 @@ export async function rework(
   // A heavy source (the colossus) is kept meshopt-compressed, as the download is: readSource decodes it.
   let bytes = await toGlb(built);
   if (bytes.length > MAX_SOURCE_BYTES) bytes = await compressGlb(bytes);
-  const problems = [...poseProblems, ...built.problems];
+  const problems = [...cropProblems, ...poseProblems, ...built.problems];
   if (bytes.length > MAX_SOURCE_BYTES)
     problems.push(
       `its source is ${(bytes.length / 1048576).toFixed(1)} MB, over the 2 MB a source may weigh`,

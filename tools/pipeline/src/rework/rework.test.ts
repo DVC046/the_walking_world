@@ -6,7 +6,7 @@ import { buildAsset, contactOf, defineAsset, readGlb, readSource, withSource } f
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { compressGlb } from '../compress';
-import { boundsOf, creasedNormals, fitToSize, reduce, type Soup, turn, weld } from './mesh';
+import { boundsOf, creasedNormals, crop, fitToSize, reduce, type Soup, turn, weld } from './mesh';
 import { rework } from './rework';
 import { boneNodes, cutParts } from './split';
 import { coverage, dilate, glows } from './texture';
@@ -99,6 +99,15 @@ describe('the steps', () => {
     // One vertex per place and uv: the seam at u = 0 and 1 and the poles stay apart (u 0 at the top
     // pole and u 1 at the bottom one are never used).
     expect(welded.positions.length / 3).toBe((8 + 1) * (12 + 1) - 2);
+  });
+
+  it('crops to the triangles whose centre is in the box (one of a pair)', () => {
+    const soup = sphere(8, 12, [1, 1, 1], [0, 0, 0]);
+    const half = crop(soup, { min: [0, -2, -2], max: [2, 2, 2] });
+    expect(half.indices.length).toBeGreaterThan(soup.indices.length / 3);
+    expect(half.indices.length).toBeLessThan((soup.indices.length * 2) / 3);
+    expect(half.positions.length / 3).toBe(half.indices.length);
+    expect(Math.min(...[...half.positions].filter((_, i) => i % 3 === 0))).toBeGreaterThan(-0.5);
   });
 
   it('simplifies to the budget', async () => {

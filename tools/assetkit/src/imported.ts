@@ -28,6 +28,11 @@ export interface ImportSpec {
    */
   glow?: { slot: MaterialSlot; hues: [number, number]; node?: string };
   /**
+   * Only the triangles whose centre lies in this box of the draft's space, before anything else: one of a pair the
+   * picture made (the Quake Fists' two gauntlets). A static draft's.
+   */
+  crop?: { min: Vec3; max: Vec3 };
+  /**
    * The whole draft turned before anything else, in radians about x, then y, then z of its space (a sword
    * drawn leaning, a slab on its side): what `turn` cannot do.
    */
@@ -142,6 +147,9 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     (!Array.isArray(spec.rotate) || spec.rotate.length !== 3 || spec.rotate.some((x) => !Number.isFinite(x)))
   )
     problems.push('its rotate is not three turns in radians');
+  const box3 = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(x));
+  if (spec.crop !== undefined && !(box3(spec.crop.min) && box3(spec.crop.max)))
+    problems.push('its crop is not a box (min and max, three numbers each)');
   if (
     spec.shift !== undefined &&
     (!Array.isArray(spec.shift) || spec.shift.length !== 3 || spec.shift.some((x) => !Number.isFinite(x)))
