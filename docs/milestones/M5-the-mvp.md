@@ -129,13 +129,9 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - lane: B · size: L · needs: M5.B2
 - touches: tools/pipeline/**, tools/assetkit/**, packages/shared/src/rules/assets.ts, package.json, docs/adr/**, assets/prop/broken_pillar/**, assets/pickup/ashstone/**
 - read: docs/systems/assets.md · docs/adr/0005-simple-low-poly-assets-on-a-lasting-contract.md · docs/game/compendium/README.md#reworking-an-asset
-- do: ADR 0027 (the director, 2026-12-31): AI reworks before the MVP, contract first. `pnpm rework <id>` reads
-  `draft/<family>/<id>.glb` (local, gitignored: ~2M triangles, unwelded, 4k PNGs): weld, simplify to `REWORK_BUDGET`
-  (meshoptimizer), creased normals, WebP at the budget's size (sharp), turned to +Z, fitted to the spec's `size`, split
-  onto its nodes (a skinned draft by a bone → node map; a static one by region), glow slots by hue; writes
-  `assets/<cat>/<id>/source/<id>.glb` (LFS, ≤ 2 MB). A spec takes `import` instead of `build`; `pnpm assets` checks
-  the contract, adds clips and motion, meshopt-compresses. The sheet samples the texture. Keeper's
-  `tools/src/character-import/mesh.ts` is the reference.
+- do: ADR 0027 (the director, 2026-12-31): AI reworks before the MVP, contract first. `pnpm rework <id>` makes a draft
+  (`draft/<family>/<id>.glb`, local) into `assets/<cat>/<id>/source/<id>.glb` on its contract: docs/systems/reworks.md.
+  Keeper's `tools/src/character-import/mesh.ts` is the reference.
 - done when: broken_pillar and ashstone import, build within budget and draw on their sheets; tests pin the import.
 
 ### M5.B4 · Props, pickups, sites and ground, imported
@@ -160,10 +156,9 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 - lane: B · size: L · needs: M5.B5
 - touches: assets/colossus/**, assets/attachment/**, docs/game/compendium/colossus.md
 - read: docs/systems/assets.md#sockets-and-attachments · docs/systems/client.md#the-colossus · docs/game/compendium/colossus.md
-- do: last_pilgrim (rig or rig-2: pick), crystal_turret, quake_fists, stone_knuckles: one family. Fitted so each limb's
-  foot stands on `FEET` (feet.test.ts) and the limb nodes pivot at its joints; every socket placed on the new body with
-  its room, the attachments fit (`fit.ts`); the core glows by `glow_core`; the sight fade still hides it.
-  Texture 2048 (phones), 60k triangles.
+- do: last_pilgrim (rig or rig-2: pick), crystal_turret, quake_fists, stone_knuckles: one family. Each foot on `FEET`,
+  the limbs pivoting at their joints; the sockets placed with their rooms (`fit.ts`); the core on `glow_core`; the
+  sight fade kept. Texture 2048, 60k triangles.
 - done when: feet, fit and pose tests green; e2e of a walk, the slam and an upgrade shown on its body.
 
 ### M5.B7 · The Ashen Maw, imported
@@ -213,14 +208,11 @@ the colossus's theme; polish; settings and accessibility; offline; fast on mid p
 
 ### M5.B12 · The Last Pilgrim's bends
 - lane: B · size: S · needs: M5.B6
-- touches: assets/colossus/**, tools/pipeline/src/rework/**, tools/assetkit/src/imported.ts, docs/game/compendium/colossus.md
-- read: docs/systems/reworks.md#the-colossus-and-its-attachments-card-m5b6
-- do: The imported Pilgrim is smooth: its rig's weights blend body and limb over a wide band, so a big swing stretches
-  the shoulders into long dark slivers (M5.B6: the slam's fists were lowered to the brow for it; a few slivers stay in the
-  wind-up, the sweep and the rest pose). Narrow the blend at each joint (the weights raised to a power, an import
-  option), then let the slam rise over the head again. The sanctuary's Back and Legs hotspots still half overlap on the
-  resting body: move the back's sockets or the legs' anchor apart.
-- done when: e2e skills (the wind-up) and sanctuary screenshots without slivers or overlap; feet.test green.
+- touches: assets/colossus/**, tools/pipeline/src/rework/**, tools/assetkit/src/imported.ts
+- read: docs/systems/reworks.md
+- do: Big swings stretch the smooth Pilgrim's shoulders into slivers (M5.B6 lowered the slam): narrow each joint's
+  blend (an import option), raise the slam again. Part the sanctuary's Back and Legs hotspots (half overlapping).
+- done when: e2e skills and sanctuary shots clean; feet.test green.
 
 ## Lane C
 
