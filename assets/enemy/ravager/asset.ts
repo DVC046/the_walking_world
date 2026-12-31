@@ -2,8 +2,8 @@
 // (`draft/characters/ravager.glb`, a lean hound with bone plates rigged by mesh2motion) made into
 // `source/ravager.glb` by `pnpm rework ravager`. Rigid, as the crowd draws it: the body carries the hind legs and
 // the tail, the head and neck turn about the neck, each foreleg (what it climbs with) at its shoulder. The draft's
-// left (+x) is the contract's right. The warning reads from above: before a charge it drops low, head down, and
-// scrapes the ash with a claw.
+// left (+x) is the contract's right. The warning reads from above (card M5.B11, reads.test.ts): before a charge it
+// bows, chest and head to the ash and haunches high, its forelegs splayed wide, and paws the ash with one claw.
 import { defineAsset, type Easing, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { poseClip, type Frame as RigFrame } from '../../lib/pose';
@@ -42,24 +42,28 @@ const gallop = (keys: number, stride: number, low: number) =>
   });
 const run = gallop(8, 0.55, 0);
 
-/** Crouched for the charge: low at the chest, head down and out, one claw drawn back to scrape. */
-const crouched = (t: number, scrape: number, ease?: Easing): Frame => ({
+/**
+ * Bowed for the charge (card M5.B11): the chest and head down to the ash, the haunches high, the forelegs thrown out
+ * wide and forward so the outline grows across (it read as the run at 64 px when it only sank); `paw` lifts the right
+ * claw forward (-1.5) or sets it down on the ash (-1), as a bull paws before it charges.
+ */
+const crouched = (t: number, paw: number, ease?: Easing): Frame => ({
   t,
   ...(ease && { ease }),
-  body: { rotate: [0, 0.2, 0], translate: [0, -0.16, -0.04] },
+  body: { rotate: [0, 0.4, 0], translate: [0, -0.08, -0.12] },
   own: {
-    head: { rotate: [0, 0.1, 0], translate: [0, -0.04, 0.04] },
-    claw_l: { rotate: [0, -0.35, -0.12] },
-    claw_r: { rotate: [0, scrape, 0.1] },
+    head: { rotate: [0, 0.12, 0], translate: [0, 0, 0.14] },
+    claw_l: { rotate: [0, -1.05, -0.6] },
+    claw_r: { rotate: [0, paw, 0.6] },
   },
 });
 const charge_wind: Frame[] = [
   { t: 0 },
-  crouched(0.25, -0.2, 'out-back'),
-  crouched(0.45, 0.55),
-  crouched(0.6, -0.2),
-  crouched(0.8, 0.55),
-  crouched(1, 0.1),
+  crouched(0.25, -1, 'out-back'),
+  crouched(0.45, -1.5),
+  crouched(0.6, -1),
+  crouched(0.8, -1.5),
+  crouched(1, -1),
 ];
 
 /** The charge: a straight run flat out, low and stretched, the head thrust forward. */
