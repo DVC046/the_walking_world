@@ -9,6 +9,7 @@ import { creasedNormals, fitToSize, type ReducePass, reduce, triangleCount, turn
 import { applyAffine, checkPose, nodeSkin, poseMatrices, repose, rotatePoints } from './repose';
 import { boneNodes, cutParts, skinNodes } from './split';
 import { coverage, decodePixels, dilate, glows, pixelsToWebp, texel } from './texture';
+import { transferSkin } from './transfer';
 
 /** The most a source may weigh (it is kept in Git LFS). */
 export const MAX_SOURCE_BYTES = 2 * 1024 * 1024;
@@ -41,10 +42,13 @@ export interface ReworkReport {
 export async function rework(
   asset: Asset,
   draftBytes: Uint8Array,
+  /** The skinned draft whose weights it takes (`import.skin`). */
+  skinBytes?: Uint8Array,
 ): Promise<{ bytes: Uint8Array; report: ReworkReport }> {
   const spec = asset.import;
   if (!spec) throw new Error(`${asset.id} is built from code: its spec has no import`);
-  const draft = flattenDraft(await readDraftDocument(draftBytes));
+  const read = flattenDraft(await readDraftDocument(draftBytes));
+  const draft = skinBytes ? transferSkin(read, flattenDraft(await readDraftDocument(skinBytes))) : read;
   const budget = REWORK_BUDGET[asset.category];
   const pose = spec.pose ?? {};
   const poseProblems = checkPose(draft.bones, pose);

@@ -22,7 +22,7 @@ entry in this folder.
 | `fallen_statue` | prop | 1421 / 1500 | `stone` | — | — | — | — | 1 |
 | `forgotten_shrine` | structure | 11385 / 12000 | `ruin`, `glow_discovery` | `altar`, `glow` | — | `wake`, `spent` | — | 1 |
 | `hidden_settlement` | structure | 382 / 1500 | `cloth`, `ruin`, `dead_wood`, `glow_discovery` | `fire` | — | `wake` | — | 1 |
-| `hollow_stalker` | enemy | 276 / 500 | `hollow_flesh`, `hollow_shell`, `glow_hollow`, `glow_eye` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` | — | `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die` | — | 1 |
+| `hollow_stalker` | enemy | 3759 / 4000 | `hollow_flesh`, `glow_hollow` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` | — | `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die` | — | 1 |
 | `hollowling` | enemy | 3800 / 4000 | `hollow_flesh`, `glow_eye` | `body`, `jaw` | — | `crawl`, `bite_wind`, `bite`, `hurt`, `die` | — | 1 |
 | `last_pilgrim` | colossus | 1024 / 6000 | `stone`, `stone_dark`, `tissue`, `root`, `gold`, `ruin`, `glow_energy`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
 | `quake_fists` | attachment | 296 / 400 | `stone_dark`, `gold`, `glow_energy` | `glow` | — | `charge` | — | 1 |

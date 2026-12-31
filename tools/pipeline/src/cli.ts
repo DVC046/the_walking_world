@@ -124,7 +124,13 @@ async function reworkOne(args: string[]) {
   const draft = draftOf(id, asset.import.draft, fromAt >= 0 ? args[fromAt + 1] : undefined);
   if (!existsSync(draft)) fail(`no draft at ${draft}`);
   const started = performance.now();
-  const { bytes, report } = await rework(asset, new Uint8Array(readFileSync(draft)));
+  const skin = asset.import.skin ? join(paths.drafts, asset.import.skin) : undefined;
+  if (skin && !existsSync(skin)) fail(`no skin draft at ${skin}`);
+  const { bytes, report } = await rework(
+    asset,
+    new Uint8Array(readFileSync(draft)),
+    skin ? new Uint8Array(readFileSync(skin)) : undefined,
+  );
   const out = sourceFile(source);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, bytes);

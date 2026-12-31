@@ -2,11 +2,22 @@
 // world and on the screen from the client's camera whichever way it faces, and its folded legs keep its
 // feet on the ash (neither sunk into it nor lifted off it) through the whole warning.
 import { buildAsset, rotate, type Vec3 } from '@ww/assetkit';
-import { Camera, poseAt, type Tri, trianglesOf, VIEWS } from '@ww/pipeline';
+import {
+  Camera,
+  discoverAssets,
+  loadAsset,
+  pipelinePaths,
+  poseAt,
+  type Tri,
+  trianglesOf,
+  VIEWS,
+} from '@ww/pipeline';
 import { expect, it } from 'vitest';
-import stalker from './asset';
 
-const built = buildAsset(stalker);
+/** Imported (card M5.B5): its source and texture through the pipeline. */
+const source = discoverAssets(pipelinePaths().assets).sources.find((s) => s.id === 'hollow_stalker');
+if (!source) throw new Error('no hollow_stalker');
+const built = buildAsset(await loadAsset(source));
 /** The client's camera looks from the south-west: yaw 225 in the sheet's terms (assets/module.test.ts). */
 const camera = new Camera({ ...VIEWS.game, yaw: 225 }, [0, 1, 0], 2, 400, 400);
 const FACINGS = [0, 1, 2, 3].map((k) => (k * Math.PI) / 2);

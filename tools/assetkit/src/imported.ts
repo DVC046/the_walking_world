@@ -56,6 +56,11 @@ export interface ImportSpec {
    * moving rigid parts (the Wayfarer's). The Hollow stay rigid: their crowd bakes each part's matrix.
    */
   smooth?: boolean;
+  /**
+   * A skinned draft of the same model (under `draft/`) whose weights a static draft takes, nearest point to point (an
+   * AI rig may rebuild the mesh it rigs into one that cannot be simplified to the budget: reworks.md).
+   */
+  skin?: string;
   /** Faces that meet sharper than this (degrees) keep their edge (default 45). */
   crease?: number;
   /** Fewer triangles than the budget allows (default: the budget's). */

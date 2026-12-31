@@ -1,12 +1,14 @@
-// The Hollow Stalker, simple (docs/game/compendium/hollow.md#hollow-stalker, card M2.B2): the "Now" of its
-// entry, the elite that hunts outside the Wake. A tall lean biped of boxes 2 m high, hunched forward from
-// the hips: digitigrade legs (knee forward, heel high), a narrow torso under broad shoulders, a
-// `glow_hollow` ridge down the spine, a `hollow_shell` mask with two glowing eyes and swept-back horns,
-// and long arms hanging to the ash with three blade fingers each. Every part rides `body` except the
-// legs, on nodes of their own at the hips so that they can step and fold: they follow the body's shift,
-// not its lean. The warning reads from above: before its leap it folds its legs and crouches deep, chest
-// down, head up, arms swept back (`leap_wind`), then springs in an arc (`leap`).
-import { box, cone, defineAsset, type Easing, type PolyMesh, type Vec3 } from '@ww/assetkit';
+// The Hollow Stalker, imported (docs/game/compendium/hollow.md#hollow-stalker, ADR 0027, card M5.B5): the elite that
+// hunts outside the Wake, a gaunt shrouded biped in a bone mask with a violet light in its chest. Two drafts were made
+// of one picture: `hollow_stalker-2` is rigged (the other, `hollow_stalker.static`, has no skin, so its T-pose could not
+// come down to the contract's hunch), but its rig rebuilt the mesh torn into borders no simplifier takes to 4,000
+// triangles; so its clean static twin (`hollow_stalker-2.static.glb`) is the mesh and takes the rig's weights
+// (`skin`), made into `source/hollow_stalker.glb` by `pnpm rework hollow_stalker`. Posed out of the T-pose (arms down
+// to the ash, hunched above the hips, head up), rigid: every part rides `body` except the head, the arms at their
+// shoulders and the legs, on nodes of their own at the hips so that they can step and fold: they follow the body's
+// shift, not its lean. The draft's left (+x) is the contract's right. The warning reads from above: before its leap it
+// folds its legs and crouches deep, chest down, head up, arms swept back (`leap_wind`), then springs in an arc (`leap`).
+import { defineAsset, type Easing, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { poseClip, type Frame as RigFrame } from '../../lib/pose';
 
@@ -14,15 +16,16 @@ const NODES = ['body', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r'] as const;
 type NodeName = (typeof NODES)[number];
 type Frame = RigFrame<NodeName>;
 
-const HIP: [number, number] = [0.95, -0.05];
+/** The hips: height and depth (the draft's joints, `pnpm rework hollow_stalker`). */
+const HIP: [number, number] = [1.16, -0.03];
 /** The body leans about its hips; the head turns about the neck, each arm at its shoulder, each leg at its hip. */
 const PIVOTS: Record<NodeName, Vec3> = {
   body: [0, HIP[0], HIP[1]],
-  head: [0, 1.6, 0.22],
-  arm_l: [-0.27, 1.5, 0.2],
-  arm_r: [0.27, 1.5, 0.2],
-  leg_l: [-0.14, HIP[0], HIP[1]],
-  leg_r: [0.14, HIP[0], HIP[1]],
+  head: [0.01, 1.65, 0.15],
+  arm_l: [-0.19, 1.65, 0.15],
+  arm_r: [0.18, 1.64, 0.15],
+  leg_l: [-0.13, HIP[0], HIP[1]],
+  leg_r: [0.1, HIP[0], HIP[1]],
 };
 
 const rig = { nodes: NODES, pivots: PIVOTS, turned: ['head', 'arm_l', 'arm_r'] } as const;
@@ -194,32 +197,11 @@ const die: Frame[] = [
   },
 ];
 
-// ── The model ────────────────────────────────────────────────────────────────────────────────────────
-/** A box from `a` to `b` (its long axis), `w` wide and `h` thick, turned only by pitch (no roll). */
-function limb(a: Vec3, b: Vec3, w: number, h: number): PolyMesh {
-  const dy = b[1] - a[1];
-  const dz = b[2] - a[2];
-  const len = Math.hypot(dy, dz);
-  const pitch = Math.atan2(dz, dy);
-  return box([w, len, h])
-    .translate([0, len / 2, 0])
-    .rotate(0, pitch)
-    .translate(a);
-}
-/** A blade or horn: a four-sided spike from `at`, pitched from +Y by `pitch`. */
-const spike = (r: number, length: number, pitch: number, at: Vec3, yaw = 0) =>
-  cone(r, length, 4)
-    .rotate(Math.PI / 4)
-    .rotate(yaw, pitch)
-    .translate(at);
-
-type Slot = 'hollow_flesh' | 'hollow_shell' | 'glow_hollow' | 'glow_eye';
-
 export default defineAsset({
   id: 'hollow_stalker',
   category: 'enemy',
-  size: [1.2, 2, 1.2],
-  slots: ['hollow_flesh', 'hollow_shell', 'glow_hollow', 'glow_eye'],
+  size: [1.2, 2, 0.8],
+  slots: ['hollow_flesh', 'glow_hollow'],
   nodes: PIVOTS,
   clips: {
     stalk: clip(stalk),
@@ -229,57 +211,24 @@ export default defineAsset({
     hurt: clip(hurt),
     die: clip(die),
   },
-  build({ m }) {
-    const on =
-      (node: NodeName) =>
-      (poly: PolyMesh, slot: Slot = 'hollow_flesh') =>
-        m.part(poly, { slot, node });
-    const body = on('body');
-    const head = on('head');
-
-    // The pelvis; the torso leaning forward from it; the broad shoulders over it.
-    body(box([0.32, 0.2, 0.24]).translate(PIVOTS.body));
-    body(limb([0, 0.95, -0.07], [0, 1.5, 0.16], 0.28, 0.22));
-    body(limb([0, 1.28, 0.02], [0, 1.6, 0.24], 0.5, 0.26));
-    // The ridge of light down the spine, proud of the back.
-    body(limb([0, 1.0, -0.2], [0, 1.58, 0.05], 0.08, 0.12), 'glow_hollow');
-    // The shoulder spurs.
-    body(spike(0.05, 0.22, -0.5, [-0.25, 1.6, 0.14]).symmetric('x'), 'hollow_shell');
-
-    // The head: a long skull, the bone mask over the face, the eyes in it, the horns swept back.
-    const [, hy, hz] = PIVOTS.head;
-    head(box([0.2, 0.22, 0.3]).translate([0, hy + 0.1, hz + 0.1]));
-    head(
-      box([0.26, 0.3, 0.1])
-        .rotate(0, 0.25)
-        .translate([0, hy + 0.08, hz + 0.25]),
-      'hollow_shell',
-    );
-    head(
-      box([0.06, 0.04, 0.04])
-        .translate([0.065, hy + 0.13, hz + 0.31])
-        .symmetric('x'),
-      'glow_eye',
-    );
-    head(spike(0.045, 0.26, -0.8, [-0.08, hy + 0.2, hz + 0.08], -0.25).symmetric('x'), 'hollow_shell');
-
-    // The arms: an upper arm forward to the elbow, a long forearm down to the wrist, three blade fingers.
-    for (const node of ['arm_l', 'arm_r'] as const) {
-      const arm = on(node);
-      const [x, y, z] = PIVOTS[node];
-      arm(limb([x, y, z], [x, 1.0, z + 0.14], 0.12, 0.13));
-      arm(limb([x, 1.0, z + 0.14], [x, 0.42, z + 0.18], 0.09, 0.1));
-      for (const dx of [-0.035, 0, 0.035])
-        arm(spike(0.022, 0.34, Math.PI - 0.3, [x + dx, 0.44, z + 0.18]), 'hollow_shell');
-    }
-
-    // The legs: a thigh forward to the knee, a shin back to the high heel, a long foot flat on the ash.
-    for (const node of ['leg_l', 'leg_r'] as const) {
-      const leg = on(node);
-      const [x] = PIVOTS[node];
-      leg(limb([x, HIP[0], HIP[1]], [x, 0.55, 0.12], 0.13, 0.16));
-      leg(limb([x, 0.55, 0.12], [x, 0.1, -0.12], 0.09, 0.1));
-      leg(box([0.1, 0.06, 0.26]).translate([x, 0.03, -0.02]));
-    }
+  import: {
+    // Two drafts of one picture: this one rigged (the other, `hollow_stalker.static.glb`, has no skin, so its T-pose could
+    // not be brought down to the contract's hunch).
+    draft: 'characters/hollow_stalker-2.static.glb',
+    skin: 'characters/hollow_stalker-2.glb',
+    slot: 'hollow_flesh',
+    glow: { slot: 'glow_hollow', hues: [250, 310] },
+    node: 'body',
+    // Out of the T-pose: the arms down to the ash, hunched forward above the hips, the head up to look ahead.
+    pose: { LeftArm: [0, 0, -1.35], RightArm: [0, 0, 1.35], Spine1: [0.4, 0, 0], Neck: [-0.35, 0, 0] },
+    // The draft's left (+x) is the contract's right.
+    bones: {
+      Hips: 'body',
+      Neck: 'head',
+      RightArm: 'arm_l',
+      LeftArm: 'arm_r',
+      RightUpLeg: 'leg_l',
+      LeftUpLeg: 'leg_r',
+    },
   },
 });
