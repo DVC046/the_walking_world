@@ -1,16 +1,14 @@
-// The Wayfarer's blade, simple (docs/game/compendium/wayfarer.md#the-wayfarers-blade, card M0.B5): the
-// "Now" of its entry. An attachment's +Y runs along its socket's direction (docs/systems/assets.md#sockets-and-attachments),
-// so the blade points +Y from its pommel at the origin; the Wayfarer's `hand_r` turns it forward. A
-// round pommel, a grip, a short guard, a long thin flat blade with a pointed tip, and a glowing line
-// along it on its own node (`edge`), which `swing` stretches a little as the arm sweeps.
+// The Wayfarer's blade, imported (docs/game/compendium/wayfarer.md#the-wayfarers-blade, ADR 0027, card M5.B5): the AI
+// draft (`draft/weapons/wayfarers_blade.glb`) made into `source/wayfarers_blade.glb` by `pnpm rework wayfarers_blade`. An
+// attachment's +Y runs along its socket's direction (docs/systems/assets.md#sockets-and-attachments), so the blade points
+// +Y from its pommel at the origin; the Wayfarer's `hand_r` turns it forward. Its teal line rides its own node
+// (`edge`), which `swing` stretches a little as the arm sweeps.
 import { defineAsset, type Vec3 } from '@ww/assetkit';
 
 const GRIP = 0.17;
 const GUARD = 0.035;
 const BLADE = 0.78;
 const TIP = 0.11;
-const WIDTH = 0.06;
-const THIN = 0.014;
 const EDGE_FROM = GRIP + GUARD + 0.04;
 const EDGE_TO = GRIP + GUARD + BLADE - 0.02;
 const EDGE_PIVOT: Vec3 = [0, (EDGE_FROM + EDGE_TO) / 2, 0];

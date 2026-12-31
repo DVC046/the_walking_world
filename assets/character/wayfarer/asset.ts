@@ -1,9 +1,10 @@
-// The Wayfarer, simple (docs/game/compendium/wayfarer.md#the-wayfarer, card M0.B5): the "Now" of its
-// entry. A small hooded pilgrim 1.7 m tall: a tapered robe of cloth with a pointed hood, a face and two
-// bright eyes under it, a leather belt and satchel, short box limbs with bracers and boots, a cloak panel
-// hanging behind on its own node, and the Resonator, a bright disc in a metal rim, on the chest. Left is
-// −x, as the colossus's. The clips are whole key poses on the shared rig (assets/lib/pose.ts): the body
-// carries and turns the head, the arms, the cloak and the Resonator; the legs follow it where a clip says.
+// The Wayfarer, imported (docs/game/compendium/wayfarer.md#the-wayfarer, ADR 0027, card M5.B5): the AI draft
+// (`draft/characters/wayfarer.glb`, rigged by mesh2motion in a T-pose) made into `source/wayfarer.glb` by
+// `pnpm rework wayfarer`: its arms posed down, its bones onto the contract's nodes with their weights kept (`smooth`:
+// the game bends it at its joints), the cloak's back panel blended onto its node down from the shoulders, the
+// Resonator on its own. Left is −x, as the colossus's (the draft's own left is +x). The pivots and the hand are the
+// draft's joints as `pnpm rework` prints them. The clips are whole key poses on the shared rig (assets/lib/pose.ts):
+// the body carries and turns the head, the arms, the cloak and the Resonator; the legs follow it where a clip says.
 import { defineAsset, type Easing, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { poseClip, type Frame as RigFrame } from '../../lib/pose';
