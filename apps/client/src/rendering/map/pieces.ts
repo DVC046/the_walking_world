@@ -7,6 +7,7 @@
 // by instances, one batch per piece, variant and slot, only those in view.
 import { Rng, TAU } from '@ww/shared';
 import { FLOOR } from '@ww/worldgen';
+import { Relief } from './relief';
 
 /** A tile's surface stands this high in its model (`assets/lib/ground.ts`): the client sets tiles this low. */
 export const SURFACE = 0.04;
@@ -81,9 +82,45 @@ function strewer(
     z: rng.range(0, map.height),
     r: rng.range(1.5, 4.5),
   }));
+  /** The nearest open ground to a cliff's cell, in cells, looked for as far as `most`. */
+  const inside = (x: number, z: number, most: number) => {
+    for (let d = 1; d < most; d++)
+      for (let k = -d; k <= d; k++)
+        if (
+          [floor(x + k, z - d), floor(x + k, z + d), floor(x - d, z + k), floor(x + d, z + k)].some(
+            (c) => c !== FLOOR.cliff,
+          )
+        )
+          return d;
+    return most;
+  };
+  const heights = new Relief(map);
+  const tops = new Rng(`tops/${map.id}`);
+  /** What lies on a cliff's top: stones, dry grass in its beds, and far from the way, where it hides nothing, a tree. */
+  const above = (x: number, z: number): Placement[] => {
+    const roll = tops.next();
+    const bed = beds.some((b) => Math.hypot(b.x - x, b.z - z) < b.r * 1.3);
+    const grass = bed ? 0.42 : 0.03;
+    const role = roll < 0.012 ? 'tree' : roll < 0.075 ? 'rubble' : roll < 0.075 + grass ? 'grass' : null;
+    if (!role) return [];
+    const away = inside(x, z, 6);
+    if (away < (role === 'tree' ? 6 : 2)) return [];
+    const at = { x: x + tops.range(0.2, 0.8), z: z + tops.range(0.2, 0.8) };
+    return [
+      {
+        role,
+        variant: tops.int(0, Math.max(1, variants(role)) - 1),
+        ...at,
+        y: heights.topAt(at.x, at.z) - (role === 'grass' ? 0.04 : 0.12),
+        yaw: tops.range(0, TAU),
+        tall: role === 'tree',
+        scale: role === 'rubble' ? tops.range(0.8, 2.4) : tops.range(0.8, 1.3),
+      },
+    ];
+  };
   return (x, z) => {
     const f = floor(x, z);
-    if (f === FLOOR.cliff) return [];
+    if (f === FLOOR.cliff) return above(x, z);
     const out: Placement[] = [];
     let [toX, toZ] = [0, 0];
     let lee = false;

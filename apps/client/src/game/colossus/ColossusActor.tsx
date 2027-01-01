@@ -150,6 +150,8 @@ function partsOf(root: THREE.Object3D, { bones }: Pick<SkinnedBody, 'bones'>): P
 /** The body drawn one mesh a material slot (card M5.D6), cut by the windows (camera/window.ts), its shadow whole. */
 function mergeBody(root: THREE.Object3D): SkinnedBody {
   const body = skinBySlot(root);
+  // Its own head and arms shade its flanks: what gives so large a body its depth.
+  for (const mesh of body.meshes) mesh.receiveShadow = true;
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[]) {
     livingStone(m);
     openWindows(m);

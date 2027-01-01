@@ -63,13 +63,13 @@ starts on the rung the last one stood on. An instanced batch with nothing to dra
 
 `pnpm e2e load` (M5.D2, the upright phone only): a production build that `vite preview` gzips as a static host would
 (vite.config.ts `ww-preview-gzip`), a fresh visit at CPU 4× on a 4G line (9 Mbps, 60 ms). Budgets: **under 800 kB** over
-the wire until the title's diorama has drawn, Begin answering a press **under 3.5 s**, the diorama drawn under 8 s (the
+the wire until the title's canvas has drawn, Begin answering a press **under 3.5 s**, the canvas drawn under 8 s (the
 times read by the desk's load, fixtures/desk.ts). 2026-12-25: 27 requests, 636–680 kB (three's chunk 437 kB; the entry
 and its preloads ~190 kB: the shell, Zod and the content, game-core), Begin at 2.3–2.8 s, drawn at 3.2–4.5 s. The title's
-diorama (`TitleCanvas`, three) starts when the page is first idle, after the words, and builds its programs before its
+canvas (`TitleCanvas`, three) starts when the page is first idle, after the words, and builds its programs before its
 first frame, an object at a time with the page answering between them (`rendering/probe/staged.tsx`: three's
 `compileAsync`, the lights in place first; M5.D6): at 4× on the dev server its longest task while building ~170 ms where
 one task took ~1.9 s, then a first frame of ~490 ms (the shadow pass and the output's programs, which `compileAsync`
 does not build). `load.spec`'s "drawn" is the renderer's start, before that build. The content arrives parsed (the
 registry written as its schemas output it, tooling.md#generated-files; M5.D7): no Zod before the title, Begin answering
-at 1.3–2.1 s where it was 2.3–2.8 s. The service worker registers after the diorama starts (client.md#offline); the Shattered Ink textures and sheets come after its third frame (ink.md; 2026-12-26: 26 requests, 682 kB, none of them ink).
+at 1.3–2.1 s where it was 2.3–2.8 s. The service worker registers after the canvas starts (client.md#offline); the Shattered Ink textures and sheets come after its third frame (ink.md; 2026-12-26: 26 requests, 682 kB, none of them ink).

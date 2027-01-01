@@ -72,6 +72,13 @@ the driver can; at most six run at once (three on a phone, at 30 fps), capped at
 reduced motion, the picture stays and breathes in CSS. castle_of_echoes' living paintings, its crimson banners turned
 into the Hollow's violet and god rays added.
 
+### The title
+
+The game's title (`ui/screens/Title.tsx`) is the key art, up with the words as a plain picture (upright or wide by the
+window). When the page is idle `rendering/title/TitleCanvas.tsx` draws the same picture in the same place
+(`layout.ts`: `cover`, the focus) and wakes it: the teal breathes, shafts of sun cross, cloud and dust move, embers rise. Reduced
+motion: one still frame. Its two files are kept offline (`vite.config.ts`, `TITLE_ART`).
+
 ## Motion
 
 `effects.ts`: sections rise into view (`.reveal` gains `is-in`; hidden only under `site--moving`, so a page without

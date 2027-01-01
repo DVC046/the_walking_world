@@ -9,7 +9,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The base is laid** (M0.D0a–c): the workspace and the board; content schemas with the MVP's Wayfarer, blade,
   three skills, the Last Pilgrim with three supports, a turret, four upgrades, 14 boons, five Hollow, four
   resources, four sites, a memory, three encounters, nine modules, three maps, the region and four journeys as
-  validated data; the client shell with its kit and four layouts; the title diorama on
+  validated data; the client shell with its kit and four layouts; the title on
   WebGPU and WebGL 2; the game canvas (materials, light, camera) on `/?stage`; e2e on five screens and WebGL 2.
 - **The design is written:** the GDD (16 chapters), the Compendium with redesigns and prompts for every asset,
   25 ADRs, cards to the MVP, an outline beyond.

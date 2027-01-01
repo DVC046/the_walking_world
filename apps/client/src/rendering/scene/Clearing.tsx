@@ -63,6 +63,7 @@ export async function sceneBody(
 ): Promise<{ root: THREE.Object3D; clips: THREE.AnimationClip[]; dispose(): void }> {
   const { root, clips } = await actorModel(asset);
   const body = skinBySlot(root);
+  for (const mesh of body.meshes) mesh.receiveShadow = as !== 'hero';
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[])
     if (as === 'built') masonry(m, true, 1.7);
     else (as === 'giant' ? livingStone : heroLight)(m);

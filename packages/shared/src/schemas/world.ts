@@ -231,7 +231,7 @@ export const MapDef = z
     /** Its sky and the tint of its fog. */
     sky: Sky,
     /**
-     * The prop seen from afar (docs/game/01-world.md#landmarks), a model of `assets/prop`: it stands on every
+     * The prop seen from afar (docs/game/01-world.md#landmarks), a model of `assets/structure` or `assets/prop`: it stands on every
      * landmark anchor (`L`) of the map's modules.
      */
     landmark: ContentId,

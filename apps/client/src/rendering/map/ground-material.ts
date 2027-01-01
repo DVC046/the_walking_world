@@ -138,7 +138,10 @@ function build(maps: THREE.Texture[]): THREE.MeshStandardNodeMaterial {
 
   // The plateau falls into its own shade: the way is where the light is.
   const inland = smoothstep(0.5, 3, deep);
-  const topC = sandC.mul(mix(float(0.96), float(0.6), inland));
+  // Its bare rock shows through the ash in patches.
+  const bare = texture(rockC, flatUv.div(METRES.rock * 1.7)).rgb.mul(0.95);
+  const worn = smoothstep(0.42, 0.62, patch.mul(0.6).add(stain.mul(0.45))).mul(inland);
+  const topC = mix(sandC, bare, worn.mul(0.85)).mul(mix(float(0.96), float(0.68), inland));
   const wallC = rockCol.mul(mix(float(0.78), float(1.12), smoothstep(0, 2.6, p.y)));
   let colour = mix(topC, wallC, steep) as unknown as THREE.Node<'vec3'>;
 

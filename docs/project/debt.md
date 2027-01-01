@@ -40,8 +40,6 @@ ship with it).
   block with earthen sides (0.28 u), stone_path's a 0.23 u slab with a kerb of blocks; every cell showed outlined by dark
   seams, so the code tiles stay. The cliff, the fallen rocks, the Black Gate and the settlement were not tried: their
   drafts cannot meet their contracts (Compendium entries). Their 3D prompts are sharpened for a new draft.
-- [M5.B10] The imported landmarks are smaller than their contracts' heights (the drafts' depth bounds them): the statue
-  3.4 m of 5.5, the aqueduct 3.8 m of 7, so they barely show over 3 m cliffs.
 - [M5.G1] The imported Ashen Maw's `stagger` and `die` leave a few slivers (0.3–0.7 m) where its neck meets its body
   (the head's seam, y 4–4.7; M5.B7). M5.B12's `import.blend` does not serve it: a band made it no better, a cut would
   open the neck (assets/boss/ashen_maw, reworks.md). Maybe a gentler head turn in those clips.

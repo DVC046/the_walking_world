@@ -9,6 +9,7 @@ import {
   max,
   positionGeometry,
   positionView,
+  positionWorld,
   screenCoordinate,
   smoothstep,
   texture,
@@ -83,11 +84,14 @@ const depth = Fn(() => {
 /** Cuts the open windows through a body's material, a thread of the core's light along their edges. */
 export function openWindows(material: THREE.MeshStandardNodeMaterial): void {
   const into = depth().toVar();
-  material.maskNode = into.lessThan(0);
+  // Low down, a leg does not end in a rim but thins away into the air, so no hollow stump is left standing.
+  const low = float(1).sub(smoothstep(3.5, 6.5, positionWorld.y));
+  material.maskNode = into.lessThan(weave().mul(0.62).mul(low));
   const c = new THREE.Color(SCENE.core);
   const edge = smoothstep(-0.03, -0.004, into)
     .mul(0.5)
-    .add(smoothstep(-0.22, 0, into).mul(0.07));
+    .add(smoothstep(-0.22, 0, into).mul(0.07))
+    .mul(float(1).sub(low));
   const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
   const light = vec3(c.r, c.g, c.b).mul(edge);
   material.emissiveNode = (glow ? glow.add(light) : light) as unknown as THREE.Node<'vec3'>;

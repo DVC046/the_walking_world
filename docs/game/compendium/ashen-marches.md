@@ -200,15 +200,15 @@ A lone ruin cell (06-maps.md#the-legend); pillars in a row line the narrows like
 
 ## Fallen statue
 
-`fallen_statue` · prop · 3.4 × 3.4 u, 5.5 u high · slots: `stone` · nodes: `root` · sockets: none · clips: none
+`fallen_statue` · structure · 3.4 × 3.4 u, 5.5 u high · slots: `stone` · nodes: `root` · sockets: none · clips: none
 
 A landmark (01-world.md#landmarks): the statue of a kneeling Pilgrim, on a map's `L` anchor (the Hollow Ravine, the
 Black Gate). The first hint that the colossus is not the first of its kind.
 
-- **Now:** a weathered kneeling colossus on a low plinth, headless, an empty socket in its chest, its head fallen by its
-  knee; 3.4 m high, not 5.5 (the draft is as deep as it is tall), so it barely shows over the cliffs.
-- **Source:** `source/fallen_statue.glb`, by `pnpm rework` (M5.B4) from `draft/props/fallen_statue.glb` (smart-assets: a
-  Google image, a v2fun model, 2026-12-30; licence unchecked).
+- **Now** (2027-01-01): a statue of the Last Pilgrim itself in bare weathered stone, standing on a stepped plinth that
+  leans and has sunk on one side; 4.9 m high.
+- **Source:** `source/fallen_statue.glb`, by `tools/pipeline/src/rework/effigy.ts` (the Pilgrim's own model on a plinth) and
+  `pnpm rework fallen_statue --from`. Until then the draft `draft/props/fallen_statue.glb` (M5.B4), crumpled at its budget.
 - **Redesign:** a weathered statue of a colossus like the Last Pilgrim, kneeling with its head bowed, moss of ash in
   its carvings, its fallen head face up with closed eyes, roots from the ground climbing its braced arm, a dark empty
   socket where its core once glowed.
@@ -220,15 +220,14 @@ Black Gate). The first hint that the colossus is not the first of its kind.
 
 ## Broken aqueduct
 
-`broken_aqueduct` · prop · 7 × 2 u, 7 u high · slots: `ruin` · nodes: `root` · sockets: none · clips: none
+`broken_aqueduct` · structure · 7 × 2 u, 7 u high · slots: `ruin` · nodes: `root` · sockets: none · clips: none
 
 A landmark (01-world.md#landmarks) on a map's `L` anchor (the Broken Causeway), its length along the route: the
 builders once carried water across the marches.
 
-- **Now:** a two-tier arcade of dark stone, big arches under a row of small ones, one end broken into fallen blocks; 6.6
-  m long and 3.8 m high, not 7 (the draft's 2 m depth bounds it).
-- **Source:** `source/broken_aqueduct.glb`, by `pnpm rework` (M5.B4) from `draft/props/broken_aqueduct.glb`
-  (smart-assets: a Google image, a v2fun model, 2026-12-30; licence unchecked).
+- **Now** (2027-01-01): from code: two bays of great arches on battered piers, each ring of its own stones, a dry channel and
+  a tier of small arches over the first; the second bay's crown lies in blocks at the last pier's foot; 7 m high. The
+  draft (M5.B4) was crumpled at a prop's budget and only 3.8 m.
 - **Redesign:** a tall two-tier aqueduct of pale cut stone, its channel dry and choked with ash, one end collapsed
   into a heap of blocks, a thin dead vine hanging from the arch, carvings of walking figures on the piers.
 - **Image prompt:** A ruined two-tier stone aqueduct across a grey ash plain, one end collapsed into fallen blocks,
@@ -281,9 +280,10 @@ Scenery in the lee of cliffs and ruins and in patches on the open ash; the clien
 
 The end of the Ashen Marches (02-story.md).
 
-- **Now:** two tall dark towers with pyramid crowns and teal runes, a gate of two slabs 10 m high banded in bronze,
-  the colossus walking in bronze relief on each, violet cracks across them; no lintel (the colossus is 14 m tall);
-  `open`: the slabs shudder, then swing back on their outer edges and the teal line on the threshold shows.
+- **Now** (2027-01-01): from code: two battered towers of dark cut stone with buttresses, slits and battlements, a gate of
+  two slabs 10 m high framed and studded in bronze; across the seam the Keepers' seal, a broken ring of teal about a line,
+  violet cracks over it; no lintel (the colossus is 14 m tall); `open`: the slabs shudder, then swing back on their outer
+  edges and the teal line on the threshold shows.
 - **Draft** (2026-12-30): not imported (M5.B4): a castle gate with a wall over its arch
   and a 5 m opening, which the colossus (7 m wide, 14 m high) could not walk through; the simple one stays (M5.B10; its 3D prompt sharpened).
 - **Redesign:** a vast gate of black stone and corroded bronze, older than the Hollow, sealed with violet corruption,

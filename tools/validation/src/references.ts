@@ -97,8 +97,11 @@ export function referenceProblems(): Problem[] {
   for (const { file, entry } of load<MapDef>('maps')) {
     need(file, 'region', entry.region);
     need(file, 'encounter', entry.encounter);
-    if (entry.landmark && !existsSync(join(ROOT, 'assets', 'prop', entry.landmark, 'asset.ts')))
-      problems.push({ file, problem: `landmark "${entry.landmark}" is no model of assets/prop` });
+    const standing = ['structure', 'prop'].some((c) =>
+      existsSync(join(ROOT, 'assets', c, entry.landmark ?? '', 'asset.ts')),
+    );
+    if (entry.landmark && !standing)
+      problems.push({ file, problem: `landmark "${entry.landmark}" is no model of assets/structure or assets/prop` });
     if (entry.gate && !existsSync(join(ROOT, 'assets', 'structure', entry.gate, 'asset.ts')))
       problems.push({ file, problem: `gate "${entry.gate}" is no model of assets/structure` });
     for (const s of entry.sites ?? []) {

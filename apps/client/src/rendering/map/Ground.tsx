@@ -10,7 +10,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
 import { useEffect, useRef, useState } from 'react';
-import { attribute, positionLocal, positionWorld, select, sin, texture, vec2, vec3 } from 'three/tsl';
+import { attribute, positionGeometry, positionLocal, positionWorld, select, sin, texture, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bySlot, mergePieces } from '../../game/merge';
 import { noiseMap, stir } from '../effects/light';
@@ -96,7 +96,7 @@ function groundMaterial(map: THREE.Texture | null): THREE.MeshStandardNodeMateri
   // so `trim`'s third place holds how much (a buffer of its own would pass a pipeline's eight).
   const gust = texture(noiseMap(), positionLocal.xz.div(19).sub(vec2(stir.mul(0.06), 0))).b;
   const sway = gust.sub(0.35).add(sin(stir.mul(5.3).add(positionLocal.x.mul(9))).mul(0.07));
-  const bend = attribute('trim', 'vec3').z.mul(positionLocal.y.pow(2)).mul(sway);
+  const bend = attribute('trim', 'vec3').z.mul(positionGeometry.y.pow(2)).mul(sway);
   const placed = map ? positionLocal : positionLocal.add(vec3(0.8, 0, 0.6).mul(bend));
   material.positionNode = placed.mul(select(shown, 1, 0));
   // The drafts are painted in a whiter light than the marches': held to the ash's key, stained unevenly.
@@ -239,7 +239,7 @@ export function Ground({ map, low }: { map: GroundMap; low?: Low }) {
         for (let x = rect.x0; x <= rect.x1; x++)
           for (const { piece, batch, look, at } of byCell[z * map.width + x] ?? []) {
             // A cell's piece fits a sphere of 1.7 m round its middle; tall ones reach further for their shadows.
-            sphere.center.set(piece.x, piece.tall ? 1.5 : 0, piece.z);
+            sphere.center.set(piece.x, piece.y + (piece.tall ? 1.5 : 0), piece.z);
             sphere.radius = (piece.tall ? 1.7 + SHADOW_REACH : 0.8) + REFRESH;
             if (!frustum.intersectsSphere(sphere)) continue;
             const { mesh, pick } = batch;

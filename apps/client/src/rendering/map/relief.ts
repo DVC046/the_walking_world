@@ -100,6 +100,11 @@ export class Relief {
     return h;
   }
 
+  /** How high the ground stands at a point well inside a cliff, in m: where a stone on its top lies. */
+  topAt(x: number, z: number): number {
+    return this.cliff(Math.max(0, this.depth(x, z)), x, z);
+  }
+
   /** The chunk `i`, `k` (its corner at `i`, `k` times `CHUNK`; beyond the map all is cliff, so any will do). */
   chunk(i: number, k: number): Chunk {
     const x0 = i * CHUNK;

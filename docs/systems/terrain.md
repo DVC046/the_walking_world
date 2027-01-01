@@ -40,6 +40,19 @@ cream, moss on what looks up (high on the body), ash on the feet, the core's lig
 What has a colour of its own (crystals, gold, roots) keeps it. Torn paint is mended when the asset is built
 (reworks.md#mending).
 
+## Masonry
+
+`rendering/materials/masonry.ts`: what is built in code (the aqueduct, the Black Gate) has no texture; its stone is laid in
+courses in the material, by the model's own metres: a tone a block, dark joints with a lit lip, streaks, ash on what looks
+up. Metal and light keep their slot's look. `carved`: an imported statue's paint read as light and dark only.
+
+## The clearing
+
+The rest, the sanctuary and the story stand in `rendering/scene/Clearing.tsx`: a map of its own (`layout.ts`: a road, ruins,
+rock apart) drawn by `Ground` in the map's air and grade, its bodies dressed as in the game (`sceneBody`). The cameras there
+are low, so a sky shows: `SkyDome.tsx` (banked cloud, the light under it, three ranges of hills). `Terrain`'s `low` gathers the
+ground about the scene's middle. At rest the giant lies `SUNK` m in the ash: its `rest` clip holds its arms off the floor.
+
 ## The picture
 
 `rendering/post/Grade.tsx`: the scene is drawn to a texture in full light; its glows spill (bloom from 0.95 up, a quarter of

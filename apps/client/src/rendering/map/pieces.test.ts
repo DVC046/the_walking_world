@@ -30,14 +30,17 @@ describe('the ground by the legend', () => {
       expect(tile[0]?.role).toBe(f === FLOOR.cliff ? 'cliff' : f === FLOOR.road ? 'road' : 'ground');
       if (f === FLOOR.ruin) ruins++;
       if (f === FLOOR.tree) trees++;
-      expect(pieces.some((p) => p.role === 'tree')).toBe(f === FLOOR.tree);
+      // A tree on a tree's cell, and scenery on the cliffs' tops: up there, out of the way.
+      const tree = pieces.find((p) => p.role === 'tree');
+      if (f === FLOOR.cliff) expect(tree?.y ?? 3).toBeGreaterThan(2);
+      else expect(!!tree).toBe(f === FLOOR.tree);
       for (const p of pieces) expect(p.variant).toBeLessThan(3);
     }
     expect(layout.counts.wall).toBeGreaterThan(0);
     expect(layout.counts.pillar).toBeGreaterThan(0);
     expect(2 * layout.counts.wall + layout.counts.pillar).toBe(ruins);
     expect(trees).toBeGreaterThan(0);
-    expect(layout.counts.tree).toBe(trees);
+    expect(layout.counts.tree).toBeGreaterThanOrEqual(trees);
   });
 
   it('looks the same every time for the same map', () => {
