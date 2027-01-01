@@ -205,7 +205,7 @@ A lone ruin cell (06-maps.md#the-legend); pillars in a row line the narrows like
 A landmark (01-world.md#landmarks): the statue of a kneeling Pilgrim, on a map's `L` anchor (the Hollow Ravine, the
 Black Gate). The first hint that the colossus is not the first of its kind.
 
-- **Now** (2027-01-01): a statue of the Last Pilgrim itself in bare weathered stone, standing on a stepped plinth that
+- **Now:** (2027-01-01) a statue of the Last Pilgrim itself in bare weathered stone, standing on a stepped plinth that
   leans and has sunk on one side; 4.9 m high.
 - **Source:** `source/fallen_statue.glb`, by `tools/pipeline/src/rework/effigy.ts` (the Pilgrim's own model on a plinth) and
   `pnpm rework fallen_statue --from`. Until then the draft `draft/props/fallen_statue.glb` (M5.B4), crumpled at its budget.
@@ -225,7 +225,7 @@ Black Gate). The first hint that the colossus is not the first of its kind.
 A landmark (01-world.md#landmarks) on a map's `L` anchor (the Broken Causeway), its length along the route: the
 builders once carried water across the marches.
 
-- **Now** (2027-01-01): from code: two bays of great arches on battered piers, each ring of its own stones, a dry channel and
+- **Now:** (2027-01-01) from code: two bays of great arches on battered piers, each ring of its own stones, a dry channel and
   a tier of small arches over the first; the second bay's crown lies in blocks at the last pier's foot; 7 m high. The
   draft (M5.B4) was crumpled at a prop's budget and only 3.8 m.
 - **Redesign:** a tall two-tier aqueduct of pale cut stone, its channel dry and choked with ash, one end collapsed
@@ -280,7 +280,7 @@ Scenery in the lee of cliffs and ruins and in patches on the open ash; the clien
 
 The end of the Ashen Marches (02-story.md).
 
-- **Now** (2027-01-01): from code: two battered towers of dark cut stone with buttresses, slits and battlements, a gate of
+- **Now:** (2027-01-01) from code: two battered towers of dark cut stone with buttresses, slits and battlements, a gate of
   two slabs 10 m high framed and studded in bronze; across the seam the Keepers' seal, a broken ring of teal about a line,
   violet cracks over it; no lintel (the colossus is 14 m tall); `open`: the slabs shudder, then swing back on their outer
   edges and the teal line on the threshold shows.
