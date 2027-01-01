@@ -28,35 +28,35 @@ export const SKIES: Record<Sky, SkyLook> = {
   amber: {
     haze: SCENE.amberHaze,
     sun: SCENE.amberSun,
-    sunIntensity: 4.2,
+    sunIntensity: 5,
     sunDirection: [0.55, 0.8, -1.15],
     skyLight: SCENE.amberShade,
     groundLight: SCENE.bounce,
-    ambient: 2.9,
+    ambient: 3.6,
     fog: { near: 10, far: 74 },
-    grade: { shade: 0xe6ecff, light: 0xfff4e4, saturation: 0.94, exposure: 1.12, corners: 0.5 },
+    grade: { shade: 0xf4f2ff, light: 0xfff2e0, saturation: 0.96, exposure: 1.3, corners: 0.42 },
   },
   dusk: {
     haze: SCENE.haze,
     sun: SCENE.sun,
-    sunIntensity: 3.3,
+    sunIntensity: 4.4,
     sunDirection: [0.55, 0.75, -1.15],
     skyLight: SCENE.duskShade,
     groundLight: SCENE.bounce,
-    ambient: 3.1,
+    ambient: 4,
     fog: { near: 8, far: 62 },
-    grade: { shade: 0xdde6ff, light: 0xffeede, saturation: 0.94, exposure: 1.12, corners: 0.55 },
+    grade: { shade: 0xf0f0ff, light: 0xffeedd, saturation: 0.92, exposure: 1.3, corners: 0.45 },
   },
   gate: {
     haze: SCENE.gateHaze,
     sun: SCENE.gateSun,
-    sunIntensity: 3.6,
+    sunIntensity: 4.6,
     sunDirection: [0.6, 0.5, -1.1],
     skyLight: SCENE.gateShade,
     groundLight: SCENE.bounce,
-    ambient: 2.6,
+    ambient: 3.7,
     fog: { near: 5, far: 52 },
-    grade: { shade: 0xe2e0ff, light: 0xffe9dc, saturation: 0.9, exposure: 1.14, corners: 0.62 },
+    grade: { shade: 0xf3eeff, light: 0xffe8da, saturation: 0.88, exposure: 1.28, corners: 0.5 },
   },
 };
 
@@ -88,7 +88,7 @@ export function motes(kind: keyof typeof MOTE_COUNT, seed = 'atmosphere'): Mote[
     vy: ember ? rng.range(0.3, 0.7) : -rng.range(0.15, 0.35),
     vz: rng.range(-0.1, 0.2),
     phase: rng.range(0, TAU),
-    size: ember ? rng.range(0.04, 0.07) : rng.range(0.04, 0.09),
+    size: ember ? rng.range(0.04, 0.07) : rng.range(0.025, 0.055),
   }));
 }
 

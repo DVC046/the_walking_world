@@ -42,6 +42,13 @@ Hollow's crowd its textured kit (faces flat: its vertices move, its normals do n
 walk's start; `sites.spec` finds the pillar and the dropped ashstone on the causeway on their textures. 2026-12-31:
 the stage 68 draws (85 with M5.B4's, 48k triangles), the causeway's start 26 (150 the budget).
 
+## Mending
+
+The drafts' unwrapping is torn: on every imported model 12–43 % of the surface has texels stretched over five times or
+packed far off the rest's density (the Pilgrim ~35 %), seen as smears. `tools/pipeline/src/mend.ts` finds those triangles
+when the asset is built, gives each its own vertices and writes the colour its corners had in the texture to `_MEND`
+(rgb, 1); the material shows that instead of the texel (`library.ts`, `merge.ts`). No texture is changed.
+
 ## Characters and the Hollow (card M5.B5)
 
 Contract first (the director, 2026-12-31): the AI rig only cuts the mesh onto the contract's nodes; the game's own clips

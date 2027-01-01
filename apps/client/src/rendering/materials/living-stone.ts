@@ -3,11 +3,15 @@
 // whatever looks up, grime gathered low, and in the joints between its stones the core's light, seeping where the
 // life runs (its chest, its arms) and slowly breathing. Worked out at the body at rest, so it stays put as it walks.
 import {
+  cross,
+  dFdx,
+  dFdy,
   float,
   luminance,
   mix,
   normalWorld,
   positionGeometry,
+  positionWorld,
   sin,
   smoothstep,
   texture,
@@ -89,6 +93,16 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
     .mul(0.3)
     .add(0.8);
   const life = rgb(SCENE.core).mul(joint).mul(runs).mul(breath).mul(veins).mul(float(1).sub(mossy)).mul(1.5);
+  // Where a great bend draws the skin out into a sheet (the folded arms at rest), there is no light in it, only root.
+  const size = (p: THREE.Node<'vec3'>) => cross(dFdx(p), dFdy(p)).length();
+  const drawn = smoothstep(1.7, 3.4, size(positionWorld).div(size(at).max(1e-9)));
+  material.colorNode = mix(
+    material.colorNode as Colour,
+    rgb(SCENE.root).mul(mix(float(0.25), float(0.7), fine)),
+    drawn,
+  ) as unknown as Colour;
   // The draft's stray white faces among the crystals are stone, not light.
-  material.emissiveNode = (glow ? glow.mul(teal).add(life) : life) as unknown as Colour;
+  material.emissiveNode = (glow ? glow.mul(teal).add(life) : life).mul(
+    float(1).sub(drawn),
+  ) as unknown as Colour;
 }

@@ -1,17 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { COLOSSUS_CLEARANCE, embers, PLAIN, pillars, WAYFARER } from './layout';
+import { cover, keyArtFor } from './layout';
 
-describe('the title diorama', () => {
-  it('is the same every time, and stays on the plain', () => {
-    expect(pillars()).toEqual(pillars());
-    expect(embers()).toEqual(embers());
-    for (const p of [...pillars(), ...embers()]) expect(Math.hypot(p.x, p.z)).toBeLessThan(PLAIN);
+describe("the title's painting", () => {
+  it('takes the upright cut for an upright window', () => {
+    const upright = keyArtFor(true);
+    const wide = keyArtFor(false);
+    expect(upright.height).toBeGreaterThan(upright.width);
+    expect(wide.width).toBeGreaterThan(wide.height);
+    expect(upright.src).not.toBe(wide.src);
   });
 
-  it('keeps the colossus and the Wayfarer clear of the ruins', () => {
-    for (const p of pillars()) {
-      expect(Math.abs(p.x)).toBeGreaterThan(COLOSSUS_CLEARANCE);
-      expect(Math.hypot(p.x - WAYFARER.x, p.z - WAYFARER.z)).toBeGreaterThan(2);
+  it('covers every screen without stretching, held inside the picture', () => {
+    for (const [w, h] of [
+      [390, 844],
+      [360, 640],
+      [844, 390],
+      [820, 1180],
+      [1440, 900],
+      [2560, 1080],
+    ] as const) {
+      const art = keyArtFor(h >= w);
+      const c = cover(w, h, art);
+      expect((c.width * art.width) / (c.height * art.height)).toBeCloseTo(w / h, 6);
+      expect(Math.max(c.width, c.height)).toBe(1);
+      expect(c.x).toBeGreaterThanOrEqual(0);
+      expect(c.y).toBeGreaterThanOrEqual(0);
+      expect(c.x + c.width).toBeLessThanOrEqual(1 + 1e-9);
+      expect(c.y + c.height).toBeLessThanOrEqual(1 + 1e-9);
     }
   });
 });

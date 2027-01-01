@@ -10,8 +10,15 @@ import { groundMaterial, groundUniforms } from './ground-material';
 import type { GroundMap } from './pieces';
 import { CHUNK, DENSITY, Relief } from './relief';
 
-/** Chunks held at once: the widest frame on a desktop sees some forty. */
+/** Chunks held at once: the widest frame on a desktop sees some forty; a low camera's scene asks for more (`Low`). */
 const SLOTS = 64;
+
+/** A scene seen from low down: the ground is gathered about a place, not where the camera's line meets the ground. */
+export interface Low {
+  readonly x: number;
+  readonly z: number;
+  readonly slots: number;
+}
 const SIDE = CHUNK * DENSITY;
 const VERTICES = (SIDE + 1) ** 2;
 const CORNERS = SIDE * SIDE * 6;
@@ -32,10 +39,10 @@ const projView = new THREE.Matrix4();
 const sphere = new THREE.Sphere();
 const look = new THREE.Vector3();
 
-function makeGeometry() {
+function makeGeometry(slots: number) {
   const g = new THREE.BufferGeometry();
   const add = (name: string, size: number) => {
-    const a = new THREE.BufferAttribute(new Float32Array(SLOTS * VERTICES * size), size);
+    const a = new THREE.BufferAttribute(new Float32Array(slots * VERTICES * size), size);
     a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute(name, a);
     return a;
@@ -43,16 +50,19 @@ function makeGeometry() {
   const position = add('position', 3);
   const normal = add('normal', 3);
   const surf = add('surf', 4);
-  const index = new THREE.BufferAttribute(new Uint32Array(SLOTS * CORNERS), 1);
+  const index = new THREE.BufferAttribute(new Uint32Array(slots * CORNERS), 1);
   index.setUsage(THREE.DynamicDrawUsage);
   g.setIndex(index);
   g.setDrawRange(0, 0);
   return { g, position, normal, surf, index };
 }
 
-export function Terrain({ map }: { map: GroundMap }) {
+export function Terrain({ map, low }: { map: GroundMap; low?: Low }) {
   const camera = useThree((s) => s.camera);
-  const made = useMemo(() => ({ ...makeGeometry(), relief: new Relief(map), slots: [] as Slot[] }), [map]);
+  const made = useMemo(
+    () => ({ ...makeGeometry(low?.slots ?? SLOTS), relief: new Relief(map), slots: [] as Slot[] }),
+    [map, low],
+  );
   const [material, setMaterial] = useState<THREE.MeshStandardNodeMaterial | null>(null);
   const frame = useRef(0);
   const still = useMemo(reducedMotion, []);
@@ -77,7 +87,8 @@ export function Terrain({ map }: { map: GroundMap }) {
     frustum.setFromProjectionMatrix(projView);
     camera.getWorldDirection(look);
     const t = look.y < -1e-3 ? -camera.position.y / look.y : 0;
-    look.multiplyScalar(t).add(camera.position);
+    if (low) look.set(low.x, 0, low.z);
+    else look.multiplyScalar(t).add(camera.position);
 
     // The chunks the view meets, or will soon; those missing, the nearest to its middle first.
     const reach = Math.ceil(REACH / CHUNK);
@@ -109,7 +120,7 @@ export function Terrain({ map }: { map: GroundMap }) {
     const todo = missing.filter((m, n) => m.seen || n === 0);
     for (const m of todo) {
       let at = slots.length;
-      if (at >= SLOTS) {
+      if (at >= (low?.slots ?? SLOTS)) {
         at = 0;
         slots.forEach((s, n) => {
           if (s.wanted < (slots[at] as Slot).wanted) at = n;

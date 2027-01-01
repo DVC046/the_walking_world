@@ -14,8 +14,17 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin, transformWithOxc } from 'vite';
 import { assetsPlugin } from '../../tools/pipeline/src/vite.ts';
 
-/** The website's paintings (docs/systems/site.md#the-paintings): fetched as the page asks, never kept offline. */
+/** The website's paintings (docs/systems/site.md#the-paintings): fetched as the page asks, never kept offline, but for the title's two (TITLE_ART). */
 const SITE_ART = /^art\/web\//;
+/** The key art the game's title shows (src/rendering/title/layout.ts): its largest WebP, both cuts. */
+const TITLE_ART = /^art\/web\/web_key_art(_portrait)?-/;
+const largestOf = (files: string[], re: RegExp) => {
+  const width = (f: string) => Number(/-(\d+)\./.exec(f)?.[1] ?? 0);
+  const webp = files.filter((f) => re.test(f) && f.endsWith('.webp'));
+  return webp.filter((f) =>
+    webp.every((o) => o.includes('portrait') !== f.includes('portrait') || width(o) <= width(f)),
+  );
+};
 
 /**
  * The head the website needs to be found and shared (docs/systems/site.md#search-and-sharing): its title and
@@ -100,11 +109,12 @@ function offlinePlugin(): Plugin {
       // rule (docs/systems/site.md#the-route).
       mkdirSync(join(outDir, 'play'), { recursive: true });
       copyFileSync(join(outDir, 'index.html'), join(outDir, 'play', 'index.html'));
-      const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
+      const all = readdirSync(outDir, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile())
         .map((f) => relative(outDir, join(f.parentPath, f.name)).replaceAll('\\', '/'))
-        .filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !SITE_ART.test(f))
-        .sort();
+        .filter((f) => !f.endsWith('.map') && f !== 'sw.js');
+      const title = new Set(largestOf(all, TITLE_ART));
+      const files = all.filter((f) => title.has(f) || !SITE_ART.test(f)).sort();
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
       const source = resolve(import.meta.dirname, 'src', 'platform', 'sw.ts');

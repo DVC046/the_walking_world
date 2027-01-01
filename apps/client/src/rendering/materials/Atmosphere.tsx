@@ -82,13 +82,22 @@ function Motes({
   return <instancedMesh ref={mesh} args={[geometry, material, list.length]} frustumCulled={false} />;
 }
 
-export function Atmosphere({ sky = 'dusk', still = false }: { sky?: Sky; still?: boolean }) {
+export function Atmosphere({
+  sky = 'dusk',
+  still = false,
+  from,
+}: {
+  sky?: Sky;
+  still?: boolean;
+  /** Toward the sun, where a scene looks another way than the game's camera. */
+  from?: readonly [number, number, number];
+}) {
   const look = SKIES[sky];
   const scene = useThree((s) => s.scene);
   const sun = useRef<THREE.DirectionalLight>(null);
   const centre = useMemo(() => new THREE.Vector3(), []);
   const scratch = useMemo(() => new THREE.Vector3(), []);
-  const toSun = useMemo(() => new THREE.Vector3(...look.sunDirection).normalize(), [look]);
+  const toSun = useMemo(() => new THREE.Vector3(...(from ?? look.sunDirection)).normalize(), [look, from]);
   const fog = useMemo(() => new THREE.Fog(look.haze, 40, 120), [look]);
   const drawn = useRef({ frame: 0, off: false });
 

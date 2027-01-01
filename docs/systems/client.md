@@ -80,7 +80,7 @@ dev stage's field of boxes, every slot in one instanced batch, round a 14 m bloc
 
 ### The camera
 
-`src/rendering/camera/` (ADR 0024): the frames, the rig, the slam held in view, the outlines: camera.md.
+`src/rendering/camera/` (ADR 0024): the frames, the rig, the slam held in view, the window through the giant: camera.md.
 
 ### The sites and the boss
 
@@ -134,23 +134,21 @@ gait and stop when the body stops; it blends into `idle` by speed. After the cli
 nearest its joint) is aimed at its foot as the simulation places it (`pose.ts`): standing where it stands, in the air eased
 from where it left to where it lands and lifted at mid-swing; the limb is rigid, its joint rises or sinks so it reaches.
 The feet never slide (pose.test.ts). A foot that lands (air → standing)
-raises a dust ring (a pool of 8) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
-motion. The body is drawn one skinned mesh on the lit kit (`merge.ts`, M5.D6); each moving node fades, by a hash of its
-bones' opacity (never transparent: no pipeline built mid-run), when the line from the camera to the Wayfarer crosses
-its box, or the line to a boss on the field or to the siege's rocks (`sight.ts`, M5.C4). Every number is in `tuning.ts`.
+drives dust out from under it (effects.md#dust) and a light camera shake that fades with the distance from the Wayfarer, none with reduced
+motion. The body is drawn one skinned mesh on the lit kit (`merge.ts`, M5.D6), its stone living (terrain.md#the-giant), a window cut through it where it hides what matters (camera.md#out-of-the-way). Every number is in `tuning.ts`.
 
 ### The map
 
-`src/rendering/map/`: `pieces.ts` (no three) lays a map's cells out as the ground kit's pieces by the legend:
-a ground tile under every open cell (ash and drift: `ash_ground`, the road: `stone_path`), `cliff` on cliff, a
-`ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a `dead_tree` on `t`; variants and quarter turns from a stream named by the map. Tiles stand `SURFACE` (0.04 m, the kit's,
-held by a test) low. The roles name the Marches' pieces (`MARCHES_KIT`).
-`models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the cache in development) and bakes a
-piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch a family of roles (four,
-M5.D6) over a wide plain of ash: a family's looks one geometry on the kit, each vertex
-tagged with its look; an instance's `pick` keeps its look's vertices. A module is ~58k triangles, so when the camera
-has moved 0.75 m each batch is refilled with the pieces whose cell meets the view (its corners at ground and cliff height, then the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the map's landmark (`Sample.look`) on its
-anchors (`layLandmarks`) along the route, on the kit, never culled: only the fog takes it.
+The ground itself (relief, textures, what is strewn on it) is one surface: terrain.md. `src/rendering/map/`: `pieces.ts`
+(no three) lays what stands on it by the legend: a `ruin_wall` per pair of ruin cells, a `broken_pillar` on one alone, a
+`dead_tree` on `t`, and the scenery; variants and quarter turns from a stream named by the map. The roles name the
+Marches' pieces (`MARCHES_KIT`). `models.ts` loads the manifest and each glb once for the page (`ww:assets` empties the
+cache in development) and bakes a piece's look into one geometry per slot. `Ground.tsx` draws them by instances, one batch
+a texture (M5.D6): the looks one geometry on the kit, each vertex tagged with its look; an instance's `pick` keeps its
+look's vertices. When the camera has moved 0.75 m each batch is refilled with the pieces whose cell meets the view (its
+corners at ground and cliff height, then the frustum), tall ones 5 m beyond it for their shadows. `Landmarks.tsx`: the
+map's landmark (`Sample.look`) on its anchors (`layLandmarks`) along the route, on the kit, never culled: only the fog
+takes it.
 
 ## The dev handle
 

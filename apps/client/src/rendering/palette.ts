@@ -28,21 +28,25 @@ export const SCENE = {
   discovery: 0x6fe6ff,
   ember: 0xff6a3d,
   /** The low sun of the dusk, and the dark of the ground it does not reach. */
-  sun: 0xffcba4,
+  sun: 0xffd0a0,
   sky: 0xc9705a,
   ground: 0x1a1412,
   /** The cool light from the sky in the shade, and the dusk haze the fog fades into at the map's edge. */
   skyLight: 0x8a93b0,
-  haze: 0x5b4643,
+  haze: 0x978370,
+  /** The underside of the dusk's clouds. */
+  cloudShade: 0x4f3a3a,
+  /** Dust with the sun behind it (the title's painting). */
+  sunDust: 0xb98a6c,
   /** The open marches (the Broken Causeway): an amber haze, a warmer, higher sun. */
-  amberHaze: 0x7a5238,
+  amberHaze: 0xab8b69,
   amberSun: 0xffd9b0,
   /** The Black Gate: a darker, redder sky and a lower, redder sun. */
-  gateHaze: 0x3d1f1c,
-  gateSun: 0xff9d76,
+  gateHaze: 0x80685a,
+  gateSun: 0xffc0a0,
   /** The sky's light in the shade, cool against each sun, and what the ash gives back from below. */
-  amberShade: 0xa9a3b0,
-  duskShade: 0x9a97b2,
-  gateShade: 0x9187a0,
-  bounce: 0x5c4d46,
+  amberShade: 0xb5aca8,
+  duskShade: 0xaca5a8,
+  gateShade: 0xa69a9c,
+  bounce: 0x75655a,
 } as const;

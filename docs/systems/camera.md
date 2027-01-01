@@ -37,12 +37,12 @@ slam fall on screen (`window.__game.camera.stats()`; `.boss(true)` the boss fram
 
 ## Out of the way
 
-The colossus fades its own parts on the line from the camera to the Wayfarer (client.md#the-colossus), and on the lines
-to a boss on the field and to the siege's rocks while it works at them (`game/colossus/sight.ts` `sightsBeyond`, by rank
-and stage; M5.C4). `Outlines.tsx`
-outlines the Wayfarer (the core's colour) and every Hollow (theirs) wherever anything opaque stands between them and the
-camera: a capsule ring turned to the camera, set past the body toward it and drawn last with a `greater` depth test, so it
-shows only where something nearer was drawn. Two draws (the Hollow instanced), nothing allocated per frame.
+Where the colossus stands before the Wayfarer, a boss on the field or the siege's rocks (`game/colossus/sight.ts`
+`sightsBeyond`, by rank and stage; M5.C4), a round window opens through it about that place (`camera/window.ts`: three
+uniforms, the cut in the body's material): the stone ends in a ragged edge lit by the core, the rest stays whole, nothing is
+transparent, so no pipeline is built when it opens. Its shadow stays whole. `camera/silhouette.ts`: the Wayfarer (the
+core's colour) and every Hollow (theirs) show as their own shape wherever anything opaque still hides them: the same bodies
+drawn once more with a `greater` depth test, one batch a kind.
 
 ## Tests
 

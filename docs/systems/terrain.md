@@ -1,0 +1,49 @@
+# The ground and the picture
+
+How a map's ground is sculpted and painted, the giant's stone, and the last hand over the whole picture (the look pass,
+2027-01-01). What the map holds (walls, trees, landmarks): client.md#the-map. The light: client.md#materials. The targets:
+the paintings in `apps/client/public/art/web/` (11-art-direction.md).
+
+## The relief
+
+`rendering/map/relief.ts` (no three) turns the cells (docs/game/06-maps.md#the-legend) into one height field: the open
+ground level to 3.5 cm where the simulation walks, the cliffs rising 3 m with a broken rim that never leans more than
+`OUT` (0.25 m) over an open cell, the plateaus behind them rolling. In chunks of 12 m (`CHUNK`, four vertices a metre)
+with a normal and `surf` a vertex: how much road, how deep into the cliff, how much drift, how open to the sky (the shade
+at a cliff's foot). Chunks meet exactly (relief.test). `Terrain.tsx` holds the chunks in view in 64 slots of one geometry:
+**one draw and one shadow** whatever the map; a chunk is built once, a few a frame.
+
+## The textures
+
+`pnpm ground [names] [--size=384]` (`tools/pipeline/src/ground/bake.ts`, ~50 s for all at 1024): flagstones in courses,
+some split, some sunk; ash with ripples, grit and, here and there, a dry crust cracked; rock in beds broken by fractures;
+each one seamless height field with its colour, normals and shade read from it, seeded, no source picture. Two WebP a
+surface in `public/art/ground/`: `<name>.webp` (colour) and `<name>_nh.webp` (normal x, y, height). `noise.webp`: stains,
+clouds and wind in r, g, b, which every effect shares too (`noiseMap`, effects.md#the-light). Look at a bake before it is
+committed: what repeats shows first.
+
+## The material
+
+`ground-material.ts`, one TSL material: the higher of slab and ash shows, so a slab's edge comes out of the ash and never
+fades; rock on what is steep, read from the side its face looks to. What must not repeat is laid over in metres of the
+world: stains, cloud shadows, dust low before the wind. Two pools of light on it, `setPool('wayfarer' | 'core', …)`: the
+Resonator's round the Wayfarer and the core's under the giant; no light is added to the scene for them.
+
+**Strewn on it** (`pieces.ts` `strewer`): rubble (`ash_rubble`) at cliffs' feet, round ruins and along the road's edge,
+dry grass (`dry_grass`) in their lee and in beds; from a stream of its own named by the map. Scenery: walked through. The
+grass bends in the vertex stage before the gusts the dust runs on.
+
+## The giant
+
+`rendering/materials/living-stone.ts`: over the draft's texture, worked out at the body at rest: grey where the draft is
+cream, moss on what looks up (high on the body), ash on the feet, the core's light breathing in some of its dark joints.
+What has a colour of its own (crystals, gold, roots) keeps it. Torn paint is mended when the asset is built
+(reworks.md#mending).
+
+## The picture
+
+`rendering/post/Grade.tsx`: the scene is drawn to a texture in full light; its glows spill (bloom from 0.95 up, a quarter of
+the side), then the sky's grade (`SkyLook.grade`: what shade and light are multiplied by, saturation, exposure, the
+corners), on three's neutral tone mapping (it keeps the palette's hues, so a warning is the interface's ember). Two
+pipelines, with the bloom and without: the governor sheds it (performance.md#the-frame-governor). `&pin` (development) holds
+the best of everything for a picture.

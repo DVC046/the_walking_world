@@ -1,0 +1,100 @@
+// Cut stone on what is built in code (docs/systems/terrain.md#masonry): courses of blocks worked out at the model at
+// rest from the side each face looks to, a tone of its own a block, the joints dark with a lit lip under them, streaks
+// run down the walls and ash lying on what looks up. Metal and light keep their own look (the kit's `trim`, `glow`).
+import {
+  attribute,
+  float,
+  floor,
+  fract,
+  luminance,
+  mix,
+  normalGeometry,
+  normalWorld,
+  positionGeometry,
+  select,
+  sin,
+  smoothstep,
+  texture,
+  vec2,
+  vec3,
+} from 'three/tsl';
+import * as THREE from 'three/webgpu';
+import { noiseMap } from '../effects/light';
+import { SCENE } from '../palette';
+
+type Num = THREE.Node<'float'>;
+type Colour = THREE.Node<'vec3'>;
+
+const rgb = (hex: number) => {
+  const c = new THREE.Color(hex);
+  return vec3(c.r, c.g, c.b);
+};
+const hash = (v: THREE.Node<'vec2'>): Num =>
+  fract(sin(v.x.mul(127.1).add(v.y.mul(311.7))).mul(43758.5453)) as unknown as Num;
+
+/** A block's course and length, in m. */
+const COURSE = 0.52;
+const BLOCK = 1.05;
+
+/**
+ * The stone of a kit material without a texture, laid in courses. `lit`: the material carries `glow` too; `size`: its
+ * blocks against a house's (a fortress is built of greater ones).
+ */
+export function masonry(material: THREE.MeshStandardNodeMaterial, lit: boolean, size = 1): void {
+  const course = COURSE * size;
+  const length = BLOCK * size;
+  const base = material.colorNode as Colour | null;
+  if (!base) return;
+  const p = positionGeometry;
+  const n = normalGeometry.abs();
+  const flat = n.y.greaterThan(0.72);
+  const face = select(flat, p.xz, select(n.x.greaterThan(n.z), p.zy, p.xy)) as unknown as THREE.Node<'vec2'>;
+  const broad = texture(noiseMap(), face.div(5.3)).r;
+  const fine = texture(noiseMap(), face.div(0.9)).g;
+  const run = texture(noiseMap(), vec2(face.x.div(1.7), face.y.div(9))).b;
+
+  const v = face.y.div(course);
+  const row = floor(v);
+  const u = face.x.div(length).add(hash(vec2(row, 3.7)));
+  const block = vec2(floor(u), row);
+  const fx = fract(u);
+  const fy = fract(v);
+  // Each block's edge chipped by the noise.
+  const chip = fine.sub(0.5).mul(0.05);
+  const dx = fx.min(float(1).sub(fx)).mul(length).add(chip);
+  const dy = fy.min(float(1).sub(fy)).mul(course).add(chip);
+  const joint = float(1).sub(smoothstep(0.012, 0.045, dx.min(dy)));
+  const lip = smoothstep(0.86, 0.95, fy).mul(float(1).sub(joint));
+  const tone = mix(float(0.8), float(1.18), hash(block as unknown as THREE.Node<'vec2'>));
+  const stone = base
+    .mul(tone)
+    .mul(mix(float(0.82), float(1.15), fine))
+    .mul(mix(float(0.7), float(1.15), broad))
+    .mul(mix(float(0.62), float(1.1), smoothstep(0.25, 0.6, run)))
+    .mul(float(1).add(lip.mul(0.35)))
+    .mul(float(1).sub(joint.mul(0.68)));
+  const ash = smoothstep(0.6, 0.95, normalWorld.y.add(broad.sub(0.5).mul(0.5))).mul(0.55);
+  const built = mix(stone, rgb(SCENE.ash).mul(1.15), ash);
+  const metal = attribute('trim', 'vec3').x.greaterThan(0.2);
+  const own = lit ? metal.or(attribute('glow', 'vec4').w.greaterThan(0.5)) : metal;
+  material.colorNode = select(own, base.mul(mix(float(0.7), float(1.2), fine)), built) as unknown as Colour;
+}
+
+/** A statue's stone: the paint of the body it is carved after, without its colours, weathered and ashen. */
+export function carved(material: THREE.MeshStandardNodeMaterial): void {
+  const paint = material.colorNode as Colour | null;
+  if (!paint) return;
+  const p = positionGeometry;
+  const broad = texture(noiseMap(), vec2(p.x.add(p.y.mul(0.4)), p.z.sub(p.y.mul(0.7))).div(3.1)).r;
+  const fine = texture(noiseMap(), vec2(p.x.add(p.z), p.y.add(p.z.mul(0.5))).div(0.7)).g;
+  const run = texture(noiseMap(), vec2(p.x.add(p.z).div(1.1), p.y.div(7))).b;
+  const l = luminance(paint).clamp(0.02, 0.3).div(0.3).pow(0.7);
+  const stone = rgb(SCENE.ruin)
+    .mul(mix(float(0.35), float(1.25), l))
+    .mul(mix(float(0.7), float(1.2), fine))
+    .mul(mix(float(0.65), float(1.1), smoothstep(0.25, 0.6, run)));
+  const up = smoothstep(0.55, 1, normalWorld.y.add(broad.sub(0.5).mul(0.7)));
+  const cover = mix(rgb(SCENE.ash).mul(1.1), rgb(SCENE.mossDry), smoothstep(0.45, 0.6, broad));
+  material.colorNode = mix(stone, cover, up.mul(0.7)) as unknown as Colour;
+  material.emissiveNode = vec3(0) as unknown as Colour;
+}

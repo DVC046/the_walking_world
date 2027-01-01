@@ -106,7 +106,7 @@ function build(maps: THREE.Texture[]): THREE.MeshStandardNodeMaterial {
   const ashTop = dustNh.z.mul(0.28).add(0.62);
   const paved = smoothstep(-0.07, 0.07, stoneTop.sub(ashTop));
   const groundC = mix(
-    dustC.rgb.mul(vec3(1.02, 1.08, 1.17)).mul(mix(float(0.82), float(1.32), stain)),
+    dustC.rgb.mul(vec3(0.98, 1.13, 1.22)).mul(mix(float(0.82), float(1.32), stain)),
     stone.rgb.mul(0.98),
     paved,
   );

@@ -30,8 +30,8 @@ import { type GlowSlot, isGlow, SLOT_LOOKS } from './looks';
 
 export interface MaterialLibrary {
   get(slot: MaterialSlot): THREE.MeshStandardNodeMaterial;
-  /** The slot drawn with an imported model's texture (`get` without one), made once a texture; a glow on its uniform. */
-  textured(slot: MaterialSlot, map: THREE.Texture | null): THREE.MeshStandardNodeMaterial;
+  /** The slot drawn with an imported model's texture (`get` without one), made once a texture; a glow on its uniform. `mended`: its mesh carries `_mend`. */
+  textured(slot: MaterialSlot, map: THREE.Texture | null, mended?: boolean): THREE.MeshStandardNodeMaterial;
   /** The uniform that lights a glow slot. */
   glow(slot: GlowSlot): { value: number };
   /** Gives every mesh under `root` the library's material for the slot its material is named after (and its texture). */
@@ -61,6 +61,7 @@ export function slotMaterial(
   slot: MaterialSlot,
   map: THREE.Texture | null = null,
   shared?: { value: number },
+  mended = false,
 ): {
   material: THREE.MeshStandardNodeMaterial;
   level: { value: number } | null;
@@ -74,7 +75,8 @@ export function slotMaterial(
   });
   // Where a rework's paint was torn, its corners' own colours (`_mend`, tools/pipeline/src/mend.ts).
   const mend = attribute('_mend', 'vec4');
-  const base = map ? mix(texture(map).rgb, mend.xyz, mend.w) : color(look.color);
+  const paint = map && (mended ? mix(texture(map).rgb, mend.xyz, mend.w) : texture(map).rgb);
+  const base = paint ?? color(look.color);
   if (map) carry(material, map);
   if (!(isGlow(slot) && look.emissive)) {
     material.colorNode = base;
@@ -105,15 +107,16 @@ function build(): MaterialLibrary {
     made.set(slot, material);
   }
   const get = (slot: MaterialSlot) => made.get(slot) as THREE.MeshStandardNodeMaterial;
-  const withMap = new WeakMap<THREE.Texture, Map<MaterialSlot, THREE.MeshStandardNodeMaterial>>();
-  const textured = (slot: MaterialSlot, map: THREE.Texture | null) => {
+  const withMap = new WeakMap<THREE.Texture, Map<string, THREE.MeshStandardNodeMaterial>>();
+  const textured = (slot: MaterialSlot, map: THREE.Texture | null, mended = false) => {
     if (!map) return get(slot);
-    const bySlot = withMap.get(map) ?? new Map<MaterialSlot, THREE.MeshStandardNodeMaterial>();
+    const bySlot = withMap.get(map) ?? new Map<string, THREE.MeshStandardNodeMaterial>();
+    const key = mended ? `${slot}+mended` : slot;
     withMap.set(map, bySlot);
-    let material = bySlot.get(slot);
+    let material = bySlot.get(key);
     if (!material) {
-      material = slotMaterial(slot, map, isGlow(slot) ? levels.get(slot) : undefined).material;
-      bySlot.set(slot, material);
+      material = slotMaterial(slot, map, isGlow(slot) ? levels.get(slot) : undefined, mended).material;
+      bySlot.set(key, material);
     }
     return material;
   };
@@ -127,7 +130,11 @@ function build(): MaterialLibrary {
         if (!mesh.isMesh) return;
         const name = (mesh.material as THREE.Material | undefined)?.name;
         if (name && made.has(name as MaterialSlot))
-          mesh.material = textured(name as MaterialSlot, mapOf(mesh.material));
+          mesh.material = textured(
+            name as MaterialSlot,
+            mapOf(mesh.material),
+            mesh.geometry.hasAttribute('_mend'),
+          );
       });
     },
   };
@@ -213,11 +220,26 @@ export function heroLight(material: THREE.MeshStandardNodeMaterial): void {
   const l = base ? luminance(base) : float(0);
   const cloth = new THREE.Color(SCENE.cloth);
   const tan = vec3(cloth.r, cloth.g, cloth.b).mul(l.div(0.3).pow(1.35));
+  // Only the light cloth is drawn to it: the hood's dark, the belt and the boots keep the draft's own.
+  const light = smoothstep(0.05, 0.2, l);
   if (base)
-    material.colorNode = mix(base, tan, 0.6)
-      .mul(mix(float(0.7), float(2), smoothstep(0.15, 1.35, at.y)))
-      .mul(mix(float(0.62), float(1.25), weaveOf)) as unknown as THREE.Node<'vec3'>;
-  const edge = rim(SCENE.amberSun, 0.42, 3.2);
+    material.colorNode = mix(base.mul(0.8), mix(base, tan, 0.5).mul(1.25), light)
+      .mul(mix(float(0.75), float(1.7), smoothstep(0.2, 1.3, at.y)))
+      .mul(mix(float(0.7), float(1.2), weaveOf)) as unknown as THREE.Node<'vec3'>;
+  // The Resonator on the chest, and its light through the cloak between the shoulders, where the camera mostly looks.
+  const teal = new THREE.Color(SCENE.resonator);
+  const spot = (x: number, y: number, z: number, r: number) =>
+    float(1)
+      .sub(
+        at
+          .sub(vec3(x, y, z))
+          .length()
+          .div(r),
+      )
+      .clamp(0, 1)
+      .pow(1.6);
+  const heart = spot(0.03, 1.13, 0.2, 0.17).add(spot(0.03, 1.12, -0.2, 0.15));
+  const edge = rim(SCENE.amberSun, 0.3, 3.2).add(vec3(teal.r, teal.g, teal.b).mul(heart).mul(3));
   material.emissiveNode = glow ? glow.add(edge) : edge;
 }
 

@@ -5,8 +5,8 @@ import { defineAsset } from '@ww/assetkit';
 
 export default defineAsset({
   id: 'fallen_statue',
-  category: 'prop',
+  category: 'structure',
   size: [3.4, 5.5, 3.4],
   slots: ['stone'],
-  import: { slot: 'stone' },
+  import: { slot: 'stone', triangles: 9_000, texture: 512 },
 });

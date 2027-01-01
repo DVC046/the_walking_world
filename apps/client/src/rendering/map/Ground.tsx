@@ -10,7 +10,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
 import { useEffect, useRef, useState } from 'react';
-import { attribute, positionLocal, select, sin, texture, vec2, vec3 } from 'three/tsl';
+import { attribute, positionLocal, positionWorld, select, sin, texture, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bySlot, mergePieces } from '../../game/merge';
 import { noiseMap, stir } from '../effects/light';
@@ -18,7 +18,7 @@ import { kitMaterial, kitTags } from '../materials/library';
 import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
 import { cellRect, type GroundMap, type KitRole, layGround, MARCHES_KIT, type Placement } from './pieces';
-import { Terrain } from './Terrain';
+import { type Low, Terrain } from './Terrain';
 
 /** The camera moves this far (m) before the view's cells are gathered again; the view is grown to cover it. */
 const REFRESH = 0.75;
@@ -99,6 +99,13 @@ function groundMaterial(map: THREE.Texture | null): THREE.MeshStandardNodeMateri
   const bend = attribute('trim', 'vec3').z.mul(positionLocal.y.pow(2)).mul(sway);
   const placed = map ? positionLocal : positionLocal.add(vec3(0.8, 0, 0.6).mul(bend));
   material.positionNode = placed.mul(select(shown, 1, 0));
+  // The drafts are painted in a whiter light than the marches': held to the ash's key, stained unevenly.
+  if (map) {
+    const stain = texture(noiseMap(), positionWorld.xz.add(positionWorld.y).div(4.7)).r;
+    material.colorNode = (material.colorNode as THREE.Node<'vec3'>)
+      .mul(vec3(0.8, 0.72, 0.63))
+      .mul(stain.mul(0.5).add(0.7)) as unknown as THREE.Node<'vec3'>;
+  }
   if (map) textured.set(map, material);
   else kit = material;
   return material;
@@ -175,7 +182,7 @@ function footprint(camera: THREE.Camera): { x: number; z: number }[] {
   return points;
 }
 
-export function Ground({ map }: { map: GroundMap }) {
+export function Ground({ map, low }: { map: GroundMap; low?: Low }) {
   const camera = useThree((s) => s.camera);
   const [batches, setBatches] = useState<Batch[] | null>(null);
   const seen = useRef({ x: Number.NaN, y: 0, z: 0, projection: '' });
@@ -256,7 +263,7 @@ export function Ground({ map }: { map: GroundMap }) {
 
   return (
     <group name="ground">
-      <Terrain map={map} />
+      <Terrain map={map} low={low} />
       {batches?.map((b) => (
         <primitive key={b.mesh.uuid} object={b.mesh} />
       ))}

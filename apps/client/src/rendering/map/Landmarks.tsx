@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { kitLook } from '../../game/merge';
 import { kitMaterial, materials } from '../materials/library';
+import { carved, masonry } from '../materials/masonry';
 import { pieceLooks } from './models';
 import { layLandmarks } from './pieces';
 
@@ -16,11 +17,18 @@ const textured = new WeakMap<THREE.Texture, THREE.MeshStandardNodeMaterial>();
 /** A landmark's kit: its solid slots, or an imported rework's every slot on its texture (lit). */
 function landmarkKit(map: THREE.Texture | null): THREE.MeshStandardNodeMaterial {
   if (!map) {
-    kit ??= kitMaterial('landmark_kit');
+    if (!kit) {
+      kit = kitMaterial('landmark_kit');
+      masonry(kit, false);
+    }
     return kit;
   }
-  const made = textured.get(map) ?? kitMaterial('landmark_kit', true, map);
-  textured.set(map, made);
+  let made = textured.get(map);
+  if (!made) {
+    made = kitMaterial('landmark_kit', true, map);
+    carved(made);
+    textured.set(map, made);
+  }
   return made;
 }
 

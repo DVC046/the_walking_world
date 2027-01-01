@@ -532,6 +532,57 @@ p {
   display: block;
 }
 
+/* The painting, where the canvas will draw it (rendering/title/layout.ts). */
+.ww-title-art,
+.ww-title-stage > .ww-title-alive {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ww-title-art {
+  object-fit: cover;
+  object-position: var(--ww-art-wide);
+}
+
+@media (orientation: portrait) {
+  .ww-title-art {
+    object-position: var(--ww-art-upright);
+  }
+}
+
+.ww-title-alive {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.ww-title-alive[data-ready] {
+  opacity: 1;
+}
+
+/* Shade where the words stand. */
+.ww-title-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--ww-shade) 55%, transparent), transparent 26%),
+    linear-gradient(
+      to top,
+      var(--ww-shade) 4%,
+      color-mix(in srgb, var(--ww-shade) 72%, transparent) 20%,
+      transparent 42%
+    );
+  pointer-events: none;
+}
+
+:is([data-layout="docked"], [data-layout="sideways"]) .ww-title-stage::after {
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--ww-shade) 82%, transparent), transparent 58%),
+    linear-gradient(to top, color-mix(in srgb, var(--ww-shade) 5%, transparent), transparent 30%);
+}
+
 .ww-title-brand,
 .ww-title-actions {
   position: relative;

@@ -1,61 +1,37 @@
-// The title's diorama as data: the ash plain, the builders' broken pillars along the old road, and the embers
-// drifting up in the dusk. No three here, so it is tested without a renderer. Metres; the colossus walks at
-// the centre toward +Z, the Wayfarer stands at `WAYFARER`.
-import { Rng, TAU } from '@ww/shared';
+// The title's painting as data (docs/systems/site.md#the-title): which of the two cuts a window takes, and the part of it
+// that shows, as CSS `object-fit: cover` shows it, so the canvas draws the picture exactly where the page has it. No
+// three here: the page's first picture reads it too.
+import { type ArtId, artSources } from '../../ui/site/art';
 
-/** The plain's radius in m. */
-export const PLAIN = 24;
-/** Kept free round the colossus's feet (it is about 9 m long and 5 m wide). */
-export const COLOSSUS_CLEARANCE = 7;
-/** Where the Wayfarer stands: ahead and to the left of the colossus, small against it. */
-export const WAYFARER = { x: -4.5, z: 6.5 } as const;
-
-export interface Pillar {
-  x: number;
-  z: number;
-  /** Height in m; a broken one is short. */
-  height: number;
-  width: number;
-  turn: number;
-  /** Fallen on its side. */
-  fallen: boolean;
+export interface KeyArt {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  /** What stays in view when the window crops it: shares of the picture, as `object-position`. */
+  readonly focus: { readonly x: number; readonly y: number };
 }
 
-export interface Ember {
-  x: number;
-  y: number;
-  z: number;
-  phase: number;
-}
+const cut = (id: ArtId, focus: KeyArt['focus']): KeyArt => {
+  const s = artSources(id);
+  return { src: s.src, width: s.width, height: s.height, focus };
+};
 
-/** Pillars of the old road in two rows, some fallen, none in the colossus's way or the camera's. */
-export function pillars(): Pillar[] {
-  const rng = new Rng('title').fork('pillars');
-  return Array.from({ length: 12 }, (_, i) => {
-    const side = i % 2 === 0 ? -1 : 1;
-    const along = -18 + Math.floor(i / 2) * 6 + (rng.next() - 0.5) * 2;
-    return {
-      x: side * (COLOSSUS_CLEARANCE + 2 + rng.next() * 3),
-      z: along,
-      height: 1.5 + rng.next() * 4.5,
-      width: 0.8 + rng.next() * 0.5,
-      turn: rng.next() * TAU,
-      fallen: rng.next() < 0.3,
-    };
-  }).filter((p) => Math.hypot(p.x, p.z) < PLAIN - 2);
-}
+/** The giant to the right, the plain to the left for the words. */
+const WIDE = cut('web_key_art', { x: 0.72, y: 0.42 });
+/** The giant in the middle, the sky above for the name, the road below for the doors. */
+const UPRIGHT = cut('web_key_art_portrait', { x: 0.55, y: 0.3 });
 
-/** Embers rising from the ash. */
-export function embers(): Ember[] {
-  const rng = new Rng('title').fork('embers');
-  return Array.from({ length: 40 }, () => {
-    const angle = rng.next() * TAU;
-    const r = 2 + rng.next() * (PLAIN - 6);
-    return {
-      x: Math.cos(angle) * r,
-      y: 0.5 + rng.next() * 9,
-      z: Math.sin(angle) * r,
-      phase: rng.next() * TAU,
-    };
-  });
+export const keyArtFor = (upright: boolean): KeyArt => (upright ? UPRIGHT : WIDE);
+
+/** The part of a picture that covers a window: its near corner and its size, in shares of the picture. */
+export function cover(
+  width: number,
+  height: number,
+  art: Pick<KeyArt, 'width' | 'height' | 'focus'>,
+): { x: number; y: number; width: number; height: number } {
+  const window = width / Math.max(height, 1);
+  const picture = art.width / art.height;
+  const w = window < picture ? window / picture : 1;
+  const h = window < picture ? 1 : picture / window;
+  return { x: (1 - w) * art.focus.x, y: (1 - h) * art.focus.y, width: w, height: h };
 }

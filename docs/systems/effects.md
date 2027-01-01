@@ -31,19 +31,30 @@ violet (the tell). A fallen body stays where it fell (a ring of 24 a kind): `die
 ## The effects
 
 `src/rendering/effects/` (each reads a `CombatFeed`: the world, the frame's events, `now`; `feed.ts` has no three):
-`Telegraphs.tsx` draws every attack still warning (`telegraph.ts`) as its shape on the ground at once, faint and whole, and
-a fill in world-space stripes growing from its origin to that edge, gone on the strike's step; ember for harm (any Hollow's,
-or harm to the Wayfarer), teal for the colossus's help; one batch of two draws per unit shape (`shapes.ts`: slices of a
-disc, a strip), the circle and the line made at once. `Trails.tsx`: a teal crescent over each swing's arc (the core's
-colour on a critical), a ring running out for a blow round the Wayfarer. `Particles.tsx`: a fallen body's ash flakes and
-violet wisp from two pools (`pool.ts`). `HurtEdge.tsx`: a red edge (a DOM layer of its own; the canvas writes only its
+`Telegraphs.tsx` draws every attack still warning (`telegraph.ts`) as its shape on the ground at once: a bright edge
+(0.1 m on a bite as on a slam: the material measures from the edge in metres), and a striped fill burning out from its
+origin to that edge behind a hot front, gone on the strike's step; ember for harm (any Hollow's, or harm to the Wayfarer),
+teal for the colossus's help; **one draw a unit shape** (`shapes.ts`: slices of a disc, a strip), the circle and the line made at once. `Trails.tsx`: a teal crescent swept across each swing's arc, thin at its ends, every other one the other way (the
+core's colour on a critical), a ring running out for a blow round the Wayfarer. `Particles.tsx`: a fallen body's ash flakes
+and violet wisp from two pools (`pool.ts`), in dark smoke. `HurtEdge.tsx`: a red edge (a DOM layer of its own; the canvas writes only its
 opacity) for 24 steps after `wayfarer_hurt`, drawn at 0.01 the screen's first 60 frames so its gradient is rastered then (M3.D3). Nothing is allocated per frame; every batch is made when the screen opens and
 stays visible with no instances (a draw of none is skipped and not counted), so no pipeline is built mid-fight. A first-draw stall with no new three pipeline is likely the DOM's (hud.md: the warm).
 `effectStats()` counts what was drawn (the dev handle's `effects()`: also `marks`, `blows`, `fists`, below; `ring`, `route`, `tether`:
 wake-screen.md). The supports'
-wind-ups are warnings too (with the settings' colour-blind `patterns`, help fills with a grid of lines, a third batch per
-shape, and harm keeps its stripes: `gridded` counts them): Telegraphs draws each support winding up (`world.supports`, its `shape`) teal, filled from its
+wind-ups are warnings too (with the settings' colour-blind `patterns`, help fills with a grid of lines, and harm keeps its stripes: `gridded` counts them): Telegraphs draws each support winding up (`world.supports`, its `shape`) teal, filled from its
 `support_charged` (`windupFill`) to its strike, Groundbreaker's circle at the mark and the sweep's strip alike.
+
+### The light
+
+`light.ts`: how the effects' light is painted over a unit shape's `uv`: `band`, `line`, `disc`, `beam`, `streak`,
+`swathe`, `column`, `orb`, `sigil`; soft edges, hot past 1 where it is thickest (the bloom takes it up, terrain.md#the-picture),
+broken by the ground's noise. A `makePiece` names its look; pieces of one look share one material and their rooms come in
+three sizes, so a map's loading builds a pipeline a look, not one a piece (121 → 87 in all, 2027-01-01).
+
+### Dust
+
+`smoke.ts` (no three) and `SmokeField.tsx`: one pool of 160 soft puffs facing the camera, in one draw, for everything
+that raises them: the giant's footfalls, its blows, a dash, a body falling to ash (`GLOOM`, violet-dark).
 
 ## Skills
 
@@ -53,10 +64,10 @@ winding up or resting, a stagger), the colossus's moments and the shake. `SkillB
 its energy cost; the touch controls paint every button each animation frame (`paintSkill`: `--ww-skill-left`,
 `data-cooling`, `data-blocked`, outside React). `MarkEffects.tsx`: while the Mark is aimed (a drag, E at the cursor, an armed
 click: `input.look().mark`), its reach round the Wayfarer, the place it will fall as `aimMark` snaps it, the blow's radius round
-it and a line to it, ember when it would fail; once placed (`world.skills.markAt`) a teal sigil, a ring and two turning glyphs
+it and a line to it, ember when it would fail; once placed (`world.skills.markAt`) a teal sigil, rings, ticks and two turning triangles
 popping in, and a line from the Wayfarer until `answerAt`; `support_failed` an ember crossed ring that pops up and fades over
 60 steps. `BlowEffects.tsx`: through a slam's wind-up the fists glow (spheres on the model's `arm_l`, `arm_r` sockets); its
-`support_fired` a white-teal flash (16 steps), a shock ring out past its radius (26), 22 debris cubes, a crater that stays 7 s,
+`support_fired` a white-teal flash (16 steps), a shock ring out past its radius (26), 22 stones and a wall of dust, the ground cracked for 7 s, its cracks cooling from the core's light (`cracks.ts`),
 and a shake of 0.42 m faded over 36 m from the Wayfarer (none with reduced motion); a sweep's dust rolls outward along its
 strip; each dash leaves a teal streak along its way, and the Wayfarer is half seen while it shields (`actors.tsx`). All of it
 in a dozen instanced batches made once (`pieces.ts`), visible at none. The colossus (`ColossusActor.tsx`) plays `slam` or

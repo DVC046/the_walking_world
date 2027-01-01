@@ -54,6 +54,8 @@
   --ww-track: rgb(244 237 226 / 0.14);
   --ww-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
   --ww-glow: 0 0 22px rgb(60 201 184 / 0.32);
+  /* The dark laid over a picture where words stand. */
+  --ww-shade: #0e0b0a;
   --ww-backdrop: radial-gradient(120% 90% at 50% 25%, #4a2a20 0%, #221713 50%, #0e0b0a 100%);
 
   /* Shattered Ink (ADR 0026), the brush layer (ui/kit/ink/): ink is ash, metal the builders' pale gilt, light teal

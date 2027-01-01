@@ -10,21 +10,18 @@ import * as THREE from 'three/webgpu';
 import { type Layout, useScreen } from '../../app/screen-class';
 import { reducedMotion } from '../../game/GameCanvas';
 import { actorModel } from '../map/models';
-import { Atmosphere } from '../materials/Atmosphere';
-import { materials } from '../materials/library';
 import type { Sky } from '../materials/sky';
 import { CanvasBoundary, makeRenderer } from '../probe/canvas';
+import { CENTRE, Clearing, SUNK, sceneBody } from '../scene/Clearing';
 
 /** From the colossus's side, a little ahead of it, and above (docs/game/13-ui-ux.md#the-sanctuary). */
-const DIRECTION = new THREE.Vector3(1, 0.62, 0.45).normalize();
+const DIRECTION = new THREE.Vector3(1, 0.24, 0.45).normalize();
 const FOV = 30;
 const TARGET = new THREE.Vector3(0, 2.6, 0.5);
 /** What the camera must hold, in m: the colossus lying (12 long) and the Wayfarer by it. */
 const EXTENT = { width: 26, height: 15 };
 /** Where the Wayfarer stands: beside the colossus's head, facing it. */
 const WAYFARER_AT = { x: 3.2, z: 6.2, turn: -2.3 };
-/** The ash round them, in m. */
-const PLAIN = 60;
 
 /** Where the scene stands: its centre's shift from the window's, and the share of the window it has. */
 export type Framing = Record<Layout, { x: number; y: number; width: number; height: number }>;
@@ -38,6 +35,8 @@ const REST_FRAMING: Framing = {
   sideways: { x: 0.24, y: 0, width: 0.5, height: 0.9 },
 };
 
+const aim = new THREE.Vector3();
+
 function Frame({ framing }: { framing: Framing }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
@@ -48,9 +47,9 @@ function Frame({ framing }: { framing: Framing }) {
     const aspect = size.width / size.height;
     const span = Math.max(EXTENT.height / f.height, EXTENT.width / (aspect * f.width));
     const distance = span / 2 / Math.tan((FOV * Math.PI) / 360);
-    camera.position.copy(DIRECTION).multiplyScalar(distance).add(TARGET);
-    camera.lookAt(TARGET);
-    camera.far = distance + 160;
+    camera.position.copy(DIRECTION).multiplyScalar(distance).add(TARGET).add(CENTRE);
+    camera.lookAt(aim.addVectors(TARGET, CENTRE));
+    camera.far = distance + 420;
     camera.setViewOffset(
       size.width,
       size.height,
@@ -68,12 +67,14 @@ function Frame({ framing }: { framing: Framing }) {
 /** A kit model playing one clip on a loop (still: its first pose, drawn once). */
 function Actor({
   asset,
+  as,
   clip,
   still,
   at = { x: 0, z: 0, turn: 0 },
   onRoot,
 }: {
   asset: string;
+  as: 'giant' | 'hero';
   clip: string;
   still: boolean;
   at?: { x: number; z: number; turn: number };
@@ -85,16 +86,16 @@ function Actor({
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     let live = true;
-    let made: { root: THREE.Object3D; mixer: THREE.AnimationMixer } | null = null;
-    actorModel(asset)
+    let made: { root: THREE.Object3D; mixer: THREE.AnimationMixer; dispose(): void } | null = null;
+    sceneBody(asset, as)
       .then((model) => {
-        if (!live || !holder.current) return;
+        if (!live || !holder.current) return model.dispose();
         const m = new THREE.AnimationMixer(model.root);
         const c = model.clips.find((x) => x.name === clip);
         if (c) m.clipAction(c).play();
         m.update(0);
         holder.current.add(model.root);
-        made = { root: model.root, mixer: m };
+        made = { root: model.root, mixer: m, dispose: model.dispose };
         mixer.current = m;
         onRoot?.(model.root);
         invalidate();
@@ -108,14 +109,17 @@ function Actor({
       if (made) {
         made.mixer.stopAllAction();
         made.root.removeFromParent();
+        made.dispose();
         onRoot?.(null);
       }
     };
-  }, [asset, clip, invalidate, onRoot]);
+  }, [asset, as, clip, invalidate, onRoot]);
   useFrame((_, dt) => {
     if (!still) mixer.current?.update(Math.min(dt, 0.1));
   });
-  return <group ref={holder} position={[at.x, 0, at.z]} rotation={[0, at.turn, 0]} />;
+  return (
+    <group ref={holder} position={[at.x, as === 'giant' ? -SUNK : 0, at.z]} rotation={[0, at.turn, 0]} />
+  );
 }
 
 /** An attachment to wear: its asset, on each of the sockets it names (an upgrade's `shows`). */
@@ -257,13 +261,10 @@ export default function RestCanvas({
         gl={(props) => makeRenderer(props, { alpha: false })}
       >
         <Frame framing={framing} />
-        <Atmosphere sky={sky} still={still} />
-        <mesh position={[0, -0.2, 0]} receiveShadow>
-          <cylinderGeometry args={[PLAIN, PLAIN, 0.4, 48]} />
-          <primitive object={materials().get('ash')} attach="material" dispose={null} />
-        </mesh>
-        {colossus ? <Actor asset={colossus} clip="rest" still={still} onRoot={setBody} /> : null}
-        {wayfarer ? <Actor asset={wayfarer} clip="idle" still={still} at={WAYFARER_AT} /> : null}
+        <Clearing id="rest" sky={sky} still={still}>
+          {colossus ? <Actor asset={colossus} as="giant" clip="rest" still={still} onRoot={setBody} /> : null}
+          {wayfarer ? <Actor asset={wayfarer} as="hero" clip="idle" still={still} at={WAYFARER_AT} /> : null}
+        </Clearing>
         {body && wear ? <Wear root={body} wear={wear} onWorn={onWorn} /> : null}
         {body && anchors && onSpots ? <Spots root={body} anchors={anchors} onSpots={onSpots} /> : null}
       </Canvas>

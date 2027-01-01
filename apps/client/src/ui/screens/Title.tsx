@@ -1,18 +1,23 @@
-// The title: the name, the way into a journey and the colossus walking the ash at dusk, laid out by the
-// screen class (docs/game/13-ui-ux.md#screens). The 3D chunk loads behind the words. The colossus as it has
-// grown (its upgrades on the body) replaces the stand-in in card M4.C4.
+// The title: the name and the way into a journey over the game's key art, laid out by the screen class
+// (docs/game/13-ui-ux.md#screens). The picture is up with the words; the 3D chunk loads behind them and wakes it
+// (rendering/title/TitleCanvas.tsx).
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useMusic } from '../../audio/music';
 import { useT } from '../../i18n/i18n';
 import { useSaves } from '../../platform/host';
 import { useProbe } from '../../rendering/probe/probe-store';
+import { type KeyArt, keyArtFor } from '../../rendering/title/layout';
 import { Button } from '../kit/kit';
 
 const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
 
+const WIDE = keyArtFor(false);
+const UPRIGHT = keyArtFor(true);
+const focusOf = (a: KeyArt) => `${a.focus.x * 100}% ${a.focus.y * 100}%`;
+
 /**
- * The diorama starts once the words are up and the page is idle (card M5.D2): three and its shaders take the main
+ * The moving picture starts once the words are up and the page is idle (card M5.D2): three and its shaders take the main
  * thread for a while on a mid phone, and Begin answers first (e2e `load`, docs/systems/performance.md#the-first-load).
  */
 function useIdle(): boolean {
@@ -45,6 +50,21 @@ export function Title() {
   return (
     <section className="ww-title">
       <div className="ww-title-stage">
+        <picture>
+          <source media="(orientation: portrait)" srcSet={UPRIGHT.src} />
+          <img
+            className="ww-title-art"
+            src={WIDE.src}
+            alt=""
+            fetchPriority="high"
+            style={
+              {
+                '--ww-art-wide': focusOf(WIDE),
+                '--ww-art-upright': focusOf(UPRIGHT),
+              } as React.CSSProperties
+            }
+          />
+        </picture>
         <Suspense fallback={null}>{idle ? <TitleCanvas /> : null}</Suspense>
       </div>
 

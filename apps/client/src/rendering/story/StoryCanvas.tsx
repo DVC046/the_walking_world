@@ -12,13 +12,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { useScreen } from '../../app/screen-class';
 import { reducedMotion } from '../../game/GameCanvas';
-import { actorModel } from '../map/models';
-import { Atmosphere } from '../materials/Atmosphere';
-import { materials } from '../materials/library';
 import type { Sky } from '../materials/sky';
 import { SCENE } from '../palette';
 import { CanvasBoundary, makeRenderer } from '../probe/canvas';
 import { noteFrame } from '../probe/probe-store';
+import { CENTRE, Clearing, SUNK, sceneBody } from '../scene/Clearing';
+import type { ClearingLook } from '../scene/layout';
 import type { StoryScene } from './beats';
 
 /** A place on the ash, in m; `turn` about the up axis (the models face +Z). */
@@ -26,6 +25,8 @@ interface Place {
   readonly x: number;
   readonly z: number;
   readonly turn?: number;
+  /** How far it is sunk in the ash, in m. */
+  readonly sunk?: number;
 }
 
 /**
@@ -44,6 +45,8 @@ interface Cue {
 
 interface Shot {
   readonly sky: Sky;
+  /** What stands about it (the clearing's own when not said). */
+  readonly ground?: ClearingLook;
   /** The camera's direction from its target, the target, and what it must hold (m). */
   readonly direction: readonly [number, number, number];
   readonly target: readonly [number, number, number];
@@ -60,7 +63,9 @@ interface Shot {
 /** Facing from `a` to `b`. */
 const towards = (a: Place, b: Place) => Math.atan2(b.x - a.x, b.z - a.z);
 
-const LYING: Place = { x: 0, z: 0 };
+/** The resting giant lies in the ash it has gathered, not on it. */
+const LYING: Place = { x: 0, z: 0, sunk: SUNK };
+const RISEN: Place = { x: 0, z: 0 };
 const FLANK: Place = { x: 6, z: 6, turn: towards({ x: 6, z: 6 }, { x: 0, z: 3 }) };
 const APPROACH: Place = { x: 11, z: 11 };
 const RISEN_WALK: Place = { x: 0, z: 5 };
@@ -78,7 +83,7 @@ const KNELT: Place = { ...FLANK, x: 5, z: 5 };
 const SHOTS: Record<StoryScene, Shot> = {
   awakening: {
     sky: 'dusk',
-    direction: [1, 0.5, 0.75],
+    direction: [1, 0.11, 0.62],
     target: [0, 4.5, 3],
     extent: { width: 24, height: 18 },
     beats: [
@@ -93,12 +98,12 @@ const SHOTS: Record<StoryScene, Shot> = {
         core: 0.6,
       },
       {
-        colossus: { clip: 'rise', once: true, seconds: 3.5, at: LYING },
+        colossus: { clip: 'rise', once: true, seconds: 3.5, at: LYING, to: RISEN },
         wayfarer: { clip: 'idle', at: { ...FLANK, x: 8 } },
         core: 1,
       },
       {
-        colossus: { clip: 'walk', at: LYING, to: RISEN_WALK },
+        colossus: { clip: 'walk', at: RISEN, to: RISEN_WALK },
         wayfarer: { clip: 'run', at: { ...FLANK, x: 8 }, to: { x: 8, z: 10 } },
         core: 0.7,
       },
@@ -106,7 +111,9 @@ const SHOTS: Record<StoryScene, Shot> = {
   },
   ending: {
     sky: 'gate',
-    direction: [0.65, 0.5, 1],
+    // The Gate brings its own walls.
+    ground: { strewn: false, rock: 30 },
+    direction: [0.7, 0.15, 1],
     target: [0, 6, 8],
     extent: { width: 26, height: 22 },
     beats: [
@@ -139,7 +146,7 @@ const SHOTS: Record<StoryScene, Shot> = {
   // Stills: every pose held (the walk at its first, the rest as it lies), the keeper's Resonator raised.
   memory: {
     sky: 'amber',
-    direction: [1, 0.45, 0.9],
+    direction: [1, 0.1, 0.7],
     target: [0, 5, 3],
     extent: { width: 24, height: 18 },
     beats: [
@@ -186,14 +193,14 @@ function Frame({ shot }: { shot: Shot }) {
     const aspect = size.width / size.height;
     const span = Math.max(shot.extent.height / f.height, shot.extent.width / (aspect * f.width));
     const distance = span / 2 / Math.tan((FOV * Math.PI) / 360);
-    const target = new THREE.Vector3(...shot.target);
+    const target = new THREE.Vector3(...shot.target).add(CENTRE);
     camera.position
       .set(...shot.direction)
       .normalize()
       .multiplyScalar(distance)
       .add(target);
     camera.lookAt(target);
-    camera.far = distance + 200;
+    camera.far = distance + 420;
     camera.setViewOffset(size.width, size.height, 0, -f.y * size.height, size.width, size.height);
     camera.updateProjectionMatrix();
     invalidate();
@@ -204,12 +211,14 @@ function Frame({ shot }: { shot: Shot }) {
 /** A kit model doing its cue: the clip, and the walk from `at` to `to` over the beat. */
 function Actor({
   asset,
+  as = 'built',
   cue,
   beatSeconds,
   still,
   onRoot,
 }: {
   asset: string;
+  as?: 'giant' | 'hero' | 'built';
   cue: Cue;
   beatSeconds: number;
   still: boolean;
@@ -224,11 +233,11 @@ function Actor({
 
   useEffect(() => {
     let live = true;
-    let root: THREE.Object3D | null = null;
-    actorModel(asset)
+    let body: Awaited<ReturnType<typeof sceneBody>> | null = null;
+    sceneBody(asset, as)
       .then((m) => {
-        if (!live || !holder.current) return;
-        root = m.root;
+        if (!live || !holder.current) return m.dispose();
+        body = m;
         holder.current.add(m.root);
         setModel(m);
         onRoot?.(m.root);
@@ -238,12 +247,13 @@ function Actor({
       });
     return () => {
       live = false;
-      if (root) {
-        root.removeFromParent();
+      if (body) {
+        body.root.removeFromParent();
+        body.dispose();
         onRoot?.(null);
       }
     };
-  }, [asset, onRoot]);
+  }, [asset, as, onRoot]);
 
   useEffect(() => {
     if (!mixer || !model) return;
@@ -286,7 +296,8 @@ function Actor({
 function place(g: THREE.Group | null, cue: Cue, p: number): void {
   if (!g) return;
   const to = cue.to ?? cue.at;
-  g.position.set(cue.at.x + (to.x - cue.at.x) * p, 0, cue.at.z + (to.z - cue.at.z) * p);
+  const sunk = (cue.at.sunk ?? 0) + ((to.sunk ?? 0) - (cue.at.sunk ?? 0)) * p;
+  g.position.set(cue.at.x + (to.x - cue.at.x) * p, -sunk, cue.at.z + (to.z - cue.at.z) * p);
   const moving = to.x !== cue.at.x || to.z !== cue.at.z;
   g.rotation.y = moving ? towards(cue.at, to) : (cue.at.turn ?? 0);
 }
@@ -351,17 +362,23 @@ export default function StoryCanvas({
       >
         <Frame shot={shot} />
         <Frames />
-        <Atmosphere sky={shot.sky} still={still} />
-        <mesh position={[0, -0.2, 0]} receiveShadow>
-          <cylinderGeometry args={[80, 80, 0.4, 48]} />
-          <primitive object={materials().get('ash')} attach="material" dispose={null} />
-        </mesh>
-        {colossus ? (
-          <Actor asset={colossus} cue={b.colossus} beatSeconds={seconds} still={still} onRoot={setBody} />
-        ) : null}
-        {wayfarer ? <Actor asset={wayfarer} cue={b.wayfarer} beatSeconds={seconds} still={still} /> : null}
-        {b.gate && gate ? <Actor asset={gate} cue={b.gate} beatSeconds={seconds} still={still} /> : null}
-        {body ? <Core root={body} level={b.core} still={still} /> : null}
+        <Clearing id={scene} look={shot.ground} sky={shot.sky} still={still}>
+          {colossus ? (
+            <Actor
+              asset={colossus}
+              as="giant"
+              cue={b.colossus}
+              beatSeconds={seconds}
+              still={still}
+              onRoot={setBody}
+            />
+          ) : null}
+          {wayfarer ? (
+            <Actor asset={wayfarer} as="hero" cue={b.wayfarer} beatSeconds={seconds} still={still} />
+          ) : null}
+          {b.gate && gate ? <Actor asset={gate} cue={b.gate} beatSeconds={seconds} still={still} /> : null}
+          {body ? <Core root={body} level={b.core} still={still} /> : null}
+        </Clearing>
       </Canvas>
     </CanvasBoundary>
   );

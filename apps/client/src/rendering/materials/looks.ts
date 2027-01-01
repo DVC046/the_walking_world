@@ -60,7 +60,7 @@ export const SLOT_LOOKS: Record<MaterialSlot, SlotLook> = {
   glow_hollow: glow(SCENE.hollow, 1.2),
   glow_eye: glow(SCENE.ember, 1.6),
   glow_discovery: glow(SCENE.discovery, 1.2),
-  glow_ancient: glow(mix(SCENE.gold, SCENE.energy, 0.5), 1.0),
+  glow_ancient: glow(mix(SCENE.gold, SCENE.energy, 0.78), 1.1),
 };
 
 export type GlowSlot = Extract<MaterialSlot, `glow_${string}`>;

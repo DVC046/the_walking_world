@@ -22,7 +22,7 @@ import { SCENE } from '../palette';
 
 /** The Wayfarer's window, then up to two more; its radius at the place's own distance, in m. */
 export const WINDOWS = 3;
-const RADIUS = [3.3, 4.6, 4.6] as const;
+const RADIUS = [2.9, 4.2, 4.2] as const;
 /** What stands less than this nearer than the place, in m, is beside it, not before it. */
 const BEFORE = 1;
 
@@ -63,7 +63,14 @@ const depth = Fn(() => {
   places.forEach((place, i) => {
     const p = positionView;
     const on = vec2(p.xy).mul(place.z.div(p.z)).sub(place.xy).length();
-    const r = float(RADIUS[i] as number).mul(place.w);
+    // A cone with its tip at the place: what is just before it is cut less, so no sliver is left hanging.
+    const r = float(RADIUS[i] as number)
+      .mul(place.w)
+      .mul(
+        smoothstep(BEFORE, BEFORE + 4, p.z.sub(place.z))
+          .mul(0.65)
+          .add(0.35),
+      );
     const before = p.z.sub(place.z).greaterThan(BEFORE);
     const into = float(1)
       .sub(on.div(r.max(0.01)))

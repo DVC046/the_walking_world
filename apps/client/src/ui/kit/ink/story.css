@@ -21,6 +21,14 @@
   mask: url(/ink/splash.webp) center / 100% 100% no-repeat;
   pointer-events: none;
 }
+/* Upright, the words lie across the painting: the ash only darkens it, fading before the giant's ruins. */
+:root[data-ink] :is([data-layout="column"], [data-layout="wide"]) .ww-title-brand::before {
+  inset: 0 0 -56px;
+  background: linear-gradient(to bottom, var(--ww-shade) 30%, transparent);
+  -webkit-mask: none;
+  mask: none;
+  opacity: 0.72;
+}
 :root[data-ink] .ww-title-brand::after {
   content: "";
   position: absolute;
