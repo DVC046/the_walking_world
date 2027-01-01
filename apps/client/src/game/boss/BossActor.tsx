@@ -13,7 +13,7 @@ import type { Enemy } from '@ww/shared/schemas';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
-import { mapOf, slotMaterial } from '../../rendering/materials/library';
+import { hide, mapOf, slotMaterial } from '../../rendering/materials/library';
 import { isGlow } from '../../rendering/materials/looks';
 import { IDLE_RATE, STRIDE_RADII } from '../hollow/pose';
 import { type SkinnedBody, skinBySlot } from '../merge';
@@ -302,6 +302,23 @@ function dress(root: THREE.Object3D, all: readonly THREE.AnimationClip[], def: E
       mesh.castShadow = false;
     });
     return levels;
+  });
+  // The rest of it wears a hide of its own (library.ts), one a material.
+  const hides = new Map<THREE.Material, THREE.Material>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    const from = mesh.material as THREE.Material | undefined;
+    const slot = from?.name as MaterialSlot | undefined;
+    if (!mesh.isMesh || !from || !slot || slot.includes('#') || isGlow(slot)) return;
+    let material = hides.get(from);
+    if (!material) {
+      const made = slotMaterial(slot, mapOf(from), undefined, mesh.geometry.hasAttribute('_mend')).material;
+      hide(made);
+      material = made;
+      hides.set(from, material);
+      own.push(material);
+    }
+    mesh.material = material;
   });
   const body = skinBySlot(root);
   return {

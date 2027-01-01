@@ -190,6 +190,7 @@ export default function Sanctuary() {
           <RestCanvas
             sky={rest?.sky as Sky | undefined}
             framing={FRAMING}
+            stance="idle"
             wear={wear}
             onWorn={setWorn}
             anchors={ANCHORS}

@@ -615,6 +615,18 @@ p {
   gap: var(--ww-gap-3);
 }
 
+/* The way in takes the row; what else there is stands under it, side by side. */
+.ww-doors > :first-child {
+  grid-column: 1 / -1;
+}
+
+.ww-doors > :not(:first-child) {
+  gap: var(--ww-gap-1);
+  padding-inline: var(--ww-gap-1);
+  font-size: var(--ww-text-sm);
+  letter-spacing: 0;
+}
+
 .ww-title-actions .ww-row {
   justify-content: center;
 }

@@ -26,7 +26,7 @@ entry in this folder.
 | `hidden_settlement` | structure | 382 / 1500 | `cloth`, `ruin`, `dead_wood`, `glow_discovery` | `fire` | — | `wake` | — | 1 |
 | `hollow_stalker` | enemy | 3759 / 4000 | `hollow_flesh`, `glow_hollow` | `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` | — | `stalk`, `leap_wind`, `leap`, `bite`, `hurt`, `die` | — | 1 |
 | `hollowling` | enemy | 3800 / 4000 | `hollow_flesh`, `glow_eye` | `body`, `jaw` | — | `crawl`, `bite_wind`, `bite`, `hurt`, `die` | — | 1 |
-| `last_pilgrim` | colossus | 27789 / 60000 | `stone`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`, `knee_l`, `knee_r` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
+| `last_pilgrim` | colossus | 27103 / 60000 | `stone`, `ruin`, `glow_core` | `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` | `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`, `knee_l`, `knee_r` | `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest` | — | 1 |
 | `quake_fists` | attachment | 3795 / 4000 | `stone_dark`, `glow_energy` | `glow` | — | `charge` | — | 1 |
 | `ravager` | enemy | 3792 / 4000 | `hollow_flesh`, `glow_eye` | `body`, `head`, `claw_l`, `claw_r` | — | `run`, `charge_wind`, `charge`, `bite`, `climb`, `hurt`, `die` | — | 1 |
 | `relic_parts` | pickup | 466 / 500 | `gold` | `body` | — | `spin` | — | 1 |

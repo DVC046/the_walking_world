@@ -9,15 +9,14 @@ import { Ground } from '../map/Ground';
 import { actorModel } from '../map/models';
 import { Atmosphere } from '../materials/Atmosphere';
 import { heroLight } from '../materials/library';
-import { livingStone } from '../materials/living-stone';
-import { masonry } from '../materials/masonry';
+import { giantStone, masonry } from '../materials/masonry';
 import type { Sky } from '../materials/sky';
 import { Grade } from '../post/Grade';
 import { type ClearingLook, clearing, MIDDLE } from './layout';
 import { SkyDome } from './SkyDome';
 
-/** How deep the giant at rest lies in the ash, in m: its folded arms come down on it. */
-export const SUNK = 1.55;
+/** How deep the giant at rest lies in the ash, in m: its fists lie in it. */
+export const SUNK = 0.25;
 
 /** Where the scene's origin stands in the clearing. */
 export const CENTRE = new THREE.Vector3(MIDDLE, 0, MIDDLE);
@@ -66,6 +65,6 @@ export async function sceneBody(
   for (const mesh of body.meshes) mesh.receiveShadow = as !== 'hero';
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[])
     if (as === 'built') masonry(m, true, 1.7);
-    else (as === 'giant' ? livingStone : heroLight)(m);
+    else (as === 'giant' ? giantStone : heroLight)(m);
   return { root, clips, dispose: () => body.dispose() };
 }

@@ -21,7 +21,7 @@ import { scatter } from '../../rendering/effects/feed';
 import { puff } from '../../rendering/effects/smoke';
 import { setPool } from '../../rendering/map/ground-material';
 import { actorModel } from '../../rendering/map/models';
-import { livingStone } from '../../rendering/materials/living-stone';
+import { giantStone } from '../../rendering/materials/masonry';
 import { shakes } from '../../settings/settings';
 import { reducedMotion } from '../GameCanvas';
 import { type SkinnedBody, skinBySlot } from '../merge';
@@ -153,7 +153,7 @@ function mergeBody(root: THREE.Object3D): SkinnedBody {
   // Its own head and arms shade its flanks: what gives so large a body its depth.
   for (const mesh of body.meshes) mesh.receiveShadow = true;
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[]) {
-    livingStone(m);
+    giantStone(m);
     openWindows(m);
     m.maskShadowNode = bool(true);
   }

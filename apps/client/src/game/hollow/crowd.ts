@@ -147,12 +147,16 @@ export function crowdMaterial(
   base: THREE.MeshStandardNodeMaterial,
   keys: THREE.DataTexture,
   b: CrowdBuffers,
+  /** How much larger than its body in the simulation it is drawn: the small ones a little, to be seen on a phone. */
+  grown = 1,
 ): THREE.MeshStandardNodeMaterial {
   const material = base.clone();
   // The vertex is moved here but its normal is not: the faces' own (a textured kit shades smooth elsewhere).
   material.flatShading = true;
   // The dark of their bodies cut from the ash's dark by their own violet along the edge.
-  const edge = rim(SCENE.hollow, 0.34, 2);
+  const edge = rim(SCENE.hollow, 0.62, 2.2);
+  // Near black against the pale road, so a swarm reads as shapes on a phone.
+  if (material.colorNode) material.colorNode = (material.colorNode as THREE.Node<'vec3'>).mul(0.62);
   const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
   material.emissiveNode = glow ? glow.add(edge) : edge;
   const place = perBody(b.place);
@@ -162,6 +166,7 @@ export function crowdMaterial(
     const row = int(turn.z.add(float(0.5)));
     const column = (j: number) => textureLoad(keys, ivec2(first.add(j), row));
     const local = mat4(column(0), column(1), column(2), column(3)).mul(vec4(positionGeometry, 1)).xyz.toVar();
+    local.mulAssign(grown);
     // makeRotationY(facing): x' = c·x + s·z, z' = −s·x + c·z.
     return vec3(
       turn.x.mul(local.x).add(turn.y.mul(local.z)).add(place.x),

@@ -77,7 +77,7 @@ export default defineAsset({
         const len = Math.hypot(dx, dy);
         // A cracked line thins as it runs; the Keepers' keeps its width.
         const end = slot === 'glow_hollow' ? 0.72 ** i : 1;
-        const [nx, ny] = [(-dy / len) * wide * 0.5 * end, (dx / len) * wide * 0.5 * end];
+        const [nx, ny] = [(-dy / len) * wide * 0.3 * end, (dx / len) * wide * 0.3 * end];
         // A ridge: two faces that catch the eye from either side.
         const bar = prism(
           [
@@ -89,7 +89,7 @@ export default defineAsset({
         ).map(([across, along, rise]) => [
           a[0] + dx * along + nx * across,
           a[1] + dy * along + ny * across,
-          z - 0.03 + rise * 0.1,
+          z - 0.03 + rise * 0.06,
         ]);
         m.part(bar, { slot, ...(node ? { node } : {}) });
       }
@@ -176,7 +176,7 @@ export default defineAsset({
       line('glow_ancient', half(1.75, 0.12, 1.3, 4), front + 0.05, 0.13, node);
       line('glow_ancient', half(1.75, 1.75, 3.0, 4), front + 0.05, 0.13, node);
       line('glow_ancient', half(0.95, 0.3, 2.84, 4), front + 0.05, 0.1, node);
-      m.part(box([0.07, 8.6, 0.07]).translate([0.055 * s, 5.1, front + 0.14]), {
+      m.part(box([0.045, 8.6, 0.05]).translate([0.055 * s, 5.1, front + 0.14]), {
         slot: 'glow_ancient',
         node,
       });

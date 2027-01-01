@@ -101,6 +101,7 @@
 :root[data-ink] .ww-zone[aria-pressed="true"] *,
 :root[data-ink] .ww-archive-tab[aria-pressed="true"] * {
   color: var(--ww-ink-on-teal);
+  font-weight: 800;
   text-shadow: var(--ww-ink-on-teal-shadow);
 }
 :root[data-ink] .ww-zone[data-locked] {

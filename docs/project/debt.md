@@ -43,7 +43,6 @@ ship with it).
 - [M5.G1] The imported Ashen Maw's `stagger` and `die` leave a few slivers (0.3–0.7 m) where its neck meets its body
   (the head's seam, y 4–4.7; M5.B7). M5.B12's `import.blend` does not serve it: a band made it no better, a cut would
   open the neck (assets/boss/ashen_maw, reworks.md). Maybe a gentler head turn in those clips.
-- [M5.G1] The sanctuary's Head and Core hotspots still half overlap (`crown` over `chest` at rest, 2026-12-31; Back and
-  Legs parted by M5.B12). The Pilgrim's slam wind-up keeps one dark sliver at a raised shoulder (within the 1.8 m bend).
+- [M5.G1] The Pilgrim's slam wind-up keeps one dark sliver at a raised shoulder (within the 1.8 m bend).
 - [M5.G1] `e2e boss` once missed the Wayfarer's keep by 0.005 (|x| 0.705 against 0.7, 2026-12-31): passed again on
   the rerun; the keep's slack (rig.ts `KEEP_LOW`, boss.spec) is marginal.

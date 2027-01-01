@@ -2,7 +2,7 @@
 // instances, one draw per material slot of its model (bake.ts, crowd.ts: card M3.C5), read from the Hollow's table
 // each frame by reference. Each
 // body plays the clip its state calls for (pose.ts): moving, winding up over exactly its warning, striking, hurt.
-// A hit flashes the body white; a warning tints it violet as it winds up (the tell); a scream's haste warms it
+// A hit flashes the body pale violet; a warning tints it violet as it winds up (the tell); a scream's haste warms it
 // (screamer.ts); the shove is the simulation's.
 // A body that falls stays a moment where it fell, crumbling (`die`), then sinks into the ash (the ash and the wisp
 // are the effects'). A guard roused (card M2.C3) lights its eyes and growls (growl.ts, the audio's hook); a leap
@@ -36,11 +36,14 @@ import {
 } from './pose';
 import { HASTE_TINT, hasteGlow } from './screamer';
 
+/** A kind slighter than this (m) is drawn this much larger than it is. */
+const SMALL = 0.6;
+const GROWN = 1.22;
 /** Fallen bodies shown at once per kind (more fall: the oldest goes first). */
 const FALLEN = 24;
 /** The tell's tint at its height, and a hit's flash: multipliers of the body's colour. */
 const TELL = [1.35, 0.75, 2.1] as const;
-const FLASH = 4;
+const FLASH = [4.2, 3.4, 6] as const;
 /** The solid slots' material, the base of every kind's copy (crowd.ts). */
 let hollowKit: THREE.MeshStandardNodeMaterial | undefined;
 const texturedKits = new WeakMap<THREE.Texture, THREE.MeshStandardNodeMaterial>();
@@ -123,7 +126,7 @@ export function HollowCrowd({ session }: { session: Session }) {
             // An imported rework: its texture (card M5.C10); the copy below is the batch's own either way.
             const base =
               s.slot !== 'solid' ? library.textured(s.slot, s.map) : s.map ? texturedKit(s.map) : hollowKit;
-            const material = crowdMaterial(base, kind.keys, buffers);
+            const material = crowdMaterial(base, kind.keys, buffers, def.radius < SMALL ? GROWN : 1);
             const mesh = new THREE.InstancedMesh(s.geometry, material, size);
             mesh.name = `${def.asset}/${s.slot}`;
             mesh.setColorAt(0, tint.setRGB(1, 1, 1));
@@ -135,7 +138,7 @@ export function HollowCrowd({ session }: { session: Session }) {
             own.push(material);
             if (s.slot !== 'solid') return [{ mesh, eyes: s.slot === 'glow_eye' }];
             // Its shape where something hides it, posed by the same buffers (camera/silhouette.ts).
-            const flat = silhouetteMaterial(SCENE.hollow, 0.5, material.positionNode);
+            const flat = silhouetteMaterial(SCENE.hollow, 0.3, material.positionNode);
             const shape = asSilhouette(new THREE.InstancedMesh(s.geometry, flat, size));
             shape.name = `${def.asset}/silhouette`;
             shape.count = 0;
@@ -218,8 +221,8 @@ export function HollowCrowd({ session }: { session: Session }) {
         hollowPose(clips, a >= 0 ? attacks[a] : undefined, now, s.hurtAt[i] ?? 0, s.cycle[i] ?? 0, pose);
         if (pose.running) runs++;
         if (pose.flash > 0) {
-          const f = 1 + (FLASH - 1) * pose.flash;
-          tint.setRGB(f, f, f);
+          const f = pose.flash;
+          tint.setRGB(1 + (FLASH[0] - 1) * f, 1 + (FLASH[1] - 1) * f, 1 + (FLASH[2] - 1) * f);
         } else if (pose.tell > 0) {
           const p = pose.tell * (0.75 + 0.25 * Math.sin(now * 0.5));
           tint.setRGB(1 + (TELL[0] - 1) * p, 1 + (TELL[1] - 1) * p, 1 + (TELL[2] - 1) * p);

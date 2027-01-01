@@ -21,6 +21,8 @@ import {
 import * as THREE from 'three/webgpu';
 import { noiseMap } from '../effects/light';
 import { SCENE } from '../palette';
+import { mapOf } from './library';
+import { livingStone } from './living-stone';
 
 type Num = THREE.Node<'float'>;
 type Colour = THREE.Node<'vec3'>;
@@ -100,6 +102,29 @@ export function weathered(base: Colour, p: Colour): Colour {
   return mix(stone, rgb(SCENE.ash).mul(mix(float(0.8), float(1.2), broad)), ash) as unknown as Colour;
 }
 
+/** The size of the stones of the temple on the giant's back, against a house's. */
+const TEMPLE = 0.62;
+
+/** The giant's materials: its drafted body alive, what is built onto it in code (the temple) laid in stones. */
+export function giantStone(material: THREE.MeshStandardNodeMaterial): void {
+  if (mapOf(material)) livingStone(material);
+  else {
+    masonry(material, true, TEMPLE);
+    // Older and colder than the ruins on the road, moss in tufts on what looks up.
+    const p = positionGeometry;
+    const broad = texture(noiseMap(), vec2(p.x.add(p.y), p.z.sub(p.y.mul(0.6))).div(2.3)).r;
+    const speck = texture(noiseMap(), p.xz.div(0.5)).g;
+    const tuft = smoothstep(0.5, 0.75, broad.mul(0.7).add(speck.mul(0.4)))
+      .mul(smoothstep(0.35, 0.9, normalWorld.y))
+      .mul(0.75);
+    material.colorNode = mix(
+      (material.colorNode as Colour).mul(vec3(1.02, 1.12, 1.2)),
+      rgb(SCENE.mossDry).mul(mix(float(0.45), float(1.1), speck)),
+      tuft,
+    ) as unknown as Colour;
+  }
+}
+
 /** A statue's stone: the paint of the body it is carved after, without its colours, weathered and ashen. */
 export function carved(material: THREE.MeshStandardNodeMaterial): void {
   const paint = material.colorNode as Colour | null;
@@ -116,7 +141,7 @@ export function carved(material: THREE.MeshStandardNodeMaterial): void {
   const up = smoothstep(0.55, 1, normalWorld.y.add(broad.sub(0.5).mul(0.7)));
   // Moss only in tufts where the damp holds: a whole green plinth reads as paint.
   const tuft = smoothstep(0.56, 0.72, broad.mul(0.65).add(fine.mul(0.42)));
-  const cover = mix(rgb(SCENE.ash).mul(1.1), rgb(SCENE.mossDry).mul(0.62), tuft.mul(0.75));
+  const cover = mix(rgb(SCENE.ash).mul(1.1), rgb(SCENE.mossDry).mul(0.62), tuft.mul(0.4));
   material.colorNode = mix(stone, cover, up.mul(0.62)) as unknown as Colour;
   material.emissiveNode = vec3(0) as unknown as Colour;
 }

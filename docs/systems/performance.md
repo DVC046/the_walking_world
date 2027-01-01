@@ -59,6 +59,9 @@ over falls a rung for each 20 ms of its mean; up a rung after six quick windows 
 starts on the rung the last one stood on. An instanced batch with nothing to draw is hidden once it has been drawn
 (`instances.ts`): three readies an object's uniforms and pipeline before it skips an empty draw.
 
+**Never `DynamicDrawUsage`:** three's WebGPU backend writes such an attribute whole every frame, changed or not. The look pass's
+ground did (9.4 MB a frame): without it ~30 KB, and the causeway at 4× CPU went from 66 to 13 ms. Use `needsUpdate` alone.
+
 ## The first load
 
 `pnpm e2e load` (M5.D2, the upright phone only): a production build that `vite preview` gzips as a static host would

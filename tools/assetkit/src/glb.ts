@@ -91,11 +91,14 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
   for (const slot of info.slots)
     materials.set(slot, doc.createMaterial(slot).setRoughnessFactor(1).setMetallicFactor(0));
   if (built.texture) {
-    // An imported rework: one texture, on every slot's material (the client still owns the look).
+    // An imported rework: one texture, on the material of every slot that has `uvs` (what is built onto it has none; the client still owns the look).
     const { image, mimeType } = built.texture;
     if (mimeType === 'image/webp') doc.createExtension(EXTTextureWebP).setRequired(true);
     const texture = doc.createTexture(info.id).setImage(image).setMimeType(mimeType);
-    for (const material of materials.values()) material.setBaseColorTexture(texture);
+    const drawn = new Set(
+      built.nodes.flatMap((node) => node.meshes.filter(({ mesh }) => mesh.uvs).map(({ slot }) => slot)),
+    );
+    for (const [slot, material] of materials) if (drawn.has(slot)) material.setBaseColorTexture(texture);
   }
 
   const moving = addScene(

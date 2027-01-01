@@ -232,22 +232,52 @@ export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset
       throw new AssetBuildError(asset.id, [
         `it is imported: the pipeline reads its source/${asset.id}.glb in (withSource), which pnpm rework ${asset.id} writes`,
       ]);
-    return { ...assemble(asset, asset.source.parts, options), texture: asset.source.texture };
+    const { clear } = asset.import;
+    const parts = asset.source.parts.map((part) =>
+      clear ? { ...part, mesh: cleared(part.mesh, clear) } : part,
+    );
+    const added = asset.build ? look(asset.build, `asset/${asset.id}`, 0) : [];
+    // A slot draws either with the texture or without: one that mixed them would lose both.
+    const mixed = added.find((part) => parts.some((p) => p.slot === part.slot));
+    if (mixed)
+      throw new AssetBuildError(asset.id, [`it builds on the slot '${mixed.slot}', which its import uses`]);
+    return { ...assemble(asset, [...parts, ...added], options), texture: asset.source.texture };
   }
   const build = asset.build;
   if (!build) throw new AssetBuildError(asset.id, ['the spec has no build()']);
   const looks: MeshPart[][] = [];
   for (let variant = 0; variant < asset.variants; variant++) {
-    const b = new Builder();
     const stream = variant === 0 ? `asset/${asset.id}` : `asset/${asset.id}#${variant}`;
-    build({ m: b, rng: new Rng(stream), variant });
-    if (b.parts.length === 0)
+    const parts = look(build, stream, variant);
+    if (parts.length === 0)
       throw new AssetBuildError(asset.id, [
         `build() added no parts${asset.variants > 1 ? ` to variant ${variant}` : ''}`,
       ]);
-    looks.push(b.parts.map((part) => ({ slot: part.slot, node: part.node, mesh: toMesh(part.poly) })));
+    looks.push(parts);
   }
   return assemble(asset, looks[0] as MeshPart[], options, looks.slice(1));
+}
+
+/** The parts `build` makes of one look, on its own stream. */
+function look(build: NonNullable<Asset['build']>, stream: string, variant: number): MeshPart[] {
+  const b = new Builder();
+  build({ m: b, rng: new Rng(stream), variant });
+  return b.parts.map((part) => ({ slot: part.slot, node: part.node, mesh: toMesh(part.poly) }));
+}
+
+/** A mesh without the triangles whose centre lies in one of the boxes (its vertices stay: the compression drops them). */
+function cleared(mesh: Mesh, boxes: NonNullable<NonNullable<Asset['import']>['clear']>): Mesh {
+  const { positions: P, indices: I } = mesh;
+  const kept: number[] = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const corners = [I[t], I[t + 1], I[t + 2]] as [number, number, number];
+    const centre = [0, 1, 2].map((k) => corners.reduce((sum, v) => sum + (P[v * 3 + k] as number), 0) / 3);
+    const inside = boxes.some(({ min, max }) =>
+      centre.every((x, k) => x >= (min[k] as number) && x <= (max[k] as number)),
+    );
+    if (!inside) kept.push(...corners);
+  }
+  return { ...mesh, indices: Uint32Array.from(kept) };
 }
 
 /** One look's meshes merged per node and slot, and measured. */

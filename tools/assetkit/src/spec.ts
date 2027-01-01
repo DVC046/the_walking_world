@@ -84,10 +84,10 @@ export interface AssetSpec {
    * of the simple stage's `ASSET_BUDGET`.
    */
   detailed?: boolean;
-  /** Adds the parts: a model from code. */
+  /** Adds the parts: a model from code, or with `import` what is built onto it (on a slot the import does not use). */
   build?: (ctx: BuildContext) => void;
   /**
-   * Instead of `build`: a rework imported from a draft (imported.ts, ADR 0027). `pnpm rework <id>` writes
+   * A rework imported from a draft (imported.ts, ADR 0027). `pnpm rework <id>` writes
    * its source, `source/<id>.glb`; the pipeline reads it in. Held to `REWORK_BUDGET`.
    */
   import?: ImportSpec;
@@ -191,8 +191,9 @@ export function defineAsset(spec: AssetSpec): Asset {
       );
   }
   const imports = spec.import !== undefined;
-  if (imports === (typeof spec.build === 'function'))
-    problems.push(imports ? 'it has both build() and import: one or the other' : 'the spec has no build()');
+  if (!imports && typeof spec.build !== 'function') problems.push('the spec has no build()');
+  if (imports && spec.build && variants > 1)
+    problems.push('it builds onto an import: it has one look, not variants');
   if (spec.import) problems.push(...checkImport(spec.import, slots, nodes));
 
   if (problems.length) throw new AssetSpecError(id, problems);

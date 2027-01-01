@@ -308,12 +308,17 @@ function Frames() {
   return null;
 }
 
+/** The core's light at its fullest. */
+const BRIGHT = 9;
+
 /** The core's light: a teal glow on the colossus's `core` node, as bright as the beat asks, eased. */
 function Core({ root, level, still }: { root: THREE.Object3D; level: number; still: boolean }) {
-  const light = useMemo(() => new THREE.PointLight(SCENE.core, 0, 14, 1.6), []);
+  const light = useMemo(() => new THREE.PointLight(SCENE.core, 0, 11, 1.6), []);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     const node = root.getObjectByName('core') ?? root;
+    // Before the chest, not in it: it casts no shadow, and from within it lit the far sides of the limbs through the stone.
+    light.position.set(0, -1.6, 2.4);
     node.add(light);
     return () => {
       light.removeFromParent();
@@ -321,13 +326,13 @@ function Core({ root, level, still }: { root: THREE.Object3D; level: number; sti
   }, [root, light]);
   useEffect(() => {
     if (still) {
-      light.intensity = level * 60;
+      light.intensity = level * BRIGHT;
       invalidate();
     }
   }, [still, level, light, invalidate]);
   useFrame((_, dt) => {
     if (still) return;
-    light.intensity += (level * 60 - light.intensity) * Math.min(1, dt * 2);
+    light.intensity += (level * BRIGHT - light.intensity) * Math.min(1, dt * 2);
   });
   return null;
 }

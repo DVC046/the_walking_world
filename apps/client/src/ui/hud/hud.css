@@ -35,7 +35,7 @@
   padding: var(--ww-gap-1) var(--ww-gap-2);
   border: 1px solid var(--ww-line);
   border-radius: var(--ww-radius-md);
-  background: color-mix(in srgb, var(--ww-basalt-900) 62%, transparent);
+  background: color-mix(in srgb, var(--ww-basalt-900) 80%, transparent);
 }
 
 .ww-hud-side--wayfarer {
@@ -232,9 +232,16 @@
   gap: var(--ww-gap-1);
   max-inline-size: min(260px, 100% - 2 * var(--ww-gap-4));
   padding: var(--ww-gap-1) var(--ww-gap-3) var(--ww-gap-2);
-  border-radius: var(--ww-radius-md);
-  background: color-mix(in srgb, var(--ww-basalt-900) 70%, transparent);
-  font-size: var(--ww-text-sm);
+  /* Dark in the middle, thinning to the sides like a stroke of ink (the boss's bar). */
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ww-basalt-900) 88%, transparent) 40%,
+    color-mix(in srgb, var(--ww-basalt-900) 62%, transparent) 75%,
+    transparent
+  );
+  font-family: var(--ww-font-display);
+  font-size: var(--ww-text-md);
+  color: var(--ww-ink-gold, var(--ww-gold-400));
   text-align: center;
   overflow-wrap: anywhere;
 }

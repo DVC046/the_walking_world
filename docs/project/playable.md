@@ -16,9 +16,9 @@ the start; the ravine and the gate locked, naming the map that opens them, until
 the result plays the same journey anew (each journey on a new seed; the first on a device opens on the **awakening**: the colossus
 lying in the ash, the Wayfarer at its flank, the core lit, it rises and walks, about 12 s, Skip): the Broken Causeway, the Hollow Ravine, the Black Gate built from
 their modules; a map on which the Forgotten Shrine was woken first plays its memory (The Keeper's Hands: three sepia
-stills of the colossus and the keeper, its four lines, Skip; once per profile); a map completed fades to the rest (the colossus lying at rest, three stones for the maps, what the map
+stills of the colossus and the keeper, its four lines, Skip; once per profile); a map completed fades to the rest (the colossus sunk at rest in the ash, three stones for the maps, what the map
 counted and gathered, the vitality rested, the next map's name, Continue, the sanctuary or Leave); the **Sanctuary** (from
-the title and the rest) shows the colossus at rest with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
+the title and the rest) shows the colossus on its feet with its zones as hotspots: the arms and back buy Stone Knuckles, Quake
 Fists, the Crystal Turret and Twin Turrets with the materials carried home, worn on the model at once and on the walking colossus in the run, its turrets turning to fire teal bolts from its
 back and dimming while the back is broken;
 the **Living Archive** (from the title) shows its six sections with their counts, what the profile has met by name

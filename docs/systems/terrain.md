@@ -38,7 +38,14 @@ grass bends in the vertex stage before the gusts the dust runs on.
 `rendering/materials/living-stone.ts`: over the draft's texture, worked out at the body at rest: grey where the draft is
 cream, moss on what looks up (high on the body), ash on the feet, the core's light breathing in some of its dark joints.
 What has a colour of its own (crystals, gold, roots) keeps it. Torn paint is mended when the asset is built
-(reworks.md#mending).
+(reworks.md#mending). A joint lights only where it is a dark line between light stones (against the paint blurred five mips down:
+a broad dark is shade), and not where a bend has drawn the skin out. The temple on its back is code (`temple.ts`, slot `ruin`):
+`giantStone` lays it in smaller, colder courses. Nodes first used inside a TSL `select` are nought outside it: blend with `mix`.
+
+## Contact
+
+`game/Contacts.tsx`: one batch of soft dark rounds under the Wayfarer, each Hollow and the giant's planted feet, so that
+nothing floats where the sun's shadow falls away from the body or the frame governor has put it out.
 
 ## Masonry
 
@@ -51,7 +58,8 @@ up. Metal and light keep their slot's look. `carved`: an imported statue's paint
 The rest, the sanctuary and the story stand in `rendering/scene/Clearing.tsx`: a map of its own (`layout.ts`: a road, ruins,
 rock apart) drawn by `Ground` in the map's air and grade, its bodies dressed as in the game (`sceneBody`). The cameras there
 are low, so a sky shows: `SkyDome.tsx` (banked cloud, the light under it, three ranges of hills). `Terrain`'s `low` gathers the
-ground about the scene's middle. At rest the giant lies `SUNK` m in the ash: its `rest` clip holds its arms off the floor.
+ground about the scene's middle. At rest the giant sits sunk to its elbows in the ash
+(`rest`, and `SUNK` m more); in the sanctuary it stands (`RestCanvas` `stance`), so that what is built on its fists shows.
 
 ## The picture
 

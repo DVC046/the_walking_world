@@ -9,6 +9,7 @@
 import { defineAsset, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { clip, type Frame, type NodeName } from './pose';
+import { temple } from './temple';
 
 /** The data's feet (x, z) and the limbs that stand on them: hind at z −3, fore at z +3. */
 export const FEET: Record<'fore_l' | 'fore_r' | 'leg_l' | 'leg_r', [number, number]> = {
@@ -197,33 +198,32 @@ const hurt: Frame[] = [
 ];
 
 /**
- * Lying down like a resting hound: the belly near the floor, the arms laid forward side by side with the fists on
- * the ground (splayed, the near arm read as thrown at the camera), the hind legs stretched back.
+ * At rest: sunk to its elbows and its belly in the ash, the head bowed; waking, it draws itself out of the ground. Its
+ * limbs stay by its sides: laid out or stretched forward they tore the skin they are fused to, and a resting giant is
+ * looked at from nearby.
  */
 const lying = (t: number, ease?: Frame['ease'], breath = 0): Frame => ({
   t,
   ...(ease && { ease }),
-  body: { rotate: [0, 0.05, 0], translate: [0, -3.5 + breath, 0] },
+  body: { rotate: [0, 0.07, 0], translate: [0, -3.3 + breath, 0] },
   own: {
-    head: { rotate: [0, 0.4, 0] },
+    head: { rotate: [0, 0.2, 0] },
     core: swell(0.85 + breath),
-    fore_l: { rotate: [0, -0.95, -0.2] },
-    fore_r: { rotate: [0, -0.95, 0.2] },
-    leg_l: { rotate: [0, 1.15, 0] },
-    leg_r: { rotate: [0, 1.15, 0] },
+    fore_l: { rotate: [0, -0.07, 0] },
+    fore_r: { rotate: [0, -0.07, 0] },
+    leg_l: { rotate: [0, -0.07, 0] },
+    leg_r: { rotate: [0, -0.07, 0] },
   },
 });
-/** Halfway down or up: sunk onto its knees, the fists sliding forward on the ground. */
+/** Halfway down or up: in the ash to its knees, one shoulder first. */
 const kneeling: Frame = {
   t: 0.45,
-  body: { rotate: [0, 0.1, 0], translate: [0, -1.8, 0] },
+  body: { rotate: [0, 0.06, 0.06], translate: [0, -1.5, 0] },
   own: {
-    head: { rotate: [0, 0.25, 0] },
+    head: { rotate: [0, 0.2, 0] },
     core: swell(0.9),
-    fore_l: { rotate: [0, -0.8, -0.1] },
-    fore_r: { rotate: [0, -0.8, 0.1] },
-    leg_l: { rotate: [0, 0.5, 0] },
-    leg_r: { rotate: [0, 0.5, 0] },
+    fore_l: { rotate: [0, -0.1, 0] },
+    fore_r: { rotate: [0, -0.06, 0] },
   },
 };
 const LIMBS: NodeName[] = ['fore_l', 'fore_r', 'leg_l', 'leg_r'];
@@ -256,7 +256,7 @@ export default defineAsset({
   category: 'colossus',
   // 8.2 u wide (the shoulders' crystals), 12.07 u high at the shrine's pediment (the height fits it), 8.5 u long.
   size: [8.2, 12.07, 9],
-  slots: ['stone', 'glow_core'],
+  slots: ['stone', 'ruin', 'glow_core'],
   nodes: PIVOTS,
   sockets: {
     // Side by side on the flat of the back between the shrine and the rump.
@@ -289,7 +289,10 @@ export default defineAsset({
     rise: clip(PIVOTS, [lying(0), kneeling, { t: 1, ease: 'out-back' }], LIMBS),
     rest: clip(PIVOTS, [lying(0), lying(0.5, undefined, 0.08), lying(1)], LIMBS),
   },
+  build: ({ m, rng }) => temple(m, rng),
   import: {
+    // The draft's temple, crumpled by the budget into torn sheets: built anew (temple.ts).
+    clear: [{ min: [-3.4, 9.72, -1.95], max: [3, 13, 0.72] }],
     draft: 'characters/last_pilgrim.rig-2.glb',
     slot: 'stone',
     glow: { slot: 'glow_core', hues: [150, 205] },

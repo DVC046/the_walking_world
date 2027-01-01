@@ -200,6 +200,23 @@ export function kitMaterial(
 }
 
 /** A light along a body's edge as the camera sees it: `colour` by `gain`, tighter with `power`. */
+/**
+ * A great Hollow's hide: its draft paints flesh and bone the one brown, and from above it was one lump. The flesh goes
+ * dark and cold, the skull and the spines stay pale on it, a violet edge parts it from the ground.
+ */
+export function hide(material: THREE.MeshStandardNodeMaterial): void {
+  const paint = material.colorNode as THREE.Node<'vec3'> | null;
+  if (!paint) return;
+  const l = luminance(paint);
+  const bone = smoothstep(0.1, 0.24, l);
+  const flesh = mix(vec3(l), paint, 0.45).mul(vec3(0.42, 0.38, 0.5));
+  const pale = mix(vec3(l), paint, 0.6).mul(vec3(1.5, 1.44, 1.34));
+  material.colorNode = mix(flesh, pale, bone) as unknown as THREE.Node<'vec3'>;
+  const edge = rim(SCENE.hollow, 0.5, 2.4);
+  const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
+  material.emissiveNode = (glow ? glow.add(edge) : edge) as unknown as THREE.Node<'vec3'>;
+}
+
 export function rim(colour: number, gain: number, power: number): THREE.Node<'vec3'> {
   const c = new THREE.Color(colour);
   const edge = float(1).sub(normalView.dot(positionViewDirection).clamp(0, 1)).pow(power);

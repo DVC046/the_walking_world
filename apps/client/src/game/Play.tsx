@@ -42,6 +42,7 @@ import { BossActor } from './boss/BossActor';
 import { BossGate } from './boss/BossGate';
 import { bossFocus } from './boss/look';
 import { CameraBridge, type CameraHold, rayAt } from './bridge';
+import { Contacts } from './Contacts';
 import { ColossusActor } from './colossus/ColossusActor';
 import { SiegeRocks } from './colossus/SiegeRocks';
 import { siegeFocus } from './colossus/sight';
@@ -321,6 +322,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
             <WayfarerActor session={session} />
             <LiftLight session={session} />
             <ColossusActor session={session} />
+            <Contacts session={session} />
             <HollowCrowd session={session} />
             <BossActor session={session} />
             {look?.gate && !('problems' in sample) && sample.options.map.gate ? (

@@ -33,7 +33,7 @@ export const SCENE = {
   ground: 0x1a1412,
   /** The cool light from the sky in the shade, and the dusk haze the fog fades into at the map's edge. */
   skyLight: 0x8a93b0,
-  haze: 0x978370,
+  haze: 0x8b8781,
   /** The underside of the dusk's clouds. */
   cloudShade: 0x4f3a3a,
   /** Dust with the sun behind it (the title's painting). */
@@ -46,7 +46,7 @@ export const SCENE = {
   gateSun: 0xffc0a0,
   /** The sky's light in the shade, cool against each sun, and what the ash gives back from below. */
   amberShade: 0xb5aca8,
-  duskShade: 0xaca5a8,
+  duskShade: 0xa0aab4,
   gateShade: 0xa69a9c,
   bounce: 0x75655a,
 } as const;

@@ -25,8 +25,11 @@ import { SCENE } from '../palette';
 /** The Wayfarer's window, then up to two more; its radius at the place's own distance, in m. */
 export const WINDOWS = 3;
 const RADIUS = [2.9, 4.2, 4.2] as const;
-/** What stands less than this nearer than the place, in m, is beside it, not before it. */
-const BEFORE = 1;
+/**
+ * What stands nearer than the place by more than this, in m, is before it. Below 0: what stands just behind it goes too,
+ * or the inside of the far flank is left about it like a cave.
+ */
+const BEFORE = -1.6;
 
 const places = Array.from({ length: WINDOWS }, () => uniform(new THREE.Vector4(0, 0, -1, 0)));
 const at = new THREE.Vector3();
@@ -70,8 +73,8 @@ const depth = Fn(() => {
       .mul(place.w)
       .mul(
         smoothstep(BEFORE, BEFORE + 4, p.z.sub(place.z))
-          .mul(0.65)
-          .add(0.35),
+          .mul(0.3)
+          .add(0.7),
       );
     const before = p.z.sub(place.z).greaterThan(BEFORE);
     const into = float(1)
@@ -86,12 +89,12 @@ const depth = Fn(() => {
 export function openWindows(material: THREE.MeshStandardNodeMaterial): void {
   const into = depth().toVar();
   // Low down, a leg does not end in a rim but thins away into the air, so no hollow stump is left standing.
-  const low = float(1).sub(smoothstep(3.5, 6.5, positionWorld.y));
-  material.maskNode = into.lessThan(weave().mul(0.4).mul(low));
+  const low = float(1).sub(smoothstep(1.5, 3.5, positionWorld.y));
+  material.maskNode = into.lessThan(weave().mul(0.28).mul(low));
   const c = new THREE.Color(SCENE.core);
   // One thin line whatever the slant of the stone it crosses: a face lying along the cut would be lit whole.
-  const line = fwidth(into).mul(2.2).clamp(0.004, 0.022);
-  const edge = smoothstep(line.negate(), 0, into).mul(0.34).mul(float(1).sub(low));
+  const line = fwidth(into).mul(1.6).clamp(0.003, 0.014);
+  const edge = smoothstep(line.negate(), 0, into).mul(0.16).mul(float(1).sub(low));
   const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
   const light = vec3(c.r, c.g, c.b).mul(edge);
   material.emissiveNode = (glow ? glow.add(light) : light) as unknown as THREE.Node<'vec3'>;

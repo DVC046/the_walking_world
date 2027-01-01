@@ -17,9 +17,13 @@ import { CENTRE, Clearing, SUNK, sceneBody } from '../scene/Clearing';
 /** From the colossus's side, a little ahead of it, and above (docs/game/13-ui-ux.md#the-sanctuary). */
 const DIRECTION = new THREE.Vector3(1, 0.24, 0.45).normalize();
 const FOV = 30;
-const TARGET = new THREE.Vector3(0, 2.6, 0.5);
-/** What the camera must hold, in m: the colossus lying (12 long) and the Wayfarer by it. */
-const EXTENT = { width: 26, height: 15 };
+/** What the camera looks at and must hold, in m: the colossus (sunk in the ash, or on its feet) and the Wayfarer by it. */
+const HOLDS = {
+  rest: { target: new THREE.Vector3(0, 3.6, 1), width: 19, height: 12 },
+  idle: { target: new THREE.Vector3(0, 5.6, 1), width: 16, height: 14.5 },
+} as const;
+/** At rest between maps; on its feet in the sanctuary, where what is built on its fists and legs must show. */
+export type Stance = keyof typeof HOLDS;
 /** Where the Wayfarer stands: beside the colossus's head, facing it. */
 const WAYFARER_AT = { x: 3.2, z: 6.2, turn: -2.3 };
 
@@ -37,18 +41,19 @@ const REST_FRAMING: Framing = {
 
 const aim = new THREE.Vector3();
 
-function Frame({ framing }: { framing: Framing }) {
+function Frame({ framing, stance }: { framing: Framing; stance: Stance }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const layout = useScreen((s) => s.layout);
   useLayoutEffect(() => {
     const f = framing[layout];
+    const hold = HOLDS[stance];
     const aspect = size.width / size.height;
-    const span = Math.max(EXTENT.height / f.height, EXTENT.width / (aspect * f.width));
+    const span = Math.max(hold.height / f.height, hold.width / (aspect * f.width));
     const distance = span / 2 / Math.tan((FOV * Math.PI) / 360);
-    camera.position.copy(DIRECTION).multiplyScalar(distance).add(TARGET).add(CENTRE);
-    camera.lookAt(aim.addVectors(TARGET, CENTRE));
+    camera.position.copy(DIRECTION).multiplyScalar(distance).add(hold.target).add(CENTRE);
+    camera.lookAt(aim.addVectors(hold.target, CENTRE));
     camera.far = distance + 420;
     camera.setViewOffset(
       size.width,
@@ -60,7 +65,7 @@ function Frame({ framing }: { framing: Framing }) {
     );
     camera.updateProjectionMatrix();
     invalidate();
-  }, [camera, size, layout, framing, invalidate]);
+  }, [camera, size, layout, framing, stance, invalidate]);
   return null;
 }
 
@@ -231,6 +236,7 @@ function Spots({
 export default function RestCanvas({
   sky,
   framing = REST_FRAMING,
+  stance = 'rest',
   wear,
   onWorn,
   anchors,
@@ -239,6 +245,7 @@ export default function RestCanvas({
   sky?: Sky;
   /** Where the scene stands in each layout (the sanctuary's leaves its panel more room). */
   framing?: Framing;
+  stance?: Stance;
   /** The attachments the colossus wears (the sanctuary's upgrades held). */
   wear?: readonly Worn[];
   onWorn?: (assets: string[]) => void;
@@ -260,9 +267,11 @@ export default function RestCanvas({
         camera={{ fov: FOV, near: 1, far: 240 }}
         gl={(props) => makeRenderer(props, { alpha: false })}
       >
-        <Frame framing={framing} />
+        <Frame framing={framing} stance={stance} />
         <Clearing id="rest" sky={sky} still={still}>
-          {colossus ? <Actor asset={colossus} as="giant" clip="rest" still={still} onRoot={setBody} /> : null}
+          {colossus ? (
+            <Actor asset={colossus} as="giant" clip={stance} still={still} onRoot={setBody} />
+          ) : null}
           {wayfarer ? <Actor asset={wayfarer} as="hero" clip="idle" still={still} at={WAYFARER_AT} /> : null}
         </Clearing>
         {body && wear ? <Wear root={body} wear={wear} onWorn={onWorn} /> : null}

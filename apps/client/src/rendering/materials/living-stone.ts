@@ -3,7 +3,6 @@
 // whatever looks up, grime gathered low, and in the joints between its stones the core's light, seeping where the
 // life runs (its chest, its arms) and slowly breathing. Worked out at the body at rest, so it stays put as it walks.
 import {
-  cross,
   dFdx,
   dFdy,
   float,
@@ -16,12 +15,14 @@ import {
   smoothstep,
   texture,
   uniform,
+  uv,
   vec2,
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { noiseMap, stir } from '../effects/light';
 import { SCENE } from '../palette';
+import { mapOf } from './library';
 
 type Num = THREE.Node<'float'>;
 type Colour = THREE.Node<'vec3'>;
@@ -48,12 +49,19 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
   const top = paint.r.max(paint.g).max(paint.b);
   const low = paint.r.min(paint.g).min(paint.b);
   const hue = top.sub(low).div(top.max(0.02));
-  const teal = smoothstep(0.02, 0.12, paint.g.sub(paint.r)) as unknown as Num;
-  // The temple on its back is the same old stone, though the draft paints it tan.
-  const temple = smoothstep(8.2, 8.8, at.y).mul(float(1).sub(teal));
+  // The draft dabs its light about the flanks and the hips too, where it smears as a limb bends: the crystals on the
+  // shoulders and the plates of the chest shine, the rest of the body only in its joints.
+  const placed = smoothstep(7.5, 8.1, at.y)
+    .mul(smoothstep(-1.3, -0.6, at.z))
+    .max(smoothstep(0.35, 0.95, at.z).mul(float(1).sub(smoothstep(1.5, 2.1, at.x.abs()))));
+  const painted = smoothstep(0.02, 0.12, paint.g.sub(paint.r));
+  const teal = painted.mul(placed) as unknown as Num;
+  // High on the back the draft paints the stone tan: what the temple stands on is grey too.
+  const back = smoothstep(8.2, 8.8, at.y).mul(float(1).sub(teal));
   const stone = float(1)
     .sub(smoothstep(0.42, 0.62, hue))
-    .max(temple) as unknown as Num;
+    .max(painted.mul(float(1).sub(placed)))
+    .max(back) as unknown as Num;
   const l = luminance(paint);
   // The draft's bare white patches, held to the brightness of stone.
   const held = paint.mul(l.min(0.2).div(l.max(0.02)));
@@ -79,7 +87,6 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
   const mossy = bed
     .mul(mix(float(0.25), float(0.8), high))
     .mul(stone)
-    .mul(float(1).sub(temple.mul(0.45)))
     .mul(float(1).sub(teal));
   const grown = mix(aged, moss, mossy);
 
@@ -88,8 +95,12 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
   material.colorNode = mix(grown, rgb(SCENE.ash).mul(0.9), grime.mul(0.5)) as unknown as Colour;
 
   // The joints: the draft paints them dark. The life runs in some of them, strongest about the chest and the arms.
+  // A joint is a dark line between light stones: a broad dark (the belly, the thighs' insides) is shade, not a joint.
+  const map = mapOf(material);
+  const about = map ? luminance(texture(map, uv()).bias(float(5)).rgb) : float(1);
   const joint = float(1)
     .sub(smoothstep(0.018, 0.06, l))
+    .mul(smoothstep(0.05, 0.11, about))
     .mul(stone);
   const runs = smoothstep(
     0.5,
@@ -99,13 +110,14 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
   const breath = sin(stir.mul(1.1).add(at.y.mul(0.35)).add(at.z.mul(0.25)))
     .mul(0.3)
     .add(0.8);
-  const life = rgb(SCENE.core).mul(joint).mul(runs).mul(breath).mul(veins).mul(float(1).sub(mossy)).mul(1.5);
+  const life = rgb(SCENE.core).mul(joint).mul(runs).mul(breath).mul(veins).mul(float(1).sub(mossy)).mul(0.95);
   // Where a great bend draws the skin out into a sheet (the folded arms at rest), there is no light in it, only root.
-  const size = (p: THREE.Node<'vec3'>) => cross(dFdx(p), dFdy(p)).length();
-  const drawn = smoothstep(1.7, 3.4, size(positionWorld).div(size(at).max(1e-9)));
+  const along = (d: typeof dFdx) => d(positionWorld).length().div(d(at).length().max(1e-6));
+  const stretch = along(dFdx).max(along(dFdy)).toVar();
+  const drawn = smoothstep(1.25, 1.9, stretch);
   material.colorNode = mix(
     material.colorNode as Colour,
-    rgb(SCENE.root).mul(mix(float(0.25), float(0.7), fine)),
+    rgb(SCENE.root).mul(mix(float(0.12), float(0.34), fine)),
     drawn,
   ) as unknown as Colour;
   // The draft's stray white faces among the crystals are stone, not light.

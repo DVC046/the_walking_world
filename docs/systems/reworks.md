@@ -95,6 +95,8 @@ The Last Pilgrim's feet are the simulation's (`colossi/last_pilgrim.json`): the 
   no sheet; 1.8 m, the shoulder still bends). The slam's fists go over its head again (2.25 rad). Tried and dropped: a
   reach about the limb's bones (the fists are wider than the flank is far). The Ashen Maw's slivers are at its neck
   (body and head), not its forelegs: neither serves it (debt.md).
+- `clear` (boxes of the finished body) takes out what is inside them, and `build` may stand beside `import`: parts from code on
+  slots of their own, riding the import's nodes (the Pilgrim's temple, which the triangle budget had crumpled).
 - A source over the 2 MB a source may weigh is written meshopt-compressed (`compress.ts`), as the download is;
   `readSource` decodes it. The Pilgrim's: ~27,800 triangles, 2048 px, 1.8 MB.
 - The colossus is smooth: its sight fade (ColossusActor.tsx) fades a smooth vertex by its strongest node, a bone after the

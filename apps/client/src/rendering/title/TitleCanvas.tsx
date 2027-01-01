@@ -75,12 +75,12 @@ function paint(art: THREE.Texture) {
   const low = smoothstep(0.5, 0.66, at.y).mul(float(1).sub(smoothstep(0.78, 1, at.y).mul(0.55)));
   const drift = texture(
     noiseMap(),
-    vec2(at.x.mul(0.9).sub(time.mul(0.02)), at.y.mul(2.4).add(time.mul(0.003))),
+    vec2(at.x.mul(0.8).sub(time.mul(0.02)), at.y.mul(1.1).add(time.mul(0.003))),
   ).b;
-  const wisps = texture(noiseMap(), vec2(at.x.mul(1.7).sub(time.mul(0.034)), at.y.mul(3.7))).g;
-  const dust = smoothstep(0.5, 1.15, drift.add(wisps.mul(0.45)))
+  const wisps = texture(noiseMap(), vec2(at.x.mul(1.7).sub(time.mul(0.034)), at.y.mul(1.9))).g;
+  const dust = smoothstep(0.35, 1.3, drift.add(wisps.mul(0.45)))
     .mul(low)
-    .mul(0.34)
+    .mul(0.24)
     .mul(wake);
 
   const material = new THREE.MeshBasicNodeMaterial({ depthTest: false, depthWrite: false });

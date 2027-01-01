@@ -87,7 +87,7 @@ export function BlowEffects({ session }: { session: Session }) {
         look: 'streak',
       }),
       fist: makePiece('blow/fist', new THREE.IcosahedronGeometry(1, 2), 4, { glow: true, look: 'orb' }),
-      debris: makePiece('blow/debris', new THREE.DodecahedronGeometry(0.6, 0), DEBRIS, { glow: false }),
+      debris: makePiece('blow/debris', new THREE.BoxGeometry(1, 1, 1, 1, 1, 1), DEBRIS, { glow: false }),
     } satisfies Record<string, Piece>;
     return {
       pieces,
@@ -239,7 +239,7 @@ export function BlowEffects({ session }: { session: Session }) {
       if (age < 0) continue;
       if (age < FLASH) {
         const k = 1 - age / FLASH;
-        put(flash, at(b.x, 0.1, b.z, 0, b.radius * 1.1, 1, b.radius * 1.1), white, k * k);
+        put(flash, at(b.x, 0.1, b.z, 0, b.radius * 0.95, 1, b.radius * 0.95), white, 0.6 * k ** 3);
       }
       if (age < SHOCK) {
         const k = age / SHOCK;
@@ -276,8 +276,8 @@ export function BlowEffects({ session }: { session: Session }) {
       const k = Math.min(1, Math.max(0, (now - c.at) / c.steps));
       for (const node of made.fists) {
         node.getWorldPosition(p);
-        const r = 1 + 1.1 * k;
-        put(fist, at(p.x, p.y, p.z, 0, r, r, r), teal, 0.35 + 0.65 * k);
+        const r = 1.1 + 0.7 * k;
+        put(fist, at(p.x, p.y, p.z, 0, r, r, r), teal, 0.1 + 0.28 * k);
       }
     }
 
@@ -291,7 +291,12 @@ export function BlowEffects({ session }: { session: Session }) {
       m.compose(
         p.set(made.debris.x[i] ?? 0, made.debris.y[i] ?? 0, made.debris.z[i] ?? 0),
         q,
-        s.set(sz, sz, sz),
+        // Slabs and splinters, no two alike.
+        s.set(
+          sz * (0.6 + 0.9 * scatter(i * 3)),
+          sz * (0.35 + 0.6 * scatter(i * 3 + 1)),
+          sz * (0.7 + 0.8 * scatter(i * 3 + 2)),
+        ),
       );
       put(debris, m, i % 3 === 0 ? dusty : rubble);
     }

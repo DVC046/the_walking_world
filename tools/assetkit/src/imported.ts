@@ -89,6 +89,11 @@ export interface ImportSpec {
   skin?: string;
   /** Faces that meet sharper than this (degrees) keep their edge (default 45). */
   crease?: number;
+  /**
+   * Boxes of the asset's space left out of the surface when it is built: what `build` then makes anew in its place (the
+   * Last Pilgrim's temple). A triangle whose centre lies in one goes.
+   */
+  clear?: readonly { min: Vec3; max: Vec3 }[];
   /** Fewer triangles than the budget allows (default: the budget's). */
   triangles?: number;
   /** A smaller texture than the budget's (phones first). */
@@ -181,6 +186,9 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     if (box.scale !== undefined && !(box.scale > 0 && box.scale <= 4))
       problems.push(`the region '${node}' scales by ${String(box.scale)}, not above 0 to 4`);
   }
+  for (const box of spec.clear ?? [])
+    if (!(box3(box.min) && box3(box.max)))
+      problems.push('what it clears is not a box (min and max, three numbers each)');
   for (const [bone, node] of Object.entries(spec.bones ?? {}))
     if (!declared(node, nodes)) problems.push(`the bone '${bone}' goes on '${node}', not a declared node`);
   for (const [bone, turn] of Object.entries(spec.pose ?? {}))

@@ -40,7 +40,7 @@ describe('an imported spec', () => {
     expect(asset.import?.slot).toBe('stone_dark');
   });
 
-  it('refuses both, neither, and slots or nodes it does not declare', () => {
+  it('refuses neither, and slots or nodes it does not declare', () => {
     const problems = (extra: object) => {
       try {
         defineAsset({ ...spec, ...extra });
@@ -49,7 +49,10 @@ describe('an imported spec', () => {
         return (e as AssetSpecError).problems;
       }
     };
-    expect(problems({ build: () => {} })).toContain('it has both build() and import: one or the other');
+    expect(problems({ build: () => {} })).toEqual([]);
+    expect(problems({ build: () => {}, variants: 2 })).toContain(
+      'it builds onto an import: it has one look, not variants',
+    );
     expect(problems({ import: undefined })).toContain('the spec has no build()');
     expect(problems({ import: { slot: 'ruin' } })).toContain(
       "its import slot 'ruin' is not one of the slots it declares",
