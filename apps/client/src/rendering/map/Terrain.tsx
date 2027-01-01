@@ -39,11 +39,11 @@ const projView = new THREE.Matrix4();
 const sphere = new THREE.Sphere();
 const look = new THREE.Vector3();
 
+/** Left on static usage: three uploads a dynamic attribute whole every frame it is drawn, changed or not (9 MB of ground). */
 function makeGeometry(slots: number) {
   const g = new THREE.BufferGeometry();
   const add = (name: string, size: number) => {
     const a = new THREE.BufferAttribute(new Float32Array(slots * VERTICES * size), size);
-    a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute(name, a);
     return a;
   };
@@ -51,7 +51,6 @@ function makeGeometry(slots: number) {
   const normal = add('normal', 3);
   const surf = add('surf', 4);
   const index = new THREE.BufferAttribute(new Uint32Array(slots * CORNERS), 1);
-  index.setUsage(THREE.DynamicDrawUsage);
   g.setIndex(index);
   g.setDrawRange(0, 0);
   return { g, position, normal, surf, index };

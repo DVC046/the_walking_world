@@ -34,8 +34,6 @@ function make() {
   geometry.setAttribute('uv', plane.getAttribute('uv'));
   const spot = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4);
   const look = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4);
-  spot.setUsage(THREE.DynamicDrawUsage);
-  look.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('spot', spot);
   geometry.setAttribute('look', look);
   geometry.instanceCount = 0;

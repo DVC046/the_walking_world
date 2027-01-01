@@ -25,7 +25,6 @@ export interface Cracks {
 export function makeCracks(capacity: number): Cracks {
   const geometry = flat(new THREE.PlaneGeometry(2, 2));
   const life = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
-  life.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('life', life);
   const map = new THREE.TextureLoader().load('/art/ground/flagstone_nh.webp');
   map.wrapS = THREE.RepeatWrapping;

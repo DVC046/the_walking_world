@@ -121,8 +121,6 @@ function merge(baked: BakedKind): MergedKind {
 export function crowdBuffers(size: number): CrowdBuffers {
   const place = new THREE.InstancedBufferAttribute(new Float32Array(size * 4), 4);
   const turn = new THREE.InstancedBufferAttribute(new Float32Array(size * 4), 4);
-  place.setUsage(THREE.DynamicDrawUsage);
-  turn.setUsage(THREE.DynamicDrawUsage);
   return { place, turn };
 }
 

@@ -158,7 +158,6 @@ function familyBatch(
     { name: 'trim', itemSize: 3, type: 'float', of: (i) => tags[i]?.trim ?? [] },
   ]);
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
-  pick.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('pick', pick);
   const mesh = new THREE.InstancedMesh(geometry, groundMaterial(map), n);
   mesh.name = family.map((role) => MARCHES_KIT[role]).join('+');

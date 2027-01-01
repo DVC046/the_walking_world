@@ -199,8 +199,6 @@ export function Telegraphs({ feed }: { feed: CombatFeed }) {
       const geometry = shapeGeometry(shape).clone();
       const size = new THREE.InstancedBufferAttribute(new Float32Array(PER_SHAPE * 4), 4);
       const state = new THREE.InstancedBufferAttribute(new Float32Array(PER_SHAPE * 2), 2);
-      size.setUsage(THREE.DynamicDrawUsage);
-      state.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('size', size);
       geometry.setAttribute('state', state);
       const mesh = new THREE.InstancedMesh(geometry, material, PER_SHAPE);
