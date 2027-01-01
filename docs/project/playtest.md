@@ -471,7 +471,7 @@ Open from the M0 log (archive/playtest-m0.md):
   its head (2.1 rad again), the long sheets from arm to hip gone; one dark sliver stays at the raised right shoulder,
   and the opened flank shows a few dark strips by the left arm. The impact clean. The sanctuary: Legs now on the hind
   knee, well apart from Back; Head still half over Core (debt). The Ravager's charge keeps its feet on the ash (reads.test).
-- 2027-01-01 · the look pass, second round · upright phone: every e2e area but `explore`, `spits` (run before these changes) ran:
+- 2027-01-01 · the look pass, second round · upright phone: every e2e area ran (`smoke`, `sanctuary`, `boss` on all screens and WebGL 2), `pnpm check` too:
   green but `offline` (a new version) and the boss's step time (debt.md). `camera`: a Mark's strike could land half off an
   upright phone (1 run in 4): the shown places were centred on the world's axes, not the screen's; fixed (rig.ts `middleOf`).
   `journey`'s ten round trips: the frame governor's shadow read as a leak; the spec now knows its rung (41–43 draws, flat).

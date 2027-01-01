@@ -132,7 +132,9 @@ export function carved(material: THREE.MeshStandardNodeMaterial): void {
   const p = positionGeometry;
   const broad = texture(noiseMap(), vec2(p.x.add(p.y.mul(0.4)), p.z.sub(p.y.mul(0.7))).div(3.1)).r;
   const fine = texture(noiseMap(), vec2(p.x.add(p.z), p.y.add(p.z.mul(0.5))).div(0.7)).g;
-  const run = texture(noiseMap(), vec2(p.x.add(p.z).div(1.1), p.y.div(7))).b;
+  // Streaks run down what stands; on a level face they would be stripes.
+  const level = smoothstep(0.45, 0.8, normalWorld.y);
+  const run = mix(texture(noiseMap(), vec2(p.x.add(p.z).div(1.1), p.y.div(7))).b, float(0.5), level);
   const l = luminance(paint).clamp(0.02, 0.3).div(0.3).pow(0.7);
   const stone = rgb(SCENE.ruin)
     .mul(mix(float(0.35), float(1.25), l))
