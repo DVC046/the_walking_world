@@ -233,22 +233,29 @@ test('the imported reworks drawn on their textures: the broken pillar, the ashst
   await game.visit('ancient_workshop');
   const interact = page.getByTestId('hud-interact');
   await expect(interact).toBeVisible();
+  // Watched in the page: they drift in within a few frames of the find, gone before a poll from here would look.
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      __game: {
+        effects(): { pickups: number };
+        scene(owner: string): { groups: { list?: string[] }[] } | null;
+      };
+      __drawnWithPickups: string[];
+    };
+    w.__drawnWithPickups = [];
+    const watch = () => {
+      if (w.__game.effects().pickups > 0)
+        w.__drawnWithPickups = w.__game.scene('*')?.groups.flatMap((g) => g.list ?? []) ?? [];
+      if (!w.__drawnWithPickups.some((o) => o.startsWith('ashstone/'))) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
   await holdInteract(page, interact, hasTouch, () => game.waitFor('site_found', 1200));
   await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            (window as unknown as { __game: { effects(): { pickups: number } } }).__game.effects().pickups,
-        ),
-      {
-        intervals: [16],
-      },
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __drawnWithPickups: string[] }).__drawnWithPickups),
     )
-    .toBeGreaterThan(0);
-  expect(await drawnObjects(page)).toContainEqual(
-    expect.stringMatching(/^ashstone\/stone_dark\/stone_dark#/),
-  );
+    .toContainEqual(expect.stringMatching(/^ashstone\/stone_dark\/stone_dark#/));
   await shot('sites-rework-ashstone');
 });
 
