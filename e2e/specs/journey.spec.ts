@@ -329,15 +329,19 @@ test('ten round trips leave nothing behind', async ({ page, game }, testInfo) =>
   const canvases = () => page.locator('canvas').count();
   await game.renderer();
   const titleCanvases = await canvases();
-  let firstDraws = 0;
+  let first = { draws: 0, shadow: 0 };
   // Entered per journey (development's strict mode enters twice): the same each round.
   let perRound = 0;
   for (let round = 1; round <= 10; round++) {
     await begin(page);
     if (round === 1 || round === 10) {
       const perf = await game.perf(30);
-      if (round === 1) firstDraws = perf.drawCalls;
-      else expect(Math.abs(perf.drawCalls - firstDraws)).toBeLessThanOrEqual(8);
+      // On a busy desk the frame governor may hold the sun's shadow (some ten draws) in one of the two: no leak.
+      if (round === 1) first = { draws: perf.drawCalls, shadow: perf.shadowEvery };
+      else
+        expect(Math.abs(perf.drawCalls - first.draws)).toBeLessThanOrEqual(
+          perf.shadowEvery === first.shadow ? 8 : 20,
+        );
     }
     await leave(page);
     await page.getByTestId('to-title').click();

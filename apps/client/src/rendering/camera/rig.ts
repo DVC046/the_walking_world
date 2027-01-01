@@ -78,16 +78,24 @@ export function keepInView(
   return aim;
 }
 
-/** The middle of the box round `first` and `more` (in the world's axes). */
-function middleOf(first: { x: number; z: number }, more: readonly { x: number; z: number }[]) {
-  let [x0, x1, z0, z1] = [first.x, first.x, first.z, first.z];
-  for (const p of more) {
-    x0 = Math.min(x0, p.x);
-    x1 = Math.max(x1, p.x);
-    z0 = Math.min(z0, p.z);
-    z1 = Math.max(z1, p.z);
-  }
-  return { x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+/**
+ * The middle of the box round `first` and `more`, in the screen's own axes: the view looks across the world's, and the
+ * middle of a box along those stood aside on the screen (a Mark's strike half out of an upright phone).
+ */
+export function middleOf(first: { x: number; z: number }, more: readonly { x: number; z: number }[]) {
+  let [u0, u1, r0, r1] = [Infinity, -Infinity, Infinity, -Infinity];
+  const take = (p: { x: number; z: number }) => {
+    const u = p.x * UP.x + p.z * UP.z;
+    const r = p.x * RIGHT.x + p.z * RIGHT.z;
+    u0 = Math.min(u0, u);
+    u1 = Math.max(u1, u);
+    r0 = Math.min(r0, r);
+    r1 = Math.max(r1, r);
+  };
+  take(first);
+  for (const p of more) take(p);
+  const [u, r] = [(u0 + u1) / 2, (r0 + r1) / 2];
+  return { x: UP.x * u + RIGHT.x * r, z: UP.z * u + RIGHT.z * r };
 }
 
 const ease = (from: number, to: number, rate: number, dt: number) => to + (from - to) * Math.exp(-rate * dt);

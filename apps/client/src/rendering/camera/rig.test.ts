@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aimPoint, distanceFor, FOV, frameFor, LEAN_MAX, PITCH, VIEW_DIRECTION, YAW } from './framing';
-import { CameraRig, type Focus, KEEP_LOW, keepInView, MOMENT_MAX } from './rig';
+import { CameraRig, type Focus, KEEP_LOW, keepInView, MOMENT_MAX, middleOf } from './rig';
 
 const PHONE = 390 / 844;
 const DESKTOP = 1440 / 900;
@@ -109,6 +109,19 @@ describe('the rig', () => {
     expect(pose.target.z).toBeCloseTo(4, 2);
     for (let i = 0; i < 120; i++) pose = rig.update(1 / 60, { ...focus, show: [] }, 'column', PHONE);
     expect(pose.target.z).toBeCloseTo(-2, 2);
+  });
+
+  it('centres what it shows on the screen, whose axes lie across the world', () => {
+    // Three places: the outermost to the left and to the right stand as far from the middle, across the screen.
+    const points = [
+      { x: 0, z: 0 },
+      { x: 9, z: 1 },
+      { x: 2, z: 8 },
+    ];
+    const [first, ...more] = points as [{ x: number; z: number }, ...{ x: number; z: number }[]];
+    const middle = middleOf(first, more);
+    const across = points.map((q) => (q.z - middle.z - (q.x - middle.x)) / Math.SQRT2);
+    expect(Math.max(...across)).toBeCloseTo(-Math.min(...across), 6);
   });
 
   it("keeps the Wayfarer clear of the frame's edges while points are shown (the stick under it)", () => {
