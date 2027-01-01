@@ -1,9 +1,10 @@
 // Rubble on the ash (docs/game/compendium/ashen-marches.md#ash-rubble): what lies at the foot of a cliff and round a
-// ruin: a few stones of different sizes, each a low faceted lump half sunk in the ash, and a shard of paving tipped
+// ruin: a few stones of different sizes, each split flat on a few sides and half sunk in the ash, and a shard of paving tipped
 // among them. Scenery the client strews over the ground (apps/client, rendering/map/pieces.ts): low enough to walk
 // through, never an obstacle. Each variant is its own throw of the same stones.
-import { defineAsset, lathe, type PolyMesh, prism, type Vec3 } from '@ww/assetkit';
+import { defineAsset, type PolyMesh, prism, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
+import { rock } from '../../lib/rock';
 
 const SIZE: Vec3 = [1, 0.42, 1];
 /** How far down each stone sits, so its foot is never seen. */
@@ -26,18 +27,9 @@ export default defineAsset({
       const a = spin + (i / stones) * Math.PI * 2 + throwOf.range(-0.5, 0.5);
       const r = i === 0 ? throwOf.range(0.2, 0.26) : throwOf.range(0.05, 0.12);
       const h = r * (i === 0 ? throwOf.range(1.25, 1.6) : throwOf.range(1, 1.6));
-      const stone: PolyMesh = lathe(
-        [
-          [r * 0.85, 0],
-          [r, h * 0.35],
-          [r * 0.72, h * 0.8],
-          [r * 0.25, h],
-        ],
-        { segments: 5 },
-      )
-        .jitter(wear, [r * 0.16, h * 0.1, r * 0.16])
-        .ground()
-        .rotate(throwOf.range(0, 6));
+      const stone = rock(wear, [r * 2, h, r * 1.7], i === 0 ? 7 : 5, i === 0 ? [8, 5] : [5, 3])
+        .rotate(throwOf.range(0, 6), throwOf.range(-0.3, 0.3))
+        .ground();
       m.part(clip(stone.translate([dsin(a) * out, -SUNK * (i === 0 ? 1 : 0.5), dcos(a) * out])), {
         slot: 'ruin',
       });

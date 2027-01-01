@@ -48,8 +48,12 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
   const top = paint.r.max(paint.g).max(paint.b);
   const low = paint.r.min(paint.g).min(paint.b);
   const hue = top.sub(low).div(top.max(0.02));
-  const stone = float(1).sub(smoothstep(0.42, 0.62, hue)) as unknown as Num;
   const teal = smoothstep(0.02, 0.12, paint.g.sub(paint.r)) as unknown as Num;
+  // The temple on its back is the same old stone, though the draft paints it tan.
+  const temple = smoothstep(8.2, 8.8, at.y).mul(float(1).sub(teal));
+  const stone = float(1)
+    .sub(smoothstep(0.42, 0.62, hue))
+    .max(temple) as unknown as Num;
   const l = luminance(paint);
   // The draft's bare white patches, held to the brightness of stone.
   const held = paint.mul(l.min(0.2).div(l.max(0.02)));
@@ -67,12 +71,15 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
     up.add(broad.sub(0.5).mul(0.75)).add(fine.sub(0.5).mul(0.4)).add(speck.sub(0.5).mul(0.35)),
   );
   const high = smoothstep(3.5, 7.5, at.y);
-  const moss = mix(rgb(SCENE.moss), rgb(SCENE.mossDry), smoothstep(0.3, 0.8, broad)).mul(
-    mix(float(0.55), float(1.2), speck),
+  const green = mix(rgb(SCENE.moss), rgb(SCENE.mossDry), smoothstep(0.3, 0.8, broad));
+  // Dusted with the ash that falls on it, its tufts dark between.
+  const moss = mix(green, vec3(luminance(green)).mul(rgb(0xfff2dc)), 0.24).mul(
+    mix(float(0.35), float(1.25), speck.mul(0.6).add(fine.mul(0.4))),
   );
   const mossy = bed
-    .mul(mix(float(0.25), float(0.92), high))
+    .mul(mix(float(0.25), float(0.8), high))
     .mul(stone)
+    .mul(float(1).sub(temple.mul(0.45)))
     .mul(float(1).sub(teal));
   const grown = mix(aged, moss, mossy);
 

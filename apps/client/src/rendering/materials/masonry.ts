@@ -80,6 +80,26 @@ export function masonry(material: THREE.MeshStandardNodeMaterial, lit: boolean, 
   material.colorNode = select(own, base.mul(mix(float(0.7), float(1.2), fine)), built) as unknown as Colour;
 }
 
+/**
+ * Broken rock without a texture (boulders, rubble), where it lies at `p`: grain and broad stains, seams of darker
+ * strata, hairline cracks, ash caught on what looks up, the foot dark where it meets the ground.
+ */
+export function weathered(base: Colour, p: Colour): Colour {
+  const side = vec2(p.x.add(p.z.mul(0.6)), p.y.add(p.x.mul(0.22)));
+  const broad = texture(noiseMap(), p.xz.add(p.y.mul(0.5)).div(3.7)).r;
+  const fine = texture(noiseMap(), vec2(side.x.div(0.62), side.y.div(0.5))).g;
+  const strata = texture(noiseMap(), vec2(side.x.div(6), side.y.div(0.85))).b;
+  const vein = texture(noiseMap(), vec2(p.x.sub(p.z).div(1.9), p.y.add(p.z.mul(0.4)).div(1.5))).r;
+  const crack = float(1).sub(smoothstep(0.004, 0.022, vein.sub(0.5).abs()));
+  const stone = base
+    .mul(mix(float(0.62), float(1.3), fine))
+    .mul(mix(float(0.7), float(1.2), broad))
+    .mul(mix(float(0.68), float(1.12), smoothstep(0.3, 0.6, strata)))
+    .mul(float(1).sub(crack.mul(0.55)));
+  const ash = smoothstep(0.62, 0.98, normalWorld.y.add(fine.sub(0.5).mul(0.5))).mul(0.6);
+  return mix(stone, rgb(SCENE.ash).mul(mix(float(0.8), float(1.2), broad)), ash) as unknown as Colour;
+}
+
 /** A statue's stone: the paint of the body it is carved after, without its colours, weathered and ashen. */
 export function carved(material: THREE.MeshStandardNodeMaterial): void {
   const paint = material.colorNode as Colour | null;
@@ -94,7 +114,9 @@ export function carved(material: THREE.MeshStandardNodeMaterial): void {
     .mul(mix(float(0.7), float(1.2), fine))
     .mul(mix(float(0.65), float(1.1), smoothstep(0.25, 0.6, run)));
   const up = smoothstep(0.55, 1, normalWorld.y.add(broad.sub(0.5).mul(0.7)));
-  const cover = mix(rgb(SCENE.ash).mul(1.1), rgb(SCENE.mossDry), smoothstep(0.45, 0.6, broad));
-  material.colorNode = mix(stone, cover, up.mul(0.7)) as unknown as Colour;
+  // Moss only in tufts where the damp holds: a whole green plinth reads as paint.
+  const tuft = smoothstep(0.56, 0.72, broad.mul(0.65).add(fine.mul(0.42)));
+  const cover = mix(rgb(SCENE.ash).mul(1.1), rgb(SCENE.mossDry).mul(0.62), tuft.mul(0.75));
+  material.colorNode = mix(stone, cover, up.mul(0.62)) as unknown as Colour;
   material.emissiveNode = vec3(0) as unknown as Colour;
 }

@@ -4,8 +4,10 @@
 import { useFrame } from '@react-three/fiber';
 import { SIEGE_BROKEN } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
+import { positionGeometry, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
+import { weathered } from '../../rendering/materials/masonry';
 import type { Session } from '../session';
 import { breakEase, breakTarget, roadYaw, sinkShare } from './siege';
 
@@ -13,6 +15,23 @@ import { breakEase, breakTarget, roadYaw, sinkShare } from './siege';
 const ROCKS = 'fallen_rocks';
 /** How deep the rubble sinks (m) before it is hidden. */
 const SINK_DEPTH = 1.5;
+
+/** The kit's slots weathered as broken rock, one a slot. */
+const stones = new Map<string, THREE.MeshStandardNodeMaterial>();
+function stoneOf(material: THREE.MeshStandardNodeMaterial): THREE.MeshStandardNodeMaterial {
+  let made = stones.get(material.name);
+  if (!made) {
+    made = material.clone();
+    made.colorNode = weathered(
+      (material.colorNode as unknown as THREE.Node<'vec3'>).mul(
+        vec3(1.35, 1.42, 1.5),
+      ) as unknown as THREE.Node<'vec3'>,
+      positionGeometry as unknown as THREE.Node<'vec3'>,
+    );
+    stones.set(material.name, made);
+  }
+  return made;
+}
 
 interface Shown {
   readonly root: THREE.Object3D;
@@ -35,6 +54,12 @@ export function SiegeRocks({ session }: { session: Session }) {
     actorModel(ROCKS)
       .then(({ root, clips }) => {
         if (!live || !group.current) return;
+        root.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.material = stoneOf(mesh.material as THREE.MeshStandardNodeMaterial);
+          mesh.receiveShadow = true;
+        });
         root.position.set(siege.x, 0, siege.z);
         root.rotation.y = roadYaw(siege.x, siege.z, map.route);
         group.current.add(root);

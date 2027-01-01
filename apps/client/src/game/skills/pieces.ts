@@ -1,7 +1,7 @@
 // The skills' effects are drawn from a few batches (docs/systems/effects.md#skills): each piece one instanced mesh
 // made when the screen opens, drawn once empty so no pipeline is built in the middle of a fight, then hidden while
 // it has no instances (rendering/perf/instances.ts). A glowing piece is added on: it fades by its colour toward black.
-import { normalView, positionViewDirection } from 'three/tsl';
+import { float, mix, normalView, normalWorld, positionViewDirection, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { type Look, painted } from '../../rendering/effects/light';
 import { sliceGeometry } from '../../rendering/effects/shapes';
@@ -36,6 +36,11 @@ function materialOf(glow: boolean, look: Look | undefined, opacity: number): THR
   // Both its sides in one draw: a light has no back to hide (three draws a see-through body twice otherwise).
   material.forceSinglePass = true;
   material.fog = false;
+  // A solid shape is lit from above without a light of its own, so a flying stone is a stone and not a hexagon.
+  if (!look && !glow)
+    material.colorNode = vec3(
+      mix(float(0.28), float(1.15), normalWorld.y.mul(0.5).add(normalWorld.x.mul(0.25)).add(0.5).clamp(0, 1)),
+    ) as unknown as THREE.Node<'vec3'>;
   if (look) material.colorNode = painted(look, normalView.dot(positionViewDirection) as THREE.Node<'float'>);
   materials.set(key, material);
   return material;

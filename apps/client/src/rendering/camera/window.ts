@@ -6,6 +6,7 @@ import {
   Fn,
   float,
   fract,
+  fwidth,
   max,
   positionGeometry,
   positionView,
@@ -75,7 +76,7 @@ const depth = Fn(() => {
     const before = p.z.sub(place.z).greaterThan(BEFORE);
     const into = float(1)
       .sub(on.div(r.max(0.01)))
-      .sub(grain.sub(0.5).mul(0.16));
+      .sub(grain.sub(0.5).mul(0.09));
     cut.assign(max(cut, before.and(place.w.greaterThan(0.01)).select(into, float(-1))));
   });
   return cut;
@@ -86,12 +87,11 @@ export function openWindows(material: THREE.MeshStandardNodeMaterial): void {
   const into = depth().toVar();
   // Low down, a leg does not end in a rim but thins away into the air, so no hollow stump is left standing.
   const low = float(1).sub(smoothstep(3.5, 6.5, positionWorld.y));
-  material.maskNode = into.lessThan(weave().mul(0.62).mul(low));
+  material.maskNode = into.lessThan(weave().mul(0.4).mul(low));
   const c = new THREE.Color(SCENE.core);
-  const edge = smoothstep(-0.03, -0.004, into)
-    .mul(0.5)
-    .add(smoothstep(-0.22, 0, into).mul(0.07))
-    .mul(float(1).sub(low));
+  // One thin line whatever the slant of the stone it crosses: a face lying along the cut would be lit whole.
+  const line = fwidth(into).mul(2.2).clamp(0.004, 0.022);
+  const edge = smoothstep(line.negate(), 0, into).mul(0.34).mul(float(1).sub(low));
   const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
   const light = vec3(c.r, c.g, c.b).mul(edge);
   material.emissiveNode = (glow ? glow.add(light) : light) as unknown as THREE.Node<'vec3'>;

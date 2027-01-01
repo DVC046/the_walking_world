@@ -237,11 +237,11 @@ builders once carried water across the marches.
 
 ## Fallen rocks
 
-`fallen_rocks` · prop · 6 × 3 u, 2.5 u high · slots: `cliff`, `ash` · nodes: `root`, `piece_1`, `piece_2`, `piece_3` · sockets: none · clips: `break`
+`fallen_rocks` · structure · 6 × 3 u, 2.5 u high · slots: `cliff`, `ash` · nodes: `root`, `piece_1`, `piece_2`, `piece_3` · sockets: none · clips: `break`
 
 The siege's obstacle (10-journey.md#the-siege).
 
-- **Now:** three big faceted boulders, the biggest in the middle, ash drifted at their feet; `break`: in each third of
+- **Now:** three big split boulders (`assets/lib/rock.ts`), each with a slab and stones broken off it, ash drifted at their feet; `break`: in each third of
   the clip one cracks (a jolt), tips over and sinks into the ash as rubble, the middle one last.
 - **Draft** (2026-12-30): not imported (M5.B4): one heap 1.6 × 1 × 1.5, which at the
   contract's 3 m depth spans 3.2 m of the 6 m road; the three boulders from code stay (M5.B10; its 3D prompt sharpened).

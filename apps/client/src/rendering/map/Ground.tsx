@@ -10,11 +10,22 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
 import { useEffect, useRef, useState } from 'react';
-import { attribute, positionGeometry, positionLocal, positionWorld, select, sin, texture, vec2, vec3 } from 'three/tsl';
+import {
+  attribute,
+  positionGeometry,
+  positionLocal,
+  positionWorld,
+  select,
+  sin,
+  texture,
+  vec2,
+  vec3,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bySlot, mergePieces } from '../../game/merge';
 import { noiseMap, stir } from '../effects/light';
 import { kitMaterial, kitTags } from '../materials/library';
+import { weathered } from '../materials/masonry';
 import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
 import { cellRect, type GroundMap, type KitRole, layGround, MARCHES_KIT, type Placement } from './pieces';
@@ -105,6 +116,12 @@ function groundMaterial(map: THREE.Texture | null): THREE.MeshStandardNodeMateri
     material.colorNode = (material.colorNode as THREE.Node<'vec3'>)
       .mul(vec3(0.8, 0.72, 0.63))
       .mul(stain.mul(0.5).add(0.7)) as unknown as THREE.Node<'vec3'>;
+  }
+  // What is built in code carries no paint: stone is weathered where it lies, the grass left as it is.
+  else {
+    const grass = attribute('trim', 'vec3').z.greaterThan(0);
+    const base = material.colorNode as THREE.Node<'vec3'>;
+    material.colorNode = select(grass, base, weathered(base, positionWorld)) as unknown as THREE.Node<'vec3'>;
   }
   if (map) textured.set(map, material);
   else kit = material;
