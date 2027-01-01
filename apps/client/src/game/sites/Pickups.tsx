@@ -55,7 +55,11 @@ export function Pickups({ session }: { session: Session }) {
   /** Instances this frame, by resource. */
   const counts = useMemo(() => new Int32Array(state.resources.length), [state]);
   const motes = useMemo(
-    () => makePiece('pickups/motes', new THREE.IcosahedronGeometry(1, 0), LYING * MOTES, { glow: true }),
+    () =>
+      makePiece('pickups/motes', new THREE.IcosahedronGeometry(1, 1), LYING * MOTES, {
+        glow: true,
+        look: 'orb',
+      }),
     [],
   );
 

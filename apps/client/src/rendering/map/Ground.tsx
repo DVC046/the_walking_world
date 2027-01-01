@@ -9,14 +9,16 @@
 // a texture. Under it all a wide plain of ash, so the map's edge never shows the void.
 import { useFrame, useThree } from '@react-three/fiber';
 import { ASSET_CONTRACT } from '@ww/shared/rules/assets';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { attribute, positionLocal, select } from 'three/tsl';
+import { useEffect, useRef, useState } from 'react';
+import { attribute, positionLocal, select, sin, texture, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bySlot, mergePieces } from '../../game/merge';
-import { kitMaterial, kitTags, materials } from '../materials/library';
+import { noiseMap, stir } from '../effects/light';
+import { kitMaterial, kitTags } from '../materials/library';
 import { showInstances } from '../perf/instances';
 import { pieceLooks, type SlotGeometry } from './models';
 import { cellRect, type GroundMap, type KitRole, layGround, MARCHES_KIT, type Placement } from './pieces';
+import { Terrain } from './Terrain';
 
 /** The camera moves this far (m) before the view's cells are gathered again; the view is grown to cover it. */
 const REFRESH = 0.75;
@@ -24,17 +26,14 @@ const REFRESH = 0.75;
 const SHADOW_REACH = 5;
 /** The ground the view can reach at most, beyond which the fog is whole (rendering/materials/sky.ts). */
 const FAR = 110;
+/** How far a blade 1 m high would lean in a full gust (m). */
+const GRASS_BEND = 1.6;
 const ROLES = Object.keys(MARCHES_KIT) as KitRole[];
 /**
- * The roles drawn as one batch. The tiles (most of the view) keep to their role, so an instance carries only its
- * role's three small looks; the cliffs cast and are many; the ruins and trees are few, so one batch holds all theirs.
+ * The roles drawn as one batch: what stands on the ground. The ground itself, the road and the cliffs are the relief's
+ * one surface (Terrain.tsx), not pieces.
  */
-const FAMILIES: readonly (readonly KitRole[])[] = [
-  ['ground'],
-  ['road'],
-  ['cliff'],
-  ['wall', 'pillar', 'tree'],
-];
+const FAMILIES: readonly (readonly KitRole[])[] = [['wall', 'pillar', 'tree', 'rubble', 'grass']];
 
 interface Batch {
   readonly mesh: THREE.InstancedMesh;
@@ -71,7 +70,10 @@ function lay(byCell: readonly (readonly Placement[])[], roles: Map<KitRole, Role
     cell.flatMap((piece): Laid[] => {
       const into = roles.get(piece.role);
       if (!into) return [];
-      matrix.makeRotationY(piece.yaw).setPosition(piece.x, piece.y, piece.z);
+      matrix
+        .makeRotationY(piece.yaw)
+        .scale(size.setScalar(piece.scale))
+        .setPosition(piece.x, piece.y, piece.z);
       matrix.toArray(matrices, n * 16);
       return [{ piece, batch: into.batch, look: into.first + piece.variant, at: n++ * 16 }];
     }),
@@ -80,6 +82,7 @@ function lay(byCell: readonly (readonly Placement[])[], roles: Map<KitRole, Role
 }
 
 const matrix = new THREE.Matrix4();
+const size = new THREE.Vector3();
 let kit: THREE.MeshStandardNodeMaterial | undefined;
 const textured = new WeakMap<THREE.Texture, THREE.MeshStandardNodeMaterial>();
 
@@ -89,7 +92,13 @@ function groundMaterial(map: THREE.Texture | null): THREE.MeshStandardNodeMateri
   if (made) return made;
   const material = kitMaterial('ground_kit', false, map);
   const shown = attribute('look', 'float').sub(attribute('pick', 'float')).abs().lessThan(0.5);
-  material.positionNode = positionLocal.mul(select(shown, 1, 0));
+  // Grass bends before the gusts that cross the ground, the higher the further; an untextured look has no mended paint,
+  // so `trim`'s third place holds how much (a buffer of its own would pass a pipeline's eight).
+  const gust = texture(noiseMap(), positionLocal.xz.div(19).sub(vec2(stir.mul(0.06), 0))).b;
+  const sway = gust.sub(0.35).add(sin(stir.mul(5.3).add(positionLocal.x.mul(9))).mul(0.07));
+  const bend = attribute('trim', 'vec3').z.mul(positionLocal.y.pow(2)).mul(sway);
+  const placed = map ? positionLocal : positionLocal.add(vec3(0.8, 0, 0.6).mul(bend));
+  material.positionNode = placed.mul(select(shown, 1, 0));
   if (map) textured.set(map, material);
   else kit = material;
   return material;
@@ -112,7 +121,9 @@ function familyBatch(
     for (const variant of looksOf(role)) {
       for (const { slot, geometry } of variant) {
         pieces.push({ geometry });
-        tags.push({ look, ...kitTags(slot) });
+        const tag = kitTags(slot);
+        if (role === 'grass' && !map) tag.trim[2] = GRASS_BEND;
+        tags.push({ look, ...tag });
       }
       look++;
     }
@@ -120,7 +131,7 @@ function familyBatch(
   const geometry = mergePieces(pieces, [
     { name: 'look', itemSize: 1, type: 'float', of: (i) => [tags[i]?.look ?? 0] },
     { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
-    { name: 'trim', itemSize: 2, type: 'float', of: (i) => tags[i]?.trim ?? [] },
+    { name: 'trim', itemSize: 3, type: 'float', of: (i) => tags[i]?.trim ?? [] },
   ]);
   const pick = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
   pick.setUsage(THREE.DynamicDrawUsage);
@@ -243,17 +254,9 @@ export function Ground({ map }: { map: GroundMap }) {
     }
   }, 0);
 
-  const plain = useMemo(() => Math.max(map.width, map.height) + 2 * FAR, [map]);
   return (
     <group name="ground">
-      <mesh
-        position={[map.width / 2, -0.3, map.height / 2]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={materials().get('ash')}
-        receiveShadow
-      >
-        <planeGeometry args={[plain, plain]} />
-      </mesh>
+      <Terrain map={map} />
       {batches?.map((b) => (
         <primitive key={b.mesh.uuid} object={b.mesh} />
       ))}

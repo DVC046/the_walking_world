@@ -12,6 +12,7 @@ import type { Sky } from '../rendering/materials/sky';
 import { PerfOverlay } from '../rendering/perf/PerfOverlay';
 import { PerfProbe } from '../rendering/perf/PerfProbe';
 import { wantsPerf } from '../rendering/perf/stats';
+import { Grade } from '../rendering/post/Grade';
 import { CanvasBoundary, makeRenderer } from '../rendering/probe/canvas';
 import { reducedMotion } from '../settings/settings';
 
@@ -44,6 +45,7 @@ export default function GameCanvas({ follow, rig, sky = 'dusk', children }: Game
           <FollowCamera rig={ownRig} follow={follow} />
           <Atmosphere sky={sky} still={still} />
           <PerfProbe />
+          <Grade sky={sky} />
           {children}
         </Canvas>
       </CanvasBoundary>

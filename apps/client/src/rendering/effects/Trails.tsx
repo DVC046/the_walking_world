@@ -1,32 +1,62 @@
-// The Wayfarer's blows on screen (card M1.C1, docs/game/compendium/effects.md): each swing of the blade leaves a teal
-// crescent over the arc it struck, brighter on a critical; a blow round the Wayfarer (Arc Burst's circle) a ring
+// The Wayfarer's blows on screen (card M1.C1, docs/game/compendium/effects.md): each swing of the blade sweeps a teal
+// crescent across the arc it struck, thin at its ends and hot along its outer edge, brighter on a critical, every other
+// one the other way; a blow round the Wayfarer (Arc Burst's circle) a ring
 // running out to its reach. A few meshes made once and reused oldest first; their geometry is the shape's unit
 // slice (shapes.ts), made once per arc.
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
+import { exp, float, mix, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { SCENE } from '../palette';
 import { type CombatFeed, drawn } from './feed';
+import { groundNoise, painted } from './light';
 import { sliceGeometry } from './shapes';
 
 /** Blade arcs and rings fading at once. */
 const ARCS = 4;
 const RINGS = 2;
 /** The ring's inner edge, a share of its radius. */
-const RING_INNER = 0.85;
+const RING_INNER = 0.5;
 /** Steps a crescent and a ring last. */
-const ARC_STEPS = 10;
+const ARC_STEPS = 15;
 const RING_STEPS = 18;
 /** The crescent's inner edge (a share of the reach), its height (m) and its light at its brightest. */
-const ARC_INNER = 0.55;
+const ARC_INNER = 0.35;
 const ARC_Y = 0.45;
-const ARC_PEAK = 0.85;
-const CRIT_PEAK = 1;
+const ARC_PEAK = 1;
+const CRIT_PEAK = 1.7;
 const WARM_FRAMES = 2;
+
+/**
+ * The blade's crescent on a slice: the edge runs across the arc (`age` 0 to 1), its light trailing behind it and thinning
+ * toward both ends; `way` 1 from the left, −1 from the right.
+ */
+function crescent(age: THREE.Node<'float'>, way: THREE.Node<'float'>): THREE.Node<'vec3'> {
+  const at = uv();
+  const a = mix(float(1).sub(at.x), at.x, way.mul(0.5).add(0.5));
+  const head = age.mul(2.6);
+  const behind = head.sub(a);
+  const lit = smoothstep(0, 0.05, behind).mul(exp(behind.max(0).mul(-2.1)));
+  // Thick in the middle of the arc, a point at its ends.
+  const body = sin(a.mul(Math.PI)).max(0).pow(0.7);
+  const from = float(1).sub(body.mul(0.95));
+  const v = smoothstep(from, 1, at.y);
+  const edge = v.pow(7).mul(2.6);
+  const veil = v
+    .pow(1.5)
+    .mul(0.55)
+    .mul(mix(float(0.4), float(1.3), groundNoise(1.9).r));
+  const cut = smoothstep(1, 0.975, at.y);
+  return vec3(edge.add(veil).mul(lit).mul(cut).mul(body)) as unknown as THREE.Node<'vec3'>;
+}
 
 interface Trail {
   readonly mesh: THREE.Mesh;
   readonly material: THREE.MeshBasicNodeMaterial;
+  /** How far through its life it is, its light and its way across (the crescent's). */
+  readonly age: { value: number };
+  readonly tint: { value: THREE.Color };
+  readonly way: { value: number };
   /** The step it began; −∞ when free. */
   at: number;
   life: number;
@@ -56,6 +86,12 @@ export function Trails({ feed }: { feed: CombatFeed }) {
           blending: THREE.AdditiveBlending,
         });
         material.fog = false;
+        material.forceSinglePass = true;
+        const age = uniform(0);
+        const way = uniform(1);
+        const tint = uniform(new THREE.Color());
+        const light = ring ? painted('band') : crescent(age as never, way as never);
+        material.colorNode = light.mul(vec3(tint.r, tint.g, tint.b)) as unknown as THREE.Node<'vec3'>;
         const mesh = new THREE.Mesh(
           ring ? sliceGeometry(360, RING_INNER) : sliceGeometry(arc, ARC_INNER),
           material,
@@ -63,11 +99,25 @@ export function Trails({ feed }: { feed: CombatFeed }) {
         mesh.visible = false;
         mesh.frustumCulled = false;
         mesh.renderOrder = 3;
-        return { mesh, material, at: Number.NEGATIVE_INFINITY, life: 1, peak: 1, ring, angle: arc, reach: 1 };
+        return {
+          mesh,
+          material,
+          age,
+          tint,
+          way,
+          at: Number.NEGATIVE_INFINITY,
+          life: 1,
+          peak: 1,
+          ring,
+          angle: arc,
+          reach: 1,
+        };
       }),
     [arc],
   );
 
+  /** Swings so far: each crosses the other way. */
+  const swings = useRef(0);
   /** Frames drawn: the first few draw every trail unseen, so their pipelines are built before the first swing. */
   const frames = useRef(0);
 
@@ -94,7 +144,8 @@ export function Trails({ feed }: { feed: CombatFeed }) {
       for (const o of trails) if (o.ring === ring && (!t || o.at < t.at)) t = o;
       if (!t) continue;
       const crit = e.ref === weapon.id && (e.amount ?? 0) > weapon.attack.damage;
-      t.material.color.copy(crit ? critical : normal);
+      t.tint.value.copy(crit ? critical : normal);
+      t.way.value = swings.current++ % 2 === 0 ? 1 : -1;
       t.at = e.step;
       if (shape.kind === 'cone') {
         if (shape.angle !== t.angle) {
@@ -105,7 +156,7 @@ export function Trails({ feed }: { feed: CombatFeed }) {
         t.mesh.rotation.set(0, Math.atan2(shape.dx, shape.dz), 0);
         t.mesh.scale.set(shape.radius, 1, shape.radius);
         t.life = ARC_STEPS;
-        t.peak = crit ? CRIT_PEAK : ARC_PEAK;
+        t.tint.value.multiplyScalar(crit ? CRIT_PEAK : ARC_PEAK);
       } else {
         t.mesh.position.set(shape.x, 0.08, shape.z);
         t.reach = shape.radius;
@@ -120,12 +171,13 @@ export function Trails({ feed }: { feed: CombatFeed }) {
       const on = age >= 0 && age < 1;
       t.mesh.visible = on || warming;
       if (!on) {
-        t.material.opacity = 0;
+        t.tint.value.setScalar(0);
         continue;
       }
       shown++;
-      t.material.opacity = t.peak * (1 - age);
+      t.age.value = age;
       if (t.ring) {
+        t.tint.value.copy(normal).multiplyScalar(t.peak * (1 - age) ** 1.3);
         const r = t.reach * (0.3 + 0.7 * Math.sqrt(age));
         t.mesh.scale.set(r, 1, r);
       }

@@ -2,7 +2,7 @@
 // read from the session each frame by reference. The body walks the interpolated pose; the `walk` clip is keyed
 // to the distance walked (its sway and bob land with the simulation's footfalls) and blends into `idle` as it
 // stops; each limb is aimed at its foot as the simulation places it (pose.ts), so the feet never slide. A foot
-// that lands raises a ring of dust and shakes the camera lightly; parts between the camera and the Wayfarer fade, and
+// that lands drives dust out from under it and shakes the camera lightly; parts between the camera and the Wayfarer fade, and
 // those in front of a boss on the field or of the rocks at a siege (sight.ts, card M5.C4).
 // A support winding up plays its clip once over the walk (`slam`, `sweep`), its blow landing on the strike's step,
 // and a stagger plays `stagger` (card M1.C2, game/skills/look.ts); the arms leave their feet for the arm clips. While
@@ -14,9 +14,14 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { gaitOf, LIFT_STEPS, swingAt } from '@ww/game-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { attribute, uniformArray } from 'three/tsl';
+import { bool } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { openWindows, setWindow, WINDOWS } from '../../rendering/camera/window';
+import { scatter } from '../../rendering/effects/feed';
+import { puff } from '../../rendering/effects/smoke';
+import { setPool } from '../../rendering/map/ground-material';
 import { actorModel } from '../../rendering/map/models';
+import { livingStone } from '../../rendering/materials/living-stone';
 import { shakes } from '../../settings/settings';
 import { reducedMotion } from '../GameCanvas';
 import { type SkinnedBody, skinBySlot } from '../merge';
@@ -43,9 +48,6 @@ interface Part {
   node: THREE.Object3D;
   /** Its meshes' box in its own frame, shrunk by `fade.shrink` about its centre. */
   box: THREE.Box3;
-  /** Its meshes' places among the merged body's bones (merge.ts): their vertices' opacity is the part's. */
-  bones: number[];
-  opacity: number;
 }
 
 interface Rig {
@@ -58,34 +60,28 @@ interface Rig {
   /** In the data's foot order. */
   limbs: (Limb | undefined)[];
   parts: Part[];
-  /** The body drawn one mesh a material slot (merge.ts), and each bone's opacity (1: whole). */
+  /** The body drawn one mesh a material slot (merge.ts). */
   body: SkinnedBody;
-  fades: number[];
 }
 
-interface Dust {
-  group: THREE.Group;
-  rings: { mesh: THREE.Mesh; material: THREE.MeshBasicNodeMaterial; age: number }[];
-  next: number;
-}
-
-function makeDust(): Dust {
-  const group = new THREE.Group();
-  group.name = 'colossus-dust';
-  const geometry = new THREE.RingGeometry(0.7, 1, 28).rotateX(-Math.PI / 2);
-  const rings = Array.from({ length: M.dust.rings }, () => {
-    const material = new THREE.MeshBasicNodeMaterial({
-      color: M.dust.colour,
-      transparent: true,
-      depthWrite: false,
-      opacity: 0,
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.visible = false;
-    group.add(mesh);
-    return { mesh, material, age: Number.POSITIVE_INFINITY };
-  });
-  return { group, rings, next: 0 };
+/** The dust a foot drives out from under it as it lands. */
+function stamp(x: number, z: number, step: number): void {
+  const { puffs, out, seconds, size, thick } = M.dust;
+  for (let k = 0; k < puffs; k++) {
+    const a = ((k + scatter(step + k)) / puffs) * Math.PI * 2;
+    const go = out * (0.7 + 0.6 * scatter(step + k + 11));
+    puff(
+      x + Math.sin(a) * 0.9,
+      0.35,
+      z + Math.cos(a) * 0.9,
+      Math.sin(a) * go,
+      0.35,
+      Math.cos(a) * go,
+      seconds * (0.7 + 0.6 * scatter(step + k + 23)),
+      size * (0.7 + 0.6 * scatter(step + k + 37)),
+      thick,
+    );
+  }
 }
 
 /** Each limb node on the data's foot nearest its joint, its rest pivot and its foot from the joint. */
@@ -113,10 +109,10 @@ function limbsOf(root: THREE.Object3D, feet: readonly { x: number; z: number }[]
 }
 
 /**
- * Every moving node (glTF extras `ww.node`) and the body the asset's root carries: the meshes of each, as places among
- * the merged body's `bones`, and its box in its own frame (to fade one part alone).
+ * Every moving node (glTF extras `ww.node`) and the body the asset's root carries, each with its meshes' box in its own
+ * frame: what may stand before the Wayfarer.
  */
-function partsOf(root: THREE.Object3D, { bones, nodes }: Pick<SkinnedBody, 'bones' | 'nodes'>): Part[] {
+function partsOf(root: THREE.Object3D, { bones }: Pick<SkinnedBody, 'bones'>): Part[] {
   const moving: THREE.Object3D[] = [];
   root.traverse((o) => {
     if ((o.userData as { ww?: { node?: string } }).ww?.node) moving.push(o);
@@ -127,49 +123,39 @@ function partsOf(root: THREE.Object3D, { bones, nodes }: Pick<SkinnedBody, 'bone
   const parts: Part[] = [];
   for (const [node, within] of groups) {
     const box = new THREE.Box3();
-    const mine: number[] = [];
+    let drawn = false;
     const seen = new Set<THREE.Object3D>();
     const visit = (o: THREE.Object3D) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh || seen.has(mesh)) return;
       seen.add(mesh);
-      const bone = bones.indexOf(mesh);
-      if (bone < 0) return;
+      if (!bones.includes(mesh)) return;
       mesh.geometry.computeBoundingBox();
       if (mesh.geometry.boundingBox) box.union(mesh.geometry.boundingBox);
-      mine.push(bone);
+      drawn = true;
     };
     for (const o of within) {
       if (o === node && node === base) visit(o);
       else o.traverse(visit);
     }
-    if (!mine.length || box.isEmpty()) continue;
-    // A smooth body's vertices (card M5.B6) fade by their strongest node, a bone after the parts.
-    nodes.forEach((n, j) => {
-      if (n === node) mine.push(bones.length + j);
-    });
+    if (!drawn || box.isEmpty()) continue;
     const centre = box.getCenter(new THREE.Vector3());
     box.min.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
     box.max.sub(centre).multiplyScalar(M.fade.shrink).add(centre);
-    parts.push({ node, box, bones: mine, opacity: 1 });
+    parts.push({ node, box });
   }
   return parts;
 }
 
-/**
- * The body drawn one mesh a material slot (card M5.D6: a third of the draws it took a part and a slot each), each
- * part fading alone by its bones' opacity: a hash of it, never made transparent, so no pipeline is built when a part
- * first fades mid-run (card M3.D3) and the body keeps its depth.
- */
-function mergeBody(root: THREE.Object3D): { body: SkinnedBody; fades: number[] } {
+/** The body drawn one mesh a material slot (card M5.D6), cut by the windows (camera/window.ts), its shadow whole. */
+function mergeBody(root: THREE.Object3D): SkinnedBody {
   const body = skinBySlot(root);
-  const fades = [...body.bones, ...body.nodes].map(() => 1);
-  const opacity = uniformArray(fades, 'float').element(attribute('skinIndex', 'uvec4').x).toVertexStage();
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[]) {
-    m.alphaHash = true;
-    m.opacityNode = opacity;
+    livingStone(m);
+    openWindows(m);
+    m.maskShadowNode = bool(true);
   }
-  return { body, fades };
+  return body;
 }
 
 export function ColossusActor({ session }: { session: Session }) {
@@ -181,7 +167,6 @@ export function ColossusActor({ session }: { session: Session }) {
   const still = useMemo(reducedMotion, []);
   const def = session.world.colossusDef;
   const gait = useMemo(() => gaitOf(def), [def]);
-  const dust = useMemo(makeDust, []);
   const scratch = useMemo(
     () => ({
       local: { x: 0, z: 0 },
@@ -194,6 +179,8 @@ export function ColossusActor({ session }: { session: Session }) {
       sight: new THREE.Vector3(),
       to: new THREE.Vector3(),
       beyond: makeSights(),
+      /** How far each window is open, 0 to 1. */
+      open: new Array<number>(WINDOWS).fill(0),
       moment: null as Moment | null,
       playing: null as THREE.AnimationAction | null,
       /** The fall whose lift the core has flared for (−1: none yet). */
@@ -235,8 +222,8 @@ export function ColossusActor({ session }: { session: Session }) {
           idle: action('idle'),
           moves,
           limbs: limbsOf(root, def.feet),
-          parts: partsOf(root, merged.body),
-          ...merged,
+          parts: partsOf(root, merged),
+          body: merged,
         };
         setBody(root);
       })
@@ -254,14 +241,6 @@ export function ColossusActor({ session }: { session: Session }) {
     };
   }, [def]);
 
-  useEffect(
-    () => () => {
-      dust.rings[0]?.mesh.geometry.dispose();
-      for (const r of dust.rings) r.material.dispose();
-    },
-    [dust],
-  );
-
   useFrame((_, frameDt) => {
     const g = holder.current;
     if (!g) return;
@@ -275,31 +254,13 @@ export function ColossusActor({ session }: { session: Session }) {
     // Footfalls: a foot of the simulation that was in the air and stands now.
     feet.forEach((f, i) => {
       if (scratch.air[i] && !f.air) {
-        const ring = dust.rings[dust.next];
-        dust.next = (dust.next + 1) % dust.rings.length;
-        if (ring) {
-          ring.age = 0;
-          ring.mesh.position.set(f.x, 0.06, f.z);
-          ring.mesh.visible = true;
-        }
+        stamp(f.x, f.z, session.world.step);
         const near = Math.hypot(f.x - view.wayfarer.x, f.z - view.wayfarer.z);
         const amp = M.shake.amp * Math.max(0, 1 - near / M.shake.range);
         if (!still && amp > 0 && shakes()) scratch.shake = { age: 0, amp: Math.max(amp, scratch.shake.amp) };
       }
       scratch.air[i] = f.air;
     });
-    for (const ring of dust.rings) {
-      if (!ring.mesh.visible) continue;
-      ring.age += dt;
-      const k = ring.age / M.dust.seconds;
-      if (k >= 1) {
-        ring.mesh.visible = false;
-        continue;
-      }
-      const out = 1 - (1 - k) ** 3;
-      ring.mesh.scale.setScalar(M.dust.from + (M.dust.to - M.dust.from) * out);
-      ring.material.opacity = M.dust.opacity * (1 - k) ** 2;
-    }
 
     // The light shake, after the camera has taken its place this frame.
     const shake = scratch.shake;
@@ -386,38 +347,46 @@ export function ColossusActor({ session }: { session: Session }) {
       }
     });
 
-    // Parts on the line from the camera to the Wayfarer fade, and to a boss or the siege's rocks (sight.ts).
+    // The core's light on the ground before its chest.
+    setPool(
+      'core',
+      c.x + Math.sin(c.heading) * M.core.ahead,
+      c.z + Math.cos(c.heading) * M.core.ahead,
+      M.core.pool * (0.85 + 0.15 * Math.sin(session.now * 0.035)),
+    );
+
+    // Where a part stands on the line from the camera to the Wayfarer, a boss or the siege's rocks (sight.ts), a window
+    // opens through the body (camera/window.ts).
     g.updateMatrixWorld();
+    camera.updateMatrixWorld();
     const beyond = sightsBeyond(session.world, scratch.beyond);
     const k = 1 - Math.exp(-M.fade.rate * frameDt);
-    for (const part of r.parts) {
-      const eye = part.node.worldToLocal(scratch.eye.copy(camera.position));
-      scratch.sight.set(view.wayfarer.x, M.sightHeight, view.wayfarer.z);
-      let hides = segmentHitsBox(
-        eye,
-        part.node.worldToLocal(scratch.to.copy(scratch.sight)),
-        part.box.min,
-        part.box.max,
-      );
-      for (let b = 0; b < beyond && !hides; b++) {
-        const at = scratch.beyond[b];
-        if (!at) continue;
-        const to = part.node.worldToLocal(scratch.to.set(at.x, at.y, at.z));
-        hides = segmentHitsBox(eye, to, part.box.min, part.box.max);
-      }
-      const want = hides ? M.fade.opacity : 1;
-      const was = part.opacity;
-      part.opacity += (want - part.opacity) * k;
-      if (Math.abs(part.opacity - want) < 0.01) part.opacity = want;
-      if (part.opacity === was) continue;
-      for (const b of part.bones) r.fades[b] = part.opacity;
+    for (let b = 0; b < WINDOWS; b++) {
+      const other = b > 0 && b <= beyond ? scratch.beyond[b - 1] : undefined;
+      if (b === 0) scratch.sight.set(view.wayfarer.x, M.sightHeight, view.wayfarer.z);
+      else if (other) scratch.sight.set(other.x, other.y, other.z);
+      const hides =
+        (b === 0 || !!other) &&
+        r.parts.some(({ node, box }) =>
+          segmentHitsBox(
+            node.worldToLocal(scratch.eye.copy(camera.position)),
+            node.worldToLocal(scratch.to.copy(scratch.sight)),
+            box.min,
+            box.max,
+          ),
+        );
+      const was = scratch.open[b] ?? 0;
+      const now = was + ((hides ? 1 : 0) - was) * k;
+      scratch.open[b] = now < 0.01 ? 0 : now;
+      const { x, y, z } = scratch.sight;
+      if (b === 0 || other) setWindow(b, camera, x, y, z, scratch.open[b] as number);
+      else setWindow(b, camera, 0, 0, 0, 0);
     }
   });
 
   return (
     <>
       <group ref={holder} name="colossus" />
-      <primitive object={dust.group} />
       <Structures session={session} root={body} />
       <Pulse session={session} />
     </>

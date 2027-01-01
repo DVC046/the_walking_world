@@ -85,6 +85,18 @@ export function mergePieces(pieces: readonly Piece[], tags: readonly Tag[] = [])
       for (let k = 0; k < pos.count; k++)
         for (let c = 0; c < t.itemSize; c++) array[(at + k) * t.itemSize + c] = value[c] ?? 0;
     });
+    // A rework's mended vertices (tools/pipeline/src/mend.ts) carry their own colour in place of their slot's.
+    const mend = p.geometry.getAttribute('_mend');
+    const kit = tagged[tags.findIndex((t) => t.name === 'kit')];
+    const trim = tagged[tags.findIndex((t) => t.name === 'trim')];
+    if (mend && kit && trim)
+      for (let k = 0; k < pos.count; k++) {
+        if (mend.getW(k) < 0.5) continue;
+        kit[(at + k) * 4] = mend.getX(k);
+        kit[(at + k) * 4 + 1] = mend.getY(k);
+        kit[(at + k) * 4 + 2] = mend.getZ(k);
+        trim[(at + k) * 3 + 2] = 1;
+      }
     at += pos.count;
   });
   const g = new THREE.BufferGeometry();
@@ -172,7 +184,7 @@ export function skinBySlot(root: THREE.Object3D): SkinnedBody {
         { name: 'skinIndex', itemSize: 4, type: 'uint16', of: (i) => [list[i]?.j ?? 0, 0, 0, 0] },
         { name: 'skinWeight', itemSize: 4, type: 'float', of: () => [1, 0, 0, 0] },
         { name: 'kit', itemSize: 4, type: 'float', of: (i) => tag(i)?.kit ?? [] },
-        { name: 'trim', itemSize: 2, type: 'float', of: (i) => tag(i)?.trim ?? [] },
+        { name: 'trim', itemSize: 3, type: 'float', of: (i) => tag(i)?.trim ?? [] },
         { name: 'glow', itemSize: 4, type: 'float', of: (i) => tag(i)?.glow ?? [] },
       ],
     );
@@ -287,7 +299,7 @@ export function kitLook(
   const tags = solid.map((s) => kitTags(s.slot));
   const geometry = mergePieces(solid, [
     { name: 'kit', itemSize: 4, type: 'float', of: (i) => tags[i]?.kit ?? [] },
-    { name: 'trim', itemSize: 2, type: 'float', of: (i) => tags[i]?.trim ?? [] },
+    { name: 'trim', itemSize: 3, type: 'float', of: (i) => tags[i]?.trim ?? [] },
     ...(map
       ? [{ name: 'glow', itemSize: 4, type: 'float' as const, of: (i: number) => tags[i]?.glow ?? [] }]
       : []),

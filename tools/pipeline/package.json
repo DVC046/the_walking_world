@@ -12,6 +12,7 @@
     "assets": "tsx src/cli.ts assets",
     "asset": "tsx src/cli.ts asset",
     "rework": "tsx src/cli.ts rework",
+    "ground": "tsx src/ground/bake.ts",
     "test": "vitest run",
     "test:slow": "vitest run --mode slow"
   },

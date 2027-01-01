@@ -1,18 +1,22 @@
 // A fallen Hollow's end on screen (card M1.C1, docs/game/compendium/effects.md): its body crumbles to ash (flakes
-// thrown out low that settle and shrink) and a violet wisp rises from it and fades. Two pools (pool.ts), each drawn
+// thrown out low that settle and shrink, in a breath of dark smoke) and a violet wisp rises from it and fades. Two pools (pool.ts), each drawn
 // by instances in one draw; nothing allocated per frame.
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
+import { color, normalView, positionViewDirection } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { SCENE } from '../palette';
 import { type CombatFeed, drawn, scatter } from './feed';
+import { painted } from './light';
 import { ParticlePool } from './pool';
+import { GLOOM, puff } from './smoke';
 import { commit } from './Telegraphs';
 
 const ASH = 288;
 const WISPS = 48;
 /** Flakes a fallen body gives, and the wisps. */
 const FLAKES = 12;
+const BREATHS = 4;
 const ASH_LIFE = 1.3;
 const WISP_LIFE = 1.2;
 /** A body's size when its kind is not found (m). */
@@ -28,6 +32,10 @@ function batch(geometry: THREE.BufferGeometry, colour: number, capacity: number,
     depthWrite: !glow,
     ...(glow ? { blending: THREE.AdditiveBlending } : {}),
   });
+  if (glow)
+    material.colorNode = painted('orb', normalView.dot(positionViewDirection) as THREE.Node<'float'>).mul(
+      color(colour),
+    ) as unknown as THREE.Node<'vec3'>;
   const mesh = new THREE.InstancedMesh(geometry, material, capacity);
   mesh.count = 0;
   mesh.frustumCulled = false;
@@ -37,8 +45,8 @@ function batch(geometry: THREE.BufferGeometry, colour: number, capacity: number,
 export function Particles({ feed }: { feed: CombatFeed }) {
   const group = useRef<THREE.Group>(null);
   const made = useMemo(() => {
-    const ash = batch(new THREE.BoxGeometry(1, 1, 1), SCENE.ruin, ASH, false);
-    const wisp = batch(new THREE.OctahedronGeometry(1, 0), SCENE.hollow, WISPS, true);
+    const ash = batch(new THREE.TetrahedronGeometry(0.8, 0), SCENE.ashDark, ASH, false);
+    const wisp = batch(new THREE.IcosahedronGeometry(1, 2), SCENE.hollow, WISPS, true);
     return { ash, wisp, ashPool: new ParticlePool(ASH), wispPool: new ParticlePool(WISPS) };
   }, []);
 
@@ -75,6 +83,22 @@ export function Particles({ feed }: { feed: CombatFeed }) {
           Math.cos(a) * out,
           ASH_LIFE * (0.7 + 0.3 * scatter(seed + k + 59)),
           0.05 + r * 0.12,
+        );
+      }
+      for (let k = 0; k < BREATHS; k++) {
+        const a = scatter(seed + k + 71) * Math.PI * 2;
+        const out = 0.3 + 0.5 * scatter(seed + k + 83);
+        puff(
+          e.x + Math.sin(a) * r * 0.3,
+          r * 0.8,
+          e.z + Math.cos(a) * r * 0.3,
+          Math.sin(a) * out,
+          0.5,
+          Math.cos(a) * out,
+          0.9 + 0.5 * scatter(seed + k + 97),
+          0.35 + r * 0.8,
+          0.6,
+          GLOOM,
         );
       }
       wispPool.spawn(e.x, r * 1.2, e.z, 0, 1.4, 0, WISP_LIFE, 0.1 + r * 0.25);

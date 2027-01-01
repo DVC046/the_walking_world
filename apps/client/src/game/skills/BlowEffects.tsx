@@ -1,6 +1,6 @@
 // The colossus's blows and the skills' traces (card M1.C2, docs/game/compendium/effects.md): Groundbreaker's fists
-// glowing through its wind-up, then its impact (a white-teal flash, a shock ring out to its radius, debris thrown up,
-// a crater that stays a while, a heavy camera shake); the sweep's dust rolling outward along its strip; a teal streak
+// glowing through its wind-up, then its impact (a white-teal flash, a shock ring out to its radius, debris and dust thrown up,
+// the ground broken under it, its cracks cooling from the core's light to black; Cracks.ts, a heavy camera shake); the sweep's dust rolling outward along its strip; a teal streak
 // along each dash. The wind-up's ring on the ground is the warnings' (rendering/effects/Telegraphs.tsx). Times are in
 // steps of the drawn time (`session.now`), so a pause holds them; the debris and dust fly by the frame's time.
 import { useFrame, useThree } from '@react-three/fiber';
@@ -8,26 +8,30 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { drawn, scatter } from '../../rendering/effects/feed';
 import { ParticlePool } from '../../rendering/effects/pool';
+import { puff } from '../../rendering/effects/smoke';
 import { SCENE } from '../../rendering/palette';
 import { shakes } from '../../settings/settings';
 import { reducedMotion } from '../GameCanvas';
 import type { Session } from '../session';
+import { makeCracks } from './cracks';
 import { shakeAmp, shakeOffset } from './look';
-import { disposePieces, flat, makePiece, type Piece, put, show } from './pieces';
+import { disposePieces, flat, makePiece, type Piece, put, ringOf, show } from './pieces';
 
 /** Impacts, craters and streaks drawn at once (older ones give way). */
 const IMPACTS = 3;
 const DEBRIS = 72;
-const DUST = 64;
 /** Steps: the flash, the shock ring, a crater's life and its shrinking end, a dash streak. */
 const FLASH = 16;
 const SHOCK = 26;
 const CRATER = 420;
-const CRATER_END = 90;
+const CRATER_END = 120;
+/** The cracks' light cools over these steps. */
+const CRATER_HOT = 150;
 const STREAK = 20;
 /** Debris a slam throws, dust puffs a sweep raises. */
 const CHUNKS = 22;
-const PUFFS = 18;
+const PUFFS = 20;
+const PLUMES = 16;
 /** The shakes (m at the blow, s, Hz) and the distance they fade out over (m); never with reduced motion. */
 const SLAM_SHAKE = { amp: 0.42, seconds: 0.55, hz: 11 };
 const SWEEP_SHAKE = { amp: 0.14, seconds: 0.35, hz: 13 };
@@ -37,7 +41,6 @@ const SHAKE_RANGE = 36;
 const ROCK_BLOW = 3.5;
 const white = new THREE.Color(SCENE.core).lerp(new THREE.Color(0xffffff), 0.5);
 const teal = new THREE.Color(SCENE.energy);
-const dark = new THREE.Color(SCENE.ashDark);
 const rubble = new THREE.Color(SCENE.stoneDark);
 const dusty = new THREE.Color(SCENE.ruin);
 const m = new THREE.Matrix4();
@@ -74,26 +77,24 @@ export function BlowEffects({ session }: { session: Session }) {
   const still = useMemo(reducedMotion, []);
   const made = useMemo(() => {
     const pieces = {
-      flash: makePiece('blow/flash', flat(new THREE.CircleGeometry(1, 40)), IMPACTS, { glow: true }),
-      shock: makePiece('blow/shock', flat(new THREE.RingGeometry(0.82, 1, 64)), IMPACTS, { glow: true }),
-      crater: makePiece('blow/crater', flat(new THREE.CircleGeometry(1, 9)), IMPACTS, {
-        glow: false,
-        opacity: 0.7,
-        order: 0,
+      flash: makePiece('blow/flash', flat(new THREE.CircleGeometry(1, 40)), IMPACTS, {
+        glow: true,
+        look: 'disc',
       }),
+      shock: makePiece('blow/shock', ringOf(0.55), IMPACTS, { glow: true, look: 'band' }),
       streak: makePiece('blow/streak', flat(new THREE.PlaneGeometry(1, 1)).translate(0, 0, 0.5), IMPACTS, {
         glow: true,
+        look: 'streak',
       }),
-      fist: makePiece('blow/fist', new THREE.IcosahedronGeometry(1, 1), 4, { glow: true }),
-      debris: makePiece('blow/debris', new THREE.BoxGeometry(1, 1, 1), DEBRIS, { glow: false }),
-      dust: makePiece('blow/dust', new THREE.IcosahedronGeometry(1, 0), DUST, { glow: false, opacity: 0.5 }),
+      fist: makePiece('blow/fist', new THREE.IcosahedronGeometry(1, 2), 4, { glow: true, look: 'orb' }),
+      debris: makePiece('blow/debris', new THREE.DodecahedronGeometry(0.6, 0), DEBRIS, { glow: false }),
     } satisfies Record<string, Piece>;
     return {
       pieces,
+      cracks: makeCracks(IMPACTS),
       blows: [] as Blow[],
       streaks: [] as Streak[],
       debris: new ParticlePool(DEBRIS),
-      dust: new ParticlePool(DUST),
       /** Per support: the step its wind-up began and its steps (−1: none). */
       charged: [] as { at: number; steps: number }[],
       fists: [] as THREE.Object3D[],
@@ -105,7 +106,11 @@ export function BlowEffects({ session }: { session: Session }) {
     const g = group.current;
     const list = Object.values(made.pieces);
     for (const piece of list) g?.add(piece.mesh);
-    return () => disposePieces(list);
+    g?.add(made.cracks.mesh);
+    return () => {
+      disposePieces(list);
+      made.cracks.dispose();
+    };
   }, [made]);
 
   const shakeFrom = (x: number, z: number, kind: typeof SLAM_SHAKE) => {
@@ -137,12 +142,30 @@ export function BlowEffects({ session }: { session: Session }) {
         0.18 + 0.3 * scatter(seed + k + 67),
       );
     }
+    // The dust: a wall of it rolling out with the ring, and a plume over the blow.
+    for (let k = 0; k < PLUMES; k++) {
+      const a = ((k + scatter(seed + k + 83)) / PLUMES) * Math.PI * 2;
+      const plume = k % 4 === 0;
+      const out = plume ? 0.5 : r * (1.3 + 0.7 * scatter(seed + k + 97));
+      const from = plume ? 0.2 : r * 0.35;
+      puff(
+        x + Math.sin(a) * from,
+        plume ? 1 : 0.5,
+        z + Math.cos(a) * from,
+        Math.sin(a) * out,
+        plume ? 2.2 : 0.5,
+        Math.cos(a) * out,
+        1.3 + 0.8 * scatter(seed + k + 101),
+        1.1 + 0.7 * scatter(seed + k + 113),
+        plume ? 0.6 : 0.5,
+      );
+    }
     shakeFrom(x, z, SLAM_SHAKE);
   };
 
   useFrame((_, delta) => {
     const { world, now } = session;
-    const { flash, shock, crater, streak, fist, debris, dust } = made.pieces;
+    const { flash, shock, streak, fist, debris } = made.pieces;
     const dt = session.paused ? 0 : Math.min(delta, 0.1);
 
     for (const e of session.events) {
@@ -164,7 +187,7 @@ export function BlowEffects({ session }: { session: Session }) {
             const along = (k + scatter(seed + k)) / PUFFS;
             const across = scatter(seed + k + 7) * sh.width;
             const out = 1.5 + scatter(seed + k + 19) * 2.5;
-            made.dust.spawn(
+            puff(
               sh.x + sh.dx * sh.length * along + ox * across,
               0.3,
               sh.z + sh.dz * sh.length * along + oz * across,
@@ -172,7 +195,8 @@ export function BlowEffects({ session }: { session: Session }) {
               0.6 + scatter(seed + k + 37) * 0.8,
               oz * out,
               1 + 0.6 * scatter(seed + k + 47),
-              0.45 + 0.35 * scatter(seed + k + 59),
+              0.9 + 0.6 * scatter(seed + k + 59),
+              0.45,
             );
           }
           shakeFrom(e.x, e.z, SWEEP_SHAKE);
@@ -191,6 +215,21 @@ export function BlowEffects({ session }: { session: Session }) {
           length: d.distance,
         });
         if (made.streaks.length > IMPACTS) made.streaks.shift();
+        // Ash kicked up where it set off.
+        for (let k = 0; k < 5; k++) {
+          const a = scatter(e.step + k) - 0.5;
+          puff(
+            e.x + world.skills.dashX * k * 0.4,
+            0.25,
+            e.z + world.skills.dashZ * k * 0.4,
+            -world.skills.dashX * 0.8 + world.skills.dashZ * a * 2,
+            0.4,
+            -world.skills.dashZ * 0.8 - world.skills.dashX * a * 2,
+            0.6 + 0.3 * scatter(e.step + k + 9),
+            0.5,
+            0.4,
+          );
+        }
       }
     }
 
@@ -209,8 +248,7 @@ export function BlowEffects({ session }: { session: Session }) {
       }
       if (age < CRATER) {
         const end = Math.min(1, (CRATER - age) / CRATER_END);
-        const r = b.radius * 0.5 * end;
-        put(crater, at(b.x, 0.03, b.z, b.at * 0.7, r, 1, r), dark);
+        made.cracks.put(b.x, b.z, b.at * 0.7, b.radius * 1.15, Math.max(0, 1 - age / CRATER_HOT) ** 1.6, end);
       }
     }
     while (made.blows.length && now - (made.blows[0] as Blow).at >= CRATER) made.blows.shift();
@@ -220,12 +258,7 @@ export function BlowEffects({ session }: { session: Session }) {
       const age = now - st.at;
       if (age < 0 || age >= STREAK) continue;
       const k = 1 - age / STREAK;
-      put(
-        streak,
-        at(st.x, 0.35, st.z, Math.atan2(st.dx, st.dz), 0.55 * k + 0.1, 1, st.length),
-        teal,
-        0.8 * k,
-      );
+      put(streak, at(st.x, 0.35, st.z, Math.atan2(st.dx, st.dz), 0.9 * k + 0.2, 1, st.length), teal, 1.3 * k);
     }
 
     // Fists glowing through a slam's wind-up (the asset's `arm_l` / `arm_r` sockets ride the fists).
@@ -243,12 +276,12 @@ export function BlowEffects({ session }: { session: Session }) {
       const k = Math.min(1, Math.max(0, (now - c.at) / c.steps));
       for (const node of made.fists) {
         node.getWorldPosition(p);
-        const r = 0.5 + 0.9 * k;
+        const r = 1 + 1.1 * k;
         put(fist, at(p.x, p.y, p.z, 0, r, r, r), teal, 0.35 + 0.65 * k);
       }
     }
 
-    // Debris and dust.
+    // Debris.
     made.debris.update(dt, 14, 0.6);
     for (let i = 0; i < made.debris.capacity; i++) {
       if ((made.debris.life[i] ?? 0) === 0) continue;
@@ -262,17 +295,6 @@ export function BlowEffects({ session }: { session: Session }) {
       );
       put(debris, m, i % 3 === 0 ? dusty : rubble);
     }
-    made.dust.update(dt, -0.2, 1.4);
-    for (let i = 0; i < made.dust.capacity; i++) {
-      if ((made.dust.life[i] ?? 0) === 0) continue;
-      const done = made.dust.done(i);
-      const sz = (made.dust.size[i] ?? 0) * (0.6 + 1.4 * done) * (1 - done ** 4);
-      put(
-        dust,
-        at(made.dust.x[i] ?? 0, made.dust.y[i] ?? 0, made.dust.z[i] ?? 0, i, sz, sz * 0.7, sz),
-        dusty,
-      );
-    }
 
     // The shake, after the camera has taken its place this frame.
     const sh = made.shake;
@@ -283,7 +305,8 @@ export function BlowEffects({ session }: { session: Session }) {
     }
 
     let n = 0;
-    for (const piece of [flash, shock, crater, streak, debris, dust]) n += show(piece);
+    for (const piece of [flash, shock, streak, debris]) n += show(piece);
+    n += made.cracks.show();
     drawn.blows = n;
     drawn.fists = show(fist);
   });

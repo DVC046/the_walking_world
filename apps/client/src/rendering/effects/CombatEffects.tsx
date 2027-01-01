@@ -4,6 +4,7 @@
 import type { CombatFeed } from './feed';
 import { type EdgeHold, HurtFlash } from './HurtEdge';
 import { Particles } from './Particles';
+import { SmokeField } from './SmokeField';
 import { SpitEffects } from './SpitEffects';
 import { Telegraphs } from './Telegraphs';
 import { Trails } from './Trails';
@@ -14,6 +15,7 @@ export function CombatEffects({ feed, edge }: { feed: CombatFeed; edge: EdgeHold
       <Telegraphs feed={feed} />
       <Trails feed={feed} />
       <Particles feed={feed} />
+      <SmokeField feed={feed} />
       <SpitEffects feed={feed} />
       <HurtFlash feed={feed} hold={edge} />
     </>

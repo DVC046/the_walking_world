@@ -9,6 +9,7 @@ entry in this folder.
 | ----- | -------- | --------- | ----- | ----- | ------- | ----- | ------ | -------- |
 | `ancient_workshop` | structure | 11206 / 12000 | `ruin`, `glow_ancient` | `door`, `glow`, `lamp` | — | `open`, `spent` | — | 1 |
 | `ash_ground` | terrain | 66 / 200 | `ash`, `dry_grass` | — | — | — | — | 3 |
+| `ash_rubble` | prop | 156 / 250 | `road`, `ruin` | — | — | — | — | 5 |
 | `ashen_maw` | boss | 23665 / 25000 | `hollow_flesh`, `glow_hollow` | `body`, `head`, `jaw`, `arm_l`, `arm_r`, `weak_l`, `weak_r` | — | `walk`, `maul_wind`, `maul`, `ring_wind`, `ring`, `roar`, `stagger`, `hurt`, `die` | — | 1 |
 | `ashstone` | pickup | 472 / 500 | `stone_dark`, `glow_ancient` | `body` | — | `spin` | — | 1 |
 | `black_gate` | structure | 636 / 1500 | `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` | `door_l`, `door_r` | — | `open` | — | 1 |
@@ -18,6 +19,7 @@ entry in this folder.
 | `crystal_lens` | pickup | 254 / 500 | `gold`, `glow_energy` | `body`, `lens` | — | `spin` | — | 1 |
 | `crystal_turret` | attachment | 3793 / 4000 | `ancient_metal`, `glow_energy` | `head`, `crystal` | — | `aim`, `fire`, `idle` | — | 1 |
 | `dead_tree` | prop | 1418 / 1500 | `dead_wood` | — | — | — | — | 1 |
+| `dry_grass` | prop | 44 / 250 | `dry_grass` | — | — | — | — | 4 |
 | `fallen_rocks` | prop | 220 / 250 | `ash`, `cliff` | `piece_1`, `piece_2`, `piece_3` | — | `break` | — | 1 |
 | `fallen_statue` | prop | 1421 / 1500 | `stone` | — | — | — | — | 1 |
 | `forgotten_shrine` | structure | 11385 / 12000 | `ruin`, `glow_discovery` | `altar`, `glow` | — | `wake`, `spent` | — | 1 |

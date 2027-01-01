@@ -20,38 +20,43 @@ export interface SkyLook {
   ambient: number;
   /** Where the fog starts and is whole, in m beyond the point the camera looks at. */
   fog: { near: number; far: number };
+  /** The picture's grade (rendering/post/Grade.tsx): what shade and light are multiplied by, the corners' dark. */
+  grade: { shade: number; light: number; saturation: number; exposure: number; corners: number };
 }
 
 export const SKIES: Record<Sky, SkyLook> = {
   amber: {
     haze: SCENE.amberHaze,
     sun: SCENE.amberSun,
-    sunIntensity: 2.6,
+    sunIntensity: 4.2,
     sunDirection: [0.55, 0.8, -1.15],
-    skyLight: SCENE.skyLight,
-    groundLight: SCENE.ground,
-    ambient: 3.9,
-    fog: { near: 14, far: 80 },
+    skyLight: SCENE.amberShade,
+    groundLight: SCENE.bounce,
+    ambient: 2.9,
+    fog: { near: 10, far: 74 },
+    grade: { shade: 0xe6ecff, light: 0xfff4e4, saturation: 0.94, exposure: 1.12, corners: 0.5 },
   },
   dusk: {
     haze: SCENE.haze,
     sun: SCENE.sun,
-    sunIntensity: 2.4,
+    sunIntensity: 3.3,
     sunDirection: [0.55, 0.75, -1.15],
-    skyLight: SCENE.skyLight,
-    groundLight: SCENE.ground,
-    ambient: 3.6,
-    fog: { near: 12, far: 70 },
+    skyLight: SCENE.duskShade,
+    groundLight: SCENE.bounce,
+    ambient: 3.1,
+    fog: { near: 8, far: 62 },
+    grade: { shade: 0xdde6ff, light: 0xffeede, saturation: 0.94, exposure: 1.12, corners: 0.55 },
   },
   gate: {
     haze: SCENE.gateHaze,
     sun: SCENE.gateSun,
-    sunIntensity: 2.1,
+    sunIntensity: 3.6,
     sunDirection: [0.6, 0.5, -1.1],
-    skyLight: SCENE.sky,
-    groundLight: SCENE.ground,
-    ambient: 2.4,
-    fog: { near: 6, far: 55 },
+    skyLight: SCENE.gateShade,
+    groundLight: SCENE.bounce,
+    ambient: 2.6,
+    fog: { near: 5, far: 52 },
+    grade: { shade: 0xe2e0ff, light: 0xffe9dc, saturation: 0.9, exposure: 1.14, corners: 0.62 },
   },
 };
 

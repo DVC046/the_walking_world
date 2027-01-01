@@ -2,7 +2,7 @@
 // down per window of frames averaging slower than 50 per second, one up only after a long run of quick frames, so
 // it settles instead of swinging. The top rung is the device's pixel ratio (at most 2) with the sun's shadow drawn
 // every frame; then the shadow every other frame (hardly seen: it is redrawn whenever the light moves); then the
-// pixel ratio a quarter lower each rung, down to 1; last, no shadow at all. A window far over falls a rung for each
+// pixel ratio a quarter lower each rung, down to 1, the bloom shed on the way; last, no shadow at all. A window far over falls a rung for each
 // 20 ms of its mean, so a slow phone is not slow for seconds; the next canvas starts where the last one stood
 // (`level`). Pure.
 
@@ -13,6 +13,8 @@ export const QUICK_MS = 12;
 /** Quick windows in a row before the canvas climbs a rung again. */
 export const QUICK_WINDOWS = 6;
 export const STEP = 0.25;
+/** The bloom is shed once the ratio falls to this. */
+export const BLOOM_RATIO = 1.25;
 /** A gap longer than this (a hidden tab, a breakpoint) is not a frame. */
 export const IGNORE_MS = 250;
 
@@ -22,6 +24,7 @@ export type ShadowEvery = 0 | 1 | 2;
 interface Rung {
   readonly ratio: number;
   readonly shadowEvery: ShadowEvery;
+  readonly bloom: boolean;
 }
 
 export class FrameGovernor {
@@ -37,10 +40,13 @@ export class FrameGovernor {
   constructor(deviceRatio: number, min = 1, start = 0) {
     this.max = Math.max(min, Math.min(2, deviceRatio));
     this.min = Math.min(min, this.max);
-    const rungs: Rung[] = [{ ratio: this.max, shadowEvery: 1 }];
+    const rungs: Rung[] = [{ ratio: this.max, shadowEvery: 1, bloom: true }];
     for (let r = this.max; r > this.min; r = Math.max(this.min, r - STEP))
-      rungs.push({ ratio: r, shadowEvery: 2 });
-    rungs.push({ ratio: this.min, shadowEvery: 2 }, { ratio: this.min, shadowEvery: 0 });
+      rungs.push({ ratio: r, shadowEvery: 2, bloom: r > BLOOM_RATIO });
+    rungs.push(
+      { ratio: this.min, shadowEvery: 2, bloom: false },
+      { ratio: this.min, shadowEvery: 0, bloom: false },
+    );
     this.rungs = rungs;
     this.rung = Math.max(0, Math.min(rungs.length - 1, Math.floor(start)));
   }
@@ -56,6 +62,10 @@ export class FrameGovernor {
 
   get shadowEvery(): ShadowEvery {
     return this.at().shadowEvery;
+  }
+
+  get bloom(): boolean {
+    return this.at().bloom;
   }
 
   private at(): Rung {

@@ -7,7 +7,7 @@ import { useFrame } from '@react-three/fiber';
 import type { AttackState } from '@ww/game-core';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
-import { disposePieces, flat, makePiece, put, show } from '../../game/skills/pieces';
+import { disposePieces, makePiece, put, ringOf, show } from '../../game/skills/pieces';
 import { SCENE } from '../palette';
 import { type CombatFeed, drawn } from './feed';
 import {
@@ -44,7 +44,7 @@ const point: Point = { x: 0, y: 0, z: 0 };
 const ball = (x: number, y: number, z: number, r: number) => m.makeScale(r, r, r).setPosition(x, y, z);
 const ring = (x: number, z: number, r: number, y = RING_Y) => m.makeScale(r, 1, r).setPosition(x, y, z);
 
-/** The attack of id uid=197609(dvc046) gid=197121 groups=197121 under way (a loop: nothing allocated per frame). */
+/** The attack of `id` under way (a loop: nothing allocated per frame). */
 function attackOf(attacks: readonly AttackState[], id: number): AttackState | undefined {
   for (const a of attacks) if (a.id === id) return a;
   return undefined;
@@ -63,15 +63,20 @@ export function SpitEffects({ feed }: { feed: CombatFeed }) {
     const sphere = new THREE.IcosahedronGeometry(1, 1);
     return {
       pieces: {
-        balls: makePiece('spit/ball', sphere, BALLS, { glow: true }),
-        trail: makePiece('spit/trail', new THREE.IcosahedronGeometry(1, 0), BALLS * TRAIL, { glow: true }),
-        rings: makePiece('spit/ring', flat(new THREE.RingGeometry(0.88, 1, 48)), BALLS, {
+        balls: makePiece('spit/ball', sphere, BALLS, { glow: true, look: 'orb' }),
+        trail: makePiece('spit/trail', new THREE.IcosahedronGeometry(1, 1), BALLS * TRAIL, {
           glow: true,
+          look: 'orb',
+        }),
+        rings: makePiece('spit/ring', ringOf(0.7), BALLS, {
+          glow: true,
+          look: 'band',
           order: 3,
         }),
-        ends: makePiece('spit/end', flat(new THREE.RingGeometry(0.6, 1, 32)), ENDS, { glow: true, order: 3 }),
-        waves: makePiece('scream/wave', flat(new THREE.RingGeometry(0.9, 1, 64)), WAVES, {
+        ends: makePiece('spit/end', ringOf(0.4), ENDS, { glow: true, look: 'band', order: 3 }),
+        waves: makePiece('scream/wave', ringOf(0.75), WAVES, {
           glow: true,
+          look: 'band',
           order: 3,
         }),
       },

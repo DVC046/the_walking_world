@@ -4,9 +4,11 @@
 // (rendering/perf/governor.ts): every frame, every other one and whenever the light moves, or not at all.
 import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { float, smoothstep, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { groundUniforms } from '../map/ground-material';
+import { SCENE } from '../palette';
 import { shadowEvery } from '../perf/stats';
-import { materials } from './library';
 import { type MOTE_COUNT, motePosition, motes, SKIES, type Sky } from './sky';
 
 /** The shadow covers this much round the view's centre, in m: the widest frame's ground. */
@@ -24,6 +26,20 @@ function viewCentre(camera: THREE.Camera, dir: THREE.Vector3, out: THREE.Vector3
   return t;
 }
 
+/** A soft flake of ash, or an ember with its light about it. */
+function moteMaterial(kind: keyof typeof MOTE_COUNT): THREE.MeshBasicNodeMaterial {
+  const ember = kind === 'embers';
+  const c = new THREE.Color(ember ? SCENE.ember : SCENE.cloth).multiplyScalar(ember ? 3.2 : 0.8);
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+  m.name = `motes_${kind}`;
+  if (ember) m.blending = THREE.AdditiveBlending;
+  const d = uv().sub(0.5).length().mul(2);
+  const soft = float(1).sub(d).clamp(0, 1);
+  m.colorNode = vec3(c.r, c.g, c.b);
+  m.opacityNode = ember ? soft.pow(2.6) : smoothstep(0, 0.55, soft).mul(0.5);
+  return m;
+}
+
 function Motes({
   kind,
   centre,
@@ -35,23 +51,34 @@ function Motes({
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const list = useMemo(() => motes(kind), [kind]);
-  const geometry = useMemo(() => new THREE.IcosahedronGeometry(1, 0), []);
-  const material = materials().get(kind === 'ash' ? 'ruin' : 'glow_eye');
+  const geometry = useMemo(() => new THREE.PlaneGeometry(2, 2), []);
+  const material = useMemo(() => moteMaterial(kind), [kind]);
   const time = useRef(0);
   const at = useMemo(() => ({ x: 0, y: 0, z: 0 }), []);
   const matrix = useMemo(() => new THREE.Matrix4(), []);
-  useFrame((_, dt) => {
+  const place = useMemo(() => new THREE.Vector3(), []);
+  const scale = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }, dt) => {
     const m = mesh.current;
     if (!m) return;
     if (!still) time.current += Math.min(dt, 0.1);
     list.forEach((mote, i) => {
       motePosition(mote, time.current, centre.x, centre.z, at);
-      matrix.makeScale(mote.size, mote.size, mote.size).setPosition(at.x, at.y, at.z);
+      // Each faces the camera; an ember's light trembles in its size.
+      const s = mote.size * (kind === 'ash' ? 1 : 1.6 + 0.5 * Math.sin(time.current * 7 + mote.phase * 9));
+      place.set(at.x, at.y, at.z);
+      matrix.compose(place, camera.quaternion, scale.setScalar(s));
       m.setMatrixAt(i, matrix);
     });
     m.instanceMatrix.needsUpdate = true;
   });
-  useLayoutEffect(() => () => geometry.dispose(), [geometry]);
+  useLayoutEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
   return <instancedMesh ref={mesh} args={[geometry, material, list.length]} frustumCulled={false} />;
 }
 
@@ -68,6 +95,7 @@ export function Atmosphere({ sky = 'dusk', still = false }: { sky?: Sky; still?:
   useLayoutEffect(() => {
     scene.background = new THREE.Color(look.haze);
     scene.fog = fog;
+    groundUniforms.dust.value.setHex(look.haze);
     return () => {
       scene.background = null;
       scene.fog = null;

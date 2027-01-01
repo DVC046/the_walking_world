@@ -92,8 +92,9 @@ export function Structures({ session, root }: { session: Session; root: THREE.Ob
   const pieces = useMemo(
     () => ({
       bolt: makePiece('turret-bolts', new THREE.OctahedronGeometry(0.5, 0), BOLTS, { glow: true }),
-      halo: makePiece('turret-halos', new THREE.IcosahedronGeometry(0.5, 1), BOLTS + FLASHES, {
+      halo: makePiece('turret-halos', new THREE.IcosahedronGeometry(0.5, 2), BOLTS + FLASHES, {
         glow: true,
+        look: 'orb',
         opacity: 0.55,
       }),
     }),

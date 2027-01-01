@@ -6,8 +6,26 @@
 // rework's slots carry its texture (ADR 0027, card M5.C10): drawn with it as their colour, on the slot's roughness and
 // light, shaded smooth on the draft's creased normals.
 import { MATERIAL_SLOTS, type MaterialSlot } from '@ww/shared/rules/assets';
-import { attribute, clamp, color, float, select, texture, uniform } from 'three/tsl';
+import {
+  attribute,
+  clamp,
+  color,
+  float,
+  luminance,
+  mix,
+  normalView,
+  positionGeometry,
+  positionViewDirection,
+  select,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { noiseMap } from '../effects/light';
+import { SCENE } from '../palette';
 import { type GlowSlot, isGlow, SLOT_LOOKS } from './looks';
 
 export interface MaterialLibrary {
@@ -24,6 +42,14 @@ export interface MaterialLibrary {
 export function mapOf(material: THREE.Material | THREE.Material[] | undefined | null): THREE.Texture | null {
   const m = (Array.isArray(material) ? material[0] : material) as THREE.MeshStandardMaterial | undefined;
   return m?.map ?? (m?.userData.map as THREE.Texture | undefined) ?? null;
+}
+
+/**
+ * Notes the texture a material draws with, out of sight of `clone`: three copies `userData` through JSON, and a texture
+ * in it is encoded to a PNG each time (seconds of a map's load, once a Hollow kind).
+ */
+function carry(material: THREE.Material, map: THREE.Texture): void {
+  Object.defineProperty(material.userData, 'map', { value: map, enumerable: false });
 }
 
 /**
@@ -46,8 +72,10 @@ export function slotMaterial(
     roughness: look.roughness,
     metalness: look.metalness,
   });
-  const base = map ? texture(map).rgb : color(look.color);
-  if (map) material.userData.map = map;
+  // Where a rework's paint was torn, its corners' own colours (`_mend`, tools/pipeline/src/mend.ts).
+  const mend = attribute('_mend', 'vec4');
+  const base = map ? mix(texture(map).rgb, mend.xyz, mend.w) : color(look.color);
+  if (map) carry(material, map);
   if (!(isGlow(slot) && look.emissive)) {
     material.colorNode = base;
     return { material, level: null };
@@ -132,12 +160,13 @@ export function kitMaterial(
 ): THREE.MeshStandardNodeMaterial {
   const material = new THREE.MeshStandardNodeMaterial({ name, flatShading: !map });
   const look = attribute('kit', 'vec4');
-  const base = map ? texture(map).rgb : look.xyz;
-  if (map) material.userData.map = map;
+  // [metalness, dim, mended] in one buffer: a textured skinned body (uv, two skin buffers) stays within a pipeline's
+  // eight. A mended vertex (a rework's torn paint, tools/pipeline/src/mend.ts) carries its colour in `kit`.
+  const trim = attribute('trim', 'vec3');
+  const base = map ? mix(texture(map).rgb, look.xyz, trim.z) : look.xyz;
+  if (map) carry(material, map);
   material.colorNode = base;
   material.roughnessNode = look.w;
-  // [metalness, dim] in one buffer: a textured skinned body (uv, two skin buffers) stays within a pipeline's eight.
-  const trim = attribute('trim', 'vec2');
   material.metalnessNode = trim.x;
   if (!lit) return material;
   const glow = attribute('glow', 'vec4');
@@ -159,10 +188,37 @@ export function kitMaterial(
   // As `slotMaterial`: the base darkens toward `dim` as the light goes out; the light scales with the level.
   material.colorNode = base.mul(clamp(at, 0, 1).mul(float(1).sub(dim)).add(dim));
   // A texture's glow keeps its own hue, as bright as the slot's light at its brightest channel.
-  material.emissiveNode = map
-    ? texture(map).rgb.mul(glow.x.max(glow.y).max(glow.z)).mul(at)
-    : glow.xyz.mul(at);
+  material.emissiveNode = map ? base.mul(glow.x.max(glow.y).max(glow.z)).mul(at) : glow.xyz.mul(at);
   return material;
+}
+
+/** A light along a body's edge as the camera sees it: `colour` by `gain`, tighter with `power`. */
+export function rim(colour: number, gain: number, power: number): THREE.Node<'vec3'> {
+  const c = new THREE.Color(colour);
+  const edge = float(1).sub(normalView.dot(positionViewDirection).clamp(0, 1)).pow(power);
+  return vec3(c.r, c.g, c.b).mul(edge).mul(gain) as unknown as THREE.Node<'vec3'>;
+}
+
+/**
+ * The Wayfarer's own light (docs/game/11-art-direction.md#silhouettes: the brightest small shape near the centre): its
+ * cloth lifted off the ash and a warm edge all round it.
+ */
+export function heroLight(material: THREE.MeshStandardNodeMaterial): void {
+  const base = material.colorNode as THREE.Node<'vec3'> | null;
+  const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
+  // Cloth: light on the shoulders falling to a dark hem, its folds and its dirt deeper than the draft paints them.
+  const at = positionGeometry;
+  const weaveOf = texture(noiseMap(), vec2(at.x.mul(1.3).add(at.z.mul(0.7)), at.y.mul(0.35))).r;
+  // The draft's tan held toward the palette's cloth, its own light and dark drawn further apart.
+  const l = base ? luminance(base) : float(0);
+  const cloth = new THREE.Color(SCENE.cloth);
+  const tan = vec3(cloth.r, cloth.g, cloth.b).mul(l.div(0.3).pow(1.35));
+  if (base)
+    material.colorNode = mix(base, tan, 0.6)
+      .mul(mix(float(0.7), float(2), smoothstep(0.15, 1.35, at.y)))
+      .mul(mix(float(0.62), float(1.25), weaveOf)) as unknown as THREE.Node<'vec3'>;
+  const edge = rim(SCENE.amberSun, 0.42, 3.2);
+  material.emissiveNode = glow ? glow.add(edge) : edge;
 }
 
 const linear = new THREE.Color();
@@ -180,7 +236,7 @@ export function kitTags(slot: MaterialSlot): {
   linear.setHex(look.color);
   const kit = [linear.r, linear.g, linear.b, look.roughness];
   const at = GLOW_SLOTS.indexOf(slot as GlowSlot) + 1;
-  if (!look.emissive || at === 0) return { kit, trim: [look.metalness, 1], glow: [0, 0, 0, 0] };
+  if (!look.emissive || at === 0) return { kit, trim: [look.metalness, 1, 0], glow: [0, 0, 0, 0] };
   linear.setHex(look.emissive.color).multiplyScalar(look.emissive.strength);
-  return { kit, trim: [look.metalness, look.dim ?? 1], glow: [linear.r, linear.g, linear.b, at] };
+  return { kit, trim: [look.metalness, look.dim ?? 1, 0], glow: [linear.r, linear.g, linear.b, at] };
 }

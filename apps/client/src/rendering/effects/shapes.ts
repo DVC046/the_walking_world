@@ -6,7 +6,7 @@ import * as THREE from 'three/webgpu';
 const made = new Map<string, THREE.BufferGeometry>();
 
 /** Segments a whole turn gets; a slice gets its share, at least 4. */
-const TURN_SEGMENTS = 48;
+const TURN_SEGMENTS = 96;
 
 /** A slice `angle` degrees wide round +z, from `inner` (a share of the radius) to 1. */
 export function sliceGeometry(angle: number, inner = 0): THREE.BufferGeometry {

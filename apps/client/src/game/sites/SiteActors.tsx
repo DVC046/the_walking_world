@@ -12,7 +12,7 @@ import { drawn } from '../../rendering/effects/feed';
 import { actorModel } from '../../rendering/map/models';
 import { SCENE } from '../../rendering/palette';
 import type { Session } from '../session';
-import { disposePieces, flat, makePiece, type Piece, put, show } from '../skills/pieces';
+import { disposePieces, makePiece, type Piece, put, ringOf, show } from '../skills/pieces';
 import { burstPhase, columnGlow, reachGlow, routeFacing, SPENT_CLIP, siteMood, WAKE_CLIPS } from './look';
 
 /** The column of light: its height (m), its outer and inner radii, their brightness. */
@@ -74,10 +74,13 @@ export function SiteActors({ session }: { session: Session }) {
     const n = Math.max(1, list.length);
     const column = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, 0.5, 0);
     const pieces = {
-      column: makePiece('sites/column', column, 2 * n, { glow: true, order: 4 }),
-      reach: makePiece('sites/reach', flat(new THREE.RingGeometry(0.9, 1, 64)), n, { glow: true, order: 2 }),
-      ring: makePiece('sites/burst-ring', flat(new THREE.RingGeometry(0.8, 1, 64)), n, { glow: true }),
-      flash: makePiece('sites/burst-flash', new THREE.IcosahedronGeometry(1, 2), n, { glow: true }),
+      column: makePiece('sites/column', column, 2 * n, { glow: true, look: 'column', order: 4 }),
+      reach: makePiece('sites/reach', ringOf(0.84), n, { glow: true, look: 'band', order: 2 }),
+      ring: makePiece('sites/burst-ring', ringOf(0.6), n, { glow: true, look: 'band' }),
+      flash: makePiece('sites/burst-flash', new THREE.IcosahedronGeometry(1, 2), n, {
+        glow: true,
+        look: 'orb',
+      }),
     } satisfies Record<string, Piece>;
     return { pieces, foundAt: new Float64Array(n).fill(-1) };
   }, [list]);

@@ -10,10 +10,15 @@
 import { useFrame } from '@react-three/fiber';
 import { dashShields, LIFT_STEPS, TRAIL_WIDTH } from '@ww/game-core';
 import { useEffect, useMemo, useRef } from 'react';
+import { materialOpacity } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { asSilhouette, silhouetteMaterial } from '../rendering/camera/silhouette';
+import { weave } from '../rendering/camera/window';
 import { drawn } from '../rendering/effects/feed';
 import { trailGlow } from '../rendering/effects/shots';
+import { setPool } from '../rendering/map/ground-material';
 import { actorModel } from '../rendering/map/models';
+import { heroLight } from '../rendering/materials/library';
 import { SCENE } from '../rendering/palette';
 import { type SkinnedBody, skinBySlot } from './merge';
 import type { Session } from './session';
@@ -54,6 +59,8 @@ export function SessionClock({ session }: { session: Session }) {
 }
 
 export function WayfarerActor({ session }: { session: Session }) {
+  const silhouette = useMemo(() => silhouetteMaterial(SCENE.core, 0.62), []);
+  useEffect(() => () => silhouette.dispose(), [silhouette]);
   const holder = useRef<THREE.Group>(null);
   const mixer = useRef<{
     mixer: THREE.AnimationMixer;
@@ -93,8 +100,17 @@ export function WayfarerActor({ session }: { session: Session }) {
           return a;
         };
         const merged = skinBySlot(root);
-        // Faded by a hash of its opacity, never made transparent: the same pipelines with the dash or without.
-        for (const material of merged.materials) material.alphaHash = true;
+        // Half seen in an even weave, never made transparent: the same pipelines with the dash or without.
+        for (const material of merged.materials as THREE.MeshStandardNodeMaterial[]) {
+          material.maskNode = materialOpacity.greaterThan(weave());
+          heroLight(material);
+        }
+        for (const mesh of merged.meshes) {
+          const shape = asSilhouette(new THREE.SkinnedMesh(mesh.geometry, silhouette));
+          shape.name = `${mesh.name}/silhouette`;
+          root.add(shape);
+          shape.bind(mesh.skeleton, mesh.bindMatrix);
+        }
         mixer.current = {
           mixer: m,
           run: action('run'),
@@ -119,7 +135,7 @@ export function WayfarerActor({ session }: { session: Session }) {
       mixer.current = null;
       if (root) holder.current?.remove(root);
     };
-  }, [world]);
+  }, [world, silhouette]);
 
   useFrame((_, dt) => {
     const view = session.view();
@@ -174,6 +190,7 @@ export function WayfarerActor({ session }: { session: Session }) {
     // The recall's flight carries it over an arc (session.ts draws it along the way; card M5.C4).
     g.position.set(x, y + flightHeight(session.flight), z);
     g.rotation.y = w.facing;
+    setPool('wayfarer', x, z, world.wayfarer.health > 0 ? 1 : 0.35);
     if (!m) return;
     const ghost = dashShields(world.skills, world.step - 1);
     if (ghost !== m.ghost) {
@@ -256,10 +273,12 @@ export function TrailLight({ session }: { session: Session }) {
     () => ({
       strip: makePiece('trail-strips', flat(new THREE.PlaneGeometry(1, 1)), TRAIL_LINES, {
         glow: true,
+        look: 'swathe',
         order: 2,
       }),
       ends: makePiece('trail-ends', flat(new THREE.CircleGeometry(0.5, 20)), TRAIL_LINES * 2, {
         glow: true,
+        look: 'disc',
         order: 2,
       }),
     }),

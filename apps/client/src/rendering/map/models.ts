@@ -23,7 +23,7 @@ const looks = new Map<string, Promise<SlotGeometry[][]>>();
 /** Loads under way (the manifest, glb files): the loading screen waits for none (docs/systems/site.md#the-loading-screen). */
 let inFlight = 0;
 export const modelsLoading = (): number => inFlight;
-function tracked<T>(load: Promise<T>): Promise<T> {
+export function tracked<T>(load: Promise<T>): Promise<T> {
   inFlight++;
   load.then(
     () => inFlight--,

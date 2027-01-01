@@ -26,7 +26,6 @@ import { attachMeter, createMeter, metered, reportMap } from '../platform/meter'
 import { metricsAddress } from '../platform/metrics';
 import { SlamCue, threatened } from '../rendering/camera/cues';
 import { frameFor, YAW } from '../rendering/camera/framing';
-import { Outlines } from '../rendering/camera/Outlines';
 import type { Focus } from '../rendering/camera/rig';
 import { cameraHooks, cameraStats } from '../rendering/camera/stats';
 import { CombatEffects } from '../rendering/effects/CombatEffects';
@@ -300,7 +299,6 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       return focus;
     };
   }, [session]);
-  const wayfarerAt = useMemo(() => () => session?.view().wayfarer ?? { x: 0, z: 0 }, [session]);
 
   return (
     <section
@@ -336,7 +334,6 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
             <SiteActors session={session} />
             <SiegeRocks session={session} />
             <Pickups session={session} />
-            <Outlines wayfarer={wayfarerAt} hollow={session.world.hollow.table} />
             <WakeEffects session={session} />
             <CombatEffects feed={session} edge={edge.current} />
             <SkillEffects session={session} aim={aim} />

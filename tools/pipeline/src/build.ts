@@ -96,7 +96,7 @@ export async function buildOne(
 ): Promise<{ bytes: Uint8Array; entry: ManifestEntry; fit: FitInfo }> {
   const built = buildAsset(await loadAsset(source, version));
   // An imported rework is textured and heavier: meshopt-compressed for the download.
-  const bytes = built.texture ? await compressGlb(await toGlb(built)) : await toGlb(built);
+  const bytes = built.texture ? await compressGlb(await toGlb(built), true) : await toGlb(built);
   const hash = sha(bytes).slice(0, 10);
   const { info } = built;
   return {

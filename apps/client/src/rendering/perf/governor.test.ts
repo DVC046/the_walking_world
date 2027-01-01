@@ -51,6 +51,16 @@ describe('the frame governor', () => {
     expect([g.ratio, g.shadowEvery]).toEqual([1, 0]);
   });
 
+  it('sheds the bloom once the ratio is low, before the shadow goes', () => {
+    const g = new FrameGovernor(2);
+    expect(g.bloom).toBe(true);
+    run(g, 28, WINDOW * 3);
+    expect([g.ratio, g.bloom]).toEqual([1.5, true]);
+    run(g, 28, WINDOW);
+    expect([g.ratio, g.bloom, g.shadowEvery]).toEqual([1.25, false, 2]);
+    expect(new FrameGovernor(1).bloom).toBe(true);
+  });
+
   it('climbs back only after a long run of quick frames, and ignores a hidden tab', () => {
     const g = new FrameGovernor(2);
     run(g, 28, WINDOW * 2);

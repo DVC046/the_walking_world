@@ -1,11 +1,11 @@
 // The ground of a map as pieces of the ground kit (docs/systems/client.md#the-map): every cell by the legend
 // (docs/game/06-maps.md#the-legend), as `assets/module.test.ts` draws a module: a ground tile under everything open,
 // cliff on cliff, a ruin wall per pair of ruin cells and a broken pillar on one left alone, a dead tree where the
-// module puts one (`t`).
+// module puts one (`t`), and over it all the scenery: rubble and dry grass (`strewer`).
 // Tiles stand `SURFACE` low, so their top is y 0 where the simulation walks. Each cell's look comes from a
 // random stream named by the map, so a map always looks the same. No three here: `Ground.tsx` draws the pieces
 // by instances, one batch per piece, variant and slot, only those in view.
-import { Rng } from '@ww/shared';
+import { Rng, TAU } from '@ww/shared';
 import { FLOOR } from '@ww/worldgen';
 
 /** A tile's surface stands this high in its model (`assets/lib/ground.ts`): the client sets tiles this low. */
@@ -19,6 +19,8 @@ export const MARCHES_KIT = {
   wall: 'ruin_wall',
   pillar: 'broken_pillar',
   tree: 'dead_tree',
+  rubble: 'ash_rubble',
+  grass: 'dry_grass',
 } as const;
 
 export type KitRole = keyof typeof MARCHES_KIT;
@@ -33,6 +35,8 @@ export interface Placement {
   readonly yaw: number;
   /** The piece stands up out of the ground and casts a shadow (cliff, wall, pillar, tree). */
   readonly tall: boolean;
+  /** Its size against the model's (scenery varies; the rest is 1). */
+  readonly scale: number;
 }
 
 /** What the ground reads of a map. */
@@ -54,6 +58,66 @@ export interface GroundLayout {
 
 const QUARTER = Math.PI / 2;
 
+/**
+ * The scenery strewn on a cell, from a stream of its own: rubble fallen at the cliffs' feet and round what stands or has
+ * fallen, a stone or two at the road's edge, dry grass in the lee of them and in patches on the open ash. Low, and
+ * walked through: it says nothing the cells do not.
+ */
+function strewer(
+  map: GroundMap,
+  floor: (x: number, z: number) => number,
+  variants: (role: KitRole) => number,
+): (x: number, z: number) => Placement[] {
+  const rng = new Rng(`strewn/${map.id}`);
+  const sides = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const;
+  // Where the grass took: a few rounds a hundred cells, soft at their rims.
+  const beds = Array.from({ length: Math.ceil((map.width * map.height) / 110) }, () => ({
+    x: rng.range(0, map.width),
+    z: rng.range(0, map.height),
+    r: rng.range(1.5, 4.5),
+  }));
+  return (x, z) => {
+    const f = floor(x, z);
+    if (f === FLOOR.cliff) return [];
+    const out: Placement[] = [];
+    let [toX, toZ] = [0, 0];
+    let lee = false;
+    let edge = false;
+    for (const [dx, dz] of sides) {
+      const next = floor(x + dx, z + dz);
+      if (next === FLOOR.cliff) [toX, toZ] = [toX + dx, toZ + dz];
+      if (next === FLOOR.ruin || next === FLOOR.tree) lee = true;
+      if (next !== f && f === FLOOR.road) edge = true;
+    }
+    const foot = toX !== 0 || toZ !== 0;
+    const standing = f === FLOOR.ruin || f === FLOOR.tree;
+    const bed = beds.some((b) => Math.hypot(b.x - x, b.z - z) < b.r);
+    const road = f === FLOOR.road;
+    const stones = foot ? 0.62 : standing ? 0.55 : lee ? 0.22 : road ? (edge ? 0.12 : 0.012) : 0.03;
+    const grass = road ? (edge ? 0.1 : 0) : bed ? 0.5 : foot ? 0.26 : standing || lee ? 0.34 : 0.025;
+    const put = (role: 'rubble' | 'grass', hug: number, scale: number) =>
+      out.push({
+        role,
+        variant: rng.int(0, Math.max(1, variants(role)) - 1),
+        x: x + 0.5 + toX * hug + rng.range(-0.34, 0.34) * (toX ? 0.5 : 1),
+        y: 0,
+        z: z + 0.5 + toZ * hug + rng.range(-0.34, 0.34) * (toZ ? 0.5 : 1),
+        yaw: rng.range(0, TAU),
+        tall: false,
+        scale,
+      });
+    if (rng.next() < stones) put('rubble', 0.3, foot ? rng.range(0.7, 1.5) : rng.range(0.4, 0.8));
+    const tufts = rng.next() < grass ? rng.int(1, bed ? 3 : 2) : 0;
+    for (let i = 0; i < tufts; i++) put('grass', 0.2, rng.range(0.6, 1.15));
+    return out;
+  };
+}
+
 /** The map's pieces. `variants` gives how many looks each role's model has (the manifest's `variants`). */
 export function layGround(map: GroundMap, variants: (role: KitRole) => number): GroundLayout {
   const { width, height, cells } = map;
@@ -64,14 +128,24 @@ export function layGround(map: GroundMap, variants: (role: KitRole) => number): 
   // A ruin cell takes one wall with its east or north neighbour when that one is still free, else a pillar alone.
   const walled = new Uint8Array(width * height);
   const free = (x: number, z: number) => floor(x, z) === FLOOR.ruin && !walled[z * width + x];
-  const counts: Record<KitRole, number> = { ground: 0, road: 0, cliff: 0, wall: 0, pillar: 0, tree: 0 };
+  const counts: Record<KitRole, number> = {
+    ground: 0,
+    road: 0,
+    cliff: 0,
+    wall: 0,
+    pillar: 0,
+    tree: 0,
+    rubble: 0,
+    grass: 0,
+  };
   const byCell: Placement[][] = [];
+  const strew = strewer(map, floor, variants);
 
   for (let z = 0; z < height; z++)
     for (let x = 0; x < width; x++) {
       const here: Placement[] = [];
       const put = (role: KitRole, at: [number, number, number], yaw: number, tall: boolean) => {
-        here.push({ role, variant: pick(role), x: at[0], y: at[1], z: at[2], yaw, tall });
+        here.push({ role, variant: pick(role), x: at[0], y: at[1], z: at[2], yaw, tall, scale: 1 });
         counts[role]++;
       };
       const f = floor(x, z);
@@ -92,6 +166,10 @@ export function layGround(map: GroundMap, variants: (role: KitRole) => number): 
         } else put('pillar', [cx, 0, cz], rng.int(0, 3) * QUARTER, true);
       }
       if (f === FLOOR.tree) put('tree', [cx, 0, cz], rng.int(0, 3) * QUARTER, true);
+      for (const p of strew(x, z)) {
+        here.push(p);
+        counts[p.role]++;
+      }
       byCell.push(here);
     }
   return { width, height, byCell, counts };

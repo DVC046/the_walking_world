@@ -19,7 +19,8 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { kitTags } from '../../rendering/materials/library';
+import { kitTags, rim } from '../../rendering/materials/library';
+import { SCENE } from '../../rendering/palette';
 import { bySlot, drawnAs, mergePieces } from '../merge';
 import { type BakedKind, FRAMES } from './bake';
 
@@ -86,7 +87,7 @@ function merge(baked: BakedKind): MergedKind {
           ...(slot === 'solid'
             ? [
                 { name: 'kit', itemSize: 4, type: 'float' as const, of: (j: number) => kitOf(list[j]).kit },
-                { name: 'trim', itemSize: 2, type: 'float' as const, of: (j: number) => kitOf(list[j]).trim },
+                { name: 'trim', itemSize: 3, type: 'float' as const, of: (j: number) => kitOf(list[j]).trim },
               ]
             : []),
         ],
@@ -152,6 +153,10 @@ export function crowdMaterial(
   const material = base.clone();
   // The vertex is moved here but its normal is not: the faces' own (a textured kit shades smooth elsewhere).
   material.flatShading = true;
+  // The dark of their bodies cut from the ash's dark by their own violet along the edge.
+  const edge = rim(SCENE.hollow, 0.34, 2);
+  const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
+  material.emissiveNode = glow ? glow.add(edge) : edge;
   const place = perBody(b.place);
   const turn = perBody(b.turn);
   material.positionNode = Fn(() => {

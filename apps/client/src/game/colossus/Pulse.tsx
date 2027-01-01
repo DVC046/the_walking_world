@@ -10,7 +10,7 @@ import { drawn } from '../../rendering/effects/feed';
 import { fade, HEAL_STEPS, inWave, PULSE_STEPS, pulseRing } from '../../rendering/effects/shots';
 import { SCENE } from '../../rendering/palette';
 import type { Session } from '../session';
-import { disposePieces, flat, makePiece, type Piece, put, show } from '../skills/pieces';
+import { disposePieces, makePiece, type Piece, put, ringOf, show } from '../skills/pieces';
 
 /** Waves drawn at once; the ring starts this far out (m, the body's edge); the second ring trails by these steps. */
 const WAVES = 3;
@@ -54,8 +54,8 @@ export function Pulse({ session }: { session: Session }) {
   const { world } = session;
   const pieces = useMemo(
     () => ({
-      ring: makePiece('pulse-rings', flat(new THREE.RingGeometry(0.93, 1, 64)), WAVES * 2, { glow: true }),
-      heal: makePiece('pulse-heals', flat(new THREE.RingGeometry(0.8, 1, 32)), HEAL_RINGS, { glow: true }),
+      ring: makePiece('pulse-rings', ringOf(0.72), WAVES * 2, { glow: true, look: 'band' }),
+      heal: makePiece('pulse-heals', ringOf(0.7), HEAL_RINGS, { glow: true, look: 'band' }),
     }),
     [],
   );

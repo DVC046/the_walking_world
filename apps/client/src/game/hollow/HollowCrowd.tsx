@@ -12,8 +12,10 @@ import { useFrame } from '@react-three/fiber';
 import type { HollowTable } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
+import { asSilhouette, silhouetteMaterial } from '../../rendering/camera/silhouette';
 import { drawn as effects } from '../../rendering/effects/feed';
 import { kitMaterial, materials } from '../../rendering/materials/library';
+import { SCENE } from '../../rendering/palette';
 import { showInstances } from '../../rendering/perf/instances';
 import type { Session } from '../session';
 import { STEP } from '../session';
@@ -116,7 +118,7 @@ export function HollowCrowd({ session }: { session: Session }) {
           const kind = mergedKind(baked);
           const size = cap + FALLEN;
           const buffers = crowdBuffers(size);
-          const meshes = kind.slots.map((s) => {
+          const meshes = kind.slots.flatMap((s) => {
             hollowKit ??= kitMaterial('hollow_kit');
             // An imported rework: its texture (card M5.C10); the copy below is the batch's own either way.
             const base =
@@ -131,7 +133,19 @@ export function HollowCrowd({ session }: { session: Session }) {
             group.current?.add(mesh);
             made.push(mesh);
             own.push(material);
-            return { mesh, eyes: s.slot === 'glow_eye' };
+            if (s.slot !== 'solid') return [{ mesh, eyes: s.slot === 'glow_eye' }];
+            // Its shape where something hides it, posed by the same buffers (camera/silhouette.ts).
+            const flat = silhouetteMaterial(SCENE.hollow, 0.5, material.positionNode);
+            const shape = asSilhouette(new THREE.InstancedMesh(s.geometry, flat, size));
+            shape.name = `${def.asset}/silhouette`;
+            shape.count = 0;
+            group.current?.add(shape);
+            made.push(shape);
+            own.push(flat);
+            return [
+              { mesh, eyes: false },
+              { mesh: shape, eyes: false },
+            ];
           });
           batches.current[k] = { clips: kindClips(def, baked.clips), meshes, buffers, size };
         })
@@ -260,5 +274,6 @@ function draw(
 ): void {
   if (n >= batch.size) return;
   placeBody(batch.buffers, n, x, y, z, facing, squash, row);
-  for (const { mesh, eyes: isEyes } of batch.meshes) mesh.setColorAt(n, isEyes ? eyes : tint);
+  for (const { mesh, eyes: isEyes } of batch.meshes)
+    if (mesh.instanceColor) mesh.setColorAt(n, isEyes ? eyes : tint);
 }

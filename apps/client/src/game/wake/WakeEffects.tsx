@@ -10,7 +10,7 @@ import * as THREE from 'three/webgpu';
 import { drawn } from '../../rendering/effects/feed';
 import { SCENE } from '../../rendering/palette';
 import type { Session } from '../session';
-import { disposePieces, flat, makePiece, type Piece, put, show } from '../skills/pieces';
+import { disposePieces, flat, makePiece, type Piece, put, ringOf, show } from '../skills/pieces';
 import {
   makeCrossings,
   noteCrossings,
@@ -28,10 +28,10 @@ const RING_Y = 0.025;
 const ROUTE_Y = 0.03;
 const TETHER_Y = 0.07;
 /** The ring's width as a share of its radius; the route's dash (m); the tether's width (m). */
-const RING_WIDTH = 0.025;
-const DASH_W = 0.22;
-const DASH_L = 1.1;
-const TETHER_W = 0.1;
+const RING_WIDTH = 0.03;
+const DASH_W = 0.5;
+const DASH_L = 1.9;
+const TETHER_W = 0.34;
 /** The route's brightness when whole, and the tether's at a full hold. */
 const ROUTE_K = 0.45;
 const TETHER_K = 0.7;
@@ -55,15 +55,19 @@ function at(x: number, z: number, yaw: number, sx: number, sz: number, y: number
 export function WakeEffects({ session }: { session: Session }) {
   const group = useRef<THREE.Group>(null);
   const made = useMemo(() => {
-    const ring = flat(new THREE.RingGeometry(1 - RING_WIDTH, 1, 128));
+    const ring = ringOf(1 - RING_WIDTH);
     const dash = flat(new THREE.PlaneGeometry(DASH_W, DASH_L));
     const line = flat(new THREE.PlaneGeometry(1, 1)).translate(0, 0, 0.5);
-    const landing = flat(new THREE.RingGeometry(0.85, 1, 48));
+    const landing = ringOf(0.55);
     const pieces = {
-      ring: makePiece('wake/ring', ring, 1, { glow: true, order: 2 }),
-      dash: makePiece('wake/route', dash, Math.ceil(ROUTE_AHEAD / ROUTE_DASH) + 1, { glow: true, order: 2 }),
-      line: makePiece('wake/tether', line, 2, { glow: true }),
-      landing: makePiece('wake/landing', landing, 1, { glow: true }),
+      ring: makePiece('wake/ring', ring, 1, { glow: true, look: 'line', order: 2 }),
+      dash: makePiece('wake/route', dash, Math.ceil(ROUTE_AHEAD / ROUTE_DASH) + 1, {
+        glow: true,
+        look: 'beam',
+        order: 2,
+      }),
+      line: makePiece('wake/tether', line, 2, { glow: true, look: 'beam' }),
+      landing: makePiece('wake/landing', landing, 1, { glow: true, look: 'band' }),
     } satisfies Record<string, Piece>;
     // The Wayfarer as drawn last frame: where a recall's streak starts.
     return {

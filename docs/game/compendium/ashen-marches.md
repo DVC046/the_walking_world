@@ -251,6 +251,30 @@ The siege's obstacle (10-journey.md#the-siege).
 - **3D prompt:** A stylized rockfall of three large separate boulders in a row, 6 units wide, 3 deep and 2.5 high, the
   biggest in the middle, ash at their feet. Under 1,500 triangles.
 
+## Ash rubble
+
+`ash_rubble` · prop · 1 × 1 u, 0.42 u high · slots: `ruin`, `road` · nodes: `root` · sockets: none · clips: none · 5 variants
+
+Scenery at the cliffs' feet, round ruins and along the road's edge; walked through, never an obstacle.
+
+- **Now:** four to six faceted stones half sunk in the ash, one of them big, a shard of paving tipped among them.
+- **Redesign:** broken blocks of the old builders' masonry, a carved edge on one, ash in their lee.
+- **Image prompt:** A small scatter of broken grey stones and a tipped paving shard on dark ash, isometric view.
+- **3D prompt:** A stylized scatter of five broken grey stones of different sizes and one tipped paving shard, 1 unit
+  across and 0.4 high, flat undersides. Under 400 triangles.
+
+## Dry grass
+
+`dry_grass` · prop · 0.7 × 0.7 u, 0.55 u high · slots: `dry_grass` · nodes: `root` · sockets: none · clips: none · 4 variants
+
+Scenery in the lee of cliffs and ruins and in patches on the open ash; the client bends it before the wind.
+
+- **Now:** a tuft of eleven to seventeen thin spikes leaning out from one root, the outer ones lower.
+- **Redesign:** brittle straw-coloured grass, a few seed heads, broken stems at its rim.
+- **Image prompt:** A tuft of brittle dry straw-coloured grass on grey ash, isometric view.
+- **3D prompt:** A stylized tuft of dry grass, fifteen bent blades from one root, 0.7 units across and 0.55 high, each
+  blade a thin closed spike. Under 200 triangles.
+
 ## The Black Gate
 
 `black_gate` · structure · 16 × 4 u, 14 u high · slots: `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` · nodes: `root`, `door_l`, `door_r` · sockets: none · clips: `open`

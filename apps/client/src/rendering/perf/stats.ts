@@ -18,6 +18,8 @@ export interface PerfStats {
   pixelRatio: number;
   /** The sun's shadow drawn every frame (1), every other (2) or not at all (0): the governor's (governor.ts). */
   shadowEvery: ShadowEvery;
+  /** The glows spill over their edges (rendering/post/Grade.tsx), or the governor has shed it. */
+  bloom: boolean;
   /** The mean and the slowest simulation step of the last second, in ms (the session times each step, card M3.D2). */
   stepMs: number;
   stepWorstMs: number;
@@ -33,6 +35,7 @@ const stats: PerfStats = {
   triangles: 0,
   pixelRatio: 1,
   shadowEvery: 1,
+  bloom: true,
   stepMs: 0,
   stepWorstMs: 0,
   budget: DRAW_CALL_BUDGET,
@@ -45,6 +48,11 @@ export function perfStats(): PerfStats {
 /** How often the sun's shadow is drawn now (read each frame by the light, rendering/materials/Atmosphere.tsx). */
 export function shadowEvery(): ShadowEvery {
   return stats.shadowEvery;
+}
+
+/** Whether the bloom is drawn now (read each frame, rendering/post/Grade.tsx). */
+export function bloomOn(): boolean {
+  return stats.bloom;
 }
 
 export function notePerf(patch: Partial<PerfStats>): void {

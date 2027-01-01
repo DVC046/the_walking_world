@@ -4,14 +4,17 @@ import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { reorder } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { mendPaint } from './mend';
 
-export async function compressGlb(bytes: Uint8Array): Promise<Uint8Array> {
+/** `mend`: its torn paint mended first (mend.ts), for the game; a source is kept as it was imported. */
+export async function compressGlb(bytes: Uint8Array, mend = false): Promise<Uint8Array> {
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
     'meshopt.encoder': MeshoptEncoder,
     'meshopt.decoder': MeshoptDecoder,
   });
   const doc = (await io.readBinary(bytes)).setLogger(new Logger(Logger.Verbosity.WARN));
+  if (mend) await mendPaint(doc);
   // Vertices in the order the triangles use them: what compresses and draws best. No quantization: it
   // would move the nodes the clips turn.
   await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }));

@@ -9,11 +9,14 @@ export const SCENE = {
   tissue: 0x7a4a44,
   root: 0x5b4632,
   gold: 0xd8b56a,
+  /** What grows on its back: moss, and the grass dried on it. */
+  moss: 0x3f4f2a,
+  mossDry: 0x5f6336,
   /** The Wayfarer: warm neutral cloth and leather. */
   cloth: 0xb8a58a,
   leather: 0x6b4e36,
   /** The Ashen Marches. */
-  ash: 0x4a4340,
+  ash: 0x534a45,
   ashDark: 0x2c2624,
   road: 0x7d7468,
   ruin: 0x8c8274,
@@ -25,7 +28,7 @@ export const SCENE = {
   discovery: 0x6fe6ff,
   ember: 0xff6a3d,
   /** The low sun of the dusk, and the dark of the ground it does not reach. */
-  sun: 0xffb27a,
+  sun: 0xffcba4,
   sky: 0xc9705a,
   ground: 0x1a1412,
   /** The cool light from the sky in the shade, and the dusk haze the fog fades into at the map's edge. */
@@ -33,8 +36,13 @@ export const SCENE = {
   haze: 0x5b4643,
   /** The open marches (the Broken Causeway): an amber haze, a warmer, higher sun. */
   amberHaze: 0x7a5238,
-  amberSun: 0xffc488,
+  amberSun: 0xffd9b0,
   /** The Black Gate: a darker, redder sky and a lower, redder sun. */
   gateHaze: 0x3d1f1c,
-  gateSun: 0xff7448,
+  gateSun: 0xff9d76,
+  /** The sky's light in the shade, cool against each sun, and what the ash gives back from below. */
+  amberShade: 0xa9a3b0,
+  duskShade: 0x9a97b2,
+  gateShade: 0x9187a0,
+  bounce: 0x5c4d46,
 } as const;

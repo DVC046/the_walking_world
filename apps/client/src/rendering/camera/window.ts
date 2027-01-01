@@ -1,0 +1,87 @@
+// The window through the giant (docs/systems/camera.md#out-of-the-way): where the colossus stands between the camera and
+// the Wayfarer (or a boss, or a siege's rocks), a round of it is cut away about the place on the screen, its
+// edge broken like the stone it cuts and lit by the core; the rest of the body stays whole and solid. Nothing is made
+// transparent, so no pipeline is built when it opens. The places are given in the camera's own space each frame.
+import {
+  Fn,
+  float,
+  fract,
+  max,
+  positionGeometry,
+  positionView,
+  screenCoordinate,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+} from 'three/tsl';
+import * as THREE from 'three/webgpu';
+import { noiseMap } from '../effects/light';
+import { SCENE } from '../palette';
+
+/** The Wayfarer's window, then up to two more; its radius at the place's own distance, in m. */
+export const WINDOWS = 3;
+const RADIUS = [3.3, 4.6, 4.6] as const;
+/** What stands less than this nearer than the place, in m, is beside it, not before it. */
+const BEFORE = 1;
+
+const places = Array.from({ length: WINDOWS }, () => uniform(new THREE.Vector4(0, 0, -1, 0)));
+const at = new THREE.Vector3();
+
+/** Window `i` about (x, y, z), `open` 0 (shut) to 1; the camera's matrices as it will draw. */
+export function setWindow(
+  i: number,
+  camera: THREE.Camera,
+  x: number,
+  y: number,
+  z: number,
+  open: number,
+): void {
+  const place = places[i];
+  if (!place) return;
+  at.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+  place.value.set(at.x, at.y, at.z, open);
+}
+
+/** An even weave of thresholds, 0 to 1, by the pixel (interleaved gradient noise: no grid to see). */
+export const weave = Fn(() => {
+  const p = screenCoordinate.xy.floor();
+  return fract(float(52.9829189).mul(fract(p.x.mul(0.06711056).add(p.y.mul(0.00583715)))))
+    .mul(0.98)
+    .add(0.01);
+});
+
+/**
+ * How far into an open window a fragment is: below 0 it stays, above it is cut. The edge is the stone's own, eaten into
+ * by the noise at the body at rest, so it holds still on the stone while the round moves over it.
+ */
+const depth = Fn(() => {
+  const cut = float(-1).toVar();
+  const g = positionGeometry;
+  const grain = texture(noiseMap(), vec2(g.x.add(g.y.mul(0.6)), g.z.sub(g.y.mul(0.8))).div(3.1)).r;
+  places.forEach((place, i) => {
+    const p = positionView;
+    const on = vec2(p.xy).mul(place.z.div(p.z)).sub(place.xy).length();
+    const r = float(RADIUS[i] as number).mul(place.w);
+    const before = p.z.sub(place.z).greaterThan(BEFORE);
+    const into = float(1)
+      .sub(on.div(r.max(0.01)))
+      .sub(grain.sub(0.5).mul(0.16));
+    cut.assign(max(cut, before.and(place.w.greaterThan(0.01)).select(into, float(-1))));
+  });
+  return cut;
+});
+
+/** Cuts the open windows through a body's material, a thread of the core's light along their edges. */
+export function openWindows(material: THREE.MeshStandardNodeMaterial): void {
+  const into = depth().toVar();
+  material.maskNode = into.lessThan(0);
+  const c = new THREE.Color(SCENE.core);
+  const edge = smoothstep(-0.03, -0.004, into)
+    .mul(0.5)
+    .add(smoothstep(-0.22, 0, into).mul(0.07));
+  const glow = material.emissiveNode as THREE.Node<'vec3'> | null;
+  const light = vec3(c.r, c.g, c.b).mul(edge);
+  material.emissiveNode = (glow ? glow.add(light) : light) as unknown as THREE.Node<'vec3'>;
+}

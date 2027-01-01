@@ -11,6 +11,9 @@ import { notePerf, noteSceneReader, perfStats } from './stats';
 /** The rung the last game canvas stood on: the next map starts there (governor.ts). */
 let settled = 0;
 
+/** Development: `&pin` holds the top rung (screenshots compared side by side, whatever else the desk does). */
+const pinned = () => import.meta.env.DEV && new URLSearchParams(location.search).has('pin');
+
 export function PerfProbe() {
   const gl = useThree((s) => s.gl) as unknown as THREE.WebGPURenderer;
   const setDpr = useThree((s) => s.setDpr);
@@ -24,7 +27,7 @@ export function PerfProbe() {
     // R3F renders outside three's animation loop, so the counts are read and reset here, once a frame.
     gl.info.autoReset = false;
     setDpr(governor.ratio);
-    notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery });
+    notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery, bloom: governor.bloom });
     // Another canvas (the title's) draws its shadow every frame.
     return () => notePerf({ shadowEvery: 1 });
   }, [gl, setDpr, governor]);
@@ -50,10 +53,10 @@ export function PerfProbe() {
       triangles: gl.info.render.triangles,
     });
     gl.info.reset();
-    if (governor.sample(ms)) {
+    if (!pinned() && governor.sample(ms)) {
       settled = governor.level;
       if (governor.ratio !== perfStats().pixelRatio) setDpr(governor.ratio);
-      notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery });
+      notePerf({ pixelRatio: governor.ratio, shadowEvery: governor.shadowEvery, bloom: governor.bloom });
     }
     const s = second.current;
     if (ms > 0 && ms < 250) {
