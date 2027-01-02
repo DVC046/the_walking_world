@@ -20,6 +20,26 @@ const LOOK_EVERY = 60 * 60_000;
  */
 const REGISTER_AFTER_MS = 10_000;
 
+/**
+ * How long the title rests before a take-over is asked, and asked again until it happens: when the old worker stops to
+ * hand over just as the title's own requests wake it, Chrome drops the handover (the new version would then wait until
+ * every tab closed).
+ */
+const TITLE_RESTS_MS = 2000;
+
+/** Runs `then` at the title: now, or when the flow next comes back to it. */
+function atTitle(then: () => void): void {
+  if (safeToUpdate(useFlow.getState().screen)) {
+    then();
+    return;
+  }
+  const stop = useFlow.subscribe((state) => {
+    if (!safeToUpdate(state.screen)) return;
+    stop();
+    then();
+  });
+}
+
 /** Calls `then` once the title has drawn (the probe's backend known) or after `REGISTER_AFTER_MS`. */
 function afterFirstLoad(then: () => void): void {
   let done = false;
@@ -42,24 +62,26 @@ export function serveOffline(): void {
   const workers = navigator.serviceWorker;
   let taking = false;
   let waiting: ServiceWorker | null = null;
-  // The worker that took over at the title: the page reloads on its files. (The first install's own claim changes
-  // the controller too; that one keeps the page.)
+  // The worker that took over: the page reloads on its files, at the title only (a late one waits for it too). (The
+  // first install's own claim changes the controller as well; that one keeps the page.)
   workers.addEventListener('controllerchange', () => {
-    if (taking) location.reload();
+    if (taking) atTitle(() => location.reload());
   });
   const takeOver = (worker: ServiceWorker) => {
     if (waiting === worker) return;
     waiting = worker;
-    const go = () => {
-      taking = true;
-      worker.postMessage(TAKE_OVER);
-    };
-    if (safeToUpdate(useFlow.getState().screen)) return go();
-    const stop = useFlow.subscribe((state) => {
-      if (!safeToUpdate(state.screen)) return;
-      stop();
-      go();
-    });
+    const ask = () =>
+      atTitle(() => {
+        setTimeout(() => {
+          if (worker.state !== 'installed') return;
+          if (safeToUpdate(useFlow.getState().screen)) {
+            taking = true;
+            worker.postMessage(TAKE_OVER);
+          }
+          ask();
+        }, TITLE_RESTS_MS);
+      });
+    ask();
   };
 
   afterFirstLoad(() => register(workers, takeOver));

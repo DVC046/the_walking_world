@@ -52,7 +52,8 @@ models, headed by the build's files (no sourcemaps) and their hash, `VERSION`. A
 `ww-<VERSION>`, then answers from it first (a page address: `/index.html`), the rest from the network.
 `platform/offline.ts` registers it in a production build on the web only, once the title has drawn (or after 10 s: its
 install fetches the whole build and must not share the line with the first load); a new version installs and waits for the title
-(`safeToUpdate`), takes over and the page reloads: never in a map. Installing: the manifest's PNG and maskable icons, the
+(`safeToUpdate`), takes over once the title has rested 2 s (asked while the title's requests run, Chrome drops it), asked again
+until it does, and the page reloads: never in a map. Installing: the manifest's PNG and maskable icons, the
 browser's own prompt. e2e `offline` runs on a build (testing.md).
 
 ## Rendering

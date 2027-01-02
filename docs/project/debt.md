@@ -45,10 +45,6 @@ ship with it).
   open the neck (assets/boss/ashen_maw, reworks.md). Maybe a gentler head turn in those clips.
 - [M5.G1] `e2e boss` once missed the Wayfarer's keep by 0.005 (|x| 0.705 against 0.7, 2026-12-31): passed again on
   the rerun; the keep's slack (rig.ts `KEEP_LOW`, boss.spec) is marginal.
-- [M5.G1] `e2e offline` "a new version waits…" fails in the desk's Chrome (2027-01-01): after a map was played the waiting
-  worker gets `ww:take-over` and calls `skipWaiting()`, which never settles, so the old version stays until its tabs close (a
-  later visit has the new one). Not the look pass: the build of 519fbee does the same. An update found at the title takes
-  over as it should. Ruled out: open requests, unanswered fetch events, streamed bodies (answered from memory: the same).
 - [M5.G1] `e2e perf` the boss: the step 0.56–0.58 ms against 0.5 (2027-01-01), within what this desk measured before the look
   pass (0.57–0.73, performance.md); its frames now 18–24 ms median at 4× CPU.
 - [M8] The Pale Drifts, the Cinder Wood and the Sunken Court borrow loading paintings (`BORROWED`, LoadingScreen.tsx) and

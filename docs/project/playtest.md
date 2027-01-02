@@ -487,3 +487,6 @@ Open from the M0 log (archive/playtest-m0.md):
 - 2027-01-02 readability: `pnpm e2e readability` on the desktop was red at both text sizes: the spec knew only outlines and
   box shadows, not Shattered Ink's glow. Taught that, it found one real fault, no visible focus on the chosen Archive
   entry; fixed, 3 of 3 green. Not rerun on the phone, where the focus check is skipped.
+- 2027-01-02 offline: the worker's states read over Chrome's protocol found the lost handover; asking again at once failed 2 runs
+  of 4, resting first took over in 8 of 8, 3 s after the title. `pnpm e2e offline` on the phone green, 2 of 2; not rerun on
+  Firefox or WebKit.
