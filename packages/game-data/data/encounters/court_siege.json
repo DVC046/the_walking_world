@@ -1,0 +1,114 @@
+{
+  "$schema": "../../schemas/encounter.json",
+  "id": "court_siege",
+  "name": "encounter.court_siege.name",
+  "hint": "encounter.court_siege.hint",
+  "variation": "siege",
+  "cap": 80,
+  "obstacle": {
+    "every": 180,
+    "strikes": 10
+  },
+  "phases": [
+    {
+      "at": 0,
+      "kind": "quiet",
+      "message": "encounter.court_siege.enter"
+    },
+    {
+      "at": 0.1,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "ahead",
+          "every": 1200
+        },
+        {
+          "enemy": "hollowling",
+          "count": 7,
+          "edge": "ahead",
+          "every": 480
+        }
+      ],
+      "message": "encounter.court_siege.ahead"
+    },
+    {
+      "at": 0.22,
+      "kind": "quiet"
+    },
+    {
+      "at": 0.32,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "behind",
+          "every": 900
+        },
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "behind",
+          "every": 480
+        }
+      ]
+    },
+    {
+      "at": 0.43,
+      "kind": "quiet",
+      "message": "encounter.court_siege.kneel"
+    },
+    {
+      "at": 0.56,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "screamer",
+          "count": 2,
+          "edge": "sides"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "any",
+          "every": 480
+        }
+      ]
+    },
+    {
+      "at": 0.65,
+      "kind": "quiet"
+    },
+    {
+      "at": 0.74,
+      "kind": "objective",
+      "groups": [
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "ahead",
+          "every": 720
+        },
+        {
+          "enemy": "hollowling",
+          "count": 10,
+          "edge": "sides",
+          "every": 480
+        },
+        {
+          "enemy": "screamer",
+          "count": 2,
+          "edge": "ahead"
+        }
+      ],
+      "message": "encounter.court_siege.blocked"
+    },
+    {
+      "at": 0.93,
+      "kind": "quiet"
+    }
+  ]
+}

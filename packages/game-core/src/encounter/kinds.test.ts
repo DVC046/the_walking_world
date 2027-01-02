@@ -187,17 +187,21 @@ describe('the game’s scripts', () => {
     }
   });
 
-  it('the causeway’s and the Ravine’s encounters are quiet for a quarter of the colossus’s walk', () => {
+  it('every encounter but the boss’s is quiet for a quarter of the colossus’s walk', {
+    timeout: 60_000,
+  }, () => {
     expect(quietShare(sampleOptions('quiet', SAMPLE_START), 'causeway_crossing')).toBeGreaterThanOrEqual(
       0.25,
     );
-    const ravine = MAPS_BY_ID.hollow_ravine;
     const wayfarer = WAYFARERS_BY_ID[SAMPLE_START.wayfarer];
     const colossus = COLOSSI_BY_ID[SAMPLE_START.colossus];
-    if (!ravine || !wayfarer || !colossus) throw new Error('no Ravine');
-    const { map } = assembleMap({ map: ravine, modules: MODULES, wayfarer, colossus });
-    if (!map) throw new Error('the Ravine did not build');
-    const options = { map, content: GAME_CONTENT, seed: 'quiet', start: SAMPLE_START };
-    expect(quietShare(options, ravine.encounter)).toBeGreaterThanOrEqual(0.25);
+    if (!wayfarer || !colossus) throw new Error('no wayfarer or colossus');
+    for (const def of Object.values(MAPS_BY_ID)) {
+      if (ENCOUNTERS_BY_ID[def.encounter]?.variation === 'boss') continue;
+      const { map } = assembleMap({ map: def, modules: MODULES, wayfarer, colossus });
+      if (!map) throw new Error(`${def.id} did not build`);
+      const options = { map, content: GAME_CONTENT, seed: 'quiet', start: SAMPLE_START };
+      expect(quietShare(options, def.encounter), def.id).toBeGreaterThanOrEqual(0.25);
+    }
   });
 });

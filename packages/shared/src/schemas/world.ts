@@ -60,7 +60,20 @@ export const Encounter = z
 export type Encounter = z.infer<typeof Encounter>;
 
 /** The role a module plays (docs/game/06-maps.md#modules). Route modules carry the way; side modules hold sites. */
-export const RouteRole = z.enum(['start', 'road', 'bend', 'narrows', 'arena', 'obstacle', 'gate']);
+export const RouteRole = z.enum([
+  'start',
+  'road',
+  'bend',
+  'narrows',
+  'arena',
+  'obstacle',
+  'gate',
+  'plain',
+  'split',
+  'switchback',
+  'grove',
+  'court',
+]);
 export const SideRole = z.enum(['pocket', 'canyon', 'clearing']);
 
 export const Door = z.enum(['n', 'e', 's', 'w']);
@@ -104,6 +117,11 @@ export const MapModule = z
     role: z.union([RouteRole, SideRole]),
     weight: z.number().min(0).max(10).default(1),
     doors: z.array(Door).min(1),
+    /**
+     * Route modules: of its n and s doors, those open beyond the road's eight cells, as far as the corners. Two wide
+     * doors make one ground; what a wide door does not meet is closed with cliff (docs/game/06-maps.md#modules).
+     */
+    wide: z.array(z.enum(['n', 's'])).optional(),
     cells: z.array(z.string()).length(MODULE_SIZE),
     /** Route modules: the colossus's way through, as cell centres from the s door to the n door. */
     route: z
@@ -131,13 +149,17 @@ export function moduleProblems(m: MapModule): string[] {
     w: (i) => at(0, i),
     e: (i) => at(last, i),
   };
+  const wide: readonly Door[] = m.wide ?? [];
+  if (wide.length && m.kind !== 'route') problems.push('only a route module opens wide');
+  for (const door of wide) if (!m.doors.includes(door)) problems.push(`wide door ${door} is not a door`);
   for (const door of Door.options) {
     const open = m.doors.includes(door);
     for (let i = 0; i < MODULE_SIZE; i++) {
       const inDoor = DOOR_SPAN[door].includes(i);
       const cell = edges[door](i);
       if (open && inDoor && blocks(cell)) problems.push(`door ${door} is closed at ${i}`);
-      if ((!open || !inDoor) && !blocks(cell)) problems.push(`edge ${door} is open at ${i} outside a door`);
+      const may = open && (inDoor || (wide.includes(door) && i > 0 && i < last));
+      if (!may && !blocks(cell)) problems.push(`edge ${door} is open at ${i} outside a door`);
     }
   }
   const isRoute = m.kind === 'route';
@@ -194,9 +216,9 @@ export function moduleProblems(m: MapModule): string[] {
 
 /**
  * A map's light and air (docs/game/11-art-direction.md#camera-and-light): the amber of the open marches, the dusk
- * of the ravine, the darker red at the Black Gate. The client holds each one's colours (rendering/materials/sky.ts).
+ * of the ravine, the darker red at the Black Gate; the pale air of falling ash, the night's blue, a clear dawn. The client holds each one's colours (rendering/materials/sky.ts).
  */
-export const Sky = z.enum(['amber', 'dusk', 'gate']);
+export const Sky = z.enum(['amber', 'dusk', 'gate', 'ashfall', 'night', 'dawn']);
 export type Sky = z.infer<typeof Sky>;
 
 /** A landmark's side on the ground, in m: within half a module. */

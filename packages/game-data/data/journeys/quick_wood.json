@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "quick_wood",
+  "name": "journey.quick_wood.name",
+  "hint": "journey.quick_wood.hint",
+  "region": "ashen_marches",
+  "kind": "quick",
+  "maps": ["cinder_wood"],
+  "unlock": {
+    "reached": "cinder_wood"
+  }
+}

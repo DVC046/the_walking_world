@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/map.json",
+  "id": "cinder_wood",
+  "name": "map.cinder_wood.name",
+  "hint": "map.cinder_wood.hint",
+  "region": "ashen_marches",
+  "slots": ["start", "grove", "grove", "bend", "grove", "grove", "split", "grove"],
+  "sites": [
+    {
+      "slot": 1,
+      "side": "either",
+      "depth": 1,
+      "discovery": "forgotten_shrine"
+    },
+    {
+      "slot": 4,
+      "side": "either",
+      "depth": 2,
+      "discovery": "ancient_workshop",
+      "guard": "hollow_stalker"
+    },
+    {
+      "slot": 6,
+      "side": "either",
+      "depth": 2,
+      "discovery": "hidden_settlement"
+    }
+  ],
+  "encounter": "wood_watch",
+  "sky": "night",
+  "landmark": "fallen_statue",
+  "landmarkSize": [3.4, 3.4],
+  "available": true
+}

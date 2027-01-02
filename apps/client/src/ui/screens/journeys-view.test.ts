@@ -39,10 +39,16 @@ describe('the journey hub', () => {
     ]);
   });
 
-  it("the data's: the expedition and the causeway open from the start, the ravine and the gate once reached", () => {
+  it("the data's: the first expedition and the causeway open from the start, the rest once their maps are reached", () => {
     const fresh = journeyHub(JOURNEYS, [], MAPS_BY_ID);
     expect(fresh.long.length).toBeGreaterThan(0);
-    expect(fresh.long.every((o) => o.open)).toBe(true);
+    expect(fresh.long.map((o) => [o.id, o.open, o.needs])).toEqual([
+      ['ashen_expedition', true, null],
+      ['long_way_round', false, 'map.hollow_ravine.name'],
+    ]);
+    // The second expedition opens after the first one's first map.
+    const ravine = journeyHub(JOURNEYS, ['broken_causeway', 'hollow_ravine'], MAPS_BY_ID);
+    expect(ravine.long.every((o) => o.open)).toBe(true);
     expect(fresh.quick.filter((o) => o.open).length).toBe(1);
     expect(fresh.quick.filter((o) => !o.open).every((o) => o.needs !== null)).toBe(true);
     const all = journeyHub(
@@ -51,6 +57,13 @@ describe('the journey hub', () => {
       MAPS_BY_ID,
     );
     expect(all.quick.every((o) => o.open)).toBe(true);
-    expect(all.quick.map((o) => o.first)).toEqual(['broken_causeway', 'hollow_ravine', 'the_black_gate']);
+    expect(all.quick.map((o) => o.first)).toEqual([
+      'broken_causeway',
+      'hollow_ravine',
+      'the_black_gate',
+      'pale_drifts',
+      'cinder_wood',
+      'sunken_court',
+    ]);
   });
 });

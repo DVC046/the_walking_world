@@ -38,11 +38,10 @@ replayed log), and **golden runs** (map, seed, log → hash). Pinned values chan
 `*.slow.test.ts`, at a card's end for its mechanic and at the major points. The longest are fairness over seeds
 (M3.A6, docs/game/07-fairness.md), measured on a 12-core desk, both at once:
 
-- `worldgen/src/fairness.slow.test.ts`: 5,000 seeds of each map whose roles all have modules (the Causeway, the
-  Ravine; the Black Gate once its gate module exists) pass every map check, ≤ 1 % after a retry: ≈ 4 min.
+- `worldgen/src/fairness.slow.test.ts`: 5,000 seeds of each of the six maps pass every map check, ≤ 1 % after a
+  retry: ≈ 4 min.
 - `game-core/src/fairness*.slow.test.ts`, six shards of `fairness.fixtures.ts` that Vitest runs on six cores: the
-  colossus's feet on its walked path over the same 5,000 seeds of all three maps (the Black Gate with a road for its
-  gate), and 500 scripted runs (the guardian, follower and careless players to the colossus's end, the random one
+  colossus's feet on its walked path over the same 5,000 seeds of every map, and 500 scripted runs (the guardian, follower and careless players to the colossus's end, the random one
   for two minutes) with no hit without its warning, no Hollow entering within 14 m, nobody inside a wall or lost
   while following, the colossus never blocked: ≈ 6 min.
 

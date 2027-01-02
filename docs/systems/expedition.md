@@ -77,7 +77,8 @@ alone), the map crossed with its Hollow defeated, time and sites found, what it 
 map starts with (30 % rested), the next map's name, **Continue** (focused) and Leave the journey (`leaveJourney`).
 Otherwise the result screen shows the journey (an expedition completed: after its ending, story.md): how it ended, the counts summed over its maps (`journeyResult`). A saved
 replay (development) is offered on a journey's first map only: the later ones start with what the first carried.
-`pnpm e2e journey --all` crosses the causeway (the dev panel's arrive) to the rest and the Ravine, and leaves from
+The second expedition (`long_way_round`, four maps, ending at the Black Gate so the ending holds) opens once the Ravine
+is reached; a locked one says which map to reach. `pnpm e2e journey --all` crosses the causeway (the dev panel's arrive) to the rest and the Ravine, and leaves from
 the second rest, on every screen (`screenshots/e2e-journey-rest*.png`); `game/journey.test.ts` the default, the seeds, the
 rest's view, the results.
 

@@ -9,7 +9,7 @@ import * as THREE from 'three/webgpu';
 import { groundUniforms } from '../map/ground-material';
 import { SCENE } from '../palette';
 import { shadowEvery } from '../perf/stats';
-import { type MOTE_COUNT, motePosition, motes, SKIES, type Sky } from './sky';
+import { MOTE_COUNT, motePosition, motes, SKIES, type Sky } from './sky';
 
 /** The shadow covers this much round the view's centre, in m: the widest frame's ground. */
 const SHADOW_REACH = 30;
@@ -42,15 +42,17 @@ function moteMaterial(kind: keyof typeof MOTE_COUNT): THREE.MeshBasicNodeMateria
 
 function Motes({
   kind,
+  count,
   centre,
   still,
 }: {
   kind: keyof typeof MOTE_COUNT;
+  count: number;
   centre: THREE.Vector3;
   still: boolean;
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
-  const list = useMemo(() => motes(kind), [kind]);
+  const list = useMemo(() => motes(kind, count), [kind, count]);
   const geometry = useMemo(() => new THREE.PlaneGeometry(2, 2), []);
   const material = useMemo(() => moteMaterial(kind), [kind]);
   const time = useRef(0);
@@ -157,8 +159,12 @@ export function Atmosphere({
         shadow-camera-near={1}
         shadow-camera-far={SUN_DISTANCE * 2}
       />
-      <Motes kind="ash" centre={centre} still={still} />
-      <Motes kind="embers" centre={centre} still={still} />
+      {(['ash', 'embers'] as const).map((kind) => {
+        const count = look.motes?.[kind] ?? MOTE_COUNT[kind];
+        return count > 0 ? (
+          <Motes key={`${kind}/${count}`} kind={kind} count={count} centre={centre} still={still} />
+        ) : null;
+      })}
     </>
   );
 }

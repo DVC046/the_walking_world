@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "long_way_round",
+  "name": "journey.long_way_round.name",
+  "hint": "journey.long_way_round.hint",
+  "region": "ashen_marches",
+  "kind": "expedition",
+  "maps": ["pale_drifts", "cinder_wood", "sunken_court", "the_black_gate"],
+  "unlock": {
+    "reached": "hollow_ravine"
+  }
+}

@@ -12,7 +12,9 @@ diorama from primitives: knuckle-walking, the shrine on its back, the core pulsi
 pillars passing, embers), the version, the renderer and where saves live. The first time, **Begin the journey** begins the
 Ashen Marches expedition; after that it opens the **journey hub** (**Continue** when a journey waits between maps): Continue
 the saved journey at its next map, the expedition, or a quick journey of one map for each map reached (the causeway from
-the start; the ravine and the gate locked, naming the map that opens them, until an expedition reaches them); Again on
+the start; the others locked, naming the map that opens them, until an expedition reaches them). Reaching the Ravine opens the second
+expedition, **The Long Way Round**: the Pale Drifts (open ash, ambushes from both sides), the Cinder Wood (a night walk
+among dead trees, the Stalker by a workshop), the Sunken Court (walled yards at dawn, a siege), then the Black Gate; Again on
 the result plays the same journey anew (each journey on a new seed; the first on a device opens on the **awakening**: the colossus
 lying in the ash, the Wayfarer at its flank, the core lit, it rises and walks, about 12 s, Skip): the Broken Causeway, the Hollow Ravine, the Black Gate built from
 their modules; a map on which the Forgotten Shrine was woken first plays its memory (The Keeper's Hands: three sepia

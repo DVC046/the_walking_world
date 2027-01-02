@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/map.json",
+  "id": "pale_drifts",
+  "name": "map.pale_drifts.name",
+  "hint": "map.pale_drifts.hint",
+  "region": "ashen_marches",
+  "slots": ["start", "plain", "plain", "split", "plain", "plain", "split", "plain"],
+  "sites": [
+    {
+      "slot": 2,
+      "side": "either",
+      "depth": 1,
+      "discovery": "hidden_settlement"
+    },
+    {
+      "slot": 5,
+      "side": "either",
+      "depth": 2,
+      "discovery": "forgotten_shrine"
+    }
+  ],
+  "encounter": "drifts_ambush",
+  "sky": "ashfall",
+  "landmark": "broken_aqueduct",
+  "landmarkSize": [7, 2],
+  "available": true
+}

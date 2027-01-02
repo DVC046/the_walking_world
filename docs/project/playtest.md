@@ -476,3 +476,7 @@ Open from the M0 log (archive/playtest-m0.md):
   upright phone (1 run in 4): the shown places were centred on the world's axes, not the screen's; fixed (rig.ts `middleOf`).
   `journey`'s ten round trips: the frame governor's shadow read as a leak; the spec now knows its rung (41–43 draws, flat).
   CHECK on a real phone: frame rate, heat, and whether the small Hollow read at arm's length.
+- 2027-01-02 maps: `pnpm balance --journey long_way_round`, 60 seeds: the guardian completes all in 13.9 min, every aim met; the careless
+  player 35 % (the Court stops it, 48 % fallen; the Wood is easy, 78 % cleared). The first expedition with the new modules: all aims met, the
+  Ravine cleared whole 85 % (93 % before). The slow tiers green. Found and fixed: Hollow jammed in one-cell gaps of the first drafts.
+  Looked at on all screens in Chrome. CHECK on a real phone: is the Cinder Wood bright enough?

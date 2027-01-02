@@ -8,7 +8,7 @@ and recovery, inside sessions that fit a phone.
 | Session | Length | What | MVP |
 | ------- | ------ | ---- | --- |
 | **Quick journey** | 3–5 min | One map: defend, collect, an objective, a reward, saved | Each map once reached (the causeway from the start) |
-| **Expedition** | 10–20 min | Three maps with rests between: discoveries, a mini-boss, a safe stop after each map | The Ashen Marches |
+| **Expedition** | 10–20 min | Three maps with rests between: discoveries, a mini-boss, a safe stop after each map | The Ashen Marches; **The Long Way Round** (the Pale Drifts, the Cinder Wood, the Sunken Court, then the Black Gate), once the Ravine is reached |
 | Deep journey | 20–30 min | A whole region, several bosses, rare finds | After the MVP |
 
 The first launch starts the expedition with the awakening (02-story.md). A player never needs a long session to make
@@ -34,10 +34,10 @@ An encounter (`encounters/*.json`) is a list of **phases** keyed to the share of
 | Variation | What it asks | MVP |
 | --------- | ------------ | --- |
 | Pursuit | Fight while the colossus walks through a dangerous way | Broken Causeway |
-| Siege | The colossus is stopped (an obstacle) and surrounded; hold the Hollow off its body | Hollow Ravine |
+| Siege | The colossus is stopped (an obstacle) and surrounded; hold the Hollow off its body | Hollow Ravine, the Sunken Court |
 | Boss | A breaker and its waves | The Black Gate |
-| Ambush | Groups from several edges at once | phases of the above |
-| Exploration | A quiet map with optional discoveries and storytelling | quiet phases |
+| Ambush | Groups from several edges at once | The Pale Drifts |
+| Exploration | A quiet map with optional discoveries and storytelling | The Cinder Wood |
 | Rescue, Ritual, Hunt | Protect survivors; activate structures while defending; track an elite | After the MVP |
 
 Every major encounter includes at least one meaningful interaction with the colossus (a mark, a zone to defend, a
@@ -52,7 +52,7 @@ maps' own scripts, not by hidden scaling. After the MVP, a director that adapts 
 ## The siege
 
 At the `obstacle` slot the route crosses fallen rocks: the colossus stops and breaks them (its arms strike every 3 s, a
-bar on the HUD shows the progress, 40 s in all), while the phase's waves try to reach its legs and back. Then it walks on.
+bar on the HUD shows the progress, 40 s in the Ravine, 30 s in the Court), while the phase's waves try to reach its legs and back. Then it walks on.
 
 ## Between maps
 

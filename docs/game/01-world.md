@@ -60,8 +60,8 @@ Every map has a large landmark visible from afar, so the player sees something a
 it: a city in the skeleton of an ancient creature, a forest through the ruins of a giant machine, a bridge
 between stone pillars, a field of crystal trees, an observatory over a dead sea, **a giant statue that resembles
 the colossus**. In the Ashen Marches: the fallen watchtower, the statue of a kneeling Pilgrim, the Black Gate. In the MVP a map names
-its landmark in its data (06-maps.md#maps): the broken aqueduct over the Causeway, the kneeling Pilgrim's fallen statue
-in the Ravine and before the Gate.
+its landmark in its data (06-maps.md#maps): the broken aqueduct over the Causeway and the Pale Drifts, the kneeling Pilgrim's
+fallen statue in the Ravine, the Cinder Wood, the Sunken Court and before the Gate.
 
 ## Rare creatures
 

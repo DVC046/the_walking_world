@@ -12,10 +12,10 @@ import { hashJourney, type JourneyState, startJourney } from './state';
 /** The region's maps and modules, the Black Gate's gate module among them (M3.B2). */
 export const JOURNEY_WORLD: JourneyWorld = { maps: MAPS_BY_ID, modules: MODULES };
 
-/** The game's three-map expedition on `seed`. */
-export function expedition(seed: string): JourneyState {
-  const def = JOURNEYS_BY_ID.ashen_expedition;
-  if (!def) throw new Error('no ashen_expedition');
+/** An expedition of the game on `seed`: the first one's three maps, or the journey named. */
+export function expedition(seed: string, id = 'ashen_expedition'): JourneyState {
+  const def = JOURNEYS_BY_ID[id];
+  if (!def) throw new Error(`no ${id}`);
   return startJourney(def, seed, SAMPLE_START);
 }
 
@@ -70,9 +70,9 @@ export interface JourneyMeasure {
   readonly materials: Readonly<Record<string, number>>;
 }
 
-/** The expedition on `seed` played by `player`, each map measured (no replay: the slow test holds that). */
-export function measureJourney(player: PlayerName, seed: string, limit: number): JourneyMeasure {
-  let s = expedition(seed);
+/** The expedition (or the journey `id`) on `seed` played by `player`, each map measured (no replay: the slow test holds that). */
+export function measureJourney(player: PlayerName, seed: string, limit: number, id?: string): JourneyMeasure {
+  let s = expedition(seed, id);
   const maps: { map: string; measure: RunMeasure }[] = [];
   while (s.end === null) {
     const options = nextOptions(s);

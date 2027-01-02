@@ -11,6 +11,12 @@ describe('the loading screen painting', () => {
     }
   });
 
+  it('lends a map without a painting the nearest one, or a common one after', () => {
+    expect(loadingArt(0, 'map.pale_drifts.name')).toBe('load_causeway');
+    expect(loadingArt(0, 'map.cinder_wood.name')).toBe('load_rest');
+    for (let load = 0; load < 12; load++) expect(COMMON).toContain(loadingArt(load, 'map.cinder_wood.name'));
+  });
+
   it('shows a load not yet named a common painting, and a late name its map’s own once', () => {
     for (let load = 0; load < 12; load++) expect(COMMON).toContain(loadingArt(load, null));
     expect(firstArt('map.hollow_ravine.name')).toBe('load_ravine');

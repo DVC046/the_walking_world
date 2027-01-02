@@ -24,6 +24,13 @@ const MAP_ART: Readonly<Record<string, string>> = {
   hollow_ravine: 'load_ravine',
   the_black_gate: 'load_black_gate',
 };
+/** A map without a painting of its own borrows the one nearest it (docs/systems/site.md#the-loading-screen). */
+const BORROWED: Readonly<Record<string, string>> = {
+  pale_drifts: 'load_causeway',
+  cinder_wood: 'load_rest',
+  sunken_court: 'load_shrine',
+};
+const artOf = (map: string | null) => (map ? (MAP_ART[map] ?? BORROWED[map]) : undefined);
 const shown = new Set<string>();
 
 /** Where each painting's subject stands (0–1 across): an upright phone shows the middle 40% around it. */
@@ -45,21 +52,21 @@ const COMMON: readonly ArtId[] = LOADING_ART.filter((id) => !OWNED.has(id));
 /** The map's own painting, if this visit has not shown it yet (it is then marked shown). */
 export function firstArt(title: string | null): ArtId | null {
   const map = mapOf(title);
-  const own = map ? MAP_ART[map] : undefined;
+  const own = artOf(map);
   if (!map || !own || !hasArt(own) || shown.has(map)) return null;
   shown.add(map);
   return own;
 }
 
 /**
- * The painting of a load: the map's own the first time, else its own or a common one in turn. Never another
- * map's: a load not yet named shows a common one.
+ * The painting of a load: the map's own (or the one it borrows) the first time, else its own or a common one in turn.
+ * Never another map's: a load not yet named shows a common one.
  */
 export function loadingArt(load: number, title: string | null): ArtId | null {
   const first = firstArt(title);
   if (first) return first;
-  const own = MAP_ART[mapOf(title) ?? ''];
-  const pool = own && hasArt(own) ? [own, ...COMMON] : COMMON;
+  const own = artOf(mapOf(title));
+  const pool = own && hasArt(own) ? [...new Set<ArtId>([own, ...COMMON])] : COMMON;
   return pool.length ? (pool[(load + VISIT) % pool.length] ?? null) : null;
 }
 

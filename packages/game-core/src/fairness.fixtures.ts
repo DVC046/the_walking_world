@@ -96,7 +96,7 @@ export interface RunTally {
 }
 
 /**
- * Run `n`: map `n` mod 3 on seed `n`, played by the players in turn. At every step: no hit on the Wayfarer without its
+ * Run `n`: map `n` mod the maps on seed `n`, played by the players in turn. At every step: no hit on the Wayfarer without its
  * attack's warning shown long enough before, in the shown area, under the cap; no Hollow enters within 14 m of the
  * Wayfarer; the Wayfarer never inside a wall, and a player who follows never lost from the colossus (stuck); every
  * player but the random one sees the colossus walk to its route's end (never blocked) or the map end, completed or

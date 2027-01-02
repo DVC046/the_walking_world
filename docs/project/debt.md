@@ -38,12 +38,11 @@ ship with it).
   (release.md#hosts); Netlify and Cloudflare Pages read the release's `_headers`.
 - [M5.B10] The imported ground was tried in the game (M5.B4, `e2e-rework-*` screenshots): ash_ground's draft is a raised
   block with earthen sides (0.28 u), stone_path's a 0.23 u slab with a kerb of blocks; every cell showed outlined by dark
-  seams, so the code tiles stay. The cliff, the fallen rocks, the Black Gate and the settlement were not tried: their
+  seams, so the code tiles stay. The fallen rocks and the settlement were not tried: their
   drafts cannot meet their contracts (Compendium entries). Their 3D prompts are sharpened for a new draft.
 - [M5.G1] The imported Ashen Maw's `stagger` and `die` leave a few slivers (0.3–0.7 m) where its neck meets its body
   (the head's seam, y 4–4.7; M5.B7). M5.B12's `import.blend` does not serve it: a band made it no better, a cut would
   open the neck (assets/boss/ashen_maw, reworks.md). Maybe a gentler head turn in those clips.
-- [M5.G1] The Pilgrim's slam wind-up keeps one dark sliver at a raised shoulder (within the 1.8 m bend).
 - [M5.G1] `e2e boss` once missed the Wayfarer's keep by 0.005 (|x| 0.705 against 0.7, 2026-12-31): passed again on
   the rerun; the keep's slack (rig.ts `KEEP_LOW`, boss.spec) is marginal.
 - [M5.G1] `e2e offline` "a new version waits…" fails in the desk's Chrome (2027-01-01): after a map was played the waiting
@@ -52,3 +51,5 @@ ship with it).
   over as it should. Ruled out: open requests, unanswered fetch events, streamed bodies (answered from memory: the same).
 - [M5.G1] `e2e perf` the boss: the step 0.56–0.58 ms against 0.5 (2027-01-01), within what this desk measured before the look
   pass (0.57–0.73, performance.md); its frames now 18–24 ms median at 4× CPU.
+- [M8] The Pale Drifts, the Cinder Wood and the Sunken Court borrow loading paintings (`BORROWED`, LoadingScreen.tsx) and
+  landmarks; the wood's `dead_tree` has one look at one size. Each wants its own.

@@ -8,8 +8,8 @@ What the MVP holds, exactly, and what waits. If a feature is not here, it is aft
 | Area | In the MVP |
 | ---- | ---------- |
 | Region | The Ashen Marches |
-| Maps | Broken Causeway (pursuit), Hollow Ravine (siege), The Black Gate (boss) from modules by seed |
-| Sessions | Quick journey (each map once reached), the expedition (three maps), saved between maps |
+| Maps | Broken Causeway (pursuit), Hollow Ravine (siege), The Black Gate (boss); then the Pale Drifts (ambush), Cinder Wood (exploration), Sunken Court (siege); from modules by seed |
+| Sessions | Quick journey (each map once reached), two expeditions (three maps, then four), saved between maps |
 | The colossus | Walking the route, the lateral gait, footfalls, Defensive Sweep, Groundbreaker (on the mark), Resonance Pulse, core vitality and energy, zones legs, arms, back (arms and back upgradeable), stagger, the Wake, waiting |
 | The Wayfarer | Wayfarer's Blade (auto), Dash, Arc Burst, Guardian's Mark, recall, falling and being lifted |
 | Hollow | Hollowling, Ravager, Screamer, Hollow Stalker (elite), Ashen Maw (mini-boss, three phases) |

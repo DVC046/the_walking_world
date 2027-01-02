@@ -1,6 +1,6 @@
-// `pnpm balance [--expedition] [--seeds 50] [--players guardian,careless,random] [--limit 36000] [--json]` (cards M1.D1,
+// `pnpm balance [--expedition] [--journey <id>] [--seeds 50] [--players guardian,careless,random] [--limit 36000] [--json]` (cards M1.D1,
 // M5.A2, docs/systems/scripted.md#pnpm-balance): each scripted player crosses the sample causeway with its encounter
-// (or, with `--expedition`, plays the Ashen Marches expedition map by map) over many seeds, the runs spread over the
+// (or, with `--expedition`, plays the Ashen Marches expedition map by map; with `--journey`, that journey instead) over many seeds, the runs spread over the
 // machine's cores, and a table prints what the design measures (docs/game/16-design-guidance.md#what-we-measure). It
 // exits 1 when a player misses its aim. The simulation's
 // TypeScript loads through tsx, as the e2e replay does (the game's content is JSON imported without attributes).
@@ -30,7 +30,10 @@ if (process.argv[2] === '--worker') {
   process.on('message', (job) => {
     if (job === 'done') process.exit(0);
     if (job.expedition)
-      process.send({ player: job.player, journey: measureJourney(job.player, job.seed, job.limit) });
+      process.send({
+        player: job.player,
+        journey: measureJourney(job.player, job.seed, job.limit, job.journey),
+      });
     else process.send({ player: job.player, measure: measureSample(job.player, job.seed, job.limit) });
   });
   process.send('ready');
@@ -48,7 +51,8 @@ async function main() {
   const limit = Number(option('limit', '36000'));
   const players = option('players', 'guardian,careless,random').split(',');
   const json = process.argv.includes('--json');
-  const expedition = process.argv.includes('--expedition');
+  const journey = option('journey', undefined);
+  const expedition = process.argv.includes('--expedition') || journey !== undefined;
   const { PLAYERS } = await tsImport(SAMPLE, import.meta.url);
   const { balanceRow } = await tsImport(MEASURE, import.meta.url);
   for (const p of players) {
@@ -59,11 +63,18 @@ async function main() {
   }
 
   const jobs = players.flatMap((player) =>
-    Array.from({ length: seeds }, (_, i) => ({ player, seed: `balance-${i + 1}`, limit, expedition })),
+    Array.from({ length: seeds }, (_, i) => ({
+      player,
+      seed: `balance-${i + 1}`,
+      limit,
+      expedition,
+      journey,
+    })),
   );
   const started = Date.now();
   const results = await runAll(jobs, Math.max(1, Math.min(availableParallelism() - 1, jobs.length)));
-  if (expedition) return reportExpedition(results, { seeds, limit, players, json, started, balanceRow });
+  if (expedition)
+    return reportExpedition(results, { seeds, limit, players, json, started, balanceRow, journey });
   const rows = players.map((player) => ({
     player,
     row: balanceRow(results.filter((r) => r.player === player).map((r) => r.measure)),
@@ -90,7 +101,7 @@ async function main() {
 }
 
 /** The expedition's tables: a row per player and map, the journey's length and what it kept, and the aims. */
-async function reportExpedition(results, { seeds, limit, players, json, started, balanceRow }) {
+async function reportExpedition(results, { seeds, limit, players, json, started, balanceRow, journey }) {
   const { UPGRADES_BY_ID } = await tsImport(DATA, import.meta.url);
   const cost = UPGRADES_BY_ID[FIRST_UPGRADE].cost;
   const affords = (m) => Object.entries(cost).every(([id, n]) => (m[id] ?? 0) >= n);
@@ -126,7 +137,7 @@ async function reportExpedition(results, { seeds, limit, players, json, started,
     console.log(JSON.stringify({ seeds, limit, rows, journeys, runs: results }, null, 2));
   } else {
     console.log(
-      `The Ashen Marches expedition, ${seeds} seeds per player, at most ${limit} steps a map (${seconds} s):\n`,
+      `${journey ?? 'The Ashen Marches expedition'}, ${seeds} seeds per player, at most ${limit} steps a map (${seconds} s):\n`,
     );
     printTable(rows);
     console.log(

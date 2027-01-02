@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "quick_court",
+  "name": "journey.quick_court.name",
+  "hint": "journey.quick_court.hint",
+  "region": "ashen_marches",
+  "kind": "quick",
+  "maps": ["sunken_court"],
+  "unlock": {
+    "reached": "sunken_court"
+  }
+}

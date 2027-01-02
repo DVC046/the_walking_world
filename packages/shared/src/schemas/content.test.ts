@@ -132,4 +132,20 @@ describe('map modules', () => {
     ).toBe(true);
     expect(moduleProblems({ ...route, route: [] })).toContain('a route module names its route');
   });
+
+  it('opens an edge beyond the road only where the door is wide, and never at the corners', () => {
+    const cells = [...route.cells];
+    cells[0] = `##${'.'.repeat(20)}##`;
+    const open = 'edge n is open at 2 outside a door';
+    expect(moduleProblems({ ...route, cells })).toContain(open);
+    expect(moduleProblems({ ...route, cells, wide: ['n'] })).toEqual([]);
+    cells[0] = '.'.repeat(24);
+    // The corner belongs to both edges.
+    expect(moduleProblems({ ...route, cells, wide: ['n'] })).toEqual([
+      'edge n is open at 0 outside a door',
+      'edge n is open at 23 outside a door',
+      'edge e is open at 0 outside a door',
+      'edge w is open at 0 outside a door',
+    ]);
+  });
 });

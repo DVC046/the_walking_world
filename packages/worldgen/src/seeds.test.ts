@@ -66,6 +66,23 @@ describe('maps by seed', () => {
     expect(new Set(maps.flatMap((m) => m.map?.sites.map((s) => s.side) ?? [])).size).toBe(2);
   });
 
+  it('repeats no module before every other of its role has come, but where a site needs a door', () => {
+    for (const map of complete)
+      for (let seed = 0; seed < 20; seed++) {
+        const { map: built } = assembleMap({ map, modules: MODULES, seed, ...bodies });
+        const beside = new Set(map.sites.map((s) => s.slot));
+        for (const role of new Set(map.slots)) {
+          const all = ofRole(map, [role]).length;
+          const own = built?.slots.flatMap((s, i) =>
+            s.role === role && !beside.has(i) ? [built.modules[s.module]?.id] : [],
+          );
+          const most = Math.ceil(map.slots.filter((r) => r === role).length / all);
+          for (const id of new Set(own))
+            expect(own?.filter((x) => x === id).length, `${map.id} ${seed}: ${id}`).toBeLessThanOrEqual(most);
+        }
+      }
+  });
+
   it('prints three seeds the same', () => {
     for (const seed of ['one', 'two', 'three']) {
       const { map } = assembleMap({ map: causeway, modules: MODULES, seed, ...bodies });

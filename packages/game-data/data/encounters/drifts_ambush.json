@@ -1,0 +1,129 @@
+{
+  "$schema": "../../schemas/encounter.json",
+  "id": "drifts_ambush",
+  "name": "encounter.drifts_ambush.name",
+  "hint": "encounter.drifts_ambush.hint",
+  "variation": "ambush",
+  "cap": 70,
+  "phases": [
+    {
+      "at": 0,
+      "kind": "quiet",
+      "message": "encounter.drifts_ambush.enter"
+    },
+    {
+      "at": 0.1,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 6,
+          "edge": "left",
+          "every": 720
+        },
+        {
+          "enemy": "hollowling",
+          "count": 6,
+          "edge": "right",
+          "every": 720
+        }
+      ],
+      "message": "encounter.drifts_ambush.both"
+    },
+    {
+      "at": 0.2,
+      "kind": "quiet"
+    },
+    {
+      "at": 0.28,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 7,
+          "edge": "left",
+          "every": 540
+        },
+        {
+          "enemy": "hollowling",
+          "count": 7,
+          "edge": "right",
+          "every": 540
+        },
+        {
+          "enemy": "ravager",
+          "count": 1,
+          "edge": "behind",
+          "every": 1200
+        }
+      ]
+    },
+    {
+      "at": 0.43,
+      "kind": "quiet",
+      "message": "encounter.drifts_ambush.tents"
+    },
+    {
+      "at": 0.56,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "behind",
+          "every": 480
+        },
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "ahead",
+          "every": 480
+        },
+        {
+          "enemy": "screamer",
+          "count": 2,
+          "edge": "sides"
+        }
+      ],
+      "message": "encounter.drifts_ambush.ends"
+    },
+    {
+      "at": 0.69,
+      "kind": "quiet"
+    },
+    {
+      "at": 0.77,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "hollowling",
+          "count": 6,
+          "edge": "left",
+          "every": 420
+        },
+        {
+          "enemy": "hollowling",
+          "count": 6,
+          "edge": "right",
+          "every": 420
+        },
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "ahead",
+          "every": 1200
+        },
+        {
+          "enemy": "ravager",
+          "count": 1,
+          "edge": "behind"
+        }
+      ],
+      "message": "encounter.drifts_ambush.all"
+    },
+    {
+      "at": 0.95,
+      "kind": "quiet"
+    }
+  ]
+}

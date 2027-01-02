@@ -1,0 +1,93 @@
+{
+  "$schema": "../../schemas/encounter.json",
+  "id": "wood_watch",
+  "name": "encounter.wood_watch.name",
+  "hint": "encounter.wood_watch.hint",
+  "variation": "exploration",
+  "cap": 50,
+  "phases": [
+    {
+      "at": 0,
+      "kind": "quiet",
+      "message": "encounter.wood_watch.enter"
+    },
+    {
+      "at": 0.16,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "screamer",
+          "count": 1,
+          "edge": "ahead"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "behind",
+          "every": 540
+        }
+      ],
+      "message": "encounter.wood_watch.voices"
+    },
+    {
+      "at": 0.28,
+      "kind": "quiet",
+      "message": "encounter.wood_watch.lamp"
+    },
+    {
+      "at": 0.44,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "ravager",
+          "count": 3,
+          "edge": "sides"
+        },
+        {
+          "enemy": "screamer",
+          "count": 1,
+          "edge": "sides"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 8,
+          "edge": "any",
+          "every": 480
+        }
+      ]
+    },
+    {
+      "at": 0.55,
+      "kind": "quiet",
+      "message": "encounter.wood_watch.eyes"
+    },
+    {
+      "at": 0.74,
+      "kind": "wave",
+      "groups": [
+        {
+          "enemy": "screamer",
+          "count": 2,
+          "edge": "ahead"
+        },
+        {
+          "enemy": "hollowling",
+          "count": 10,
+          "edge": "behind",
+          "every": 480
+        },
+        {
+          "enemy": "ravager",
+          "count": 2,
+          "edge": "behind",
+          "every": 900
+        }
+      ],
+      "message": "encounter.wood_watch.leave"
+    },
+    {
+      "at": 0.91,
+      "kind": "quiet"
+    }
+  ]
+}

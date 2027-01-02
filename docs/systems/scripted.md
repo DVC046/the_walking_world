@@ -34,7 +34,7 @@ time outside, recalls, the mean quiet share and the marks in a fight over the mi
 
 ## `pnpm balance`
 
-`tools/scripts/balance.mjs [--expedition] [--seeds 50] [--players guardian,careless,random] [--limit 36000] [--json]`:
+`tools/scripts/balance.mjs [--expedition] [--journey <id>] [--seeds 50] [--players guardian,careless,random] [--limit 36000] [--json]`:
 every player crosses the sample causeway with `causeway_crossing` on seeds `balance-1 …`, the runs spread over forked
 workers (one per core but one; each loads the simulation through tsx, `golden/sample.ts`'s `measureSample`). It prints
 the table and the aims, and exits 1 when one is missed: **the guardian clears ≥ 90 %, the careless player < 60 %**. 600
@@ -69,6 +69,9 @@ Knuckles (15 and 3) every time. What it says: ignoring the legs costs the causew
 seconds, and costs the expedition: the careless player falls on the Ravine 45 % and at the Gate 49 %, and completes 27 %
 of them. The random player, recalled about twice a run, falls on the causeway 90 %. The guardian is never outside the
 Wake on any map.
+
+`--journey <id>` plays another expedition to the same aims. The Long Way Round (2027-01-02, 60 seeds, the guardian): 13.9 min, all
+completed; cleared 100, 100, 93 and 100 %, quiet 28 to 33 %, 3.1 to 4.1 fight marks a minute.
 
 ## Tests
 

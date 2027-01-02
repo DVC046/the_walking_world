@@ -97,7 +97,8 @@ later it fades in 320 ms. It lets the map through after 20 s whatever is still o
 without a map or a 3D context.
 
 It shows the map's own painting (`load_causeway`, `load_ravine`, `load_black_gate`) the first time that map opens in a
-visit, else its own or one of no map (`load_shrine`, `load_rest`) in turn, never another map's. A load not named
+visit, else its own or one of no map (`load_shrine`, `load_rest`) in turn, never another map's; the Pale Drifts, the Cinder Wood and the Sunken Court have
+none yet and borrow `load_causeway`, `load_rest` and `load_shrine` (`BORROWED`, debt). A load not named
 within 0.7 s shows one of no map, and a late name brings the map's own in its place once (`loading-art.test.ts`); the region, the map's name, one of eight tips
 (`ui.loading.tip.*`) and the bar with its step's line. Only transforms and opacity move (the painting drifts, warm rays
 slide, embers rise), so the compositor keeps it moving while the page compiles; no WebGL of its own. It never takes a

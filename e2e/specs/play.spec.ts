@@ -181,13 +181,16 @@ test('the colossus walks: a sequence of its stride beside the Wayfarer', async (
 });
 
 /**
- * The three maps' starts under their skies, the landmark on its anchor beside the start (card M3.C4). The Black
+ * The maps' starts under their skies, the landmark on its anchor beside the start (card M3.C4). The Black
  * Gate cannot be played until its modules are made: the ravine stands in under its sky (`&sky=`, development).
  */
 const STARTS = [
   { name: 'broken_causeway', query: 'play=broken_causeway', sky: 'amber' },
   { name: 'hollow_ravine', query: 'play=hollow_ravine', sky: 'dusk' },
   { name: 'the_black_gate', query: 'play=hollow_ravine&sky=gate', sky: 'gate' },
+  { name: 'pale_drifts', query: 'play=pale_drifts', sky: 'ashfall' },
+  { name: 'cinder_wood', query: 'play=cinder_wood', sky: 'night' },
+  { name: 'sunken_court', query: 'play=sunken_court', sky: 'dawn' },
 ] as const;
 
 test("the maps' starts: each under its sky, the landmark in view, within the frame budget", async ({

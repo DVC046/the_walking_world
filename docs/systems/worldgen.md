@@ -35,7 +35,8 @@ or not; `orient.ts` reads cells, doors and route through it).
 2. Each seam between neighbours (and the map's own east and west sides) is compared cell by cell: an open cell facing
    an empty square is a door that met nothing, sealed with cliff and listed in `sealed`; an open cell facing a closed
    cell of a module is a **mismatched door**, reported with the module's rows (from the north) or columns, and sealed.
-   The map's south and north edges stay open where the route enters and leaves.
+   A **wide door**'s cells beyond the road (`MapModule.wide`) that face something narrower, or the map's south or north
+   end, are closed with cliff silently: no mismatch. The ends stay open where the route enters and leaves.
 3. The modules' routes (flipped with their module) join into one polyline; a gap between two slots is reported.
 4. Spots, sites and the start are collected, the landmark's and the sites' footprints block (below); then the checks run.
 
@@ -43,7 +44,8 @@ or not; `orient.ts` reads cells, doors and route through it).
 `new Rng(seed).fork('map:<id>').fork('try:<t>')`, over the region's modules of weight above 0 sorted by id (the same
 seed gives the same map whatever order they come in):
 
-- each slot: a module of its role by weight from `fork('module:<slot>')`, plain or mirrored by a coin;
+- each slot: a module of its role by weight from `fork('module:<slot>')`, among those this map has used least, plain or
+  mirrored by a coin;
 - each site, from `fork('site:<index>')`: its side (`either` by a coin, the other side if the slot opens only that
   one); a slot with no door there is flipped, or another module of its role that opens one is taken, unless an earlier
   site already holds that slot; then `depth − 1` canyons (open towards the route and outwards) and a pocket or
@@ -110,14 +112,15 @@ snapshot (`__snapshots__/worldgen.test.ts.snap`).
 
 ## Tests
 
-`worldgen.test.ts`: every route module (and its mirror) stacked on itself; every side door of every route module with
+`worldgen.test.ts`: every route module (and its mirror) stacked on itself; every pair of route modules joined; wide
+doors met, sealed and at the ends; every side door of every route module with
 every end module, one and two deep; the sample (no problems, the route on open ground, sites, spots, the snapshot, the
 same map whatever the modules' order, the start safe and a guard or boss near it named); every map in the data
 (available ones without problems); a mismatched door, a broken route, a route over a cliff, feet on a ruin, a
 walled-in site, a missing role, a site beside a closed slot. `seeds.test.ts` (M2.B3, M2.A6): every map whose roles all
 have modules assembles from 100 seeds with no problem **at the first try** (a retry there means a module that does not
 join); every role it uses has two modules or more; the same seed gives the same map whatever the modules' order; 20
-seeds vary the modules, the mirroring and the sites' sides; three seeds of the Causeway print as in
+seeds vary the modules, the mirroring and the sites' sides; no module repeats before its role's others have come; three seeds of the Causeway print as in
 `__snapshots__/seeds.test.ts.snap`; a seed whose every try fails falls back to the fixed layout and reports the 32
 tries; no seed builds the fixed layout. `fairness.slow.test.ts` (M3.A6): 5,000 seeds of each such map pass every check
 without the fallback, at most 1 % of them after a retry (docs/systems/testing.md#the-slow-tier).

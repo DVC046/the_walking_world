@@ -73,8 +73,8 @@ diorama too. `kitMaterial(name, lit)` (M5.D6): many slots one draw, a vertex its
 look and (lit) light.
 
 `sky.ts` (no three) and `Atmosphere.tsx`: the light and air of the sky a map names (`MapDef.sky`; `&sky=` in development):
-`amber`, `dusk`, `gate` (darker, redder). A warm low sun from the left whose shadow follows where the camera looks,
-the sky's cool hemisphere light, the haze as background and fog (its reach per sky), and ash motes (140) with embers (14)
+`amber`, `dusk`, `gate` (darker, redder), `ashfall` (pale, thick motes), `night`, `dawn`. A warm low sun from the left whose shadow follows where the camera looks,
+the sky's cool hemisphere light, the haze as background and fog (its reach per sky), and ash motes (140) with embers (14), a sky's own counts where it names `motes`,
 drifting round it (two instanced draws). `field.ts` and `Showcase.tsx`: the
 dev stage's field of boxes, every slot in one instanced batch, round a 14 m block.
 

@@ -1,5 +1,5 @@
 // Maps by seed (docs/systems/worldgen.md#assembly, docs/game/06-maps.md#assembly): a module per slot by weight from
-// `rng.fork('module:<slot>')`, mirrored by a coin; each site on its side (`either` by a coin; a slot without a door
+// `rng.fork('module:<slot>')`, the role's least used first, mirrored by a coin; each site on its side (`either` by a coin; a slot without a door
 // there is flipped, or another module of its role taken), its chain of canyons and a pocket or clearing mirrored to
 // face the route. Every try is assembled and checked; a failed one is retried with the next fork, up to `MAP_TRIES`,
 // then the fixed layout, and the rejected tries are reported. Picked by role and region, never by id (ADR 0013).
@@ -30,19 +30,27 @@ function orientations(module: MapModule, doors: readonly Door[]): Placement[] {
 }
 
 /**
- * A module of `from` by weight among those that can open `doors`, then plain or mirrored by a coin where both do
+ * A module of `from` by weight among those that can open `doors` and that the map has used the least so far (`used`,
+ * counted here): none comes twice before its role's others came once. Then plain or mirrored by a coin where both do
  * (mirroring where the module allows).
  */
-function place(rng: Rng, from: readonly MapModule[], doors: readonly Door[]): Placement | undefined {
-  const fits = from.filter((m) => orientations(m, doors).length > 0);
-  if (!fits.length) return undefined;
-  const ways = orientations(
-    rng.weighted(
-      fits,
-      fits.map((m) => m.weight),
-    ),
-    doors,
+function place(
+  rng: Rng,
+  from: readonly MapModule[],
+  doors: readonly Door[],
+  used: Map<MapModule, number>,
+): Placement | undefined {
+  const able = from.filter((m) => orientations(m, doors).length > 0);
+  if (!able.length) return undefined;
+  const times = (m: MapModule) => used.get(m) ?? 0;
+  const least = Math.min(...able.map(times));
+  const fits = able.filter((m) => times(m) === least);
+  const module = rng.weighted(
+    fits,
+    fits.map((m) => m.weight),
   );
+  used.set(module, least + 1);
+  const ways = orientations(module, doors);
   return (ways.length > 1 && rng.chance(0.5) ? ways[1] : ways[0]) as Placement;
 }
 
@@ -51,9 +59,10 @@ export function seededLayout(map: MapShape, pool: readonly MapModule[], rng: Rng
   const problems: string[] = [];
   const ofRole = (roles: readonly MapModule['role'][]) => pool.filter((m) => roles.includes(m.role));
 
+  const used = new Map<MapModule, number>();
   const slots: Placement[] = [];
   map.slots.forEach((role, i) => {
-    const placed = place(rng.fork(`module:${i}`), ofRole([role]), THROUGH);
+    const placed = place(rng.fork(`module:${i}`), ofRole([role]), THROUGH, used);
     if (placed) slots.push(placed);
     else problems.push(`slot ${i}: no ${role} module in ${map.region}`);
   });
@@ -76,7 +85,7 @@ export function seededLayout(map: MapShape, pool: readonly MapModule[], rng: Rng
     if (!side && !taken.has(site.slot)) {
       const flipped = { module: beside.module, mirrored: !beside.mirrored };
       side = choices.find((d) => doorsOf(flipped).includes(d));
-      const other = side ? flipped : place(r, ofRole([role]), [...THROUGH, wanted]);
+      const other = side ? flipped : place(r, ofRole([role]), [...THROUGH, wanted], used);
       if (other) {
         slots[site.slot] = other;
         side ??= wanted;
@@ -92,7 +101,7 @@ export function seededLayout(map: MapShape, pool: readonly MapModule[], rng: Rng
     const chain: Placement[] = [];
     for (let k = 0; k < site.depth; k++) {
       const last = k === site.depth - 1;
-      const placed = place(r, ofRole(last ? END_ROLES : ['canyon']), last ? [facing] : [facing, side]);
+      const placed = place(r, ofRole(last ? END_ROLES : ['canyon']), last ? [facing] : [facing, side], used);
       if (!placed) break;
       chain.push(placed);
     }

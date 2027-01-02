@@ -4,7 +4,7 @@
 // from above and from the game's angle, and draws the picture to `.build/sheets/module_marches_road_a.png`
 // for review, with the Wayfarer alone at 48 px. Then the Broken Causeway's slots (card M1.B2) laid twice side by
 // side, from the first and the second module of each role, to `.build/sheets/causeway.png`; the Hollow Ravine's
-// sample and its modules close (card M2.B3) to `.build/sheets/ravine.png`. The three maps under their skies, each
+// sample and its modules close (card M2.B3) to `.build/sheets/ravine.png`. The maps under their skies, each
 // with its landmark on its anchors (card M3.B3), to `.build/sheets/maps.png`. The Black Gate seen from its arena, the
 // colossus standing there, in each gate module (card M3.B2), to `.build/sheets/black_gate_arena.png`.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -370,6 +370,9 @@ const SKY_COLOURS: Record<string, { haze: number; sun: number }> = {
   amber: { haze: colour('amberHaze'), sun: colour('amberSun') },
   dusk: { haze: colour('haze'), sun: colour('sun') },
   gate: { haze: colour('gateHaze'), sun: colour('gateSun') },
+  ashfall: { haze: colour('ashfallHaze'), sun: colour('ashfallSun') },
+  night: { haze: colour('nightHaze'), sun: colour('nightMoon') },
+  dawn: { haze: colour('dawnHaze'), sun: colour('dawnSun') },
 };
 const mixRgb = (a: number, b: number, t: number) => {
   const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s;
@@ -378,11 +381,18 @@ const mixRgb = (a: number, b: number, t: number) => {
 /** The Black Gate stands across the route (the road's middle, x = 12) at its `X` mark's row (card M3.B2). */
 const gateAt = (at: (i: number, j: number, y?: number) => Vec3, j: number): Vec3 => at(SIZE / 2 - 0.5, j);
 
-describe('the three maps under their skies', () => {
+describe('the maps under their skies', () => {
   it('names a sky and a landmark of the kit for every map, and draws the maps to their sheet', async () => {
-    expect(MAPS.map((m) => m.id)).toEqual(['broken_causeway', 'hollow_ravine', 'the_black_gate']);
-    // Three different skies; each landmark is a model, and every map has a landmark anchor (its start's).
-    expect(new Set(MAPS.map((m) => m.sky)).size).toBe(3);
+    expect(MAPS.map((m) => m.id)).toEqual([
+      'broken_causeway',
+      'cinder_wood',
+      'hollow_ravine',
+      'pale_drifts',
+      'sunken_court',
+      'the_black_gate',
+    ]);
+    // A sky each; each landmark is a model, and every map has a landmark anchor (its start's).
+    expect(new Set(MAPS.map((m) => m.sky)).size).toBe(MAPS.length);
     for (const m of MAPS) expect(built[m.landmark], `${m.id}: ${m.landmark}`).toBeDefined();
     // Its footprint in the map's data (what worldgen blocks) is the model's size along x and z (card M3.A6).
     for (const m of MAPS) {
@@ -439,7 +449,7 @@ describe('the three maps under their skies', () => {
     });
     const width = panels.reduce((w, p) => w + p.overview.width + 10, 0);
     const sheet = new Image(width, 90 + 1000 + 30 + 500, looks.ui.panel);
-    drawText(sheet, 12, 12, 'the three maps under their skies, from the game angle', looks.ui.text, 2);
+    drawText(sheet, 12, 12, 'the maps under their skies, from the game angle', looks.ui.text, 2);
     let x = 0;
     for (const p of panels) {
       drawText(sheet, x + 8, 44, `${p.map.id}: ${p.map.sky} sky`, looks.ui.label, 2);

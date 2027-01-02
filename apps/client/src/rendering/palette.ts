@@ -44,9 +44,21 @@ export const SCENE = {
   /** The Black Gate: a darker, redder sky and a lower, redder sun. */
   gateHaze: 0x80685a,
   gateSun: 0xffc0a0,
+  /** The pale drifts: the sun white behind falling ash, and the air the colour of bone. */
+  ashfallHaze: 0xb3aea6,
+  ashfallSun: 0xfff3e2,
+  /** The night over the dead wood: a blue dark, and the moon. */
+  nightHaze: 0x46546c,
+  nightMoon: 0xd0dcff,
+  /** A clear dawn over the builders' courts: rose far off, gold where it falls. */
+  dawnHaze: 0xc9a9a0,
+  dawnSun: 0xffdf9e,
   /** The sky's light in the shade, cool against each sun, and what the ash gives back from below. */
   amberShade: 0xb5aca8,
   duskShade: 0xa0aab4,
   gateShade: 0xa69a9c,
+  ashfallShade: 0xc0c4c8,
+  nightShade: 0x8f9fbe,
+  dawnShade: 0xbcb4b8,
   bounce: 0x75655a,
 } as const;

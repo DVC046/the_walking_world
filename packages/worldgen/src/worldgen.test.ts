@@ -80,6 +80,42 @@ describe('every module', () => {
           });
 });
 
+describe('wide doors', () => {
+  const wide = route.find((m) => m.wide?.includes('n') && m.wide.includes('s')) as MapModule;
+  const narrow = route.find((m) => !m.wide) as MapModule;
+  const open = (map: Parameters<typeof blockedAt>[0], x: number, z: number) => !blockedAt(map, x, z);
+
+  it('make one ground of two, and close on what is narrower and at the ends of the map', () => {
+    const { map, problems } = assembleLayout(
+      { id: 'wide', slots: [flat(wide), flat(wide), flat(narrow)], sides: [] },
+      bodies,
+    );
+    expect(problems).toEqual([]);
+    if (!map) throw new Error('no map');
+    for (const x of [3, 20]) {
+      expect(open(map, x, N - 1) && open(map, x, N)).toBe(true);
+      expect(open(map, x, 2 * N - 1)).toBe(false);
+      expect(open(map, x, 0)).toBe(false);
+    }
+    for (const z of [0, N, 2 * N]) expect(open(map, N / 2, z)).toBe(true);
+  });
+
+  it('every route module joins every other, each way round, clear of the colossus', {
+    timeout: 120_000,
+  }, () => {
+    const failed: string[] = [];
+    for (const a of route)
+      for (const b of route)
+        for (const turn of [false, true]) {
+          const slots = [flat(a, turn), flat(b), flat(a, !turn)];
+          const { problems } = assembleLayout({ id: 'pair', slots, sides: [], landmark: [3.4, 3.4] }, bodies);
+          const real = problems.filter((p) => !p.includes('gates (X)'));
+          if (real.length) failed.push(`${a.id} + ${b.id}: ${real.join('; ')}`);
+        }
+    expect(failed).toEqual([]);
+  });
+});
+
 /** The sample's shape as the map data gives it (`causeway` names no landmark). */
 const SAMPLE = {
   id: 'sample_causeway',

@@ -1,9 +1,10 @@
 // Modules → a map (docs/systems/worldgen.md#assembly): route modules stacked south to north, side chains east or
 // west of their slot, the cells written into one grid, every seam between neighbours compared (an open cell facing
-// an empty square is a door that met nothing: sealed with cliff; facing a closed cell of a module: a mismatch), the
+// an empty square is a door that met nothing: sealed with cliff; facing a closed cell of a module: a mismatch, but for
+// a wide door's cells beside the road's, which are closed), the
 // routes joined into one, the spots collected. Problems, never throws.
 import type { Vec2 } from '@ww/shared';
-import { type Door, MODULE_SIZE, SITE_BLOCK } from '@ww/shared/schemas';
+import { DOOR_SPAN, type Door, MODULE_SIZE, SITE_BLOCK } from '@ww/shared/schemas';
 import { type Bodies, mapProblems } from './checks';
 import {
   blocks,
@@ -137,6 +138,9 @@ export function assembleLayout(layout: Layout, bodies: Bodies): Assembly {
   const sealed: SealedDoor[] = [];
   const square = (slot: number, col: number) =>
     slot < 0 || slot >= rows || col < 0 || col >= cols ? -1 : (squares[slot * cols + col] as number);
+  /** Whether cell `i` of a module's door lies in its wide part, beside the road's cells (`MapModule.wide`). */
+  const beside = (module: number, door: Door, i: number) =>
+    !DOOR_SPAN[door].includes(i) && !!placements[module]?.module.wide?.some((d) => d === door);
   const seam = (
     a: number,
     b: number,
@@ -155,6 +159,8 @@ export function assembleLayout(layout: Layout, bodies: Bodies): Assembly {
       const [open, other, door, at] = openA ? [a, b, doors[0], ia] : [b, a, doors[1], ib];
       cells[at] = FLOOR.cliff;
       // Rows read from the north, as in the module's text; columns from the west.
+      // A wide door's cells beside the road's that meet a narrower one are closed without a word.
+      if (other >= 0 && beside(open, door, i)) continue;
       if (other >= 0) mismatched.push(doors[0] === 'e' ? N - 1 - i : i);
       else if (!sealedHere.has(door)) {
         sealedHere.add(door);
@@ -193,6 +199,15 @@ export function assembleLayout(layout: Layout, bodies: Bodies): Assembly {
           ['n', 's'],
         );
       }
+  }
+
+  // The map's own ends: a wide door there keeps the road's cells alone.
+  for (const [slot, door, z] of [
+    [0, 's', 0],
+    [rows - 1, 'n', height - 1],
+  ] as const) {
+    const m = square(slot, west);
+    for (let i = 0; i < N; i++) if (beside(m, door, i)) cells[z * width + west * N + i] = FLOOR.cliff;
   }
 
   // Join the route, south to north.

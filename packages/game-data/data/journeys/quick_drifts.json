@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/journey.json",
+  "id": "quick_drifts",
+  "name": "journey.quick_drifts.name",
+  "hint": "journey.quick_drifts.hint",
+  "region": "ashen_marches",
+  "kind": "quick",
+  "maps": ["pale_drifts"],
+  "unlock": {
+    "reached": "pale_drifts"
+  }
+}

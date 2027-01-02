@@ -43,7 +43,7 @@ function Offer({ offer, onBegin }: { offer: JourneyOffer; onBegin: (id: string) 
             {offer.open
               ? t(offer.hint)
               : offer.needs
-                ? t('ui.journeys.locked', { map: t(offer.needs) })
+                ? t(quick ? 'ui.journeys.locked' : 'ui.journeys.locked_expedition', { map: t(offer.needs) })
                 : t('ui.journeys.locked_later')}
           </span>
         </span>
