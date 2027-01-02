@@ -480,3 +480,7 @@ Open from the M0 log (archive/playtest-m0.md):
   player 35 % (the Court stops it, 48 % fallen; the Wood is easy, 78 % cleared). The first expedition with the new modules: all aims met, the
   Ravine cleared whole 85 % (93 % before). The slow tiers green. Found and fixed: Hollow jammed in one-cell gaps of the first drafts.
   Looked at on all screens in Chrome. CHECK on a real phone: is the Cinder Wood bright enough?
+- 2027-01-02 · the carved giant and six maps · upright phone: every e2e area, 73 passed, 3 failed: `offline` (the known new version), `perf` the boss's
+  step (0.557 ms against 0.5) and the causeway's frames (18.9 ms beside two other specs; alone and turn about with the build before, four runs each:
+  15.1 ms now, 16.2 then, at 4× CPU). Phone pictures of the causeway and the three new maps hold the display's rate unthrottled (29–40 draws, 0.38–0.76M triangles counted).
+  Firefox: `smoke` and the lit giant; WebKit: those and the causeway walked end to end. No real phone.
