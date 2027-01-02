@@ -8,6 +8,7 @@ import {
   fract,
   fwidth,
   max,
+  normalViewGeometry,
   positionGeometry,
   positionView,
   positionWorld,
@@ -75,6 +76,8 @@ const depth = Fn(() => {
   const cut = float(-1).toVar();
   const g = positionGeometry;
   const grain = texture(noiseMap(), vec2(g.x.add(g.y.mul(0.6)), g.z.sub(g.y.mul(0.8))).div(3.1)).r;
+  // A limb half in the round would leave its far edge hanging, a thin crescent: what is seen edge-on is cut further out.
+  const edgeOn = float(1).sub(smoothstep(0.1, 0.65, normalViewGeometry.z.abs())).mul(0.3);
   places.forEach((place, i) => {
     const p = positionView;
     const on = vec2(p.xy).mul(place.z.div(p.z)).sub(place.xy).length();
@@ -89,7 +92,8 @@ const depth = Fn(() => {
     const before = p.z.sub(place.z).greaterThan(BEFORE);
     const into = float(1)
       .sub(on.div(r.max(0.01)))
-      .sub(grain.sub(0.5).mul(0.09));
+      .sub(grain.sub(0.5).mul(0.09))
+      .add(edgeOn);
     cut.assign(max(cut, before.and(place.w.greaterThan(0.01)).select(into, float(-1))));
   });
   return cut;

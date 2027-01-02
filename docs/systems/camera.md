@@ -46,7 +46,7 @@ link (`&arrive` asks for it there).
 
 Where the colossus stands before the Wayfarer, a boss on the field or the siege's rocks (`game/colossus/sight.ts`
 `sightsBeyond`, by rank and stage; M5.C4), a round window opens through it about that place (`camera/window.ts`: three
-uniforms, the cut in the body's material): the stone ends in a ragged edge with a thin line of the core's light, legs thin away below 3.5 m, what stands up to 1.6 m
+uniforms, the cut in the body's material): the stone ends in a ragged edge with a thin line of the core's light, what is seen edge-on is cut further out (no crescent of a limb left hanging), legs thin away below 3.5 m, what stands up to 1.6 m
 behind the place goes too (no cave of the far flank), the rest stays whole, nothing is
 transparent, so no pipeline is built when it opens. Its shadow stays whole. `camera/silhouette.ts`: the Wayfarer (the
 core's colour) and every Hollow (theirs) show as their own shape wherever anything opaque still hides them: the same bodies
