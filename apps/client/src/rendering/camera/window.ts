@@ -77,7 +77,11 @@ const depth = Fn(() => {
   const g = positionGeometry;
   const grain = texture(noiseMap(), vec2(g.x.add(g.y.mul(0.6)), g.z.sub(g.y.mul(0.8))).div(3.1)).r;
   // A limb half in the round would leave its far edge hanging, a thin crescent: what is seen edge-on is cut further out.
-  const edgeOn = float(1).sub(smoothstep(0.1, 0.65, normalViewGeometry.z.abs())).mul(0.3);
+  // Read here, before any branch: first read inside one, the normal is nought wherever the window is shut, and the body black.
+  const edgeOn = float(1)
+    .sub(smoothstep(0.1, 0.65, normalViewGeometry.z.abs()))
+    .mul(0.3)
+    .toVar();
   places.forEach((place, i) => {
     const p = positionView;
     const on = vec2(p.xy).mul(place.z.div(p.z)).sub(place.xy).length();
