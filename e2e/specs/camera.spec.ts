@@ -129,8 +129,10 @@ async function blackness(page: Page): Promise<number> {
   const png = (await page.screenshot()).toString('base64');
   return page.evaluate(async (data) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-    const canvas = new OffscreenCanvas(image.width, image.height);
-    const c = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const c = canvas.getContext('2d') as CanvasRenderingContext2D;
     c.drawImage(image, 0, 0);
     const p = c.getImageData(0, 0, image.width, image.height).data;
     let black = 0;
