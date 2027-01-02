@@ -19,6 +19,7 @@
     "rework": "pnpm -F @ww/pipeline rework",
     "ink": "node tools/inkbrush/ink.mjs",
     "ground": "pnpm -F @ww/pipeline ground",
+    "ground:cliff": "pnpm -F @ww/pipeline ground:cliff",
     "typecheck": "tsc -b",
     "lint": "biome check .",
     "fix": "biome check --write .",

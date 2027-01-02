@@ -402,6 +402,9 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.16
+      watlas:
+        specifier: ^1.0.1
+        version: 1.0.1
     devDependencies:
       '@gltf-transform/core':
         specifier: ^4.5.1
@@ -1867,6 +1870,9 @@ packages:
       jsdom:
         optional: true
 
+  watlas@1.0.1:
+    resolution: {integrity: sha512-TmB++BFqEQY19cPNby5iszACZd8t6uauB7YdObkqhWarhed79OMPS8wufoDSo0p85A/8QW/aqZwEJf+nD4emSw==}
+
   which-module@2.0.1:
     resolution: {integrity: sha512-iBdZ57RDvnOR9AGBhML2vFZf7h8vmBjhoaZqODJBFWHVtKkDmKuHai3cx5PgVMrX5YDNp27AofYbAwctSS+vhQ==}
 
@@ -2957,6 +2963,8 @@ snapshots:
       '@types/node': 22.20.8
     transitivePeerDependencies:
       - msw
+
+  watlas@1.0.1: {}
 
   which-module@2.0.1: {}
 

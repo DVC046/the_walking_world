@@ -13,6 +13,7 @@
     "asset": "tsx src/cli.ts asset",
     "rework": "tsx src/cli.ts rework",
     "ground": "tsx src/ground/bake.ts",
+    "ground:cliff": "tsx src/ground/cliff-face.ts",
     "test": "vitest run",
     "test:slow": "vitest run --mode slow"
   },
@@ -23,7 +24,8 @@
     "@ww/shared": "workspace:*",
     "meshoptimizer": "^1.1.1",
     "sharp": "^0.35.6",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "watlas": "^1.0.1"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
