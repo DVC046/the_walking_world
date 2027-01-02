@@ -484,3 +484,6 @@ Open from the M0 log (archive/playtest-m0.md):
   step (0.557 ms against 0.5) and the causeway's frames (18.9 ms beside two other specs; alone and turn about with the build before, four runs each:
   15.1 ms now, 16.2 then, at 4× CPU). Phone pictures of the causeway and the three new maps hold the display's rate unthrottled (29–40 draws, 0.38–0.76M triangles counted).
   Firefox: `smoke` and the lit giant; WebKit: those and the causeway walked end to end. No real phone.
+- 2027-01-02 readability: `pnpm e2e readability` on the desktop was red at both text sizes: the spec knew only outlines and
+  box shadows, not Shattered Ink's glow. Taught that, it found one real fault, no visible focus on the chosen Archive
+  entry; fixed, 3 of 3 green. Not rerun on the phone, where the focus check is skipped.

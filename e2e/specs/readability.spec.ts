@@ -160,8 +160,15 @@ async function rings(page: Page): Promise<string[]> {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
       const s = getComputedStyle(e);
+      // Shattered Ink's focus is a glow, not a box (ui/kit/ink/kit.css): that very glow, no other filter.
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.filter = 'var(--ww-ink-glow)';
+      const glow = getComputedStyle(probe).filter;
+      probe.remove();
       const ring =
-        (s.outlineStyle !== 'none' && Number.parseFloat(s.outlineWidth) >= 2) || s.boxShadow !== 'none';
+        (glow !== 'none' && s.filter === glow) ||
+        (s.outlineStyle !== 'none' && Number.parseFloat(s.outlineWidth) >= 2) ||
+        s.boxShadow !== 'none';
       return ring
         ? ''
         : `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} "${(e.textContent ?? '').trim().slice(0, 20)}"`;

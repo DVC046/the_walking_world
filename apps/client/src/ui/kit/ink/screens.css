@@ -123,6 +123,10 @@
 :root[data-ink] .ww-archive-entry[aria-pressed="true"] {
   border-color: transparent;
   box-shadow: none;
+}
+/* The chosen one glows softly, but the focus glow (kit.css) always wins: it must be seen here too. */
+:root[data-ink] .ww-upgrade[data-owned]:not(:focus-visible),
+:root[data-ink] .ww-archive-entry[aria-pressed="true"]:not(:focus-visible) {
   filter: var(--ww-ink-glow-soft);
 }
 :root[data-ink] .ww-archive-entry--unknown {
