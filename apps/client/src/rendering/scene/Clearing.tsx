@@ -9,7 +9,7 @@ import { Ground } from '../map/Ground';
 import { actorModel } from '../map/models';
 import { Atmosphere } from '../materials/Atmosphere';
 import { heroLight } from '../materials/library';
-import { giantStone, masonry } from '../materials/masonry';
+import { builtStone, giantStone } from '../materials/masonry';
 import type { Sky } from '../materials/sky';
 import { Grade } from '../post/Grade';
 import { type ClearingLook, clearing, MIDDLE } from './layout';
@@ -64,7 +64,7 @@ export async function sceneBody(
   const body = skinBySlot(root);
   for (const mesh of body.meshes) mesh.receiveShadow = as !== 'hero';
   for (const m of body.materials as THREE.MeshStandardNodeMaterial[])
-    if (as === 'built') masonry(m, true, 1.7);
+    if (as === 'built') builtStone(m, 1.7);
     else (as === 'giant' ? giantStone : heroLight)(m);
   return { root, clips, dispose: () => body.dispose() };
 }

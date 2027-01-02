@@ -15,7 +15,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type * as THREE from 'three/webgpu';
-import { mapOf, materials } from '../materials/library';
+import { keepReliefs, mapOf, materials } from '../materials/library';
 
 let manifest: Promise<AssetManifest> | null = null;
 const gltfs = new Map<string, Promise<GLTF>>();
@@ -61,7 +61,15 @@ export async function loadModel(id: string): Promise<GLTF> {
   let gltf = gltfs.get(url);
   if (!gltf) {
     // An imported rework is meshopt-compressed (manifest `texture`, ADR 0027).
-    gltf = tracked(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url));
+    gltf = tracked(
+      new GLTFLoader()
+        .setMeshoptDecoder(MeshoptDecoder)
+        .loadAsync(url)
+        .then((g) => {
+          for (const s of g.scenes) keepReliefs(s);
+          return g;
+        }),
+    );
     gltfs.set(url, gltf);
     gltf.catch(() => gltfs.delete(url));
   }
@@ -80,7 +88,7 @@ export function variantScene(gltf: GLTF, id: string, k: number): THREE.Object3D 
 export interface SlotGeometry {
   readonly slot: MaterialSlot;
   readonly geometry: THREE.BufferGeometry;
-  /** An imported rework's texture (the geometry has its `uv`; every slot of a model shares it), else null. */
+  /** An imported rework's texture (the geometry has its `uv`), null for what is built in code, also onto an import. */
   readonly map: THREE.Texture | null;
 }
 
@@ -97,19 +105,19 @@ export function pieceLooks(id: string): Promise<SlotGeometry[][]> {
         const scene = variantScene(gltf, id, k);
         scene.updateMatrixWorld(true);
         const bySlot = new Map<MaterialSlot, THREE.BufferGeometry[]>();
-        let map: THREE.Texture | null = null;
+        const maps = new Map<MaterialSlot, THREE.Texture | null>();
         scene.traverse((o) => {
           const mesh = o as THREE.Mesh;
           const name = (mesh.material as THREE.Material | undefined)?.name;
           if (!mesh.isMesh || !isSlot(name)) return;
-          map ??= mapOf(mesh.material);
+          maps.set(name, mapOf(mesh.material));
           const g = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
           bySlot.set(name, [...(bySlot.get(name) ?? []), g]);
         });
         all.push(
           [...bySlot].map(([slot, parts]) => ({
             slot,
-            map,
+            map: maps.get(slot) ?? null,
             geometry:
               (parts.length > 1 ? mergeGeometries(parts) : null) ?? (parts[0] as THREE.BufferGeometry),
           })),

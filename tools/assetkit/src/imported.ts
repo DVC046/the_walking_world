@@ -15,6 +15,39 @@ import type { Vec3 } from './kernel/vec';
 export const TEXTURE_SIZES = [256, 512, 1024, 2048, 4096] as const;
 export type TextureSize = (typeof TEXTURE_SIZES)[number];
 
+/**
+ * A draft carved into closed parts and painted from itself (docs/systems/reworks.md#carving): its full detail baked
+ * into a colour and a normal map over a simple surface unwrapped anew.
+ */
+export interface CarveSpec {
+  /** The grid it is carved on, in m: what is thinner than twice this is lost. */
+  voxel: number;
+  /** The normal map's size (default the colour's). */
+  normal?: TextureSize;
+  /**
+   * A static draft set in its box axis by axis instead of fitted whole: places along the draft (0 to 1) → metres, straight
+   * between (the Black Gate's doors drawn out to the road's width, its towers kept slim).
+   */
+  warp?: Record<'x' | 'y' | 'z', readonly (readonly [number, number])[]>;
+  /** Holes in the draft's surface up to this wide are taken as shut, in m (default 0.1). */
+  holes?: number;
+  /** Where a limb is cut from the rest, in the sculpted pose: planes [x, y, z, d], the limb where every x·n ≥ d (else by the rig's weights). */
+  cut?: Record<string, readonly (readonly [number, number, number, number])[]>;
+  /** How soft the cut between two parts is, in m (default 0.2). */
+  blur?: number;
+  /** The weight from which a place belongs to a limb (default 0.5). */
+  share?: Record<string, number>;
+  /** A limb's joints: balls within which the limb, the body or both keep their stone under the other's surface. */
+  joints?: Record<string, readonly { at: Vec3; radius: number; side?: 'limb' | 'body' }[]>;
+  /** How far under the surface that stone lies, in m. */
+  deep?: number;
+  /** How far from the simple surface the draft is looked for, in m. */
+  reach?: number;
+  /** The stones inside a cut: their colour (0–255) and their width in m. */
+  inner?: readonly [number, number, number];
+  stones?: number;
+}
+
 /** How a draft becomes the asset: which slot its surface is on, how it is turned, what moves. */
 export interface ImportSpec {
   /** The draft's file under `draft/` (default the first `draft/<family>/<id>.glb`). */
@@ -94,6 +127,8 @@ export interface ImportSpec {
    * Last Pilgrim's temple). A triangle whose centre lies in one goes.
    */
   clear?: readonly { min: Vec3; max: Vec3 }[];
+  /** Carved into closed parts and baked from the draft, in place of simplifying the draft's own mesh. */
+  carve?: CarveSpec;
   /** Fewer triangles than the budget allows (default: the budget's). */
   triangles?: number;
   /** A smaller texture than the budget's (phones first). */
@@ -115,6 +150,8 @@ export interface ImportedTexture {
 export interface ImportedSource {
   parts: MeshPart[];
   texture: ImportedTexture;
+  /** A carved rework's: the draft's carving as a tangent-space normal map. */
+  normalMap?: ImportedTexture;
 }
 
 /** How far above a limb's lowest point it still touches the ground (m): a fist's knuckles, a sole's lumps. */
@@ -138,6 +175,27 @@ export function contactOf(points: ArrayLike<number>): { low: number; x: number; 
 }
 
 const declared = (node: string, nodes: Record<string, Vec3>) => node in nodes;
+
+function checkCarve(carve: CarveSpec, spec: ImportSpec, nodes: Record<string, Vec3>): string[] {
+  const problems: string[] = [];
+  if (!(carve.voxel >= 0.005 && carve.voxel <= 0.5))
+    problems.push(`it is carved on a grid of ${carve.voxel} m, not 0.005 to 0.5`);
+  if (carve.normal !== undefined && !TEXTURE_SIZES.includes(carve.normal))
+    problems.push(`its normal map ${carve.normal} is not one of ${TEXTURE_SIZES.join(', ')} px`);
+  for (const [axis, stops] of Object.entries(carve.warp ?? {}))
+    if (
+      stops.length < 2 ||
+      stops[0]?.[0] !== 0 ||
+      stops.at(-1)?.[0] !== 1 ||
+      stops.some(([at, m], i) => i > 0 && !(at > (stops[i - 1]?.[0] ?? 0) && m > (stops[i - 1]?.[1] ?? 0)))
+    )
+      problems.push(`its warp along ${axis} does not rise from 0 to 1`);
+  if (carve.warp && spec.bones) problems.push('it warps a draft that has bones');
+  for (const node of [...Object.keys(carve.cut ?? {}), ...Object.keys(carve.joints ?? {})])
+    if (!declared(node, nodes)) problems.push(`it carves the node '${node}', which it does not declare`);
+  if (spec.blend) problems.push('it is carved: nothing of it blends');
+  return problems;
+}
 
 /** One sentence per problem in a spec's `import`. */
 export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], nodes: Record<string, Vec3>) {
@@ -211,6 +269,7 @@ export function checkImport(spec: ImportSpec, slots: readonly MaterialSlot[], no
     problems.push('it is smooth without bones: only a skinned draft has weights');
   if (spec.crease !== undefined && !(spec.crease > 0 && spec.crease <= 180))
     problems.push(`its crease ${spec.crease}° is not from 0 to 180`);
+  if (spec.carve) problems.push(...checkCarve(spec.carve, spec, nodes));
   if (spec.triangles !== undefined && !(Number.isInteger(spec.triangles) && spec.triangles > 0))
     problems.push(`its triangles ${spec.triangles} are not a whole number above 0`);
   if (spec.texture !== undefined && !TEXTURE_SIZES.includes(spec.texture))
@@ -236,6 +295,7 @@ export async function readSource(bytes: Uint8Array): Promise<ImportedSource> {
   if (!root) throw new Error('the source has no nodes');
   const parts: MeshPart[] = [];
   let texture: ImportedTexture | undefined;
+  let normalMap: ImportedTexture | undefined;
   for (const node of [root, ...root.listChildren()]) {
     const mesh = node.getMesh();
     if (!mesh) continue;
@@ -274,10 +334,20 @@ export async function readSource(bytes: Uint8Array): Promise<ImportedSource> {
         const [width, height] = image.getSize() ?? [0, 0];
         texture = { image: image.getImage() as Uint8Array, mimeType: image.getMimeType(), width, height };
       }
+      const relief = material?.getNormalTexture();
+      if (!normalMap && relief?.getImage()) {
+        const [width, height] = relief.getSize() ?? [0, 0];
+        normalMap = {
+          image: relief.getImage() as Uint8Array,
+          mimeType: relief.getMimeType(),
+          width,
+          height,
+        };
+      }
     }
   }
   if (!texture) throw new Error('the source has no texture');
-  return { parts, texture };
+  return { parts, texture, ...(normalMap && { normalMap }) };
 }
 
 /** The spec with its source read in: what `buildAsset` builds an imported asset from. */

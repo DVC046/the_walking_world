@@ -76,6 +76,21 @@ drops its normals (it shades its faces flat). Imported: `wayfarer`, `wayfarers_b
 `screamer`, `hollow_stalker`; their boxes and slots changed to the drafts' (Compendium). The Screamer's flower is its `sac`,
 carried by the neck's turn in its clips.
 
+## Carving
+
+`import.carve` (2027-01-02; `carve.ts`, `solid.ts`, `bake.ts`): the full draft's look on a low model whose every part is
+closed and rigid, so nothing stretches and no cut shows an inside. The draft (2 M triangles) becomes a field of distances
+on a grid of `voxel` m, its pinholes up to `holes` taken as shut; the field is cut onto the nodes (`regions` boxes, `cut`
+planes, else the rig's weights), a limb and the body both keeping stone under the surface in the `joints` balls; each
+part is drawn again, what nobody sees dropped (`wholePieces`), all simplified under one error (`simplifyTogether`: the parts
+a tenth of a millimetre apart, or the cuts they share lock the simplifier and the outside crumples), unwrapped (watlas) and
+baked on six workers: colour with the field's shade, and a normal map in the frame three finds without tangents. Inside a cut it
+paints stones of its own. Limbs are carved as sculpted, then posed whole. `warp` sets a static draft in its box axis by axis.
+
+- `REWORK_TEXTURE=512 pnpm rework <id>` for a shape (about 50 s the giant, 30 s the rest); whole at 2048 px 90 s and 42 s.
+- In the client the normal map is `carveLight` (`library.ts`), kept apart on load so that a slot's material is still shared.
+- Carved: `last_pilgrim`, `black_gate`, `fallen_statue`. The others can follow when their drafts meet their contracts.
+
 ## The colossus and its attachments (card M5.B6)
 
 The Last Pilgrim's feet are the simulation's (`colossi/last_pilgrim.json`): the model stands on them, not they under it.
@@ -96,9 +111,9 @@ The Last Pilgrim's feet are the simulation's (`colossi/last_pilgrim.json`): the 
   reach about the limb's bones (the fists are wider than the flank is far). The Ashen Maw's slivers are at its neck
   (body and head), not its forelegs: neither serves it (debt.md).
 - `clear` (boxes of the finished body) takes out what is inside them, and `build` may stand beside `import`: parts from code on
-  slots of their own, riding the import's nodes (the Pilgrim's temple, which the triangle budget had crumpled).
-- A source over the 2 MB a source may weigh is written meshopt-compressed (`compress.ts`), as the download is;
-  `readSource` decodes it. The Pilgrim's: ~27,800 triangles, 2048 px, 1.8 MB.
+  slots of their own, riding the import's nodes (the statue's plinth, the Gate's threshold).
+- The Pilgrim no longer uses `blend`: it is carved (#carving). A source over 2 MB is written meshopt-compressed (`compress.ts`), as the download is;
+  `readSource` decodes it. A source may weigh 4 MB (the Pilgrim's: 30,000 triangles, 2048 px and its normal map, 2.2 MB).
 - The colossus is smooth: its sight fade (ColossusActor.tsx) fades a smooth vertex by its strongest node, a bone after the
   parts (`SkinnedBody.nodes`, merge.ts).
 

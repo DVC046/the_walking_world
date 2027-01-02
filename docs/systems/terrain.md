@@ -20,7 +20,8 @@ some split, some sunk; ash with ripples, grit and, here and there, a dry crust c
 each one seamless height field with its colour, normals and shade read from it, seeded, no source picture. Two WebP a
 surface in `public/art/ground/`: `<name>.webp` (colour) and `<name>_nh.webp` (normal x, y, height). `noise.webp`: stains,
 clouds and wind in r, g, b, which every effect shares too (`noiseMap`, effects.md#the-light). Look at a bake before it is
-committed: what repeats shows first.
+committed: what repeats shows first. `pnpm ground:cliff` (`cliff-face.ts`, ~20 s): the cliffs' walls, the cliff's AI draft seen
+square on from three sides, laid side by side into one strip that meets itself (`cliff`, `cliff_nh`); of `rock` only the colour is left, on bare tops.
 
 ## The material
 
@@ -35,12 +36,13 @@ grass bends in the vertex stage before the gusts the dust runs on.
 
 ## The giant
 
-`rendering/materials/living-stone.ts`: over the draft's texture, worked out at the body at rest: grey where the draft is
-cream, moss on what looks up (high on the body), ash on the feet, the core's light breathing in some of its dark joints.
-What has a colour of its own (crystals, gold, roots) keeps it. Torn paint is mended when the asset is built
-(reworks.md#mending). A joint lights only where it is a dark line between light stones (against the paint blurred five mips down:
-a broad dark is shade), and not where a bend has drawn the skin out. The temple on its back is code (`temple.ts`, slot `ruin`):
-`giantStone` lays it in smaller, colder courses. Nodes first used inside a TSL `select` are nought outside it: blend with `mix`.
+`rendering/materials/living-stone.ts`: over the carved paint and its normal map (reworks.md#carving), worked out at the body at
+rest: grey where the draft is cream, moss on what looks up (high on the body), ash on the feet, the core's light breathing in
+some of its darkest joints, and its two eyes lit under the brow (placed by hand: a new source moves them). What has a colour of
+its own (crystals, gold, roots) keeps it. Nodes first used inside a TSL `select` are nought outside it: blend with `mix`.
+
+It looks at the Wayfarer (`gazeAt`, `game/colossus/pose.ts`): the head turns up to 36° aside and bows to what is near, over its
+clips, and lets go while it strikes.
 
 ## Contact
 
@@ -51,13 +53,14 @@ nothing floats where the sun's shadow falls away from the body or the frame gove
 
 `rendering/materials/masonry.ts`: what is built in code (the aqueduct, the Black Gate) has no texture; its stone is laid in
 courses in the material, by the model's own metres: a tone a block, dark joints with a lit lip, streaks, ash on what looks
-up. Metal and light keep their slot's look. `carved`: an imported statue's paint read as light and dark only.
+up. Metal and light keep their slot's look. `builtStone` takes either: a carved draft (the Black Gate) keeps its paint, and
+the violet in it burns in slow waves. `carved`: an imported statue's paint read as light and dark only.
 
 ## The clearing
 
 The rest, the sanctuary and the story stand in `rendering/scene/Clearing.tsx`: a map of its own (`layout.ts`: a road, ruins,
 rock apart) drawn by `Ground` in the map's air and grade, its bodies dressed as in the game (`sceneBody`). The cameras there
-are low, so a sky shows: `SkyDome.tsx` (banked cloud, the light under it, three ranges of hills). `Terrain`'s `low` gathers the
+are low, so a sky shows: `SkyDome.tsx` (banked cloud, the light under it, three ranges of hills; every pattern a whole number of times round, or its ends show). `Terrain`'s `low` gathers the
 ground about the scene's middle. At rest the giant sits sunk to its elbows in the ash
 (`rest`, and `SUNK` m more); in the sanctuary it stands (`RestCanvas` `stance`), so that what is built on its fists shows.
 

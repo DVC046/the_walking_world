@@ -2,17 +2,31 @@
 // source. Weld, simplify to the rework budget, turn its front to +Z, fit it to the spec's size, creased
 // normals, cut onto the nodes and slots, the texture as WebP at the budget's size; written as the kit
 // writes a glb, so the pipeline reads it back as parts (readSource) and checks it as any other.
-import { type Asset, assemble, contactOf, type MeshPart, toGlb, type Vec3 } from '@ww/assetkit';
+import {
+  type Asset,
+  assemble,
+  type CarveSpec,
+  contactOf,
+  type ImportSpec,
+  type MeshPart,
+  toGlb,
+  type Vec3,
+} from '@ww/assetkit';
 import { REWORK_BUDGET } from '@ww/shared/rules/assets';
 import { compressGlb } from '../compress';
-import { flattenDraft, readDraftDocument } from './draft';
+import { carve } from './carve';
+import { type Bone, type Draft, flattenDraft, INFLUENCES, type Influences, readDraftDocument } from './draft';
 import {
+  boundsOf,
+  compact,
   creasedNormals,
   crop,
   fitToSize,
   lockOf,
   type ReducePass,
   reduce,
+  type Shaded,
+  type Soup,
   triangleCount,
   turn,
   weld,
@@ -29,11 +43,11 @@ import {
   rotatePoints,
 } from './repose';
 import { boneNodes, cutParts, litTriangles, skinNodes } from './split';
-import { coverage, decodePixels, dilate, glows, pixelsToWebp, texel } from './texture';
+import { coverage, decodePixels, dilate, glows, type Pixels, pixelsToWebp, texel } from './texture';
 import { transferSkin } from './transfer';
 
 /** The most a source may weigh (it is kept in Git LFS). */
-export const MAX_SOURCE_BYTES = 2 * 1024 * 1024;
+export const MAX_SOURCE_BYTES = 4 * 1024 * 1024;
 /**
  * A light the draft paints on at most this share of the budget's triangles is locked through the simplifier
  * (`lockOf`): it costs no more than that, and unlocked it would vanish (the workshop's lamps, card M5.B9).
@@ -121,7 +135,14 @@ export async function rework(
   const budget = REWORK_BUDGET[asset.category];
   const pose = spec.pose ?? {};
   const poseProblems = checkPose(draft.bones, pose);
-  if (draft.influences) repose(draft.soup, draft.influences, draft.bones, pose);
+  const sculpted = spec.carve && draft.influences ? draft.soup.positions.slice() : undefined;
+  if (draft.influences)
+    repose(
+      draft.soup,
+      spec.carve ? ownBones(draft.influences, draft.bones, spec) : draft.influences,
+      draft.bones,
+      pose,
+    );
   else if (Object.keys(pose).length) poseProblems.push('it poses a draft that has no skin');
   // Where the pose puts each bone the spec names (a node's first is its joint, the hand holds the blade).
   const moves = poseMatrices(draft.bones, pose);
@@ -150,6 +171,14 @@ export async function rework(
     rotatePoints(draft.soup.positions, spec.rotate);
     rotatePoints(jointAt, spec.rotate);
   }
+  if (spec.carve)
+    return carved(asset, draft, {
+      sculpted,
+      jointNames,
+      jointAt,
+      order,
+      problems: [...cropProblems, ...poseProblems],
+    });
   const welded = weld(draft.soup);
   // The texture, its gutters filled from the draft's islands (the simplified triangles stretch across them).
   const size = Math.min(spec.texture ?? budget.texture, budget.texture);
@@ -215,6 +244,184 @@ export async function rework(
       ),
       glowing: parts.filter((p) => p.slot === glow?.slot).reduce((n, p) => n + p.mesh.indices.length / 3, 0),
       locked: locked ? litCount : 0,
+      texture: size,
+      bytes: bytes.length,
+      problems,
+    },
+  };
+}
+
+/** Each vertex held by the bones of its strongest node alone: as a carved part is posed (`poseLimb`). */
+export function ownBones(
+  { joints, weights }: Influences,
+  bones: readonly Bone[],
+  spec: ImportSpec,
+): Influences {
+  const nodeOf = boneNodes(bones, spec.bones ?? {}, spec.node ?? null);
+  const own = weights.slice();
+  for (let v = 0; v < joints.length; v += INFLUENCES) {
+    const sums = new Map<string | null, number>();
+    for (let k = v; k < v + INFLUENCES; k++) {
+      const node = nodeOf[joints[k] as number] ?? null;
+      if ((joints[k] as number) >= 0) sums.set(node, (sums.get(node) ?? 0) + (weights[k] as number));
+    }
+    const most = [...sums].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    for (let k = v; k < v + INFLUENCES; k++) if ((nodeOf[joints[k] as number] ?? null) !== most) own[k] = 0;
+  }
+  return { joints, weights: own };
+}
+
+/** A carved part bent into the pose by the bones of its own node alone (the limb's wrist, never the chest it hung on). */
+function poseLimb(
+  part: MeshPart,
+  nearest: Int32Array,
+  { joints, weights }: Influences,
+  bones: readonly Bone[],
+  spec: ImportSpec,
+): void {
+  const moves = poseMatrices(bones, spec.pose ?? {});
+  const nodeOf = boneNodes(bones, spec.bones ?? {}, spec.node ?? null);
+  const root = nodeOf.indexOf(part.node);
+  if (root < 0) return;
+  const { positions: P, normals: N } = part.mesh;
+  for (let v = 0; v < nearest.length; v++) {
+    const p = [...P.subarray(v * 3, v * 3 + 3)] as Vec3;
+    const tip = p.map((x, k) => x + (N[v * 3 + k] as number)) as Vec3;
+    const own: [number, number][] = [];
+    const at = nearest[v] as number;
+    if (at >= 0)
+      for (let k = at * INFLUENCES; k < (at + 1) * INFLUENCES; k++) {
+        const bone = joints[k] as number;
+        if (bone >= 0 && nodeOf[bone] === part.node && (weights[k] as number) > 0)
+          own.push([bone, weights[k] as number]);
+      }
+    if (own.length === 0) own.push([root, 1]);
+    const sum = own.reduce((n, [, w]) => n + w, 0);
+    const moved = (q: Vec3) =>
+      own.reduce(
+        (r, [bone, w]) =>
+          applyAffine(moves[bone] as Float64Array, q).map((x, k) => (r[k] as number) + (x * w) / sum) as Vec3,
+        [0, 0, 0] as Vec3,
+      );
+    const to = moved(p);
+    const n = moved(tip).map((x, k) => x - (to[k] as number));
+    const l = Math.hypot(...n) || 1;
+    P.set(to, v * 3);
+    N.set(
+      n.map((x) => x / l),
+      v * 3,
+    );
+  }
+}
+
+/** The draft carved into closed parts and baked onto them (`import.carve`: carve.ts), as `rework` returns it. */
+/** Each axis drawn out on its own: where a point lies along the draft (0 to 1), to metres, straight between the places given. */
+export function warpPoints(P: Float32Array, warp: NonNullable<CarveSpec['warp']>): void {
+  const { min, max } = boundsOf(P);
+  for (const [k, axis] of (['x', 'y', 'z'] as const).entries()) {
+    const stops = warp[axis];
+    for (let i = k; i < P.length; i += 3) {
+      const at = ((P[i] as number) - (min[k] as number)) / ((max[k] as number) - (min[k] as number) || 1);
+      let n = 1;
+      while (n < stops.length - 1 && at > (stops[n] as readonly [number, number])[0]) n++;
+      const [a, b] = [stops[n - 1], stops[n]] as [readonly [number, number], readonly [number, number]];
+      P[i] = a[1] + ((b[1] - a[1]) * (at - a[0])) / (b[0] - a[0]);
+    }
+  }
+}
+
+async function carved(
+  asset: Asset,
+  draft: Draft,
+  at: {
+    sculpted?: Float32Array;
+    jointNames: string[];
+    jointAt: Float32Array;
+    order: (string | null)[];
+    problems: string[];
+  },
+): Promise<{ bytes: Uint8Array; report: ReworkReport }> {
+  const spec = asset.import as ImportSpec;
+  const shape = spec.carve as CarveSpec;
+  const budget = REWORK_BUDGET[asset.category];
+  // `REWORK_TEXTURE=512 pnpm rework <id>`: a quick look at a shape, never committed.
+  const size = Math.min(Number(process.env.REWORK_TEXTURE ?? spec.texture ?? budget.texture), budget.texture);
+  const { soup } = draft;
+  const before = triangleCount(soup);
+  turn(soup, spec.turn ?? 0);
+  turn({ positions: at.jointAt } as Soup, spec.turn ?? 0);
+  // Fitted as it will stand; carved as it was sculpted.
+  const posed = { ...soup };
+  const bonesAt = Float32Array.from(draft.bones.flatMap((b) => b.at));
+  const also = [at.jointAt, bonesAt, ...(at.sculpted ? [at.sculpted] : [])];
+  // A voxel inside its box: drawn again and stood on its feet, it may come out that much larger.
+  const room = asset.size.map((s) => s - shape.voxel) as Vec3;
+  const scale = fitToSize(posed, room, ...also);
+  if (spec.shift) for (const points of [posed.positions, ...also]) shiftPoints(points, spec.shift);
+  if (shape.warp) warpPoints(soup.positions, shape.warp);
+  if (at.sculpted) soup.positions = at.sculpted;
+  const paint = await decodePixels(draft.texture);
+  const made = await carve(
+    asset,
+    shape,
+    soup,
+    at.order,
+    paint,
+    Math.min(spec.triangles ?? budget.triangles, budget.triangles),
+    size,
+    (line) => console.log(`  ${line}`),
+  );
+  const bones = draft.bones.map((b, i) => ({ ...b, at: [...bonesAt.subarray(i * 3, i * 3 + 3)] as Vec3 }));
+  if (draft.influences)
+    for (const [i, part] of made.parts.entries())
+      poseLimb(part, made.nearest[i] as Int32Array, draft.influences, bones, spec);
+  const glow = spec.glow;
+  const parts = made.parts.flatMap((part) => {
+    if (!glow || !part.mesh.uvs) return [part];
+    const { uvs, indices } = part.mesh;
+    const lit = litTriangles({ uvs, indices }, (u, v) => glows(texel(made.colour, u, v), glow.hues));
+    return [0, 1].flatMap((on) => {
+      const mine = indices.filter((_, i) => lit[Math.floor(i / 3)] === on);
+      if (mine.length === 0) return [];
+      const mesh = compact({ ...part.mesh, uvs, indices: mine } as Shaded);
+      return [{ ...part, slot: on ? glow.slot : part.slot, mesh }];
+    });
+  });
+  const feet = Object.entries(spec.feet ?? {}).map(
+    ([node, place]) => [node, standOn(parts, node, place, at.order.indexOf(node))] as const,
+  );
+  const relief = Math.min(shape.normal ?? size, size);
+  const webp = async (pixels: Pixels, px: number, quality: number) => ({
+    image: await pixelsToWebp(pixels, px, quality),
+    mimeType: 'image/webp',
+    width: px,
+    height: px,
+  });
+  const built = {
+    ...assemble(asset, parts, { strict: false }),
+    texture: await webp(made.colour, size, 86),
+    normalMap: await webp(made.normal, relief, 86),
+  };
+  const bytes = await compressGlb(await toGlb(built));
+  // What `build` adds (a plinth under it) is not in the source: the whole is checked when it is built.
+  const problems = [...at.problems, ...(asset.build ? [] : built.problems)];
+  if (bytes.length > MAX_SOURCE_BYTES)
+    problems.push(`its source is ${(bytes.length / 1048576).toFixed(1)} MB, over what a source may weigh`);
+  const round = (p: Iterable<number>) => Array.from(p, (x) => Math.round(x * 1000) / 1000) as Vec3;
+  return {
+    bytes,
+    report: {
+      draft: { triangles: before, vertices: soup.positions.length / 3 },
+      welded: made.report.charts,
+      triangles: made.report.triangles,
+      pass: 'seams',
+      scale,
+      joints: Object.fromEntries(
+        at.jointNames.map((name, i) => [name, round(at.jointAt.subarray(i * 3, i * 3 + 3))]),
+      ),
+      feet: Object.fromEntries(feet.map(([node, by]) => [node, round(by)])),
+      glowing: parts.filter((p) => p.slot === glow?.slot).reduce((n, p) => n + p.mesh.indices.length / 3, 0),
+      locked: 0,
       texture: size,
       bytes: bytes.length,
       problems,

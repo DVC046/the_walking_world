@@ -224,7 +224,7 @@ export function boundsOf(positions: Float32Array): { min: Vec3; max: Vec3 } {
  * Scales the soup evenly to fill `size` [x, y, z] as far as its shape allows, its footprint centred on
  * the origin and its lowest point on the floor (ASSET_CONTRACT). Returns the scale.
  */
-export function fitToSize(soup: Soup, size: Vec3, also?: Float32Array): number {
+export function fitToSize(soup: Soup, size: Vec3, ...also: Float32Array[]): number {
   const { min, max } = boundsOf(soup.positions);
   let scale = Infinity;
   for (let k = 0; k < 3; k++) {
@@ -239,7 +239,7 @@ export function fitToSize(soup: Soup, size: Vec3, also?: Float32Array): number {
     (min[2] + max[2]) / 2,
   ];
   const P = soup.positions;
-  for (const points of also ? [P, also] : [P])
+  for (const points of [P, ...also])
     for (let i = 0; i < points.length; i++)
       points[i] = ((points[i] as number) - (centre[i % 3] as number)) * scale;
   return scale;

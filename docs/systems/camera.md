@@ -35,6 +35,13 @@ slam fall on screen (`window.__game.camera.stats()`; `.boss(true)` the boss fram
   Wayfarer shown beside it (the `boss` frame), unless a slam's or a boss's points are.
 - `glide`: while the session draws a recall's flight (`session.flight`, wake-screen.md).
 
+## The arrival
+
+A journey's map opens on the colossus's face (`arrival.ts`): low before it as the loading screen lifts, held 0.8 s, then round
+its shoulder and up to the play view by 3.4 s. The simulation runs on (the start is safe, 07-fairness.md); the Wayfarer's first
+step or a warning sends the camera home five times as fast. Never with reduced motion, in a replay or on a development
+link (`&arrive` asks for it there).
+
 ## Out of the way
 
 Where the colossus stands before the Wayfarer, a boss on the field or the siege's rocks (`game/colossus/sight.ts`
@@ -43,11 +50,12 @@ uniforms, the cut in the body's material): the stone ends in a ragged edge with 
 behind the place goes too (no cave of the far flank), the rest stays whole, nothing is
 transparent, so no pipeline is built when it opens. Its shadow stays whole. `camera/silhouette.ts`: the Wayfarer (the
 core's colour) and every Hollow (theirs) show as their own shape wherever anything opaque still hides them: the same bodies
-drawn once more with a `greater` depth test, one batch a kind.
+drawn once more with a `greater` depth test, one batch a kind. The Hollow's fade out about the Wayfarer's place on the screen
+(`clearOfWayfarer`): the window keeps that round open, and what stood behind the Wayfarer was drawn over it.
 
 ## Tests
 
-`rig.test.ts` (the frames, the holds, the lean, the easing, moments and shown points, the keep shares, the glide),
+`arrival.test.ts`, `rig.test.ts` (the frames, the holds, the lean, the easing, moments and shown points, the keep shares, the glide),
 `cues.test.ts`, `game/colossus/sight.test.ts`; e2e `camera`
 (`pnpm e2e camera --all`): a walk from the Wake to 40 m ahead and back with the Wayfarer on screen throughout, the frame by
 the band, the boss hook, the slam's strike and fists on screen; screenshots `camera-wake`, `-explore`, `-behind`, `-boss`,

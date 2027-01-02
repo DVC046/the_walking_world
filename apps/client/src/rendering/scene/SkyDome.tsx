@@ -5,7 +5,10 @@ import { useLayoutEffect, useMemo } from 'react';
 import {
   atan,
   cameraPosition,
+  dFdx,
+  dFdy,
   float,
+  fract,
   mix,
   normalize,
   positionWorld,
@@ -20,6 +23,8 @@ import { noiseMap, stir } from '../effects/light';
 import { SKIES, type Sky } from '../materials/sky';
 import { SCENE } from '../palette';
 
+type Num = THREE.Node<'float'>;
+
 const RADIUS = 210;
 
 const rgb = (hex: number) => {
@@ -33,7 +38,21 @@ function domeMaterial(sky: Sky, sun: THREE.Vector3): THREE.MeshBasicNodeMaterial
   m.name = 'sky_dome';
   // As seen from where the camera stands: the sky is as far for every place.
   const d = normalize(positionWorld.sub(cameraPosition));
+  // Turns about the scene, and every pattern a whole number of times round, or its ends would not meet. Where the turn
+  // starts again its slope leaps, and the texture with it: the gentler of two slopes half a turn apart is taken.
   const around = atan(d.x, d.z);
+  const lap = around.div(Math.PI * 2);
+  const other = fract(lap.add(1));
+  const slope = (d: typeof dFdx) => {
+    const [a, b] = [d(lap), d(other)];
+    return a.abs().lessThan(b.abs()).select(a, b);
+  };
+  const [lapX, lapY] = [slope(dFdx).toVar(), slope(dFdy).toVar()];
+  const noise = (times: number, drift: Num, v: Num) =>
+    texture(noiseMap(), vec2(lap.mul(times).add(drift), v)).grad(
+      vec2(lapX.mul(times), dFdx(v)),
+      vec2(lapY.mul(times), dFdy(v)),
+    );
   const up = d.y;
   const haze = rgb(look.haze);
   const glow = rgb(look.sun);
@@ -44,9 +63,13 @@ function domeMaterial(sky: Sky, sun: THREE.Vector3): THREE.MeshBasicNodeMaterial
   const low = float(1).sub(smoothstep(-0.02, 0.26, up));
   // Cloud in long banks, drawn out the nearer they lie to the horizon.
   const reach = float(1).div(up.max(0).add(0.07));
-  const at = vec2(around.mul(1.9), reach.mul(0.3)).add(vec2(stir.mul(0.0022), 0));
-  const broad = texture(noiseMap(), at.mul(vec2(0.5, 0.8))).r;
-  const torn = texture(noiseMap(), at.mul(vec2(1.6, 3.1)).add(0.37)).g;
+  const drift = stir.mul(0.0011);
+  const broad = noise(6, drift as unknown as Num, reach.mul(0.24) as unknown as Num).r;
+  const torn = noise(
+    19,
+    drift.mul(3.2).add(0.37) as unknown as Num,
+    reach.mul(0.93).add(0.37) as unknown as Num,
+  ).g;
   const bank = smoothstep(0.34, 0.66, broad.mul(0.72).add(torn.mul(0.34)));
   const open = mix(haze.mul(0.95), glow.mul(mix(float(0.5), float(1.7), near)), low.mul(0.9));
   const under = mix(rgb(SCENE.cloudShade), glow.mul(0.8), near.mul(low).mul(0.75));
@@ -55,13 +78,21 @@ function domeMaterial(sky: Sky, sun: THREE.Vector3): THREE.MeshBasicNodeMaterial
   // Three ranges, the farthest the palest.
   let c = sky3 as unknown as THREE.Node<'vec3'>;
   const ranges: [number, number, number, number][] = [
-    [0.03, 0.03, 3.1, 0.16],
-    [0.014, 0.026, 5.3, 0.34],
-    [0.002, 0.018, 9.7, 0.55],
+    [0.03, 0.03, 3, 0.16],
+    [0.014, 0.026, 5, 0.34],
+    [0.002, 0.018, 10, 0.55],
   ];
   ranges.forEach(([base, rise, beat, dark], i) => {
-    const n = texture(noiseMap(), vec2(around.mul(beat / 11).add(i * 0.31), i * 0.27 + 0.13)).r;
-    const jag = texture(noiseMap(), vec2(around.mul(beat / 2.4), i * 0.41 + 0.2)).g;
+    const n = noise(
+      Math.round(beat * 0.57),
+      float(i * 0.31) as unknown as Num,
+      float(i * 0.27 + 0.13) as unknown as Num,
+    ).r;
+    const jag = noise(
+      Math.round(beat * 2.6),
+      float(0) as unknown as Num,
+      float(i * 0.41 + 0.2) as unknown as Num,
+    ).g;
     const line = float(base)
       .add(n.sub(0.35).mul(rise * 2.2))
       .add(jag.sub(0.5).mul(rise * 0.32))

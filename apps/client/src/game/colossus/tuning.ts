@@ -7,6 +7,8 @@ export const COLOSSUS_MOTION = {
   liftShare: 0.09,
   /** The `idle` clip's period, s (the core swells, the head turns). The `walk` clip is keyed to the stride. */
   idlePeriod: 4,
+  /** Its look at the Wayfarer: how fast it follows (per s), how far the head turns aside and bows (rad). */
+  gaze: { rate: 1.8, yaw: 0.62, pitch: 0.26 },
   /** The dust a footfall drives out: its puffs, how fast they go (m/s), their life (s), size (m) and thickness. */
   dust: { puffs: 9, out: 3.2, seconds: 1.3, size: 1.05, thick: 0.42 },
   /**

@@ -28,7 +28,7 @@ import { type SkinnedBody, skinBySlot } from '../merge';
 import type { Session } from '../session';
 import { MOMENT_CLIPS, type Moment, momentFrom, momentPhase, momentWeight } from '../skills/look';
 import { Pulse } from './Pulse';
-import { aimLimb, footAt, segmentHitsBox, toBody, type V3 } from './pose';
+import { aimLimb, footAt, gazeAt, segmentHitsBox, toBody, type V3 } from './pose';
 import { Structures } from './Structures';
 import { siegeMoment } from './siege';
 import { makeSights, sightsBeyond } from './sight';
@@ -62,6 +62,7 @@ interface Rig {
   parts: Part[];
   /** The body drawn one mesh a material slot (merge.ts). */
   body: SkinnedBody;
+  head: THREE.Object3D | undefined;
 }
 
 /** The dust a foot drives out from under it as it lands. */
@@ -187,6 +188,11 @@ export function ColossusActor({ session }: { session: Session }) {
       playing: null as THREE.AnimationAction | null,
       /** The fall whose lift the core has flared for (−1: none yet). */
       lifting: -1,
+      /** The head as its clips hold it, and how far it is turned from there to look at the Wayfarer. */
+      headQ: new THREE.Quaternion(),
+      look: new THREE.Quaternion(),
+      turn: new THREE.Euler(),
+      gaze: { yaw: 0, pitch: 0 },
       clipQ: new THREE.Quaternion(),
       clipP: new THREE.Vector3(),
     }),
@@ -217,6 +223,8 @@ export function ColossusActor({ session }: { session: Session }) {
         }
         const walk = action('walk');
         walk?.setEffectiveTimeScale(0);
+        const head = root.getObjectByName('head');
+        if (head) scratch.headQ.copy(head.quaternion);
         rig.current = {
           root,
           mixer,
@@ -224,6 +232,7 @@ export function ColossusActor({ session }: { session: Session }) {
           idle: action('idle'),
           moves,
           limbs: limbsOf(root, def.feet),
+          head,
           parts: partsOf(root, merged),
           body: merged,
         };
@@ -241,7 +250,7 @@ export function ColossusActor({ session }: { session: Session }) {
       r.body.dispose();
       holder.current?.remove(r.root);
     };
-  }, [def]);
+  }, [def, scratch]);
 
   useFrame((_, frameDt) => {
     const g = holder.current;
@@ -322,7 +331,20 @@ export function ColossusActor({ session }: { session: Session }) {
     }
     r.idle?.setEffectiveWeight((r.walk ? 1 - pace : 1) * (1 - held));
     r.idle?.setEffectiveTimeScale(1 / M.idlePeriod);
+    // The clips write the head as they keyed it, so last frame's look is taken off first.
+    const head = r.head;
+    if (head) head.quaternion.copy(scratch.headQ);
     r.mixer.update(dt);
+    if (head) {
+      scratch.headQ.copy(head.quaternion);
+      const to = gazeAt(c, view.wayfarer);
+      const ease = 1 - Math.exp(-M.gaze.rate * dt);
+      scratch.gaze.yaw += (to.yaw * (1 - held) - scratch.gaze.yaw) * ease;
+      scratch.gaze.pitch += (to.pitch * (1 - held) - scratch.gaze.pitch) * ease;
+      head.quaternion.premultiply(
+        scratch.look.setFromEuler(scratch.turn.set(scratch.gaze.pitch, scratch.gaze.yaw, 0, 'YXZ')),
+      );
+    }
 
     // Each limb aimed at its foot, in the body's frame (after the clips, which only sway the body).
     feet.forEach((f, i) => {

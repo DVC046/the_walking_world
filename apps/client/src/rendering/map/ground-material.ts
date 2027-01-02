@@ -26,6 +26,8 @@ import { tracked } from './models';
 const BASE = '/art/ground/';
 /** The tiles' sides in m, as they are baked (tools/pipeline/src/ground/bake.ts). */
 const METRES = { flagstone: 6, ash: 7, rock: 5 } as const;
+/** The cliffs' face: a strip as high as a cliff, going round (tools/pipeline/src/ground/cliff-face.ts). */
+const FACE = { long: 6, high: 3.05 } as const;
 
 function load(name: string, colour: boolean): Promise<THREE.Texture> {
   return tracked(
@@ -66,7 +68,8 @@ export function groundMaterial(): Promise<THREE.MeshStandardNodeMaterial> {
     load('ash', true),
     load('ash_nh', false),
     load('rock', true),
-    load('rock_nh', false),
+    load('cliff', true),
+    load('cliff_nh', false),
     load('noise', false),
   ])
     .then(build)
@@ -78,7 +81,8 @@ export function groundMaterial(): Promise<THREE.MeshStandardNodeMaterial> {
 }
 
 function build(maps: THREE.Texture[]): THREE.MeshStandardNodeMaterial {
-  const [stoneC, stoneN, ashC, ashN, rockC, rockN, noiseT] = maps as [
+  const [stoneC, stoneN, ashC, ashN, rockC, faceC, faceN, noiseT] = maps as [
+    THREE.Texture,
     THREE.Texture,
     THREE.Texture,
     THREE.Texture,
@@ -122,12 +126,13 @@ function build(maps: THREE.Texture[]): THREE.MeshStandardNodeMaterial {
   const ax = n.x.abs().pow(3);
   const az = n.z.abs().pow(3);
   const wx = ax.div(ax.add(az).add(1e-4));
-  const high = p.y.negate();
-  const uvX = vec2(p.z, high).div(METRES.rock);
-  const uvZ = vec2(p.x, high).div(METRES.rock);
-  const rockCol = mix(texture(rockC, uvZ).rgb, texture(rockC, uvX).rgb, wx);
-  const rx = texture(rockN, uvX).xyz;
-  const rz = texture(rockN, uvZ).xyz;
+  // The beds rise and fall along a wall, so that no two stretches of it stand alike.
+  const high = float(1).sub(p.y.add(patch.sub(0.5).mul(0.5)).div(FACE.high));
+  const uvX = vec2(p.z.add(p.x.mul(0.37)).div(FACE.long), high);
+  const uvZ = vec2(p.x.add(p.z.mul(0.37)).div(FACE.long), high);
+  const rockCol = mix(texture(faceC, uvZ).rgb, texture(faceC, uvX).rgb, wx).mul(vec3(1.06, 0.95, 0.87));
+  const rx = texture(faceN, uvX).xyz;
+  const rz = texture(faceN, uvZ).xyz;
   const bx = rx.xy.mul(2).sub(1);
   const bz = rz.xy.mul(2).sub(1);
   const rockBend = mix(vec3(bz.x, bz.y.negate(), 0), vec3(0, bx.y.negate(), bx.x), wx);
@@ -163,7 +168,8 @@ function build(maps: THREE.Texture[]): THREE.MeshStandardNodeMaterial {
   material.roughnessNode = mix(float(0.97), float(0.84), paved.mul(float(1).sub(inRock)));
   material.aoNode = open;
   const flatN = vec3(n.x.add(sandN.x.mul(0.95)), n.y, n.z.add(sandN.y.mul(0.95)));
-  const wallN = mix(n, up, 0.55).add(rockBend.mul(0.85));
+  const stands = float(1).sub(rockBend.dot(rockBend)).max(0.05).sqrt();
+  const wallN = mix(n, up, 0.25).normalize().mul(stands).add(rockBend);
   const bent = mix(flatN, wallN, steep).normalize();
   material.normalNode = bent.transformDirection(cameraViewMatrix);
 

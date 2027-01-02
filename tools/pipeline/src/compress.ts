@@ -14,7 +14,12 @@ export async function compressGlb(bytes: Uint8Array, mend = false): Promise<Uint
     'meshopt.decoder': MeshoptDecoder,
   });
   const doc = (await io.readBinary(bytes)).setLogger(new Logger(Logger.Verbosity.WARN));
-  if (mend) await mendPaint(doc);
+  // A carved rework is unwrapped anew (bake.ts): nothing of it is torn.
+  const carved = doc
+    .getRoot()
+    .listMaterials()
+    .some((m) => m.getNormalTexture());
+  if (mend && !carved) await mendPaint(doc);
   // Vertices in the order the triangles use them: what compresses and draws best. No quantization: it
   // would move the nodes the clips turn.
   await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }));

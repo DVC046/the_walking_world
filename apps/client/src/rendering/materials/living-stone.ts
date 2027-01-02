@@ -3,14 +3,11 @@
 // whatever looks up, grime gathered low, and in the joints between its stones the core's light, seeping where the
 // life runs (its chest, its arms) and slowly breathing. Worked out at the body at rest, so it stays put as it walks.
 import {
-  dFdx,
-  dFdy,
   float,
   luminance,
   mix,
   normalWorld,
   positionGeometry,
-  positionWorld,
   sin,
   smoothstep,
   texture,
@@ -64,11 +61,11 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
     .max(back) as unknown as Num;
   const l = luminance(paint);
   // The draft's bare white patches, held to the brightness of stone.
-  const held = paint.mul(l.min(0.2).div(l.max(0.02)));
+  const held = paint.mul(l.min(0.3).div(l.max(0.02)));
 
-  const grey = mix(vec3(l.min(0.2)), held, 0.5)
+  const grey = mix(vec3(l.min(0.3)), held, 0.5)
     .mul(rgb(0xe3dfe0))
-    .mul(mix(float(0.52), float(0.86), broad));
+    .mul(mix(float(1), float(1.5), broad));
   const aged = mix(paint, grey, stone.mul(float(1).sub(teal)));
 
   // Moss on what looks up, deepest in the hollows.
@@ -99,29 +96,33 @@ export function livingStone(material: THREE.MeshStandardNodeMaterial): void {
   const map = mapOf(material);
   const about = map ? luminance(texture(map, uv()).bias(float(5)).rgb) : float(1);
   const joint = float(1)
-    .sub(smoothstep(0.018, 0.06, l))
+    .sub(smoothstep(0.006, 0.026, l))
     .mul(smoothstep(0.05, 0.11, about))
     .mul(stone);
   const runs = smoothstep(
-    0.5,
-    0.72,
+    0.58,
+    0.78,
     broad.add(smoothstep(-1, 3, at.z).mul(0.14)).add(fine.sub(0.5).mul(0.2)),
   );
   const breath = sin(stir.mul(1.1).add(at.y.mul(0.35)).add(at.z.mul(0.25)))
     .mul(0.3)
     .add(0.8);
   const life = rgb(SCENE.core).mul(joint).mul(runs).mul(breath).mul(veins).mul(float(1).sub(mossy)).mul(0.95);
-  // Where a great bend draws the skin out into a sheet (the folded arms at rest), there is no light in it, only root.
-  const along = (d: typeof dFdx) => d(positionWorld).length().div(d(at).length().max(1e-6));
-  const stretch = along(dFdx).max(along(dFdy)).toVar();
-  const drawn = smoothstep(1.25, 1.9, stretch);
-  material.colorNode = mix(
-    material.colorNode as Colour,
-    rgb(SCENE.root).mul(mix(float(0.12), float(0.34), fine)),
-    drawn,
-  ) as unknown as Colour;
+  // Its eyes, deep under the brow: what of its face is read from far.
+  const eye = (x: number) =>
+    smoothstep(
+      1,
+      0.35,
+      at
+        .sub(vec3(x, 8.27, 2.3))
+        .div(vec3(0.2, 0.075, 0.4))
+        .length(),
+    );
+  const eyes = rgb(SCENE.core)
+    .mul(eye(-0.18).max(eye(0.61)))
+    .mul(breath)
+    .mul(veins)
+    .mul(2.2);
   // The draft's stray white faces among the crystals are stone, not light.
-  material.emissiveNode = (glow ? glow.mul(teal).add(life) : life).mul(
-    float(1).sub(drawn),
-  ) as unknown as Colour;
+  material.emissiveNode = (glow ? glow.mul(teal).add(life) : life).add(eyes) as unknown as Colour;
 }

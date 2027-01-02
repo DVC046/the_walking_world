@@ -5,6 +5,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three/webgpu';
 import { useScreen } from '../../app/screen-class';
+import { useLoad } from '../../ui/loading/load-store';
+import { Arrival } from './arrival';
 import { FOV, LAYOUT_FRAMING } from './framing';
 import type { CameraRig, Focus } from './rig';
 import { cameraStats } from './stats';
@@ -12,7 +14,17 @@ import { cameraStats } from './stats';
 /** The Wayfarer's middle above the ground, in m. */
 const WAYFARER_MIDDLE = 0.9;
 
-export function FollowCamera({ rig, follow }: { rig: CameraRig; follow: () => Focus }) {
+export function FollowCamera({
+  rig,
+  follow,
+  arrive = false,
+}: {
+  rig: CameraRig;
+  follow: () => Focus;
+  /** The map opens on the colossus's face (arrival.ts). */
+  arrive?: boolean;
+}) {
+  const arrival = useMemo(() => (arrive ? new Arrival() : null), [arrive]);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const layout = useScreen((s) => s.layout);
@@ -37,7 +49,12 @@ export function FollowCamera({ rig, follow }: { rig: CameraRig; follow: () => Fo
 
   useFrame((_, dt) => {
     const focus = follow();
-    const pose = rig.update(Math.min(dt, 0.1), focus, layout, size.width / size.height);
+    const step = Math.min(dt, 0.1);
+    const aspect = size.width / size.height;
+    let pose = rig.update(step, focus, layout, aspect);
+    // It waits behind the loading screen, so the first thing seen is the face.
+    if (arrival && !arrival.done)
+      pose = arrival.update(useLoad.getState().ready ? step : 0, focus, pose, aspect);
     camera.position.set(pose.position.x, pose.position.y, pose.position.z);
     camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
     if (!import.meta.env.DEV) return;

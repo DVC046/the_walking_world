@@ -98,7 +98,17 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
     const drawn = new Set(
       built.nodes.flatMap((node) => node.meshes.filter(({ mesh }) => mesh.uvs).map(({ slot }) => slot)),
     );
-    for (const [slot, material] of materials) if (drawn.has(slot)) material.setBaseColorTexture(texture);
+    const relief =
+      built.normalMap &&
+      doc
+        .createTexture(`${info.id}_normal`)
+        .setImage(built.normalMap.image)
+        .setMimeType(built.normalMap.mimeType);
+    for (const [slot, material] of materials)
+      if (drawn.has(slot)) {
+        material.setBaseColorTexture(texture);
+        if (relief) material.setNormalTexture(relief);
+      }
   }
 
   const moving = addScene(

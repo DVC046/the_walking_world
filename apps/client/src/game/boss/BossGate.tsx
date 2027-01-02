@@ -8,7 +8,7 @@ import { bossBeaten } from '@ww/game-core';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { actorModel } from '../../rendering/map/models';
-import { masonry } from '../../rendering/materials/masonry';
+import { builtStone } from '../../rendering/materials/masonry';
 import { type SkinnedBody, skinBySlot } from '../merge';
 import type { Session } from '../session';
 import { STEP } from '../session';
@@ -73,14 +73,14 @@ export function BossGate({
           parents[k]?.add(d);
         });
         for (const body of bodies)
-          for (const m of body.materials) masonry(m as THREE.MeshStandardNodeMaterial, true, 1.7);
+          for (const m of body.materials) builtStone(m as THREE.MeshStandardNodeMaterial, 1.7);
         root.updateMatrixWorld(true);
         const slabs: THREE.Material[] = [];
         for (const d of doors) {
           const body = skinBySlot(d);
           bodies.push(body);
           for (const m of body.materials) {
-            masonry(m as THREE.MeshStandardNodeMaterial, true, 1.7);
+            builtStone(m as THREE.MeshStandardNodeMaterial, 1.7);
             m.alphaHash = true;
             slabs.push(m);
           }

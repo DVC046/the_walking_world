@@ -119,12 +119,12 @@ export function dilate(pixels: Pixels, mask: Uint8Array): void {
 }
 
 /** RGB pixels as WebP, `size` px square. */
-export async function pixelsToWebp(pixels: Pixels, size: number): Promise<Uint8Array> {
+export async function pixelsToWebp(pixels: Pixels, size: number, quality = 88): Promise<Uint8Array> {
   const webp = await sharp(Buffer.from(pixels.data), {
     raw: { width: pixels.width, height: pixels.height, channels: 3 },
   })
     .resize(size, size, { fit: 'fill', kernel: 'lanczos3' })
-    .webp({ quality: 88, effort: 6 })
+    .webp({ quality, effort: 6, smartSubsample: true })
     .toBuffer();
   return new Uint8Array(webp);
 }

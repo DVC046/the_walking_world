@@ -61,6 +61,26 @@ describe('an imported spec', () => {
       problems({ import: { slot: 'stone_dark', regions: { arm: { min: [0, 0, 0], max: [1, 1, 1] } } } }),
     ).toContain("the region 'arm' is not a declared node");
     expect(problems({ import: { slot: 'stone_dark', texture: 300 } })).toHaveLength(1);
+    const carve = (c: object) => problems({ import: { slot: 'stone_dark', carve: { voxel: 0.05, ...c } } });
+    expect(carve({})).toEqual([]);
+    expect(carve({ voxel: 0 })).toEqual(['it is carved on a grid of 0 m, not 0.005 to 0.5']);
+    expect(carve({ joints: { arm: [] } })).toEqual(["it carves the node 'arm', which it does not declare"]);
+    const plain = [
+      [0, 0],
+      [1, 1],
+    ];
+    expect(
+      carve({
+        warp: {
+          x: [
+            [0, 0],
+            [0.9, 1],
+          ],
+          y: plain,
+          z: plain,
+        },
+      }),
+    ).toEqual(['its warp along x does not rise from 0 to 1']);
   });
 
   it('builds only with its source read in', () => {

@@ -138,7 +138,7 @@ export function HollowCrowd({ session }: { session: Session }) {
             own.push(material);
             if (s.slot !== 'solid') return [{ mesh, eyes: s.slot === 'glow_eye' }];
             // Its shape where something hides it, posed by the same buffers (camera/silhouette.ts).
-            const flat = silhouetteMaterial(SCENE.hollow, 0.3, material.positionNode);
+            const flat = silhouetteMaterial(SCENE.hollow, 0.3, material.positionNode, true);
             const shape = asSilhouette(new THREE.InstancedMesh(s.geometry, flat, size));
             shape.name = `${def.asset}/silhouette`;
             shape.count = 0;

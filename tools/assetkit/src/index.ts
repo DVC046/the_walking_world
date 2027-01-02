@@ -50,6 +50,7 @@ export {
 export { type ReadAsset, type ReadNode, readGlb, toGlb } from './glb';
 export {
   assetIO,
+  type CarveSpec,
   CONTACT_BAND,
   checkImport,
   contactOf,

@@ -19,7 +19,7 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { noiseMap } from '../effects/light';
+import { noiseMap, stir } from '../effects/light';
 import { SCENE } from '../palette';
 import { mapOf } from './library';
 import { livingStone } from './living-stone';
@@ -146,4 +146,32 @@ export function carved(material: THREE.MeshStandardNodeMaterial): void {
   const cover = mix(rgb(SCENE.ash).mul(1.1), rgb(SCENE.mossDry).mul(0.62), tuft.mul(0.4));
   material.colorNode = mix(stone, cover, up.mul(0.62)) as unknown as Colour;
   material.emissiveNode = vec3(0) as unknown as Colour;
+}
+
+/**
+ * What stands built, whole: what is modelled in code is laid in courses (`masonry`); what is carved from its draft keeps
+ * its paint, darkened in broad stains, ash on what looks up, and the Hollow's violet burning in its cracks.
+ */
+export function builtStone(material: THREE.MeshStandardNodeMaterial, size = 1): void {
+  const paint = mapOf(material) ? (material.colorNode as Colour | null) : null;
+  if (!paint) {
+    masonry(material, true, size);
+    return;
+  }
+  const p = positionGeometry;
+  const broad = texture(noiseMap(), vec2(p.x.add(p.z.mul(0.5)), p.y.add(p.z.mul(0.4))).div(6.1)).r;
+  const fine = texture(noiseMap(), vec2(p.x.add(p.z), p.y.sub(p.x.mul(0.3))).div(0.8)).g;
+  const violet = smoothstep(0.012, 0.08, paint.b.sub(paint.g.mul(1.25)));
+  const ash = smoothstep(0.6, 0.95, normalWorld.y.add(broad.sub(0.5).mul(0.5))).mul(0.5);
+  const stone = paint.mul(mix(float(0.75), float(1.3), broad)).mul(mix(float(0.85), float(1.12), fine));
+  material.colorNode = mix(stone, rgb(SCENE.ash), ash.mul(float(1).sub(violet))) as unknown as Colour;
+  // The light runs along the cracks in slow waves, never all at once.
+  const wave = sin(stir.mul(0.9).add(p.y.mul(0.55)).add(p.x.mul(0.35)))
+    .mul(0.35)
+    .add(0.75);
+  material.emissiveNode = rgb(SCENE.hollow)
+    .mul(violet)
+    .mul(wave)
+    .mul(float(0.6).add(luminance(paint).mul(6)))
+    .mul(1.6) as unknown as Colour;
 }

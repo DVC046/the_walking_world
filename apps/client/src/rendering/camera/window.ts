@@ -49,6 +49,16 @@ export function setWindow(
   place.value.set(at.x, at.y, at.z, open);
 }
 
+/**
+ * How near the Wayfarer's place on the screen a fragment is, 0 on it to 1 past its body and its blade: the window keeps
+ * that round clear, so no other body's shape need be drawn there, over the Wayfarer.
+ */
+export const clearOfWayfarer = Fn(() => {
+  const place = places[0] as (typeof places)[number];
+  const p = positionView;
+  return smoothstep(0.9, 1.7, vec2(p.xy).mul(place.z.div(p.z)).sub(place.xy).length());
+});
+
 /** An even weave of thresholds, 0 to 1, by the pixel (interleaved gradient noise: no grid to see). */
 export const weave = Fn(() => {
   const p = screenCoordinate.xy.floor();

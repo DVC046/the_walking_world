@@ -5,23 +5,21 @@ their origin on the socket point.
 
 ## The Last Pilgrim
 
-`last_pilgrim` · colossus · 12.07 u high (the shrine's pediment), 9 u long, 8.2 u wide; feet at the data's four places · slots: `stone`, `ruin`, `glow_core` · nodes: `root`, `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` · sockets: `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`, `knee_l`, `knee_r` · clips: `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest`
+`last_pilgrim` · colossus · 12.1 u high (the shrine's pediment), 9 u long, 8.2 u wide; feet at the data's four places · slots: `stone`, `glow_core` · nodes: `root`, `body`, `head`, `fore_l`, `fore_r`, `leg_l`, `leg_r`, `core` · sockets: `back_1`, `back_2`, `back_shrine`, `shoulder_l`, `shoulder_r`, `arm_l`, `arm_r`, `crown`, `chest`, `knee_l`, `knee_r` · clips: `walk`, `idle`, `slam`, `pulse`, `sweep`, `stagger`, `hurt`, `fall`, `rise`, `rest`
 
 The game's face: seen at a slant from above for minutes at a time, it must read as **old, huge, warm and alive**. It
 knuckle-walks on four limbs with a lateral gait: long front arms and shorter hind legs, the head low and forward.
 
-- **Now:** the redesign as an AI draft on one texture (2048 px, ~27,200 triangles): a broad body of mossy stone
-  plates bound by roots, a calm bearded stone face with teal eyes, teal crystal clusters on both shoulders, glowing teal
-  cracks in the chest; on its back a ruined temple from code (a stepped floor, two rows of columns, broken beams, a gable's end),
-  for the draft's had crumpled. Posed into a wide stance so
+- **Now:** (2027-01-02) the redesign's AI draft carved and baked (docs/systems/reworks.md#carving; 2048 px colour and normal,
+  30,000 triangles): a broad body of cracked boulders bound by roots, a stern bearded stone face with lit teal eyes that
+  follow the Wayfarer, teal crystal clusters on both shoulders and in the chest, on its back the draft's own ruined
+  temple with its pediment and arch. Every part is closed stone: a raised arm shows stones behind it, not a torn skin. Posed into a wide stance so
   that its four limbs stand on the data's feet: the arms brought in under the shoulders, the hind legs back and out,
-  fists and soles kept flat; the last few centimetres by moving each limb onto its place (`import.feet`). Smooth: the
-  rig's weights kept onto the nodes, so the shoulders and hips bend rather than tear when the limbs swing; the head with
-  its beard and the chest's glowing plates (the `core`) are boxes blended into the body. Every teal light (eyes,
-  crystals, chest) is on `glow_core`. The clips are the simple model's, the core swelling a third as far (it is the chest
+  fists and soles kept flat; the last few centimetres by moving each limb onto its place (`import.feet`). Each limb is rigid and
+  turns in a ball of stone under its joint; the head with its beard and the chest's crystals (the `core`) are parts of their own. The clips are the simple model's, the core swelling a third as far (it is the chest
   now, not a gem): `walk`, the lateral gait swaying 4°; `slam`, both fists rise over 45 steps and fall; `pulse`, the
   chest flares and the body straightens; `sweep`, one arm low across 9 m; `stagger`, onto one knee; `fall`/`rise`/
-  `rest`, sunk to its elbows in the ash, the head bowed (stretched out, it tore the skin its arms are fused to). The turrets stand side by side on the flat of the back behind the temple.
+  `rest`, sunk to its elbows in the ash, the head bowed. The turrets stand side by side on the flat of the back behind the temple.
 - **Source:** `source/last_pilgrim.glb`, by `pnpm rework` (M5.B6) from `draft/characters/last_pilgrim.rig-2.glb`
   (smart-assets, 2026-12-30; licence unchecked). Of mesh2motion's two horse rigs, `rig-2` (turned 0°) is taken: the first
   (turned "Auto") laid the skeleton across the body, one side's fore and hind legs on the two fists, so no limb could be

@@ -13,6 +13,7 @@ import {
   float,
   luminance,
   mix,
+  normalMap,
   normalView,
   positionGeometry,
   positionViewDirection,
@@ -42,6 +43,23 @@ export interface MaterialLibrary {
 export function mapOf(material: THREE.Material | THREE.Material[] | undefined | null): THREE.Texture | null {
   const m = (Array.isArray(material) ? material[0] : material) as THREE.MeshStandardMaterial | undefined;
   return m?.map ?? (m?.userData.map as THREE.Texture | undefined) ?? null;
+}
+
+/** A carved rework's normal map, by the texture it goes with (docs/systems/reworks.md#carving). */
+const reliefs = new WeakMap<THREE.Texture, THREE.Texture>();
+
+/** Keeps the normal maps of a loaded model for the materials that draw with its texture. */
+export function keepReliefs(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (m?.map && m.normalMap) reliefs.set(m.map, m.normalMap);
+  });
+}
+
+/** The draft's carving on a material that draws with `map`, when the model was carved. */
+function carveLight(material: THREE.MeshStandardNodeMaterial, map: THREE.Texture | null): void {
+  const relief = map && reliefs.get(map);
+  if (relief) material.normalNode = normalMap(texture(relief)) as unknown as THREE.Node<'vec3'>;
 }
 
 /**
@@ -78,6 +96,7 @@ export function slotMaterial(
   const paint = map && (mended ? mix(texture(map).rgb, mend.xyz, mend.w) : texture(map).rgb);
   const base = paint ?? color(look.color);
   if (map) carry(material, map);
+  carveLight(material, map);
   if (!(isGlow(slot) && look.emissive)) {
     material.colorNode = base;
     return { material, level: null };
@@ -172,6 +191,7 @@ export function kitMaterial(
   const trim = attribute('trim', 'vec3');
   const base = map ? mix(texture(map).rgb, look.xyz, trim.z) : look.xyz;
   if (map) carry(material, map);
+  carveLight(material, map);
   material.colorNode = base;
   material.roughnessNode = look.w;
   material.metalnessNode = trim.x;

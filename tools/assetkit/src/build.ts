@@ -95,6 +95,8 @@ export interface BuiltAsset {
   problems: string[];
   /** An imported rework's texture (imported.ts): every slot draws with it. */
   texture?: ImportedTexture;
+  /** A carved rework's normal map. */
+  normalMap?: ImportedTexture;
 }
 
 /** A build the contract or the budget refuses. */
@@ -241,7 +243,8 @@ export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset
     const mixed = added.find((part) => parts.some((p) => p.slot === part.slot));
     if (mixed)
       throw new AssetBuildError(asset.id, [`it builds on the slot '${mixed.slot}', which its import uses`]);
-    return { ...assemble(asset, [...parts, ...added], options), texture: asset.source.texture };
+    const { texture, normalMap } = asset.source;
+    return { ...assemble(asset, [...parts, ...added], options), texture, ...(normalMap && { normalMap }) };
   }
   const build = asset.build;
   if (!build) throw new AssetBuildError(asset.id, ['the spec has no build()']);

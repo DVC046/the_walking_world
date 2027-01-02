@@ -22,13 +22,15 @@ export interface GameCanvasProps {
   /** The camera's motion; pass one to start colossus moments from outside. */
   rig?: CameraRig;
   sky?: Sky;
+  /** Opens on the colossus's face (rendering/camera/arrival.ts); never with reduced motion. */
+  arrive?: boolean;
   children?: ReactNode;
 }
 
 /** The setting or the device's preference (settings/settings.ts). */
 export { reducedMotion };
 
-export default function GameCanvas({ follow, rig, sky = 'dusk', children }: GameCanvasProps) {
+export default function GameCanvas({ follow, rig, sky = 'dusk', arrive = false, children }: GameCanvasProps) {
   const still = useMemo(reducedMotion, []);
   const ownRig = useMemo(() => rig ?? new CameraRig({ reducedMotion: still }), [rig, still]);
   const perf = useMemo(() => wantsPerf(location.search), []);
@@ -42,7 +44,7 @@ export default function GameCanvas({ follow, rig, sky = 'dusk', children }: Game
           gl={(props) => makeRenderer(props, { alpha: false })}
         >
           {/* The camera moves first: the light, the fog and the motes follow where it looks. */}
-          <FollowCamera rig={ownRig} follow={follow} />
+          <FollowCamera rig={ownRig} follow={follow} arrive={arrive && !still} />
           <Atmosphere sky={sky} still={still} />
           <PerfProbe />
           <Grade sky={sky} />

@@ -8,8 +8,8 @@ import { aimPoint, distanceFor, FOV, type Frame, LAYOUT_FRAMING, PITCH, VIEW_DIR
 
 export interface Focus {
   wayfarer: { x: number; z: number };
-  /** The colossus's body centre, when the map has one. */
-  colossus?: { x: number; z: number };
+  /** The colossus's body centre, when the map has one, and where it heads (the opening's: arrival.ts). */
+  colossus?: { x: number; z: number; heading?: number };
   frame: Frame;
   /**
    * Places to hold in the view beside the Wayfarer (a slam's strike and the fists over it, as ground points): the aim

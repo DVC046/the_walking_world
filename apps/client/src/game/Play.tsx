@@ -267,9 +267,9 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
 
   /** What the camera follows each frame: the frame by the band, the threat, the Mark's slam beside the Wayfarer. */
   const follow = useMemo(() => {
-    const focus: Focus & { colossus: { x: number; z: number } } = {
+    const focus: Focus & { colossus: { x: number; z: number; heading: number } } = {
       wayfarer: { x: 0, z: 0 },
-      colossus: { x: 0, z: 0 },
+      colossus: { x: 0, z: 0, heading: 0 },
       frame: 'wake',
       threatened: false,
     };
@@ -286,6 +286,7 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
       focus.wayfarer.z = v.wayfarer.z;
       focus.colossus.x = v.colossus.x;
       focus.colossus.z = v.colossus.z;
+      focus.colossus.heading = v.colossus.heading;
       // A boss on the field (card M3.C2): the `boss` frame, holding it and the colossus beside the Wayfarer.
       const boss = bossFocus(world, v.wayfarer, v.colossus, fight);
       focus.frame = frameFor(world.wake.band, cameraHooks.boss || boss);
@@ -310,7 +311,11 @@ function PlayScreen({ replayed }: { replayed?: Replayed }) {
     >
       <div ref={surface} className="ww-play-surface" data-testid="play-surface">
         {session ? (
-          <GameCanvas follow={follow} sky={sky}>
+          <GameCanvas
+            follow={follow}
+            sky={sky}
+            arrive={!replayed && (!!journey || location.search.includes('arrive'))}
+          >
             <CameraBridge hold={hold.current} />
             <LoadWatch />
             <SessionClock session={session} />

@@ -9,7 +9,6 @@
 import { defineAsset, type Vec3 } from '@ww/assetkit';
 import { dcos, dsin } from '@ww/shared';
 import { clip, type Frame, type NodeName } from './pose';
-import { temple } from './temple';
 
 /** The data's feet (x, z) and the limbs that stand on them: hind at z −3, fore at z +3. */
 export const FEET: Record<'fore_l' | 'fore_r' | 'leg_l' | 'leg_r', [number, number]> = {
@@ -230,8 +229,8 @@ const LIMBS: NodeName[] = ['fore_l', 'fore_r', 'leg_l', 'leg_r'];
 const ARMS: NodeName[] = ['fore_l', 'fore_r'];
 
 /** The arms in under the shoulders and forward, the hind legs back and out; each wrist and ankle turned back flat. */
-const ARM_IN = { l: [0.0376, 0.2558, 0.0138], r: [0.006, 0.2371, -0.122] };
-const LEG_OUT = { l: [0.2062, 0.1006, 0.0702], r: [0.2227, 0.1227, 0.0471] };
+const ARM_IN = { l: [0.1, 0.245, 0], r: [0.1, 0.222, 0] };
+const LEG_OUT = { l: [0.185, 0.107, 0.05], r: [0.185, 0.14, 0.05] };
 /** The draft's `_l` side (+x, the contract's right) turns about z one way, its `_r` the other. */
 function stance(): Record<string, Vec3> {
   const pose: Record<string, Vec3> = {};
@@ -254,9 +253,9 @@ function stance(): Record<string, Vec3> {
 export default defineAsset({
   id: 'last_pilgrim',
   category: 'colossus',
-  // 8.2 u wide (the shoulders' crystals), 12.07 u high at the shrine's pediment (the height fits it), 8.5 u long.
-  size: [8.2, 12.07, 9],
-  slots: ['stone', 'ruin', 'glow_core'],
+  // 8.3 u wide (the shoulders' crystals), 12.07 u high at the shrine's pediment (the height fits it), 8.5 u long.
+  size: [8.3, 12.1, 9],
+  slots: ['stone', 'glow_core'],
   nodes: PIVOTS,
   sockets: {
     // Side by side on the flat of the back between the shrine and the rump.
@@ -289,28 +288,59 @@ export default defineAsset({
     rise: clip(PIVOTS, [lying(0), kneeling, { t: 1, ease: 'out-back' }], LIMBS),
     rest: clip(PIVOTS, [lying(0), lying(0.5, undefined, 0.08), lying(1)], LIMBS),
   },
-  build: ({ m, rng }) => temple(m, rng),
   import: {
-    // The draft's temple, crumpled by the budget into torn sheets: built anew (temple.ts).
-    clear: [{ min: [-3.4, 9.72, -1.95], max: [3, 13, 0.72] }],
     draft: 'characters/last_pilgrim.rig-2.glb',
     slot: 'stone',
     glow: { slot: 'glow_core', hues: [150, 205] },
     node: 'body',
     smooth: true,
-    // The rig hangs half the chest on each arm and fuses the arm to its flank from the shoulder to the hip: the chest
-    // stays on the body, and the arm bends within 1.8 m of its shoulder, cut from the flank below (the slam's sheets).
-    blend: { fore_l: { band: [0.55, 1], bend: 1.8 }, fore_r: { band: [0.55, 1], bend: 1.8 } },
+    // The rig fuses each arm to its flank from the shoulder to the hip: carved, every limb is a closed stone of its own,
+    // its shoulder or hip reaching in under the body's, and the faces behind a raised arm are stone too.
+    carve: {
+      voxel: 0.05,
+      holes: 0.3,
+      // Before the pose: the arms part from the chest along its flanks, the legs below the hips.
+      cut: {
+        fore_l: [
+          [-0.936, 0, 0.351, 1.53],
+          [-1, 0, 0, 1.35],
+          [0, 0.2425, 0.97, -0.485],
+        ],
+        fore_r: [
+          [0.936, 0, 0.351, 1.53],
+          [1, 0, 0, 1.35],
+          [0, 0.2425, 0.97, -0.485],
+        ],
+        leg_l: [
+          [-0.77, -0.64, 0, -1.98],
+          [-1, 0, 0, 0.3],
+          [0, 0, -1, 0.9],
+          [0.98, -0.196, 0, -3.04],
+        ],
+        leg_r: [
+          [0.77, -0.64, 0, -1.98],
+          [1, 0, 0, 0.5],
+          [0, 0, -1, 0.9],
+          [-0.98, -0.196, 0, -3.04],
+        ],
+      },
+      joints: {
+        fore_l: [{ at: [-1.8, 8.3, 0.3], radius: 1.3 }],
+        fore_r: [{ at: [1.8, 8.3, 0.3], radius: 1.3 }],
+        leg_l: [{ at: [-1.25, 5, -2.3], radius: 1.2 }],
+        leg_r: [{ at: [1.25, 5, -2.3], radius: 1.2 }],
+        head: [{ at: [0, 8, 1.3], radius: 0.8 }],
+      },
+    },
     pose: stance(),
     feet: FEET,
-    shift: [-0.0585, 0, -0.296],
+    shift: [-0.05, 0, 0.02],
     texture: 2048,
     triangles: 30_000,
-    crease: 60,
     regions: {
-      // The whole head with its beard (its bones hold only the brow), then the chest's glowing plates.
-      head: { min: [-1.1, 7.1, 1.2], max: [1.1, 9.7, 2.8], fade: 0.4 },
+      // The chest's glowing plates, then the whole head down to its beard's tip (its bones hold only the brow).
       core: { min: [-1.3, 4.2, 0.9], max: [1.3, 7.2, 2.2], fade: 0.5 },
+      head: { min: [-1.1, 6.3, 1.4], max: [1.1, 9.7, 2.9], fade: 0.4 },
     },
     bones: {
       hips: 'body',

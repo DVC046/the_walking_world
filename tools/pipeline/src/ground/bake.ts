@@ -158,6 +158,8 @@ interface Texel {
 }
 
 interface Surface {
+  /** Only its colour is used. */
+  flat?: boolean;
   name: string;
   /** The tile's side in metres (the shader repeats it at this size). */
   metres: number;
@@ -276,6 +278,7 @@ const ash: Surface = {
 // fractures that lean, its face split into planes as weather leaves it.
 const rock: Surface = {
   name: 'rock',
+  flat: true,
   metres: 5,
   shade: 1.1,
   wear: 1.1,
@@ -384,6 +387,8 @@ async function bake(surface: Surface): Promise<string> {
   const a = await sharp(rgb, { raw })
     .webp({ quality: 82, effort: 6 })
     .toFile(join(OUT, `${surface.name}.webp`));
+  // The walls wear the cliffs' own face (cliff-face.ts): of the rock only the colour is read, on bare tops.
+  if (surface.flat) return `${surface.name}: colour ${Math.round(a.size / 1024)} kB`;
   const b = await sharp(nh, { raw })
     .webp({ quality: 86, effort: 6, smartSubsample: true })
     .toFile(join(OUT, `${surface.name}_nh.webp`));

@@ -291,6 +291,9 @@ export function kitLook(
   }[],
 ): KitPart[] {
   const map = look.find((s) => s.map)?.map ?? null;
+  // What is built in code onto an imported model (a statue's plinth) draws on the plain kit beside it.
+  const plain = look.filter((s) => !s.map);
+  if (map && plain.length) return [...kitLook(look.filter((s) => s.map)), ...kitLook(plain)];
   const solid = map ? [...look] : look.filter((s) => !isGlow(s.slot));
   const glows = map
     ? []

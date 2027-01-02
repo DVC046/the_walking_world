@@ -200,15 +200,14 @@ A lone ruin cell (06-maps.md#the-legend); pillars in a row line the narrows like
 
 ## Fallen statue
 
-`fallen_statue` · structure · 3.4 × 3.4 u, 5.5 u high · slots: `stone` · nodes: `root` · sockets: none · clips: none
+`fallen_statue` · structure · 3.4 × 3.4 u, 5.6 u high · slots: `stone`, `ruin` · nodes: `root` · sockets: none · clips: none
 
 A landmark (01-world.md#landmarks): the statue of a kneeling Pilgrim, on a map's `L` anchor (the Hollow Ravine, the
 Black Gate). The first hint that the colossus is not the first of its kind.
 
-- **Now:** (2027-01-01) a statue of the Last Pilgrim itself in bare weathered stone, standing on a stepped plinth that
-  leans and has sunk on one side; 4.9 m high.
-- **Source:** `source/fallen_statue.glb`, by `tools/pipeline/src/rework/effigy.ts` (the Pilgrim's own model on a plinth) and
-  `pnpm rework fallen_statue --from`. Until then the draft `draft/props/fallen_statue.glb` (M5.B4), crumpled at its budget.
+- **Now:** (2027-01-02) a colossus kneeling with its own broken head in its lap, every muscle and crack of the draft baked onto
+  6,000 triangles (1024 px; docs/systems/reworks.md#carving), on a stepped plinth of cut stone from code that lifts it over the cliffs.
+- **Source:** `source/fallen_statue.glb`, by `pnpm rework fallen_statue` from `draft/props/fallen_statue.glb` (licence unchecked).
 - **Redesign:** a weathered statue of a colossus like the Last Pilgrim, kneeling with its head bowed, moss of ash in
   its carvings, its fallen head face up with closed eyes, roots from the ground climbing its braced arm, a dark empty
   socket where its core once glowed.
@@ -276,16 +275,16 @@ Scenery in the lee of cliffs and ruins and in patches on the open ash; the clien
 
 ## The Black Gate
 
-`black_gate` · structure · 16 × 4 u, 14 u high · slots: `ruin_dark`, `ancient_metal`, `glow_hollow`, `glow_ancient` · nodes: `root`, `door_l`, `door_r` · sockets: none · clips: `open`
+`black_gate` · structure · 16 × 4 u, 14 u high · slots: `stone`, `ruin_dark`, `glow_ancient` · nodes: `root`, `door_l`, `door_r` · sockets: none · clips: `open`
 
 The end of the Ashen Marches (02-story.md).
 
-- **Now:** (2027-01-01) from code: two battered towers of dark cut stone with buttresses, slits and battlements, a gate of
-  two slabs 10 m high framed and studded in bronze; across the seam the Keepers' seal, a broken ring of teal about a line,
-  violet cracks over it; no lintel (the colossus is 14 m tall); `open`: the slabs shudder, then swing back on their outer
-  edges and the teal line on the threshold shows.
-- **Draft** (2026-12-30): not imported (M5.B4): a castle gate with a wall over its arch
-  and a 5 m opening, which the colossus (7 m wide, 14 m high) could not walk through; the simple one stays (M5.B10; its 3D prompt sharpened).
+- **Now:** (2027-01-02) the AI draft carved and baked (docs/systems/reworks.md#carving; 2048 px, 11,900 triangles): two towers of
+  black stone banded in bronze, between them corroded bronze doors under an arch, a frieze of walking giants over it, the
+  Hollow's violet burning in the cracks. The draft's arch is shut over a 5 m door, and the colossus (7 m wide, 14 m high) must
+  walk through: the whole middle is drawn out to 8.8 m and split down its seam, so arch and frieze swing away with the doors
+  (`open`: a shudder, then back on their outer edges) and the way is open to the sky, a teal line on the threshold (from code).
+- **Source:** `source/black_gate.glb`, by `pnpm rework black_gate` from `draft/environment/black_gate.glb` (smart-assets, 2026-12-30; licence unchecked).
 - **Redesign:** a vast gate of black stone and corroded bronze, older than the Hollow, sealed with violet corruption,
   carvings of the colossus walking through it.
 - **Image prompt:** A vast gate of black stone and corroded bronze between two towers in a ravine, violet corruption in

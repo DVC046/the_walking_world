@@ -2,6 +2,7 @@
 // stands where the simulation stands it, so the feet never slide; a foot in the air travels from where it left
 // the ground to where it will land, lifted at mid-swing. Each limb is rigid: its joint rises or sinks a little so
 // the limb's end reaches its foot exactly.
+import { COLOSSUS_MOTION } from './tuning';
 
 export interface V3 {
   x: number;
@@ -141,4 +142,20 @@ export function segmentHitsBox(a: V3, b: V3, min: V3, max: V3): boolean {
     if (t0 > t1) return false;
   }
   return true;
+}
+
+const turned = { yaw: 0, pitch: 0 };
+
+/** How the head turns to look at a place on the ground (rad, in the body's frame), as far as a neck of stone goes. */
+export function gazeAt(
+  body: { x: number; z: number; heading: number },
+  at: { x: number; z: number },
+): { yaw: number; pitch: number } {
+  const { yaw, pitch } = COLOSSUS_MOTION.gaze;
+  const [dx, dz] = [at.x - body.x, at.z - body.z];
+  const aside = Math.atan2(dx, dz) - body.heading;
+  const rel = Math.atan2(Math.sin(aside), Math.cos(aside));
+  turned.yaw = Math.max(-yaw, Math.min(yaw, rel));
+  turned.pitch = pitch * Math.max(0, 1 - Math.hypot(dx, dz) / 20);
+  return turned;
 }

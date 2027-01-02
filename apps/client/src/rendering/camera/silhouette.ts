@@ -3,6 +3,7 @@
 // as hiding it. One draw a body or a crowd, sharing the body's geometry and pose.
 import { cameraProjectionMatrix, positionView, vec4 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { clearOfWayfarer } from './window';
 
 /** How much nearer, in m: more than any of these bodies is deep. */
 const NEARER = 1.5;
@@ -12,11 +13,14 @@ export function silhouetteMaterial(
   color: number,
   opacity: number,
   node: THREE.Node | null = null,
+  /** Another's than the Wayfarer's: never drawn over it. */
+  aside = false,
 ): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial({ color, transparent: true, opacity, depthWrite: false });
   m.name = 'silhouette';
   m.depthFunc = THREE.GreaterDepth;
   m.fog = false;
+  if (aside) m.opacityNode = clearOfWayfarer().mul(opacity);
   if (node) m.positionNode = node as THREE.Node<'vec3'>;
   const near = positionView.mul(positionView.length().sub(NEARER).div(positionView.length()));
   m.vertexNode = cameraProjectionMatrix.mul(vec4(near, 1));
