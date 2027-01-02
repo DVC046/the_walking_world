@@ -123,3 +123,31 @@ test("the Mark's slam in view: its strike and the colossus's fists on the screen
   expect(onScreen(s.wayfarer), 'the Wayfarer on screen').toBe(true);
   await shot('camera-slam');
 });
+
+/** The share of the picture that is no colour at all: nothing in a map is, its darkest shade is a dark brown. */
+async function blackness(page: Page): Promise<number> {
+  const png = (await page.screenshot()).toString('base64');
+  return page.evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const c = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+    c.drawImage(image, 0, 0);
+    const p = c.getImageData(0, 0, image.width, image.height).data;
+    let black = 0;
+    for (let i = 0; i < p.length; i += 4)
+      if (Math.max(p[i] as number, p[i + 1] as number, p[i + 2] as number) < 3) black++;
+    return black / (p.length / 4);
+  }, png);
+}
+
+test("the giant's stone is lit whether or not a window is open through it", async ({ game, page, shot }) => {
+  let now = await game.play('causeway', 'e2e-camera-lit');
+  await game.steps(30);
+  expect(await blackness(page), 'black beside the giant').toBeLessThan(0.01);
+  // Behind it: the window opens.
+  now = await game.moveTo(now.colossus.x, now.colossus.z - 4, { within: 2.5, steps: 600 });
+  await game.release();
+  await game.steps(60);
+  expect(await blackness(page), 'black behind the giant').toBeLessThan(0.01);
+  await shot('camera-lit');
+});
